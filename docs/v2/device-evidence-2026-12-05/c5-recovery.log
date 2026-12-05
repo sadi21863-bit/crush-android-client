@@ -1,0 +1,8 @@
+12-06 01:56:40.950  6620  6620 I ChatViewModel: question batch requested (raw {"id":"61134e12-1123-4001-9cee-d53559b5ebc9","session_id":"f7edad3e-9a63-4cbe-a64a-e3a5dd12fb12","tool_call_id":"[redacted-key]","questions":[{"id":"a265b4fe-c504-4d42-8bac-7be9638f6d35","type":"free_text","question":"What would you like me to do in /storage/emulated/0/Download/crush-device-test?","description":"I won't take any action until you answer. Describe the task or goal you have in mind."}]})
+12-06 01:56:40.952  6620  6620 W ChatViewModel: prompt-wait: entering (run 0ae1748d-c203-44b7-8fb0-c1126b7964fd)
+12-06 01:56:40.956  6620  6620 W ChatViewModel: prompt-wait: frame received; loop resumes (run 0ae1748d-c203-44b7-8fb0-c1126b7964fd)
+12-06 01:56:40.963  6620  6620 W ChatViewModel: prompt-wait: entering (run 0ae1748d-c203-44b7-8fb0-c1126b7964fd)
+12-06 01:56:40.965  6620  6620 I ExecutionEventAdapter: feed key=p2f254b81 type=QUESTION_REQUEST attribution=UNATTRIBUTED epoch=4
+12-06 01:56:42.241  6620  6620 W ChatViewModel: prompt-wait: frame received; loop resumes (run 0ae1748d-c203-44b7-8fb0-c1126b7964fd)
+12-06 01:56:42.243  6620  6620 W ChatViewModel: prompt-wait: entering (run 0ae1748d-c203-44b7-8fb0-c1126b7964fd)
+12-06 01:58:05.937  7672  7672 I A2      : reconcile rows=4 unsent=0 ambiguous=0 unknown=4 lost=0 completed=0 failed=0 deferred=0

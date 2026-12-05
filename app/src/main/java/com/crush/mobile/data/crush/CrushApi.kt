@@ -230,6 +230,9 @@ class CrushApi(
      * submission" contract, so retry-on-connection-failure is disabled here
      * and left enabled only on the long-lived SSE client.
      */
+    /** Test-only: the REST/POST client, for verifying no transparent POST replay. */
+    internal fun postClientForTest(): OkHttpClient = client
+
     private val client: OkHttpClient
         get() = streamClient.newBuilder()
             .readTimeout(30, TimeUnit.SECONDS)

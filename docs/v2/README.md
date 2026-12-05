@@ -42,6 +42,13 @@ the owner's trims.
 | `V2-A12-QUESTION-ANSWERING.md` | **complete (2026-11-23)**: A12 question answering — `yes_no`/`single_choice`/`multi_choice`/`free_text` parsing, the answer dialog with Submit gating and dismiss-as-Cancel, the answer/cancel wire over the existing transport, gate `v2-16-a12-gate-2026-11-23.log`; A2/A6/A13 remain open |
 | `V2-15-DEVICE-MATRIX-VERIFICATION.md` | **Phase F device matrix (2026-11-25)**: the deferred instrumented classes (14 passed, 1 blocked by test design), TalkBack focus traversal, 1.3x font scale, Diagnostics copy/share, a live A12 `yes_no` dialog, and the extended rail as a simulated 1066 dp window; RTL, API 30+ and tablet hardware stay NOT PERFORMED with reasons |
 | `V2-15-FINAL-ACCEPTANCE-REVIEW.md` | **final acceptance review (2026-11-25)**: branch vs objectives, 11 production files audited to symbols/tests, gate re-read from XML (1087/117/0), three doc corrections, and the R1-R16 outstanding-risk register with the two pre-merge conditions (engine version of record, E3/E4 acceptance) |
+| `FOUNDATION-HARDENING-FINAL-REPORT.md` | foundation-hardening audit report: in-scope defects, gate disposition and owner docket (2026-11-28) |
+| `FOUNDATION-HARDENING-TRACEABILITY.md` | unified finding/traceability register with evidence classes and deferred rows |
+| `FOUNDATION-HARDENING-DOC-ADDENDA.md` | dated corrections to historical docs without rewriting them |
+| `FOUNDATION-CLOSURE-REPORT.md` | focused closure report: commit-gated invalidation, mutation probes, host gate, instrumented device suite and six-cell recovery matrix |
+| `FOUNDATION-GATE-MATRIX.md` | **current A–G gate disposition** with evidence classes, blockers and device results |
+| `DEVICE-VALIDATION-RUNBOOK.md` | repeatable procedure for the remaining device rows (API 30+, tablet, RTL, TalkBack, six-cell recovery) |
+| `device-evidence-2026-12-05/MANIFEST.md` | API 29 device gate: build identity, 15/15 instrumented results, C1–C6 recovery matrix, font/landscape captures and limits |
 | `ui-block-v1.md` | the closed `ui_block/v1` contract: six block types, limits, strict whole-document rejection, security posture, rendering map, producer status |
 | `V2-7-8-codebase-inventory-2026-11-22.md` | read-only inventory of the assistant pipeline, renderers, metadata, security boundary and tests that V2-7/V2-8 must work with |
 | `V2-7-8-web-research-2026-11-22.md` | external research: A2UI, json-render, AG-UI, MCP Apps, structured outputs, native Compose examples, security; verdicts and source table |
@@ -61,6 +68,14 @@ the owner's trims.
   `bbf8ca69`; extended rail verified as a simulated 1066 dp window. RTL,
   API 30+ and tablet hardware stay NOT PERFORMED. Record:
   `V2-15-DEVICE-MATRIX-VERIFICATION.md`.
+- 2026-12-05/06 foundation device gate (verification only): **15/15**
+  instrumented tests on `bbf8ca69` (Keystore, Room+restart, smoke, two-project,
+  two-engine, lock flow including the previously blocked recreation case);
+  six-cell recovery matrix C1–C6 attempted, every kill produced a visible
+  unknown/lost outcome with no duplicate tool or answer; font 1.3×/2.0× and
+  phone landscape pass; RTL is ROM-blocked; API 30+/tablet/spoken TalkBack are
+  deferred. Record: `device-evidence-2026-12-05/MANIFEST.md` and
+  `FOUNDATION-GATE-MATRIX.md`.
 - Deferred, separate milestone: Gate 7 (signing, packaging, store listing,
   submission, rollout). It is not part of V2 and needs its own authorization.
 - Code stays project-bound; three primary destinations: Chat, Projects,

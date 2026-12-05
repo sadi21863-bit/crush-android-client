@@ -1,0 +1,3 @@
+12-06 01:44:13.271  6163  6163 I ChatViewModel: permission requested: bash (id=68490aea); pendingPermission SET for run a55e14a8-6fd9-4db3-ba3e-c863dc34730f
+12-06 01:44:13.273  6163  6163 W ChatViewModel: prompt-wait: entering (run 69973af1-807b-4900-ad37-f77dc0b0f9aa)
+12-06 01:44:47.755  6620  6620 I A2      : reconcile rows=3 unsent=0 ambiguous=0 unknown=3 lost=0 completed=0 failed=0 deferred=0

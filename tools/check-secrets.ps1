@@ -36,7 +36,13 @@ $patterns = [ordered]@{
 $allowlisted = @(
     '586b7a5cc995403422eb9fac99238e7429f5b1175b582418bce1ba2367158670',
     '94349e7be9c26b33ece4351889056d9721bc0f4cb7158ce4efa266908c7e7bc6',
-    '34ec1feea5c46780745839d3763c522a04314e729aa2156df42d9978e0ad1a11'
+    '34ec1feea5c46780745839d3763c522a04314e729aa2156df42d9978e0ad1a11',
+    # Synthetic fixtures added by the V2 closure passes: the crash-archive
+    # redaction test (DiagnosticsRecorderRedactionTest) and the logcat redaction
+    # test (FinalClosureRegressionTest). Both are fixed literal values; any
+    # changed/real key in either file still fails this scan.
+    '8f7b5297cbe2e5f881bd7e55ed1edf9206d7723e66a82606b097d8c18df08f8f',
+    '241e9bfd8c78de627af567a332784e881401e17980e0b846708330d991c0fa80'
 )
 
 $binaryExtensions = @(

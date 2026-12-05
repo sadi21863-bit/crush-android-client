@@ -38,6 +38,52 @@ class EngineProxyConnectTest {
     }
 
     @Test(timeout = 15_000)
+    fun `stop during CONNECT closes the pre-registered client socket`() {
+        val entered = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        val proxy = EngineProxy(
+            resolver = { _ ->
+                entered.countDown()
+                release.await()
+                // Fail after the latch so no upstream socket is registered
+                // after stop(); the serve coroutine takes its IOException
+                // exit instead of continuing the handshake.
+                throw java.io.IOException("injected resolver failure")
+            },
+            log = {},
+        )
+        assertTrue(proxy.start())
+        val client = Socket("127.0.0.1", proxy.port)
+        val handshake = Thread {
+            runCatching {
+                client.getOutputStream().write(
+                    "CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\n\r\n"
+                        .toByteArray(Charsets.US_ASCII),
+                )
+                client.getOutputStream().flush()
+            }
+        }
+        handshake.start()
+        assertTrue("resolver must be reached", entered.await(3, java.util.concurrent.TimeUnit.SECONDS))
+        assertTrue(proxy.relayCountForTest() > 0)
+
+        proxy.stop()
+        release.countDown()
+        handshake.join(3_000)
+
+        // stop() closes the server-side accepted socket (not this client's own
+        // object), so the observable contract is EOF on this end, plus no new
+        // relay registered by the in-flight handshake.
+        var eof = false
+        runCatching {
+            client.soTimeout = 2_000
+            eof = client.getInputStream().read() == -1
+        }
+        assertTrue("client must observe the bridge-side close: eof=$eof", eof)
+        assertEquals(0, proxy.relayCountForTest())
+    }
+
+    @Test(timeout = 15_000)
     fun `connect handshake relays bytes both ways through the resolver seam`() {
         val upstream = ServerSocket(0, 8, InetAddress.getLoopbackAddress())
         val tunneled = ArrayDeque<String>()

@@ -1,0 +1,2 @@
+12-06 02:08:10.291  7672  7672 W ChatViewModel: prompt CLOSED (grant ok; id=8100931f); pendingPermission cleared
+12-06 02:08:13.692  9861  9861 I A2      : reconcile rows=5 unsent=0 ambiguous=0 unknown=5 lost=0 completed=0 failed=0 deferred=0

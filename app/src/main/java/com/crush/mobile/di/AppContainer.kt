@@ -155,6 +155,7 @@ class AppContainer(context: Context) {
 
     /** Keys with a scheduled retry, so concurrent callbacks cannot pile up loops. */
     private val scheduledReplays = java.util.concurrent.ConcurrentHashMap.newKeySet<Pair<String, String>>()
+    private val deferredReplayAttempts = java.util.concurrent.ConcurrentHashMap<Pair<String, String>, Int>()
 
     /**
      * Replay deferred confirmed frames once ACKED is durable. A 0-row result
@@ -198,7 +199,13 @@ class AppContainer(context: Context) {
                     ConfirmedApply.Deferred -> { stop = true; break }
                     ConfirmedApply.Stale, ConfirmedApply.Conflict,
                     ConfirmedApply.IntegrityFailure -> {
-                        invalidatePendingEvidence(instanceKey, runId, event, outcome)
+                        val durablyInvalidated =
+                            invalidatePendingEvidence(instanceKey, runId, event, outcome)
+                        if (!durablyInvalidated) {
+                            // Invalidation did not commit; the event may be the
+                            // only surviving copy. Retry rather than strand it.
+                            scheduleDeferredReplay(instanceKey, runId)
+                        }
                         stop = true
                         break
                     }
@@ -238,7 +245,7 @@ class AppContainer(context: Context) {
                 }
                 val pending = confirmedEventBuffer.peek(instanceKey, runId).firstOrNull()
                 if (pending != null) {
-                    invalidatePendingEvidence(
+                    val durablyInvalidated = invalidatePendingEvidence(
                         instanceKey,
                         runId,
                         pending,
@@ -246,9 +253,43 @@ class AppContainer(context: Context) {
                             IllegalStateException("replay retries exhausted"),
                         ),
                     )
+                    if (!durablyInvalidated) {
+                        // The database itself was unavailable: the buffer is the
+                        // ONLY copy of the confirmed event. Keep it and arrange
+                        // a later retry; never claim invalidation we could not
+                        // commit.
+                        scheduleDeferredReplay(instanceKey, runId)
+                    }
                 }
             } finally {
                 scheduledReplays.remove(key)
+            }
+        }
+    }
+
+    /**
+     * Longer-spaced retries for evidence whose invalidation write could not be
+     * committed. Bounded: after the last cycle the evidence stays pending and
+     * is picked up by startup reconciliation, with an honest log line.
+     */
+    private fun scheduleDeferredReplay(instanceKey: String, runId: String) {
+        val key = instanceKey to runId
+        val attempt = deferredReplayAttempts.getOrDefault(key, 0)
+        if (attempt >= REPLAY_MAX_DEFERRED_CYCLES) {
+            com.crush.mobile.util.AppLog.w(
+                "A2",
+                "evidence for run=$runId remains pending after deferred retries; " +
+                    "awaiting startup reconciliation",
+            )
+            return
+        }
+        deferredReplayAttempts[key] = attempt + 1
+        containerScope.launch {
+            kotlinx.coroutines.delay(REPLAY_DEFERRED_DELAY_MS)
+            scheduledReplays.remove(key)
+            replayConfirmedAfterAck(instanceKey, runId)
+            if (confirmedEventBuffer.pendingCount(instanceKey, runId) > 0) {
+                scheduleReplay(instanceKey, runId)
             }
         }
     }
@@ -266,34 +307,36 @@ class AppContainer(context: Context) {
         }
     }
 
+    /**
+     * Returns true ONLY when invalidation was durably committed. A failed or
+     * zero-row write must leave the buffered evidence intact — it may be the
+     * only surviving copy of a confirmed engine event.
+     */
     private suspend fun invalidatePendingEvidence(
         instanceKey: String,
         runId: String,
         event: com.crush.mobile.execution.ExecutionEvent,
         outcome: ConfirmedApply,
-    ) {
-        val reason = when (outcome) {
-            ConfirmedApply.Stale -> "recovery:replay_stale"
-            ConfirmedApply.Conflict -> "recovery:replay_conflict"
-            ConfirmedApply.IntegrityFailure -> "recovery:replay_integrity_failure"
-            else -> "recovery:replay_unproven"
-        }
+    ): Boolean {
+        val reason = com.crush.mobile.execution.EvidenceInvalidation.reason(outcome)
         val executionId = event.executionId
-        if (executionId != null && executionId.isNotBlank()) {
+        val committed = if (executionId != null && executionId.isNotBlank()) {
             val written = runCatchingNonCancellation { executionStore.markUnknown(executionId, reason) }
-            if (written.getOrNull() != 1) {
-                com.crush.mobile.util.AppLog.w(
-                    "A2",
-                    "durable invalidation not recorded for exec=$executionId run=$runId: " +
-                        (written.exceptionOrNull()?.message ?: "0 rows"),
-                )
-            }
+            written.getOrNull() == 1
         } else {
-            com.crush.mobile.util.AppLog.w("A2", "no execution identity for run=$runId; " +
-                "cannot durably invalidate")
+            false
+        }
+        if (!com.crush.mobile.execution.EvidenceInvalidation.shouldClearEvidence(committed)) {
+            com.crush.mobile.util.AppLog.w(
+                "A2",
+                "durable invalidation NOT committed for run=$runId; evidence preserved",
+            )
+            return false
         }
         confirmedEventBuffer.clear(instanceKey, runId)
+        deferredReplayAttempts.remove(instanceKey to runId)
         com.crush.mobile.util.AppLog.w("A2", "replay $outcome for run=$runId; evidence invalidated")
+        return true
     }
 
     /** Startup reconciler for C1–C3; intentionally fail-closed (§7/§17.1). */
@@ -730,6 +773,8 @@ class AppContainer(context: Context) {
         private const val REPLAY_MAX_ATTEMPTS = 3
         private const val REPLAY_MAX_SCHEDULED_RETRIES = 3
         private const val REPLAY_RETRY_DELAY_MS = 2_000L
+        private const val REPLAY_MAX_DEFERRED_CYCLES = 2
+        private const val REPLAY_DEFERRED_DELAY_MS = 30_000L
 
         const val TOKEN_LEGACY = "legacy"
         const val TOKEN_CHAT = "chat"

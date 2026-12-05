@@ -1,0 +1,103 @@
+# Foundation hardening — A–G gate matrix (2026-11-30)
+
+This is the gate-by-gate disposition for the foundation-hardening programme. It
+does not re-open accepted V2 contracts and does not promote any claim beyond the
+evidence class named next to it. Device, CI, owner-decision and Gate 7 work are
+recorded as open, not simulated.
+
+Evidence classes: SOURCE-VERIFIED, JVM-TESTED, ROBOLECTRIC-TESTED,
+INSTRUMENTED-TESTED, DEVICE-VERIFIED, CI-VERIFIED, NOT-PERFORMED, BLOCKED.
+
+## 1. Executable repository gate
+
+The repository gate is the same four-task command the CI workflow runs:
+
+`gradlew.bat :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintRelease`
+
+| Item | Result | Evidence class |
+|---|---|---|
+| JVM/Robolectric suites | **132 suites / 1192 tests / 0 failures / 0 errors / 0 skipped** — first full gate 2026-11-29, re-proven 2026-11-30 after the mutation probes | JVM-TESTED / ROBOLECTRIC-TESTED |
+| `assembleDebug` | APK produced (`app-debug.apk`, 130,558,412 bytes) | BUILD-VERIFIED |
+| `assembleDebugAndroidTest` | APK produced (`app-debug-androidTest.apk`, 372,749 bytes) | BUILD-VERIFIED |
+| `lintRelease` | 0 errors, 1 pre-existing warning (`NotShrinkingResources`, `build.gradle.kts:107`) | TOOL-VERIFIED |
+| Secret scan | `PASS: no credential-shaped tokens in 1070 tracked files (5 allowlisted fixture(s))` | TOOL-VERIFIED |
+| Runtime JDK | JBR 25.0.3 locally; CI pins Temurin 21. Bytecode target remains 17 | RECORDED |
+
+Post-restoration rerun (2026-11-30): `BUILD SUCCESSFUL in 20m 41s`; 95 tasks;
+132/1192 tests, 0 failures/errors/skipped. Raw log:
+`docs/v2/closure-evidence/final-gate-run-postrestore.txt`; all 132 fresh JUnit
+XMLs are archived alongside it. A first post-restoration attempt was killed
+mid-test by a workspace server restart and produced no result; it is not counted.
+The CI workflow was **not executed remotely** for this branch (see Gate F).
+
+### Device instrumented gate (2026-12-05)
+
+On the API 29 device, six instrumented classes ran separately with
+`am instrument`: Keystore 3, Room 2, smoke 2, two-project 1, two-engine 1,
+lock flow 6 — **15 tests, 0 failures**. Raw per-class output, device/build
+identities and the MIUI workaround are in
+`docs/v2/device-evidence-2026-12-05/MANIFEST.md`. The test APK used a temporary
+`testApplicationId` because MIUI had remembered a deny for the default test
+package; `app/build.gradle.kts` was reverted after the run.
+
+## 2. A–G gate disposition
+
+| Gate | Requirement | Status | Evidence | Open item |
+|---|---|---|---|---|
+| **A** Architecture correctness | Execution ownership, isolation, recovery seams | **PARTIAL** | Process-scoped `ExecutionController`, fail-closed explicit identity, single supervisor, pre-CONNECT proxy registration; 81 execution tests + 93 engine tests green | A3 prompt identity and D3/X1 policy remain owner-decided; D4 clock contract open |
+| **B** Persistence / crash consistency | No invented or lost durable facts at crash boundaries | **PARTIAL** | Commit-gated invalidation, bounded deferred replay, head-only removal, atomic buffer lifecycle, exact guarded writes; new `FinalClosureRegressionTest`, `FoundationClosureTest`; device `ProjectStoreRoomPersistenceTest` (2/2, incl. process restart) | No process-death pre-ACK durability test; no crash-point fault injection (needs R37/acceptance run) |
+| **C** Security | Secrets masked; no unsafe POST replay; key handling unchanged | **PASS (API 29)** | `FinalClosureRegressionTest` logcat redaction, POST `retryOnConnectionFailure=false`; `DiagnosticsRecorderRedactionTest`; secret scan PASS; device `SecureKeyStoreInstrumentedTest` 3/3 and lock-flow cipher round-trip | API 30+ Keystore/StrongBox path not exercised |
+| **D** Regression | Full gate green; mutation evidence; V2-15 suites intact | **PASS** | 132/1192 green twice (initial and post-restoration); 3 manual mutation probes (below); V2-15 suites included unchanged | Mutation probes are manual and cover 3 guards, not a mutation-testing framework |
+| **E** Android device validation | Matrix row by row on supported hardware | **PARTIAL — API 29 rows PASS** | API 29 device (`bbf8ca69`), 2026-12-05: 6 instrumented classes / **15 tests / 0 failures**; six-cell recovery matrix C1–C6 attempted, all kills produced visible unknown/lost outcomes with no duplicate tool or answer; font 1.3×/2.0× and phone landscape PASS; `docs/v2/device-evidence-2026-12-05/` | API 30+/tablet/spoken TalkBack NOT-PERFORMED; RTL ROM-blocked; C6's narrower POST-before-ack ambiguity not isolated (needs R37); B0/B1 still blocked for unavailable rows |
+| **F** CI / release readiness | Engine-inclusive CI or accepted equivalent; branch run; Gate 7 authorized | **NOT MET** | Engine-less workflow exists; no branch workflow run; Gate 7 deferred by V2-A15 | Engine-inclusive CI (B-G4) not implemented; no signing/listing authorization |
+| **G** Documentation integrity | Claims match evidence; no history rewritten | **PASS** | Dated addenda, traceability register, closure report, this matrix; all 132 XMLs archived | Historical reports preserved as written |
+
+## 3. Mutation probes (Gate D)
+
+Each probe mutated one production guard, ran only its pinned test class, observed
+the failure, restored the file byte-for-byte (SHA-256 match), and left the
+restoration to be re-proven by the full gate.
+
+| Probe | Guard | Mutation | Pinned test | Observed |
+|---|---|---|---|---|
+| 1 | `EvidenceInvalidation.shouldClearEvidence` | always return `true` | `FinalClosureRegressionTest.evidence is cleared only when invalidation was durably committed` | **FAILED** at `assertFalse(shouldClearEvidence(false))` (line 20) |
+| 2 | `ConfirmedEventBuffer.remove` | remove any matching event, not only the head | `FoundationClosureTest.removal is head only and preserves later evidence` | **FAILED**: `expected:<2> but was:<1>` |
+| 3 | `ExecutionController.onConfirmedEvent` | unresolvable explicit ID falls back to a unique run-ID match | `FoundationClosureTest.explicit execution id that does not resolve is rejected not run-id fallback` | **FAILED** as designed |
+
+Failure XMLs are archived as `mutation-probe-1-FAILURE.xml`,
+`mutation-probe-2-FAILURE.xml`, `mutation-probe-3-FAILURE.xml`. After probe 3 the
+restored source was recompiled and the whole four-task gate rerun green
+(`final-gate-run-postrestore.txt`), which is the restoration proof. The mutated
+source was never committed, pushed or left in the worktree. The `AppContainer`
+failed-write → deferred-retry chain still has **no injection seam**, so its
+integration remains SOURCE-VERIFIED; probe 1 proves the pure decision rule, not
+that integration.
+
+## 4. Hard blockers
+
+- **Gate E (device):** the API 29 instrumented rows are now PASS (2026-12-05).
+  API 30+/tablet/RTL and spoken TalkBack remain unavailable, and the six-cell
+  recovery matrix (A-G1) still needs controlled crash-point injection. Emulator
+  results are not substitutes for those rows.
+- **Gate F (CI/release):** no GitHub Actions run exists for
+  `v2-16-planning-baseline`; the workflow is engine-less by design. No
+  engine-inclusive CI equivalent is implemented. Gate 7 (signing, packaging,
+  store listing, submission, rollout) remains deferred by V2-A15.
+- **Gates A/B (owner decisions):** D1 background execution, D2 concurrency
+  envelope, D3/X1 prompt identity, D4 long-run clock and D5 storage policy are
+  owner decisions. The A3 provenance policy remains unimplemented by design
+  (`prompt_ref` stays NULL).
+- **R37:** the debug fault bridge needed for controlled device fault injection is
+  proposed but not authorized.
+
+## 5. Verdict
+
+The executable gate is green on restored source, the security pre-flight passes,
+the regression gate has mutation evidence for three central guards, the API 29
+instrumented suite is green (15/15), and all six recovery cells were exercised
+with visible unknown/lost outcomes and no duplicate tool or answer. The
+foundation programme is **not accepted**: Gate E still lacks API 30+/tablet and
+spoken TalkBack, RTL is ROM-blocked, C6's narrower POST-before-ack ambiguity was
+not isolated, Gate F is not met, and Gates A/B still contain owner-decided
+items. No CI, engine-inclusive, API 30+ or Gate 7 claim is made. The remaining
+device rows and exact commands are in `DEVICE-VALIDATION-RUNBOOK.md`.

@@ -121,6 +121,9 @@ class EngineProxy(
      * process is destroyed), but cleaning up here keeps reusing the instance
      * (supervisor retry ladder) honest.
      */
+    /** Test-only: sockets registered before the CONNECT handshake completes. */
+    internal fun relayCountForTest(): Int = relays.size
+
     @Synchronized
     fun stop() {
         val s = server

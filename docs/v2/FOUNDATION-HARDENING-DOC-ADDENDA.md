@@ -19,6 +19,7 @@ current source-verified position. Historical lines stand as written.
 | F-09 | `p1-attack-surface.md:32-53,154-227` describes a pre-UDS TCP model; `PermissionMode.kt:10-13` says app-private-only blast radius | Current transport is UDS only; imported projects live in user-visible shared storage. `p1-attack-surface.md:263-327` contains the UDS closure. |
 | E-06 | `CrushApi.kt:19-25` still describes 127.0.0.1 TCP posture; orphan KDoc at `:498-506` | Transport is UDS; the canonical key-normalization doc is at `:594-620`. |
 | F-01 | Session `CLAUDE.md` claims `auth-legacy` Keystore gating on API 29 | `SecureKeyStore.kt:25-53` has no `setUserAuthenticationRequired`; the app-level lock gate and in-memory key drop are the controls. This was a deliberate decision after API-30 onboarding crashes. |
+| GATE-MATRIX | `FOUNDATION-HARDENING-FINAL-REPORT.md` §5 recorded the A–G gate disposition as of 2026-11-28 | The current disposition is `FOUNDATION-GATE-MATRIX.md` (2026-11-30): D now includes three manual mutation probes and a post-restoration full gate (132/1192 green); E remains NOT-PERFORMED (no device attached); F remains NOT MET; A/B retain owner decisions D1–D5/X1. |
 
 No historical report was rewritten. No status row was promoted by an addendum
 alone; acceptance and release decisions remain with the owner.

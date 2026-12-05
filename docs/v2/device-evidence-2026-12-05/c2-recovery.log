@@ -1,0 +1,2 @@
+12-05 22:22:00.941 17982 17982 I ExecutionEventAdapter: declare key= run=b8f4d2cc-5509-4331-be4a-835d5d9c33d8 exec=ec7516c6-79ef-4035-a3bf-246082ae8d2a generation=1
+12-05 22:22:07.877 19199 19199 I A2      : reconcile rows=1 unsent=0 ambiguous=0 unknown=1 lost=0 completed=0 failed=0 deferred=0

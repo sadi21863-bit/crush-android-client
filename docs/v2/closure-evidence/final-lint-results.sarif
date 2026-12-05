@@ -1,0 +1,118 @@
+{
+    "$schema" : "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+    "version" : "2.1.0",
+    "runs" : [
+        {
+            "tool": {
+                "driver": {
+                    "name": "Android Lint",
+                    "fullName": "Android Lint (in gradle)",
+                    "version": "9.4.1",
+                    "semanticVersion": "9.4.1",
+                    "organization": "Google",
+                    "informationUri": "https://developer.android.com/studio/write/lint",
+                    "fullDescription": {
+                        "text": "Static analysis originally for Android source code but now performing general analysis"
+                    },
+                    "language": "en-US",
+                    "rules": [
+                        {
+                            "id": "NotShrinkingResources",
+                            "shortDescription": {
+                                "text": "Use resource shrinking to optimize your resources"
+                            },
+                            "fullDescription": {
+                                "text": "When minification / dex optimization is enabled, you should also enable resource shrinking, since it enables considerable download and storage savings, and optimizes your app's resource table."
+                            },
+                            "defaultConfiguration": {
+                                "level": "error",
+                                "rank": 90
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Performance"
+                                ]
+                            }
+                        }
+                    ]
+                }
+            },
+            "originalUriBaseIds": {
+                "%SRCROOT%": {
+                    "uri": "file:///C:/Users/aditya/Desktop/opencode%20android%20app/"
+                }
+            },
+            "results": [
+                {
+                    "ruleId": "NotShrinkingResources",
+                    "ruleIndex": 0,
+                    "message": {
+                        "text": "If enabling minification, also set isShrinkResources = true"
+                    },
+                    "level": "warning",
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "app/build.gradle.kts"
+                                },
+                                "region": {
+                                    "startLine": 107,
+                                    "startColumn": 13,
+                                    "endLine": 107,
+                                    "endColumn": 35,
+                                    "charOffset": 5084,
+                                    "charLength": 22,
+                                    "snippet": {
+                                        "text": "isMinifyEnabled = true"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 105,
+                                    "endLine": 110,
+                                    "snippet": {
+                                        "text": "            // MANDATORY before a released artifact: one end-to-end UDS turn\n            // on device (engine start, streaming, a real model call).\n            isMinifyEnabled = true\n            proguardFiles(\n                getDefaultProguardFile(\"proguard-android-optimize.txt\"),\n"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Replace with true..."
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uriBaseId": "%SRCROOT%",
+                                        "uri": "app/build.gradle.kts"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 107,
+                                                "startColumn": 31,
+                                                "charOffset": 5102,
+                                                "endLine": 107,
+                                                "endColumn": 35,
+                                                "charLength": 4
+                                            },
+                                            "insertedContent": {
+                                                "text": "true\n            isShrinkResources = true\n"
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "c7ab03508b9a2341"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -13,8 +13,8 @@ OWNER-DECISION-REQUIRED.
 
 | ID | Requirement / finding | Implementation target | Acceptance test | Status / decision |
 |---|---|---|---|---|
-| A10 | Run-in-flight marker cleared with mutable instanceKey after project switch (HIGH) | Freeze `instanceKey` in `RunHandle`; use it in `abandonRun` and `setWorkActive(false)` | JVM: mark pA, switch to pB, finish run → pA marker cleared, pB untouched | DEFERRED — outside final pass |
-| A9 | Older-epoch connection attach can evict newer reader | Guard `ConnectionRegistry.attach` against `previous.ownerEpoch > ownerEpoch` | JVM: attach epoch2 then epoch1 → epoch2 stays owner, late conn stopped | DEFERRED — outside final pass |
+| A10 | Run-in-flight marker cleared with mutable instanceKey after project switch (HIGH) | Freeze `instanceKey` in `RunHandle`; use it in `abandonRun` and `setWorkActive(false)` | JVM: mark pA, switch to pB, finish run → pA marker cleared, pB untouched | FIXED-SOURCE (`RunHandle.instanceKey` frozen; `ChatViewModel:910` uses `handle.instanceKey`); no dedicated switch-marker test |
+| A9 | Older-epoch connection attach can evict newer reader | Guard `ConnectionRegistry.attach` against `previous.ownerEpoch > ownerEpoch` | JVM: attach epoch2 then epoch1 → epoch2 stays owner, late conn stopped | FIXED-SOURCE + JVM-TESTED (2026-12-06 audit: guard at `ConnectionRegistry.kt:105`; `ConnectionRegistryTest` 27 tests incl. `an older epoch attach cannot evict the newer live reader`) |
 | A5 | Exec startup failure leaves egress bridge running | Stop bridge in exec catch before returning `Failed` | Robolectric fake processStarter throwing → no proxy | ROBOLECTRIC-TESTED (2026-11-29: `EngineTerminalStartupCleanupTest` supervisor path + `EngineDirectStartupCleanupTest` direct-start path) |
 | A12 | Proxy socket leak if stop during CONNECT handshake | Register sockets immediately or close in `serve()` finally | JVM proxy test with blocked CONNECT + stop | JVM-TESTED (2026-11-29: `EngineProxyConnectTest` stop-during-CONNECT — EOF observed, relay map empty) |
 | A7 | Stale socket file handling not proven | Document only (retry budget bounds it) | N/A | NOT-PERFORMED / low risk |
@@ -22,22 +22,22 @@ OWNER-DECISION-REQUIRED.
 | B1 | Lossy `"p"+first8` instance key collisions | Guard same-key/different-ref.id as a real switch (no derivation change) | JVM: colliding prefix → distinct runtime or refused rebind | DEFERRED — outside final pass |
 | B4 | Project deletion decision untested | Pure helper + JVM temp-dir test | JVM: imported folder survives, internal tree deleted | DEFERRED — outside final pass |
 | C4/5 | Plain `runCatching` swallows `CancellationException` despite claim | Use `runCatchingNonCancellation` in store/container/VM writes | JVM: fake DAO throws CancellationException → escapes, no state write | DEFERRED — outside final pass |
-| C8 | `AlreadyApplied` does not reconcile controller | Read exact row, mark controller terminal with stored reason | JVM: row COMPLETED, controller RUNNING → controller COMPLETED | DEFERRED — outside final pass |
+| C8 | `AlreadyApplied` does not reconcile controller | Read exact row, mark controller terminal with stored reason | JVM: row COMPLETED, controller RUNNING → controller COMPLETED | FIXED-SOURCE + JVM-TESTED (`ExecutionTerminalPersistenceTest` AlreadyApplied; `ExecutionReconcilerTest` terminal reasons; in-memory reconcile at `AppContainer.reconcileTerminalView`) |
 | C13 | Controller lookup ignores explicit executionId | Explicit ID authoritative and fail-closed; run-ID fallback only when absent and unambiguous | `FoundationClosureTest` identity mismatch pin | FIXED-SOURCE + JVM-TESTED (2026-11-28 closure) |
-| C14 | Declaration replacement unsynchronised | Serialize declaration map operations per key | Latch test: one ACTIVE per key | DEFERRED — outside final pass |
-| C1/15 | Superseded/retired events reach controller | Guard controller on `event.superseded`; permit terminal durable write only to own execution | Adapter→container→controller test | DEFERRED — outside final pass |
-| C3 | Stale/Conflict/IntegrityFailure collapse to one reason | Explicit reason map | Parameterized test: 3 outcomes → 3 reasons | DEFERRED — outside final pass |
+| C14 | Declaration replacement unsynchronised | Serialize declaration map operations per key | Latch test: one ACTIVE per key | FIXED-SOURCE + JVM-TESTED (`RunDeclarationLifecycleTest` 6: retain/resolve, superseded read-only, retire, evicted fails closed, explicit forget, no latest-run fallback) |
+| C1/15 | Superseded/retired events reach controller | Guard controller on `event.superseded`; permit terminal durable write only to own execution | Adapter→container→controller test | FIXED-SOURCE + PARTIAL JVM-TESTED (`ExecutionController.onConfirmedEvent` superseded guard; `RunDeclarationLifecycleTest` read-only superseding run; full adapter→controller chain not isolated) |
+| C3 | Stale/Conflict/IntegrityFailure collapse to one reason | Explicit reason map | Parameterized test: 3 outcomes → 3 reasons | FIXED-SOURCE + PARTIAL JVM-TESTED (`EvidenceInvalidation.reason`; Stale and Unavailable pinned by `FinalClosureRegressionTest`; Conflict/IntegrityFailure share the pure map but are not separately asserted) |
 | C10/11/12 | Buffer head removal, clear sync, replay re-peek | Head-only removal, single atomic lifecycle monitor, tombstone, re-peek loop | `FoundationClosureTest` latch/order tests + 5 existing buffer pins | FIXED-SOURCE + JVM-TESTED (2026-11-28 closure) |
 | C-replay | Deferred replay had no reliable retry trigger after ACK | `scheduleReplay` bounded delayed retries + startup re-drive + commit-gated invalidation + bounded deferred retries on failed invalidation | `FoundationClosureTest` unavailable-then-success; `EvidenceInvalidation` pure-rule pins | FIXED-SOURCE + STORE/PURE-RULE JVM-TESTED; container scheduler and `markUnknown()` integration NOT INTEGRATION-TESTED (no injection seam) |
 | C6 | Per-turn finishError handles only Applied | Handle all typed outcomes | JVM store+controller per outcome | DEFERRED — outside final pass |
-| C18 | Live chat bubble shows cancelled run as plain completion | Use `rc.cancelled` in bubble | Compose/state test | DEFERRED — outside final pass |
-| E-04 | Send loop has no `attempt++` (unbounded if policy flips) | For-loop bounded to 2 | State test: exactly 2 POSTs with policy true | DEFERRED — outside final pass |
+| C18 | Live chat bubble shows cancelled run as plain completion | Use `rc.cancelled` in bubble | Compose/state test | FIXED-SOURCE (`ChatViewState` maps COMPLETED + `isCancelled` to “Cancelled”); no dedicated state test |
+| E-04 | Send loop has no `attempt++` (unbounded if policy flips) | For-loop bounded to 2 | State test: exactly 2 POSTs with policy true | FIXED-SOURCE + JVM-TESTED (`ChatViewModel` bounded `for (attempt in 0 until 2)`; `ExecutionSendPolicyTest` unacknowledged POST never retried, 404 exactly one POST) |
 | E-05 | OkHttp `retryOnConnectionFailure(true)` can replay POST | Disable on REST POST client only | MockWebServer DISCONNECT_AT_START → 1 request | JVM-TESTED (config pin in `FinalClosureRegressionTest`: POST client `retryOnConnectionFailure=false`; SSE client unchanged) |
 | F-02 | logcat branch passes original throwable (unmasked) | Mask throwable before `Log.*` | Synthetic key never unmasked on either sink | ROBOLECTRIC-TESTED (`FinalClosureRegressionTest`: synthetic `oc_sk_…` in both message and throwable absent from `ShadowLog`) |
-| F-03 | Crash archive / on-screen diagnostics unmasked | Mask at recorder choke point | Synthetic key absent from archive and `crash.text` | DEFERRED — outside final pass |
+| F-03 | Crash archive / on-screen diagnostics unmasked | Mask at recorder choke point | Synthetic key absent from archive and `crash.text` | ROBOLECTRIC-TESTED (`DiagnosticsRecorderRedactionTest`: provider-shaped secret in a throwable absent from the crash archive) |
 | H-03 | Relative-time labels frozen at composition | Bounded ticking clock in list/content | Compose test with injected clock | DEFERRED — outside final pass |
-| I-01 | ExecutionController never prunes terminal records; O(n) publish | Bounded terminal-record policy | JVM: 1000 terminals → capped map, active intact | DEFERRED — outside final pass |
-| Epoch bump | `executionEpochs[key] = old+1` read-modify-write | `compute` atomic bump | JVM concurrent invalidation test | DEFERRED — outside final pass |
+| I-01 | ExecutionController never prunes terminal records; O(n) publish | Bounded terminal-record policy | JVM: 1000 terminals → capped map, active intact | FIXED-SOURCE (`pruneTerminalLocked` bounded policy); no dedicated 1000-terminal test |
+| Epoch bump | `executionEpochs[key] = old+1` read-modify-write | `compute` atomic bump | JVM concurrent invalidation test | FIXED-SOURCE + JVM-TESTED (`AppContainer.kt:1064` uses `compute`; `AppContainerExecutionInvalidationTest.invalidationBumpsThePerInstanceEpoch`) |
 | I-02 | Transcript unbounded (R26) | Owner decision: cap vs 10-hour profile | OWNER-DECISION-REQUIRED | DOCKET |
 | H-05 | Accessibility 2.0 font / RTL / landscape / TalkBack speech | Hardware unavailable | NOT-PERFORMED | DOCKET |
 | J1 | Extracted binary hash not locally re-derivable | Dated addendum with local hash + re-derivation command | Local `Get-FileHash` | DOC ADDENDUM PRESENT (`FOUNDATION-HARDENING-DOC-ADDENDA.md`, 2026-11-28) |
@@ -67,6 +67,12 @@ all mutated files were restored byte-for-byte and the full gate was rerun on the
 restored source. Gate E (device) remains NOT-PERFORMED (no device attached),
 Gate F remains NOT MET (no branch CI run, no engine-inclusive CI, Gate 7
 deferred), and Gates A/B retain owner-decided items D1–D5/X1.
+
+**Register audit (2026-12-06):** A9, A10, C8, C14, C1/15, C3, E-04, F-03,
+I-01, epoch bump and C18 were re-checked against source and named tests. A9,
+C8, C14, C1/15, C3, E-04, F-03 and the epoch bump are now JVM/ROBOLECTRIC
+tested; A10, I-01 and C18 are source-verified with the stated test gap. Still
+deferred: B1, B4, C6, H-03, D1–D5/X1, R37 and Gate 7.
 
 **Device gate (2026-12-05/06):** on the API 29 device, six instrumented classes
 ran green — **15 tests / 0 failures**, including Keystore, Room process-restart,

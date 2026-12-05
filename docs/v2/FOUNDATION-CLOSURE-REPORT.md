@@ -134,7 +134,8 @@ pushed on 2026-12-06**; see the branch history for the exact commit.
 ## 10. Worktree and authorization
 
 Branch `v2-16-planning-baseline`, pushed to
-`origin/v2-16-planning-baseline` on 2026-12-06. The pre-existing
+`origin/v2-16-planning-baseline` on 2026-12-06 as **`6403233`** (the archive
+commit; this report update records it). The pre-existing
 `v2-66-phaseF-stuck.png` remains untracked. **No PR or merge was performed.**
 A2 slice 1 and the foundation programme remain unaccepted pending owner review.
 The remaining rows in the traceability register are owner decisions or separate

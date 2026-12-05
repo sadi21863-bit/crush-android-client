@@ -1,4 +1,6 @@
-# Foundation hardening — A–G gate matrix (2026-11-30)
+# Foundation hardening — A–G gate matrix (2026-11-30; device update 2026-12-06)
+
+Evidence archive commit: **`6403233`** on `v2-16-planning-baseline`.
 
 This is the gate-by-gate disposition for the foundation-hardening programme. It
 does not re-open accepted V2 contracts and does not promote any claim beyond the

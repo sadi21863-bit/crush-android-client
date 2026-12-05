@@ -1,5 +1,7 @@
 # Device instrumented gate — 2026-12-05
 
+Evidence archive commit: **`6403233`** on `v2-16-planning-baseline`.
+
 ## Device and build
 
 | Item | Value |

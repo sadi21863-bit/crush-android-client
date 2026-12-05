@@ -19,8 +19,8 @@ OWNER-DECISION-REQUIRED.
 | A12 | Proxy socket leak if stop during CONNECT handshake | Register sockets immediately or close in `serve()` finally | JVM proxy test with blocked CONNECT + stop | JVM-TESTED (2026-11-29: `EngineProxyConnectTest` stop-during-CONNECT — EOF observed, relay map empty) |
 | A7 | Stale socket file handling not proven | Document only (retry budget bounds it) | N/A | NOT-PERFORMED / low risk |
 | A4 | `EngineSupervisor.restart()` sequencing latent; no production caller | No change; document | N/A | NOT APPLICABLE |
-| B1 | Lossy `"p"+first8` instance key collisions | Guard same-key/different-ref.id as a real switch (no derivation change) | JVM: colliding prefix → distinct runtime or refused rebind | DEFERRED — outside final pass |
-| B4 | Project deletion decision untested | Pure helper + JVM temp-dir test | JVM: imported folder survives, internal tree deleted | DEFERRED — outside final pass |
+| B1 | Lossy `"p"+first8` instance key collisions | Guard same-key/different-ref.id as a real switch (no derivation change) | JVM: colliding prefix → distinct runtime or refused rebind | FIXED-SOURCE (`AppContainer.applyBinding` treats same-key/different-ref.id as a real switch); no dedicated collision test |
+| B4 | Project deletion decision untested | Pure helper + JVM temp-dir test | JVM: imported folder survives, internal tree deleted | FIXED-SOURCE + PARTIAL JVM-TESTED (`RoomProjectStore` row-only removal vs internal repo deletion; `ProjectsContentTest` names the internal workspace folder it deletes); no temp-dir imported-survives test |
 | C4/5 | Plain `runCatching` swallows `CancellationException` despite claim | Use `runCatchingNonCancellation` in store/container/VM writes | JVM: fake DAO throws CancellationException → escapes, no state write | DEFERRED — outside final pass |
 | C8 | `AlreadyApplied` does not reconcile controller | Read exact row, mark controller terminal with stored reason | JVM: row COMPLETED, controller RUNNING → controller COMPLETED | FIXED-SOURCE + JVM-TESTED (`ExecutionTerminalPersistenceTest` AlreadyApplied; `ExecutionReconcilerTest` terminal reasons; in-memory reconcile at `AppContainer.reconcileTerminalView`) |
 | C13 | Controller lookup ignores explicit executionId | Explicit ID authoritative and fail-closed; run-ID fallback only when absent and unambiguous | `FoundationClosureTest` identity mismatch pin | FIXED-SOURCE + JVM-TESTED (2026-11-28 closure) |
@@ -35,7 +35,7 @@ OWNER-DECISION-REQUIRED.
 | E-05 | OkHttp `retryOnConnectionFailure(true)` can replay POST | Disable on REST POST client only | MockWebServer DISCONNECT_AT_START → 1 request | JVM-TESTED (config pin in `FinalClosureRegressionTest`: POST client `retryOnConnectionFailure=false`; SSE client unchanged) |
 | F-02 | logcat branch passes original throwable (unmasked) | Mask throwable before `Log.*` | Synthetic key never unmasked on either sink | ROBOLECTRIC-TESTED (`FinalClosureRegressionTest`: synthetic `oc_sk_…` in both message and throwable absent from `ShadowLog`) |
 | F-03 | Crash archive / on-screen diagnostics unmasked | Mask at recorder choke point | Synthetic key absent from archive and `crash.text` | ROBOLECTRIC-TESTED (`DiagnosticsRecorderRedactionTest`: provider-shaped secret in a throwable absent from the crash archive) |
-| H-03 | Relative-time labels frozen at composition | Bounded ticking clock in list/content | Compose test with injected clock | DEFERRED — outside final pass |
+| H-03 | Relative-time labels frozen at composition | Bounded ticking clock in list/content | Compose test with injected clock | FIXED-SOURCE (`RelativeTimeClock.rememberTickingNowMs` used by `ChatListContent` and `ChatContent`); no injected-clock Compose test |
 | I-01 | ExecutionController never prunes terminal records; O(n) publish | Bounded terminal-record policy | JVM: 1000 terminals → capped map, active intact | FIXED-SOURCE (`pruneTerminalLocked` bounded policy); no dedicated 1000-terminal test |
 | Epoch bump | `executionEpochs[key] = old+1` read-modify-write | `compute` atomic bump | JVM concurrent invalidation test | FIXED-SOURCE + JVM-TESTED (`AppContainer.kt:1064` uses `compute`; `AppContainerExecutionInvalidationTest.invalidationBumpsThePerInstanceEpoch`) |
 | I-02 | Transcript unbounded (R26) | Owner decision: cap vs 10-hour profile | OWNER-DECISION-REQUIRED | DOCKET |
@@ -68,11 +68,12 @@ restored source. Gate E (device) remains NOT-PERFORMED (no device attached),
 Gate F remains NOT MET (no branch CI run, no engine-inclusive CI, Gate 7
 deferred), and Gates A/B retain owner-decided items D1–D5/X1.
 
-**Register audit (2026-12-06):** A9, A10, C8, C14, C1/15, C3, E-04, F-03,
-I-01, epoch bump and C18 were re-checked against source and named tests. A9,
-C8, C14, C1/15, C3, E-04, F-03 and the epoch bump are now JVM/ROBOLECTRIC
-tested; A10, I-01 and C18 are source-verified with the stated test gap. Still
-deferred: B1, B4, C6, H-03, D1–D5/X1, R37 and Gate 7.
+**Register audit (2026-12-06):** A9, A10, B1, B4, C8, C14, C1/15, C3, C18,
+E-04, F-03, H-03, I-01 and the epoch bump were re-checked against source and
+named tests. A9, C8, C14, C1/15, C3, E-04, F-03 and the epoch bump are now
+JVM/ROBOLECTRIC tested; B4 is partially tested; A10, B1, C18, H-03 and I-01 are
+source-verified with the stated test gap. Still open: C6 (typed `finishError`
+outcomes), D1–D5/X1, R37 and Gate 7.
 
 **Device gate (2026-12-05/06):** on the API 29 device, six instrumented classes
 ran green — **15 tests / 0 failures**, including Keystore, Room process-restart,

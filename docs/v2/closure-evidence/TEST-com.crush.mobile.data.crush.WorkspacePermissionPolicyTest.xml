@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.crush.WorkspacePermissionPolicyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:40:53.564Z" hostname="LAPTOP-5US7QL1L" time="0.164">
+<testsuite name="com.crush.mobile.data.crush.WorkspacePermissionPolicyTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:07:54.654Z" hostname="LAPTOP-5US7QL1L" time="0.356">
   <properties/>
-  <testcase name="rejected mode policy fails the open and never initialises the agent" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyTest" time="0.046"/>
-  <testcase name="accepted policy still runs agent init and keeps the workspace" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyTest" time="0.041"/>
-  <testcase name="rejected legacy skip policy fails the open and never initialises the agent" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyTest" time="0.032"/>
-  <testcase name="a failed reattach reports not attached and flushes the id" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyTest" time="0.045"/>
+  <testcase name="rejected mode policy fails the open and never initialises the agent" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyTest" time="0.098"/>
+  <testcase name="accepted policy still runs agent init and keeps the workspace" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyTest" time="0.075"/>
+  <testcase name="rejected legacy skip policy fails the open and never initialises the agent" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyTest" time="0.039"/>
+  <testcase name="a failed reattach reports not attached and flushes the id" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyTest" time="0.141"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

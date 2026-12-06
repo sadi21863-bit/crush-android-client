@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.debug.FaultHooksTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:41:56.648Z" hostname="LAPTOP-5US7QL1L" time="0.007">
+<testsuite name="com.crush.mobile.debug.FaultHooksTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:10:26.643Z" hostname="LAPTOP-5US7QL1L" time="0.013">
   <properties/>
-  <testcase name="an armed question hook fires once and then disarms" classname="com.crush.mobile.debug.FaultHooksTest" time="0.005"/>
-  <testcase name="question and permission hooks are independent" classname="com.crush.mobile.debug.FaultHooksTest" time="0.001"/>
+  <testcase name="an armed question hook fires once and then disarms" classname="com.crush.mobile.debug.FaultHooksTest" time="0.004"/>
+  <testcase name="question and permission hooks are independent" classname="com.crush.mobile.debug.FaultHooksTest" time="0.007"/>
   <testcase name="disabled hooks never fire" classname="com.crush.mobile.debug.FaultHooksTest" time="0.001"/>
-  <testcase name="parse accepts exactly the allowlisted commands" classname="com.crush.mobile.debug.FaultHooksTest" time="0.0"/>
+  <testcase name="parse accepts exactly the allowlisted commands" classname="com.crush.mobile.debug.FaultHooksTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.crush.CrushEventRouterTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:40:48.470Z" hostname="LAPTOP-5US7QL1L" time="0.334">
+<testsuite name="com.crush.mobile.data.crush.CrushEventRouterTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:07:48.987Z" hostname="LAPTOP-5US7QL1L" time="0.465">
   <properties/>
-  <testcase name="a foreign run id in tool params or two plain levels deep does not bind" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.013"/>
-  <testcase name="malformed json yields null rather than throwing" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.0"/>
-  <testcase name="catch-all subscribers also receive run-scoped events" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.05"/>
-  <testcase name="dispatch after close is a no-op, not a crash" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.017"/>
-  <testcase name="completing a run closes only that run" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.026"/>
-  <testcase name="events only reach the run they belong to" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.016"/>
-  <testcase name="run id is read from the top level" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.0"/>
-  <testcase name="anonymous events reach every live run, scoped ones stay scoped" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.021"/>
-  <testcase name="a run-id-less message frame reaches the in-flight turn" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.015"/>
+  <testcase name="a foreign run id in tool params or two plain levels deep does not bind" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.014"/>
+  <testcase name="malformed json yields null rather than throwing" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.001"/>
+  <testcase name="catch-all subscribers also receive run-scoped events" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.08"/>
+  <testcase name="dispatch after close is a no-op, not a crash" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.025"/>
+  <testcase name="completing a run closes only that run" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.025"/>
+  <testcase name="events only reach the run they belong to" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.04"/>
+  <testcase name="run id is read from the top level" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.001"/>
+  <testcase name="anonymous events reach every live run, scoped ones stay scoped" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.024"/>
+  <testcase name="a run-id-less message frame reaches the in-flight turn" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.049"/>
   <testcase name="run id is found when nested inside a payload" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.002"/>
-  <testcase name="unregister removes the channel and stops delivery" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.018"/>
-  <testcase name="registering after close yields an already-closed channel" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.017"/>
-  <testcase name="two subscribers on one run both receive it" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.026"/>
-  <testcase name="close releases every outstanding subscriber" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.022"/>
-  <testcase name="a run-id-less permission request reaches the in-flight turn" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.017"/>
+  <testcase name="unregister removes the channel and stops delivery" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.034"/>
+  <testcase name="registering after close yields an already-closed channel" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.016"/>
+  <testcase name="two subscribers on one run both receive it" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.021"/>
+  <testcase name="close releases every outstanding subscriber" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.027"/>
+  <testcase name="a run-id-less permission request reaches the in-flight turn" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.015"/>
   <testcase name="a run id inside an array element does not bind" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.001"/>
-  <testcase name="an event with no run id yields null rather than throwing" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.001"/>
-  <testcase name="subscribing before prompting means nothing is missed" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.016"/>
-  <testcase name="a run with no subscriber is dropped rather than queued forever" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.024"/>
-  <testcase name="an event delivered before collection is still buffered and not lost" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.01"/>
+  <testcase name="an event with no run id yields null rather than throwing" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.0"/>
+  <testcase name="subscribing before prompting means nothing is missed" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.027"/>
+  <testcase name="a run with no subscriber is dropped rather than queued forever" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.019"/>
+  <testcase name="an event delivered before collection is still buffered and not lost" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.016"/>
   <testcase name="a frame whose only run id hides in tool params fans out anonymously" classname="com.crush.mobile.data.crush.CrushEventRouterTest" time="0.014"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

@@ -41,6 +41,7 @@ object ChatDispatch {
      */
     fun hostEffect(action: ChatAction): ChatHostEffect? = when (action) {
         ChatAction.OpenReview -> ChatHostEffect.Navigate(HostDestination.Review)
+        ChatAction.OpenDiagnostics -> ChatHostEffect.Navigate(HostDestination.Diagnostics)
         is ChatAction.ConfirmHandoff ->
             ChatHostEffect.ConfirmHandoff(action.summary, action.destinationId)
         ChatAction.OpenHandoffInCode -> ChatHostEffect.OpenHandoffInCode

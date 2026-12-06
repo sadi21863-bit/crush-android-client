@@ -126,14 +126,30 @@ fun ChatListContent(
             }
 
             // A2 remediation: a recovered record is only honest if the user
-            // can see its outcome. Display-only run-side lines; no prompt UI.
-            state.notice.recovered.forEach { outcome ->
-                Text(
-                    text = recoveredLine(outcome),
-                    style = CrushType.metadata,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // can see its outcome. The list keeps one compact entry; the
+            // per-run detail lives in Diagnostics so interrupted runs cannot
+            // bury the chats themselves.
+            val recovered = state.notice.recovered
+            if (recovered.isNotEmpty()) {
+                val needsAction = recovered.any { it.requiresUserAction }
+                CrushBanner(
+                    text = buildString {
+                        append(recovered.size)
+                        append(if (recovered.size == 1) " recovered run" else " recovered runs")
+                        append(
+                            when {
+                                needsAction && recovered.size == 1 -> " needs your decision."
+                                needsAction -> " need your decision."
+                                else -> " recorded."
+                            }
+                        )
+                        append(" Details are in Diagnostics.")
+                    },
+                    tone = if (needsAction) CrushTone.Warning else CrushTone.Neutral,
+                    actionLabel = "View",
+                    onAction = { onAction(ChatAction.OpenDiagnostics) },
                 )
-                Spacer(Modifier.height(CrushSpacing.sm))
+                Spacer(Modifier.height(CrushSpacing.md))
             }
 
             val list = state.session.list
@@ -244,10 +260,4 @@ private fun SessionRow(
     }
 }
 
-private fun recoveredLine(outcome: RecoveredOutcomeView): String = buildString {
-    append("Recovered run: ").append(outcome.statusLabel)
-    if (outcome.detached) append(" - detached from current engine")
-    if (outcome.requiresUserAction) append(" - your decision needed")
-    if (!outcome.active) append(" - not active work")
-    outcome.detail?.takeIf { it.isNotBlank() }?.let { append(" (").append(it).append(")") }
-}
+

@@ -317,6 +317,15 @@ fun List<ExecutionView>.toRecoveredOutcomes(): List<RecoveredOutcomeView> = map 
     )
 }
 
+/** One honest display line; the chat list shows only a count, Diagnostics the details. */
+fun RecoveredOutcomeView.displayLine(): String = buildString {
+    append("Recovered run: ").append(statusLabel)
+    if (detached) append(" - detached from current engine")
+    if (requiresUserAction) append(" - your decision needed")
+    if (!active) append(" - not active work")
+    detail?.takeIf { it.isNotBlank() }?.let { append(" (").append(it).append(")") }
+}
+
 /**
  * The pure projection (V2 plan §5.2.2).
  *

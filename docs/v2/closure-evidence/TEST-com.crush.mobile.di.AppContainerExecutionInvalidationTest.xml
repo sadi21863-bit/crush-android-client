@@ -1,22 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.di.AppContainerExecutionInvalidationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:41:58.909Z" hostname="LAPTOP-5US7QL1L" time="0.658">
+<testsuite name="com.crush.mobile.di.AppContainerExecutionInvalidationTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:10:27.991Z" hostname="LAPTOP-5US7QL1L" time="0.604">
   <properties/>
-  <testcase name="adapterCloseMarksTheExecutionUnknownThroughTheContainerListener" classname="com.crush.mobile.di.AppContainerExecutionInvalidationTest" time="0.181"/>
-  <testcase name="bindingSwitchWithRunInFlightDoesNotCancelTheExecution" classname="com.crush.mobile.di.AppContainerExecutionInvalidationTest" time="0.126"/>
-  <testcase name="adapterStopMarksTheExecutionUnknownThroughTheContainerListener" classname="com.crush.mobile.di.AppContainerExecutionInvalidationTest" time="0.116"/>
-  <testcase name="invalidationBumpsThePerInstanceEpoch" classname="com.crush.mobile.di.AppContainerExecutionInvalidationTest" time="0.183"/>
+  <testcase name="adapterCloseMarksTheExecutionUnknownThroughTheContainerListener" classname="com.crush.mobile.di.AppContainerExecutionInvalidationTest" time="0.213"/>
+  <testcase name="bindingSwitchWithRunInFlightDoesNotCancelTheExecution" classname="com.crush.mobile.di.AppContainerExecutionInvalidationTest" time="0.087"/>
+  <testcase name="adapterStopMarksTheExecutionUnknownThroughTheContainerListener" classname="com.crush.mobile.di.AppContainerExecutionInvalidationTest" time="0.095"/>
+  <testcase name="invalidationBumpsThePerInstanceEpoch" classname="com.crush.mobile.di.AppContainerExecutionInvalidationTest" time="0.187"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 I/ExecutionController: invalidated key=p-close source=adapter.close epoch=1
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-I/A2: reconcile rows=0 unsent=0 ambiguous=0 unknown=0 lost=0 completed=0 failed=0 deferred=0
 W/OverlayConfig: partition_order.xml does not exist.
-V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 I/ExecutionController: invalidated key=p-stop source=adapter.stop epoch=1

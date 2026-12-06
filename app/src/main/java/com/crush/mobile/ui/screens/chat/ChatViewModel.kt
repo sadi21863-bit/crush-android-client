@@ -848,6 +848,7 @@ class ChatViewModel(
             // so the compiler still enforces exhaustiveness if the sealed set
             // grows later.
             ChatAction.OpenReview,
+            ChatAction.OpenDiagnostics,
             is ChatAction.ConfirmHandoff,
             ChatAction.OpenHandoffInCode,
             is ChatAction.GrantHandoffTrust,

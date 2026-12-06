@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.local.LockStateTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:41:43.571Z" hostname="LAPTOP-5US7QL1L" time="0.036">
+<testsuite name="com.crush.mobile.data.local.LockStateTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:10:16.714Z" hostname="LAPTOP-5US7QL1L" time="0.026">
   <properties/>
-  <testcase name="REGRESSION activity recreation cannot forget a fresh unlock" classname="com.crush.mobile.data.local.LockStateTest" time="0.002"/>
+  <testcase name="REGRESSION activity recreation cannot forget a fresh unlock" classname="com.crush.mobile.data.local.LockStateTest" time="0.005"/>
   <testcase name="aged absence clears verification and asks the caller to drop the key" classname="com.crush.mobile.data.local.LockStateTest" time="0.002"/>
   <testcase name="unlock after an absence is fresh with a restarted trust age" classname="com.crush.mobile.data.local.LockStateTest" time="0.001"/>
   <testcase name="short absence never ages" classname="com.crush.mobile.data.local.LockStateTest" time="0.001"/>
   <testcase name="reset clears all temporal state" classname="com.crush.mobile.data.local.LockStateTest" time="0.0"/>
-  <testcase name="a fresh unlock is never aged no matter how long the absence was" classname="com.crush.mobile.data.local.LockStateTest" time="0.016"/>
-  <testcase name="fresh process has nobody verified and no trust age" classname="com.crush.mobile.data.local.LockStateTest" time="0.003"/>
+  <testcase name="a fresh unlock is never aged no matter how long the absence was" classname="com.crush.mobile.data.local.LockStateTest" time="0.001"/>
+  <testcase name="fresh process has nobody verified and no trust age" classname="com.crush.mobile.data.local.LockStateTest" time="0.001"/>
   <testcase name="strict mode with zero grace still ages a pre-unlock absence" classname="com.crush.mobile.data.local.LockStateTest" time="0.0"/>
   <testcase name="unlock before a pause is not fresh" classname="com.crush.mobile.data.local.LockStateTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.util.RotateKeepingTailTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:47:13.168Z" hostname="LAPTOP-5US7QL1L" time="0.937">
+<testsuite name="com.crush.mobile.util.RotateKeepingTailTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:16:04.664Z" hostname="LAPTOP-5US7QL1L" time="1.263">
   <properties/>
-  <testcase name="the archive holds the head and the live log holds the tail" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.182"/>
-  <testcase name="an empty log takes just the newest entry" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.009"/>
-  <testcase name="a non-existent log does not throw" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.007"/>
-  <testcase name="rotation is repeatable without growing the log" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.128"/>
-  <testcase name="a second rotation the same day appends and erases nothing" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.345"/>
-  <testcase name="the newest entry always survives rotation" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.041"/>
-  <testcase name="the rotated-out head is archived, not destroyed" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.184"/>
-  <testcase name="rotation keeps the tail and drops the head" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.027"/>
-  <testcase name="a single line larger than the budget is still kept" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.012"/>
+  <testcase name="the archive holds the head and the live log holds the tail" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.279"/>
+  <testcase name="an empty log takes just the newest entry" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.013"/>
+  <testcase name="a non-existent log does not throw" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.017"/>
+  <testcase name="rotation is repeatable without growing the log" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.218"/>
+  <testcase name="a second rotation the same day appends and erases nothing" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.469"/>
+  <testcase name="the newest entry always survives rotation" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.024"/>
+  <testcase name="the rotated-out head is archived, not destroyed" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.208"/>
+  <testcase name="rotation keeps the tail and drops the head" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.015"/>
+  <testcase name="a single line larger than the budget is still kept" classname="com.crush.mobile.util.RotateKeepingTailTest" time="0.017"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

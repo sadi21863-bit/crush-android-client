@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.repository.SettingsVaultSnapshotTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:41:56.022Z" hostname="LAPTOP-5US7QL1L" time="0.622">
+<testsuite name="com.crush.mobile.data.repository.SettingsVaultSnapshotTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:10:25.919Z" hostname="LAPTOP-5US7QL1L" time="0.721">
   <properties/>
-  <testcase name="the snapshot reports every seeded slot" classname="com.crush.mobile.data.repository.SettingsVaultSnapshotTest" time="0.296"/>
-  <testcase name="an empty vault reports empty without touching the cipher" classname="com.crush.mobile.data.repository.SettingsVaultSnapshotTest" time="0.176"/>
-  <testcase name="the snapshot ignores non-ciphertext prefs entries" classname="com.crush.mobile.data.repository.SettingsVaultSnapshotTest" time="0.132"/>
+  <testcase name="the snapshot reports every seeded slot" classname="com.crush.mobile.data.repository.SettingsVaultSnapshotTest" time="0.3"/>
+  <testcase name="an empty vault reports empty without touching the cipher" classname="com.crush.mobile.data.repository.SettingsVaultSnapshotTest" time="0.178"/>
+  <testcase name="the snapshot ignores non-ciphertext prefs entries" classname="com.crush.mobile.data.repository.SettingsVaultSnapshotTest" time="0.231"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]

@@ -66,6 +66,7 @@ fun NavGraph(
         composable(Screen.Chat.route) {
             ChatScreen(
                 onOpenReview = { navController.navigate(Screen.Review.route) },
+                onOpenDiagnostics = { navController.navigate(Screen.Diagnostics.route) },
                 isLocked = isLocked
             )
         }

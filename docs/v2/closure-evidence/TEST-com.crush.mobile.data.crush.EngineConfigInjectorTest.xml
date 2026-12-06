@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.crush.EngineConfigInjectorTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:40:49.871Z" hostname="LAPTOP-5US7QL1L" time="0.295">
+<testsuite name="com.crush.mobile.data.crush.EngineConfigInjectorTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:07:50.698Z" hostname="LAPTOP-5US7QL1L" time="0.662">
   <properties/>
-  <testcase name="a malformed file is left alone, not truncated" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.02"/>
-  <testcase name="unknown provider gets no override" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.003"/>
-  <testcase name="a write during the engine's live window is refused and the file is untouched" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.04"/>
-  <testcase name="second identical call changes nothing" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.022"/>
-  <testcase name="creates the file with the full ordered list when none exists" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.056"/>
-  <testcase name="effort level display labels match catwalk v3 derivation" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.019"/>
-  <testcase name="allam's 4096 completion cap is encoded, not the 8192 default" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.003"/>
-  <testcase name="a non-reasoning injected model says so explicitly in both schemas" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.018"/>
-  <testcase name="empty override list touches nothing" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.009"/>
-  <testcase name="injected specs use the engine v0_100 nested capabilities and reasoning schema" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.027"/>
-  <testcase name="injected models claim NO cost - zero must never be written as a free claim" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.025"/>
-  <testcase name="preserves the provider key and unrelated providers when merging" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.037"/>
+  <testcase name="a malformed file is left alone, not truncated" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.038"/>
+  <testcase name="unknown provider gets no override" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.005"/>
+  <testcase name="a write during the engine's live window is refused and the file is untouched" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.037"/>
+  <testcase name="second identical call changes nothing" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.049"/>
+  <testcase name="creates the file with the full ordered list when none exists" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.082"/>
+  <testcase name="effort level display labels match catwalk v3 derivation" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.078"/>
+  <testcase name="allam's 4096 completion cap is encoded, not the 8192 default" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.008"/>
+  <testcase name="a non-reasoning injected model says so explicitly in both schemas" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.035"/>
+  <testcase name="empty override list touches nothing" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.044"/>
+  <testcase name="injected specs use the engine v0_100 nested capabilities and reasoning schema" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.085"/>
+  <testcase name="injected models claim NO cost - zero must never be written as a free claim" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.068"/>
+  <testcase name="preserves the provider key and unrelated providers when merging" classname="com.crush.mobile.data.crush.EngineConfigInjectorTest" time="0.057"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

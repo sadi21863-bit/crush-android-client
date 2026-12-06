@@ -27,6 +27,8 @@ sealed interface ChatAction {
     data object OpenSessions : ChatAction
     data object OpenModels : ChatAction
     data object OpenReview : ChatAction
+    /** Opens Diagnostics, where recovered-run details live. */
+    data object OpenDiagnostics : ChatAction
 
     data class SelectModel(val id: String) : ChatAction
     data object ReloadModels : ChatAction
@@ -53,7 +55,7 @@ sealed interface ChatAction {
 }
 
 /** Navigation targets the host owns; the Chat ViewModel never navigates. */
-enum class HostDestination { Review }
+enum class HostDestination { Review, Diagnostics }
 
 /**
  * An explicit host continuation.

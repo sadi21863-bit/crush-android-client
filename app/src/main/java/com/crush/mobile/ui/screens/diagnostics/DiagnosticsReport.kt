@@ -5,6 +5,8 @@ import android.os.Build
 import com.crush.mobile.CrushMobileApp
 import com.crush.mobile.engine.EngineSockets
 import com.crush.mobile.engine.EngineState
+import com.crush.mobile.ui.screens.chat.displayLine
+import com.crush.mobile.ui.screens.chat.toRecoveredOutcomes
 import com.crush.mobile.util.AppLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -47,7 +49,13 @@ data class DiagnosticsReport(
     /** True when [logTail] was cut down from [logTotalLines] for display. */
     val logTruncatedForDisplay: Boolean,
     /** Anything that could not be collected. Shown so a gap is never silent. */
-    val notes: List<String>
+    val notes: List<String>,
+    /**
+     * Interrupted runs adopted by startup reconciliation, in the SAME wording
+     * the chat uses (one line per record). Empty is the normal case and is
+     * rendered as "none recorded", never as a failure.
+     */
+    val recoveredRuns: List<String> = emptyList()
 )
 
 /**
@@ -149,6 +157,21 @@ suspend fun loadDiagnostics(context: Context): DiagnosticsReport =
             notes += "Engine probe did not complete (the socket may be busy, not dead)"
         }
 
+        // ---- recovered runs ------------------------------------------------
+        // Same controller map the chat renders from, projected with the chat's
+        // own labels. Diagnostics must never tell a different story than the
+        // list; this is the DETAIL view those compact list entries point at.
+        val recoveredRuns = runCatching {
+            (appContext as? CrushMobileApp)?.container?.executionController
+                ?.executions?.value.orEmpty()
+                .values
+                .filter { it.recovered }
+                .toRecoveredOutcomes()
+                .map { it.displayLine() }
+        }.onFailure {
+            notes += "Could not read recovered runs: ${it.javaClass.simpleName}"
+        }.getOrDefault(emptyList())
+
         DiagnosticsReport(
             appVersionName = pkg?.versionName?.takeIf { it.isNotBlank() } ?: "unknown",
             versionCode = pkg?.let { runCatching { it.longVersionCode }.getOrNull() } ?: -1L,
@@ -173,7 +196,8 @@ suspend fun loadDiagnostics(context: Context): DiagnosticsReport =
             logTail = allLines.takeLast(LOG_LINES_SHOWN),
             logTotalLines = allLines.size,
             logTruncatedForDisplay = allLines.size > LOG_LINES_SHOWN,
-            notes = notes
+            notes = notes,
+            recoveredRuns = recoveredRuns
         )
     }
 
@@ -220,6 +244,13 @@ fun buildReport(report: DiagnosticsReport, capturedAt: String): String = buildSt
         appendLine("captured  : ${report.crash.capturedAt}")
         appendLine()
         appendLine(report.crash.text)
+    }
+    appendLine()
+    appendLine("--- recovered runs ---")
+    if (report.recoveredRuns.isEmpty()) {
+        appendLine("none recorded")
+    } else {
+        report.recoveredRuns.forEach { appendLine(it) }
     }
     appendLine()
     appendLine("--- app log (${report.logTail.size} of ${report.logTotalLines} lines) ---")

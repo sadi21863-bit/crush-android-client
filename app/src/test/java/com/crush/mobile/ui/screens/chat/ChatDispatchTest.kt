@@ -101,6 +101,14 @@ class ChatDispatchTest {
     }
 
     @Test
+    fun `the recovered-run entry navigates to Diagnostics`() {
+        assertEquals(
+            ChatHostEffect.Navigate(HostDestination.Diagnostics),
+            ChatDispatch.hostEffect(ChatAction.OpenDiagnostics),
+        )
+    }
+
+    @Test
     fun `handoff and trust actions return explicit host effects`() {
         assertEquals(
             ChatHostEffect.ConfirmHandoff(summary = "the plan", destinationId = "dest"),

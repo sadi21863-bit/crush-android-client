@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:42:03.247Z" hostname="LAPTOP-5US7QL1L" time="0.447">
+<testsuite name="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:10:33.863Z" hostname="LAPTOP-5US7QL1L" time="0.45">
   <properties/>
-  <testcase name="a zero-byte file never looks like the unreadable marker" classname="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" time="0.006"/>
-  <testcase name="same tree twice is the same digest" classname="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" time="0.116"/>
-  <testcase name="empty tree is stable - and a real state, not an error" classname="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" time="0.042"/>
-  <testcase name="noise dirs skip and the trust-relevant files stay counted" classname="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" time="0.073"/>
-  <testcase name="rewrite rename and mtime drift flip the digest" classname="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" time="0.115"/>
-  <testcase name="a missing or non-directory root is a deterministic empty digest" classname="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" time="0.025"/>
-  <testcase name="unreadable file and dir take deterministic marker rows" classname="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" time="0.056"/>
+  <testcase name="a zero-byte file never looks like the unreadable marker" classname="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" time="0.011"/>
+  <testcase name="same tree twice is the same digest" classname="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" time="0.072"/>
+  <testcase name="empty tree is stable - and a real state, not an error" classname="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" time="0.108"/>
+  <testcase name="noise dirs skip and the trust-relevant files stay counted" classname="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" time="0.081"/>
+  <testcase name="rewrite rename and mtime drift flip the digest" classname="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" time="0.103"/>
+  <testcase name="a missing or non-directory root is a deterministic empty digest" classname="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" time="0.041"/>
+  <testcase name="unreadable file and dir take deterministic marker rows" classname="com.crush.mobile.domain.file.ProjectTreeFingerprintTest" time="0.027"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

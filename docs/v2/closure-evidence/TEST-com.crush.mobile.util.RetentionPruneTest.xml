@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.util.RetentionPruneTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:47:13.015Z" hostname="LAPTOP-5US7QL1L" time="0.147">
+<testsuite name="com.crush.mobile.util.RetentionPruneTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:16:04.473Z" hostname="LAPTOP-5US7QL1L" time="0.187">
   <properties/>
-  <testcase name="a missing directory is not a crash" classname="com.crush.mobile.util.RetentionPruneTest" time="0.011"/>
-  <testcase name="an archive exactly at the boundary is kept" classname="com.crush.mobile.util.RetentionPruneTest" time="0.028"/>
-  <testcase name="archive names sort chronologically because they are date-stamped" classname="com.crush.mobile.util.RetentionPruneTest" time="0.006"/>
-  <testcase name="archives past the retention window are deleted" classname="com.crush.mobile.util.RetentionPruneTest" time="0.014"/>
-  <testcase name="the size cap evicts the oldest first" classname="com.crush.mobile.util.RetentionPruneTest" time="0.061"/>
-  <testcase name="files that are not dated archives are never touched" classname="com.crush.mobile.util.RetentionPruneTest" time="0.017"/>
+  <testcase name="a missing directory is not a crash" classname="com.crush.mobile.util.RetentionPruneTest" time="0.03"/>
+  <testcase name="an archive exactly at the boundary is kept" classname="com.crush.mobile.util.RetentionPruneTest" time="0.017"/>
+  <testcase name="archive names sort chronologically because they are date-stamped" classname="com.crush.mobile.util.RetentionPruneTest" time="0.004"/>
+  <testcase name="archives past the retention window are deleted" classname="com.crush.mobile.util.RetentionPruneTest" time="0.019"/>
+  <testcase name="the size cap evicts the oldest first" classname="com.crush.mobile.util.RetentionPruneTest" time="0.102"/>
+  <testcase name="files that are not dated archives are never touched" classname="com.crush.mobile.util.RetentionPruneTest" time="0.014"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

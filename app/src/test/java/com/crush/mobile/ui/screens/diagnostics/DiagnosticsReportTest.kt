@@ -32,6 +32,7 @@ class DiagnosticsReportTest {
         logTruncatedForDisplay: Boolean = false,
         engineResponding: Boolean? = true,
         notes: List<String> = emptyList(),
+        recoveredRuns: List<String> = emptyList(),
     ) = DiagnosticsReport(
         appVersionName = "1.0.0",
         versionCode = 42,
@@ -56,6 +57,7 @@ class DiagnosticsReportTest {
         logTotalLines = logTotalLines,
         logTruncatedForDisplay = logTruncatedForDisplay,
         notes = notes,
+        recoveredRuns = recoveredRuns,
     )
 
     @Test
@@ -122,6 +124,27 @@ class DiagnosticsReportTest {
         assertTrue("missing truncation marker", cut.contains("(earlier lines omitted)"))
         assertTrue("newest line must survive", cut.contains("line-450"))
         assertFalse("an omitted line must not appear", cut.contains("line-250"))
+    }
+
+    @Test
+    fun `recovered runs are copied, and an absence is stated not omitted`() {
+        val empty = buildReport(report(), "now")
+        assertTrue(empty.contains("--- recovered runs ---"))
+        assertTrue(empty.contains("none recorded"))
+
+        val text = buildReport(
+            report(
+                recoveredRuns = listOf(
+                    "Recovered run: unknown - evidence incomplete - " +
+                        "detached from current engine - your decision needed - " +
+                        "not active work (recovery:evidence_unavailable)",
+                ),
+            ),
+            "now",
+        )
+        assertTrue(text.contains("--- recovered runs ---"))
+        assertTrue(text.contains("Recovered run: unknown - evidence incomplete"))
+        assertTrue(text.contains("recovery:evidence_unavailable"))
     }
 
     @Test

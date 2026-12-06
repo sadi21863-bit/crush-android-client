@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.execution.ExecutionSendPolicyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:43:19.985Z" hostname="LAPTOP-5US7QL1L" time="0.002">
+<testsuite name="com.crush.mobile.execution.ExecutionSendPolicyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:11:48.744Z" hostname="LAPTOP-5US7QL1L" time="0.001">
   <properties/>
   <testcase name="an unacknowledged POST is never automatically retried" classname="com.crush.mobile.execution.ExecutionSendPolicyTest" time="0.0"/>
-  <testcase name="workspace and session 404 produce exactly one POST and one execution" classname="com.crush.mobile.execution.ExecutionSendPolicyTest" time="0.001"/>
+  <testcase name="workspace and session 404 produce exactly one POST and one execution" classname="com.crush.mobile.execution.ExecutionSendPolicyTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

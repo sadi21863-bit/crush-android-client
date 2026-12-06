@@ -144,6 +144,8 @@ fun DiagnosticsScreen(
             } else {
                 CrashSection(current.crash)
 
+                RecoveredRunsSection(current.recoveredRuns)
+
                 StatusSection(current)
 
                 // remember(), not a plain val: this concatenates up to 200 log
@@ -212,6 +214,48 @@ fun DiagnosticsScreen(
 
                 LogSection(current)
             }
+        }
+    }
+}
+
+/**
+ * Interrupted runs, in the wording the chat list links here for.
+ *
+ * Omitted entirely when there is nothing to show: a permanent empty card would
+ * read as "something is wrong" on every healthy install. The copied report
+ * still says "none recorded" explicitly, because a developer reading a text
+ * file cannot tell an omitted section from a lost one.
+ */
+/**
+ * Identical outcomes are common after a recovery sweep (and were the reason the
+ * chat list became noisy). One line per DISTINCT outcome keeps the card
+ * scannable without dropping the count; the copied report still lists every
+ * record, because a developer needs to correlate each one.
+ */
+internal fun groupRecoveredLines(runs: List<String>): List<Pair<String, Int>> =
+    runs.groupingBy { it }.eachCount().toList()
+
+@Composable
+private fun RecoveredRunsSection(runs: List<String>) {
+    if (runs.isEmpty()) return
+    CrushCard {
+        CrushSectionHeader("Recovered runs")
+        Spacer(Modifier.height(4.dp))
+        Text(
+            "A run was interrupted when the app stopped. The record below is " +
+                "what was actually observed - an unclear outcome is left unclear " +
+                "rather than guessed, so review it before relying on it.",
+            style = CrushType.body,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(12.dp))
+        groupRecoveredLines(runs).forEach { (line, count) ->
+            Text(
+                text = if (count > 1) "$count × $line" else line,
+                style = CrushType.metadata,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(6.dp))
         }
     }
 }

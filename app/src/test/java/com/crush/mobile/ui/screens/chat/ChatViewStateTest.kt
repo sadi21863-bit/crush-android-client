@@ -454,6 +454,22 @@ class ChatViewStateTest {
     }
 
     @Test
+    fun `the recovered-run line keeps every honest qualifier`() {
+        val view = recovered(ExecutionLifecycle.UNKNOWN, "recovery:evidence_unavailable")
+            .let { listOf(it) }
+            .toRecoveredOutcomes()
+            .single()
+
+        val line = view.displayLine()
+
+        assertTrue(line.startsWith("Recovered run: unknown - evidence incomplete"))
+        assertTrue(line.contains("detached from current engine"))
+        assertTrue(line.contains("your decision needed"))
+        assertTrue(line.contains("not active work"))
+        assertTrue(line.contains("recovery:evidence_unavailable"))
+    }
+
+    @Test
     fun `a confirmed cancellation is never rendered as successful completion`() {
         val cancelled = recovered(ExecutionLifecycle.COMPLETED, "confirmed_cancelled")
         val success = recovered(ExecutionLifecycle.COMPLETED, "confirmed_completion")

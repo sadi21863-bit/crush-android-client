@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.util.DebugStallTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:47:13.002Z" hostname="LAPTOP-5US7QL1L" time="0.003">
+<testsuite name="com.crush.mobile.util.DebugStallTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:16:04.457Z" hostname="LAPTOP-5US7QL1L" time="0.005">
   <properties/>
   <testcase name="a debug launch keeps a positive stall" classname="com.crush.mobile.util.DebugStallTest" time="0.002"/>
   <testcase name="release builds never stall" classname="com.crush.mobile.util.DebugStallTest" time="0.001"/>

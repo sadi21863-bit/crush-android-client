@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.crush.EngineProtocolTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:40:50.176Z" hostname="LAPTOP-5US7QL1L" time="0.021">
+<testsuite name="com.crush.mobile.data.crush.EngineProtocolTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:07:51.385Z" hostname="LAPTOP-5US7QL1L" time="0.096">
   <properties/>
-  <testcase name="mode mapping never sends sysadmin" classname="com.crush.mobile.data.crush.EngineProtocolTest" time="0.005"/>
-  <testcase name="wire family flips at 0_100_0" classname="com.crush.mobile.data.crush.EngineProtocolTest" time="0.006"/>
-  <testcase name="is at least compares numerically" classname="com.crush.mobile.data.crush.EngineProtocolTest" time="0.003"/>
-  <testcase name="versions parse with prefixes and suffixes" classname="com.crush.mobile.data.crush.EngineProtocolTest" time="0.003"/>
+  <testcase name="mode mapping never sends sysadmin" classname="com.crush.mobile.data.crush.EngineProtocolTest" time="0.011"/>
+  <testcase name="wire family flips at 0_100_0" classname="com.crush.mobile.data.crush.EngineProtocolTest" time="0.044"/>
+  <testcase name="is at least compares numerically" classname="com.crush.mobile.data.crush.EngineProtocolTest" time="0.009"/>
+  <testcase name="versions parse with prefixes and suffixes" classname="com.crush.mobile.data.crush.EngineProtocolTest" time="0.012"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

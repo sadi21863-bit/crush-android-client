@@ -37,6 +37,7 @@ review; nothing is committed or pushed.
 - `app/src/test/.../data/crush/ConnectionRegistryTest.kt` — older-epoch attach rejection.
 - `app/src/test/.../diagnostics/DiagnosticsRecorderRedactionTest.kt` — synthetic secret absent from crash archive.
 - `docs/v2/FOUNDATION-HARDENING-FINAL-REPORT.md` — corrected repository-state claim (commits `b647108`, `31715d0`).
+- `ui/screens/chat/ChatListContent.kt` — recovered runs collapse to one compact list entry ("N recovered runs…", View → Diagnostics); the per-run outcome lines moved to Diagnostics so interrupted records cannot bury the chats. Both views project the same controller map (`RecoveredOutcomeView.displayLine()`); Diagnostics groups identical outcomes as `N × …` while the copied report lists every record.
 - `tools/check-secrets.ps1` — pinned the SHA-256 of the two synthetic `oc_sk_…` redaction-test fixtures (one pre-existing at HEAD, one new). The tracked-file scan was **failing at HEAD** before this pass; it now passes (`PASS: no credential-shaped tokens in 1070 tracked files (5 allowlisted fixture(s))`). Patterns were not weakened; changing either literal still fails the scan.
 
 ## 3. Persistence guarantees
@@ -78,6 +79,7 @@ the real classes (not a device run).
 - Full gate (final pass, 2026-11-29): the same four tasks under `--no-daemon --max-workers=2` — `BUILD SUCCESSFUL in 24m 33s`; 95 tasks; **132 suites / 1192 tests / 0 failures / 0 errors / 0 skipped** (+2 suites / +5 tests over the closure pass: 3 new invalidation/redaction/POST tests, 1 new direct-start cleanup test, 1 added stop-during-CONNECT test). Both APKs produced (`app-debug.apk`, `app-debug-androidTest.apk`). Release lint: **0 errors, 1 pre-existing warning** (`NotShrinkingResources`), unchanged. Raw log and all XMLs archived (§8).
 - Post-restoration full gate (2026-11-30, after the mutation probes): `BUILD SUCCESSFUL in 20m 41s`; 95 tasks; **132 suites / 1192 tests / 0 failures / 0 errors / 0 skipped**; both APKs and lint unchanged. This rerun is the proof that all three mutated files were restored correctly. A first post-restoration attempt was killed mid-test by a workspace server restart and produced no result; it is not counted. Raw log: `final-gate-run-postrestore.txt`.
 - Post-R37 full gate (2026-12-06): `BUILD SUCCESSFUL in 28m 17s`; 95 tasks; **134 suites / 1200 tests / 0 failures / 0 errors / 0 skipped** (+2 suites / +8 tests: `FaultHooksTest` 4, I-01 prune 1, C18 cancelled projection 1, B1 collision 1, H-03 clock 1); both APKs; lint 0 errors + 1 pre-existing warning. Raw log: `r37-fullgate3.log`, archived as `r37-fullgate.txt`.
+- Recovered-run placement gate (2026-12-06): `BUILD SUCCESSFUL in 39m 29s`; 95 tasks; **135 suites / 1206 tests / 0 failures / 0 errors / 0 skipped**; both APKs; lint 0 errors + the same pre-existing warning. Device-verified on API 29: the chat list shows one “5 recovered runs…” entry and View opens the Diagnostics card. Raw log: `ui-cleanup-fullgate.log`, archived as `recovered-runs-gate.txt`.
 - Several Gradle/KSP attempts stalled at daemon startup or `compileDebugKotlin` under ~1.4 GB free RAM; recovery was `Stop-Process -Name java -Force`, clearing `app/build/kspCaches` and `app/build/tmp`, and a fresh log filename. Logs were checked by mtime before being trusted. No source change was made during a compiling task without restarting it.
 - Credential pre-flight: `tools/check-secrets.ps1` now passes on tracked files (1070 files, 5 exact synthetic fixtures allowlisted). The script scans tracked files only; the two new untracked Kotlin files are covered by the same pinned hashes once committed. The scan does not inspect history or binary files.
 - Device instrumented gate (2026-12-05, API 29 `bbf8ca69`): six classes run separately — `SecureKeyStoreInstrumentedTest` 3/3, `ProjectStoreRoomPersistenceTest` 2/2, `MainActivitySmokeTest` 2/2, `TwoProjectAttachTest` 1/1, `TwoEngineInstancesPerProjectTest` 1/1, `MainActivityLockFlowTest` 6/6 — **15 tests / 0 failures**. The lock-flow recreation test that was previously blocked passed. `MainActivitySmokeTest` needed the documented MIUI launcher unblock; one earlier attempt was killed by MIUI `OneKeyClean` and is archived as an attempt, not evidence. Raw output and the device/build manifest are in `docs/v2/device-evidence-2026-12-05/`. The test APK used a temporary `testApplicationId=com.crush.mobile.devtest` to bypass a stale MIUI per-package deny; `app/build.gradle.kts` was reverted after the run.
@@ -97,12 +99,13 @@ source-verified, not integration-tested (no AppContainer injection seam): the
 commit-gating rule itself is JVM-tested, but the failed-write → deferred-retry
 chain inside `AppContainer` has not been driven end-to-end. Device evidence
 exists for the API 29 instrumented rows (15/15, §5), but API 30+/tablet/RTL and
-spoken TalkBack were **not performed**, and the six-cell recovery matrix (A-G1)
-was not run. R37 fault injection is implemented and JVM-tested; its device
+spoken TalkBack were **not performed**. The six-cell recovery matrix C1–C6 was
+run on API 29 (2026-12-06, §1); its narrower C6 answer-post sub-case awaits the
+R37 device run. R37 fault injection is implemented and JVM-tested; its device
 answer-post crash run is pending phone reconnection. No engine-inclusive CI and
 no branch workflow run. A3/C4–C6/D3/X1, D1/D2/D4/D5/D7, Track B and Gate 7
 remain owner decisions or separate validation tracks. The full-gate count is fully
-reconcilable: all **132** JUnit XML files are archived. The one lint warning is
+reconcilable: all **134** JUnit XML files are archived. The one lint warning is
 pre-existing configuration (`isMinifyEnabled` without `isShrinkResources`) and
 was deliberately not changed in this bounded pass.
 
@@ -122,7 +125,8 @@ full gate), `final-gate-run-postrestore.txt` (post-mutation gate),
 `final-connect-rerun.txt` (the corrected CONNECT class rerun),
 `final-lint-results.sarif` (release lint: 0 errors, 1 pre-existing warning), and
 the three `mutation-probe-*-FAILURE.xml` artifacts, and `r37-fullgate.txt`
-(post-R37 gate). 144 files total.
+(post-R37 gate), and `recovered-runs-gate.txt` (recovered-run placement).
+146 files total.
 `docs/v2/device-evidence-2026-12-05/` holds the six per-class instrumentation
 logs, the killed-attempt log and the device manifest.
 

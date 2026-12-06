@@ -218,7 +218,8 @@ class ChatListContentTest {
     }
 
     @Test
-    fun `a recovered ambiguous run is visible as unresolved and detached`() {
+    fun `a recovered run is one compact entry that opens Diagnostics`() {
+        val actions = mutableListOf<ChatAction>()
         setContent(
             ChatFixtures.view(
                 bindingKind = BindingKind.Project,
@@ -233,12 +234,22 @@ class ChatListContentTest {
                         active = false,
                     ),
                 ),
-            )
+            ),
+            actions,
         )
 
         compose.onNodeWithText(
+            "1 recovered run needs your decision. Details are in Diagnostics.",
+        ).assertIsDisplayed()
+
+        // The old per-run detail line belongs to Diagnostics now; it must not
+        // reappear above the chats and push them down.
+        compose.onAllNodesWithText(
             "Recovered run: send unclear - detached from current engine - " +
                 "your decision needed - not active work (recovery:send_ambiguous)",
-        ).assertIsDisplayed()
+        ).assertCountEquals(0)
+
+        compose.onNodeWithText("View").performClick()
+        assertEquals(listOf(ChatAction.OpenDiagnostics), actions)
     }
 }

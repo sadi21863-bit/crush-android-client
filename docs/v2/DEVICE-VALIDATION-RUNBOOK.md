@@ -84,6 +84,11 @@ For each cell capture: five P0-E2 facts, whether the engine survived, the
 visible outcome, and whether the pass criterion was observed. A cell that was
 not run is `NOT-PERFORMED`, never “passed”.
 
+Record placement (2026-12-06): after a recovery kill the chat list must show
+ONE compact entry — “N recovered run(s) … Details are in Diagnostics” with a
+View action — never one detail line per kill. The per-run outcomes live in
+Diagnostics' “Recovered runs” card and in the copied report.
+
 ## 4. API/accessibility rows
 
 | Row | Procedure | Pass criterion |

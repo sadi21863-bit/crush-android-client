@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.ui.theme.CrushTokensTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:47:12.736Z" hostname="LAPTOP-5US7QL1L" time="0.262">
+<testsuite name="com.crush.mobile.ui.theme.CrushTokensTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:16:04.179Z" hostname="LAPTOP-5US7QL1L" time="0.268">
   <properties/>
-  <testcase name="theTypeScaleMatchesTheApprovedSizes" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.114"/>
-  <testcase name="userBubbleTextIsReadableOnItsOwnFill" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.018"/>
-  <testcase name="accentTextClearsAaOnEveryBaseSurface" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.001"/>
-  <testcase name="statusTextClearsAa" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.003"/>
-  <testcase name="materialSlotsUseTheSameScale" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.024"/>
+  <testcase name="theTypeScaleMatchesTheApprovedSizes" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.131"/>
+  <testcase name="userBubbleTextIsReadableOnItsOwnFill" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.017"/>
+  <testcase name="accentTextClearsAaOnEveryBaseSurface" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.002"/>
+  <testcase name="statusTextClearsAa" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.01"/>
+  <testcase name="materialSlotsUseTheSameScale" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.032"/>
   <testcase name="diffLinesClearAaOnTheirSurfaceAndOnTheirTint" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.001"/>
-  <testcase name="darkTextRolesClearWcagAa" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.001"/>
-  <testcase name="touchTargetsMeetTheDocumentedMinimums" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.006"/>
-  <testcase name="errorContainersCarryTheirOwnText" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.005"/>
-  <testcase name="diffColorsFollowTheCompiledThemeNotTheSystemTheme" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.078"/>
-  <testcase name="tertiaryAsTextClearsAa" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.001"/>
-  <testcase name="everyRoleTheAppReadsIsSpecifiedFromThePalette" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.001"/>
-  <testcase name="lightTextRolesClearWcagAa" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.002"/>
-  <testcase name="theAccentIsNeutralGraphiteNotTheOldPurple" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.0"/>
+  <testcase name="darkTextRolesClearWcagAa" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.002"/>
+  <testcase name="touchTargetsMeetTheDocumentedMinimums" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.011"/>
+  <testcase name="errorContainersCarryTheirOwnText" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.001"/>
+  <testcase name="diffColorsFollowTheCompiledThemeNotTheSystemTheme" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.055"/>
+  <testcase name="tertiaryAsTextClearsAa" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.0"/>
+  <testcase name="everyRoleTheAppReadsIsSpecifiedFromThePalette" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.0"/>
+  <testcase name="lightTextRolesClearWcagAa" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.001"/>
+  <testcase name="theAccentIsNeutralGraphiteNotTheOldPurple" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

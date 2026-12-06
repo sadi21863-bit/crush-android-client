@@ -27,6 +27,7 @@ import com.crush.mobile.util.AppLog
 @Composable
 fun ChatScreen(
     onOpenReview: () -> Unit,
+    onOpenDiagnostics: () -> Unit = {},
     isLocked: Boolean = false
 ) {
     val context = LocalContext.current
@@ -167,6 +168,7 @@ fun ChatScreen(
                 ChatHostEffect.None -> Unit
                 is ChatHostEffect.Navigate -> when (effect.destination) {
                     HostDestination.Review -> onOpenReview()
+                    HostDestination.Diagnostics -> onOpenDiagnostics()
                 }
 
                 is ChatHostEffect.ConfirmHandoff -> {

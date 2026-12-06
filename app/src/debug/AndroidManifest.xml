@@ -23,6 +23,20 @@
             android:theme="@style/Theme.CrushMobile" />
 
         <!--
+            R37 (2026-12-06): reachable debug-only fault bridge. Debug source
+            set + this debug manifest only; release builds never contain the
+            class. The activity accepts only the allowlisted FaultHooks commands
+            and has no UI, no data access and no arbitrary command execution.
+            It must be exported for this ROM's adb shell to reach it.
+        -->
+        <activity
+            android:name=".debug.FaultBridgeActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!--
             O11 (2026-11-22): real list composable in its loading state, for the
             device capture. Debug source set only; not reachable from release.
             Exported because this ROM's `am start` (shell uid) is refused on a

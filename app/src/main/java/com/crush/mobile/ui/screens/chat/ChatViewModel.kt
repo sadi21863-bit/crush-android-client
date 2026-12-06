@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
+import com.crush.mobile.debug.FaultHooks
 import com.crush.mobile.execution.ConfirmedApply
 import com.crush.mobile.execution.EventConnectionPort
 import com.crush.mobile.execution.ExecutionLifecycle
@@ -2711,6 +2712,9 @@ class ChatViewModel(
             // dialog open so the user can retry instead of a silently blocked
             // turn (P1-7).
             if (granted.isSuccess) {
+                // R37 C6: the POST resolved, but the ack is not recorded yet.
+                // A debug-armed hook can crash the process exactly here.
+                FaultHooks.afterPermissionAnswerPost()
                 // SOAK DIAGNOSTIC (2026-11-01): the idle guard fired once with
                 // a card standing; log this clear so the transition timeline
                 // is first-hand next run.
@@ -2838,6 +2842,9 @@ class ChatViewModel(
                         if (!sent) {
                             "Could not send the answer. The question is still open."
                         } else {
+                            // R37 C6: the POST resolved, but the ack is not
+                            // recorded yet. A debug-armed hook can crash here.
+                            FaultHooks.afterQuestionAnswerPost()
                             AppLog.i(
                                 TAG,
                                 "question batch ${batch.batchId.take(12)} answered " +

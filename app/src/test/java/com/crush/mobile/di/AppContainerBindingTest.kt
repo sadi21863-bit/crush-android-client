@@ -85,6 +85,33 @@ class AppContainerBindingTest {
     }
 
     @Test
+    fun `a colliding instance-key prefix is still a real project switch`() {
+        // B1: "p"+first8 is lossy. These two ids share the first eight hex
+        // characters, so both resolve to the same instance key; the binding
+        // must still move to the second project instead of taking the same-key
+        // early return and keeping project A's runtime/label.
+        val firstId = UUID.fromString("00000000-0000-0000-0000-000000000001")
+        val secondId = UUID.fromString("00000000-0000-0000-0000-000000000002")
+        val first = ProjectRef(firstId, "Alpha", File("/tmp/alpha"))
+        val second = ProjectRef(secondId, "Beta", File("/tmp/beta"))
+        assertEquals(
+            "precondition: the ids must actually collide on the instance key",
+            container.instanceKeyFor(firstId),
+            container.instanceKeyFor(secondId),
+        )
+
+        container.setActiveProject(first)
+        idleMain()
+        container.setActiveProject(second)
+        idleMain()
+
+        val snapshot = container.bindingSnapshot.value
+        assertEquals(container.instanceKeyFor(secondId), snapshot.instanceKey)
+        assertEquals(secondId, (snapshot.binding as AppContainer.EngineBinding.Project).ref.id)
+        assertEquals(secondId, (container.activeBinding.value as AppContainer.EngineBinding.Project).ref.id)
+    }
+
+    @Test
     fun `a same-key project label update still moves the snapshot`() {
         val id = UUID.randomUUID()
         val project = ProjectRef(id, "Alpha", File("/tmp/alpha"))

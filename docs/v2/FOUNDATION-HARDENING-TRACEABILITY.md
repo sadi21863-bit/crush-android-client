@@ -19,7 +19,7 @@ OWNER-DECISION-REQUIRED.
 | A12 | Proxy socket leak if stop during CONNECT handshake | Register sockets immediately or close in `serve()` finally | JVM proxy test with blocked CONNECT + stop | JVM-TESTED (2026-11-29: `EngineProxyConnectTest` stop-during-CONNECT — EOF observed, relay map empty) |
 | A7 | Stale socket file handling not proven | Document only (retry budget bounds it) | N/A | NOT-PERFORMED / low risk |
 | A4 | `EngineSupervisor.restart()` sequencing latent; no production caller | No change; document | N/A | NOT APPLICABLE |
-| B1 | Lossy `"p"+first8` instance key collisions | Guard same-key/different-ref.id as a real switch (no derivation change) | JVM: colliding prefix → distinct runtime or refused rebind | FIXED-SOURCE (`AppContainer.applyBinding` treats same-key/different-ref.id as a real switch); no dedicated collision test |
+| B1 | Lossy `"p"+first8` instance key collisions | Guard same-key/different-ref.id as a real switch (no derivation change) | JVM: colliding prefix → distinct runtime or refused rebind | FIXED-SOURCE + JVM-TESTED (`AppContainerBindingTest.a colliding instance-key prefix is still a real project switch`) |
 | B4 | Project deletion decision untested | Pure helper + JVM temp-dir test | JVM: imported folder survives, internal tree deleted | FIXED-SOURCE + PARTIAL JVM-TESTED (`RoomProjectStore` row-only removal vs internal repo deletion; `ProjectsContentTest` names the internal workspace folder it deletes); no temp-dir imported-survives test |
 | C4/5 | Plain `runCatching` swallows `CancellationException` despite claim | Use `runCatchingNonCancellation` in store/container/VM writes | JVM: fake DAO throws CancellationException → escapes, no state write | DEFERRED — outside final pass |
 | C8 | `AlreadyApplied` does not reconcile controller | Read exact row, mark controller terminal with stored reason | JVM: row COMPLETED, controller RUNNING → controller COMPLETED | FIXED-SOURCE + JVM-TESTED (`ExecutionTerminalPersistenceTest` AlreadyApplied; `ExecutionReconcilerTest` terminal reasons; in-memory reconcile at `AppContainer.reconcileTerminalView`) |
@@ -29,14 +29,14 @@ OWNER-DECISION-REQUIRED.
 | C3 | Stale/Conflict/IntegrityFailure collapse to one reason | Explicit reason map | Parameterized test: 3 outcomes → 3 reasons | FIXED-SOURCE + PARTIAL JVM-TESTED (`EvidenceInvalidation.reason`; Stale and Unavailable pinned by `FinalClosureRegressionTest`; Conflict/IntegrityFailure share the pure map but are not separately asserted) |
 | C10/11/12 | Buffer head removal, clear sync, replay re-peek | Head-only removal, single atomic lifecycle monitor, tombstone, re-peek loop | `FoundationClosureTest` latch/order tests + 5 existing buffer pins | FIXED-SOURCE + JVM-TESTED (2026-11-28 closure) |
 | C-replay | Deferred replay had no reliable retry trigger after ACK | `scheduleReplay` bounded delayed retries + startup re-drive + commit-gated invalidation + bounded deferred retries on failed invalidation | `FoundationClosureTest` unavailable-then-success; `EvidenceInvalidation` pure-rule pins | FIXED-SOURCE + STORE/PURE-RULE JVM-TESTED; container scheduler and `markUnknown()` integration NOT INTEGRATION-TESTED (no injection seam) |
-| C6 | Per-turn finishError handles only Applied | Handle all typed outcomes | JVM store+controller per outcome | DEFERRED — outside final pass |
-| C18 | Live chat bubble shows cancelled run as plain completion | Use `rc.cancelled` in bubble | Compose/state test | FIXED-SOURCE (`ChatViewState` maps COMPLETED + `isCancelled` to “Cancelled”); no dedicated state test |
+| C6 | Per-turn finishError handles only Applied | Handle all typed outcomes | JVM store+controller per outcome | FIXED-SOURCE (all `ConfirmedApply` branches at `ChatViewModel:4651-4679`); store outcomes JVM-tested; VM branch source-verified; R37 answer-post seam implemented (`FaultHooks`), device run pending phone reconnection |
+| C18 | Live chat bubble shows cancelled run as plain completion | Use `rc.cancelled` in bubble | Compose/state test | FIXED-SOURCE + JVM-TESTED (`ChatViewStateTest.a cancelled completed run projects as Cancelled not completed`) |
 | E-04 | Send loop has no `attempt++` (unbounded if policy flips) | For-loop bounded to 2 | State test: exactly 2 POSTs with policy true | FIXED-SOURCE + JVM-TESTED (`ChatViewModel` bounded `for (attempt in 0 until 2)`; `ExecutionSendPolicyTest` unacknowledged POST never retried, 404 exactly one POST) |
 | E-05 | OkHttp `retryOnConnectionFailure(true)` can replay POST | Disable on REST POST client only | MockWebServer DISCONNECT_AT_START → 1 request | JVM-TESTED (config pin in `FinalClosureRegressionTest`: POST client `retryOnConnectionFailure=false`; SSE client unchanged) |
 | F-02 | logcat branch passes original throwable (unmasked) | Mask throwable before `Log.*` | Synthetic key never unmasked on either sink | ROBOLECTRIC-TESTED (`FinalClosureRegressionTest`: synthetic `oc_sk_…` in both message and throwable absent from `ShadowLog`) |
 | F-03 | Crash archive / on-screen diagnostics unmasked | Mask at recorder choke point | Synthetic key absent from archive and `crash.text` | ROBOLECTRIC-TESTED (`DiagnosticsRecorderRedactionTest`: provider-shaped secret in a throwable absent from the crash archive) |
 | H-03 | Relative-time labels frozen at composition | Bounded ticking clock in list/content | Compose test with injected clock | FIXED-SOURCE (`RelativeTimeClock.rememberTickingNowMs` used by `ChatListContent` and `ChatContent`); no injected-clock Compose test |
-| I-01 | ExecutionController never prunes terminal records; O(n) publish | Bounded terminal-record policy | JVM: 1000 terminals → capped map, active intact | FIXED-SOURCE (`pruneTerminalLocked` bounded policy); no dedicated 1000-terminal test |
+| I-01 | ExecutionController never prunes terminal records; O(n) publish | Bounded terminal-record policy | JVM: 1000 terminals → capped map, active intact | FIXED-SOURCE + JVM-TESTED (`ExecutionControllerTest.terminal records are pruned to the cap while active runs survive`, 250 terminals + active) |
 | Epoch bump | `executionEpochs[key] = old+1` read-modify-write | `compute` atomic bump | JVM concurrent invalidation test | FIXED-SOURCE + JVM-TESTED (`AppContainer.kt:1064` uses `compute`; `AppContainerExecutionInvalidationTest.invalidationBumpsThePerInstanceEpoch`) |
 | I-02 | Transcript unbounded (R26) | Owner decision: cap vs 10-hour profile | OWNER-DECISION-REQUIRED | DOCKET |
 | H-05 | Accessibility 2.0 font / RTL / landscape / TalkBack speech | Hardware unavailable | NOT-PERFORMED | DOCKET |
@@ -48,7 +48,7 @@ OWNER-DECISION-REQUIRED.
 | J21 | Gate 7 not authorized | Preserve boundary | N/A | NOT-PERFORMED |
 | D3/X1/A3 | Prompt identity unresolved | No implementation; `prompt_ref` stays NULL | N/A | OWNER-DECISION-REQUIRED |
 | D1/D2/D4/D5/D7 | Owner-controlled decisions open | Research + recommendation in docket | N/A | OWNER-DECISION-REQUIRED |
-| R37 | Device fault bridge | Not implemented | N/A | BLOCKED |
+| R37 | Device fault bridge | Debug-only allowlisted bridge + one-shot answer-post hooks | JVM: allowlist/one-shot; device: kill_engine, crash_app, C6 answer-post crash | IMPLEMENTED (2026-12-06): debug `FaultBridgeActivity` + `FaultHooks`, `tools/r37-fault.ps1`, chaos denial assertions; `FaultHooksTest` 4/4; device run pending phone reconnection |
 
 **Final bounded pass (2026-11-29):** the commit-gated invalidation defect was
 closed (`EvidenceInvalidation` + `AppContainer` deferred replay), and A5/A12,
@@ -70,10 +70,13 @@ deferred), and Gates A/B retain owner-decided items D1–D5/X1.
 
 **Register audit (2026-12-06):** A9, A10, B1, B4, C8, C14, C1/15, C3, C18,
 E-04, F-03, H-03, I-01 and the epoch bump were re-checked against source and
-named tests. A9, C8, C14, C1/15, C3, E-04, F-03 and the epoch bump are now
-JVM/ROBOLECTRIC tested; B4 is partially tested; A10, B1, C18, H-03 and I-01 are
-source-verified with the stated test gap. Still open: C6 (typed `finishError`
-outcomes), D1–D5/X1, R37 and Gate 7.
+named tests. A9, B1, C8, C14, C1/15, C3, C18, E-04, F-03, I-01 and the epoch
+bump are now JVM/ROBOLECTRIC tested; B4 is partially tested; A10 and H-03 are
+source-verified with the stated test gap. R37 is implemented and JVM-tested;
+its device run is pending phone reconnection. C6's source handles every typed
+outcome and now has the R37 answer-post seam. Post-R37 gate: **133 suites /
+1199 tests / 0 failures** (`r37-fullgate2.log`). Still open: D1–D5/X1 and
+Gate 7.
 
 **Device gate (2026-12-05/06):** on the API 29 device, six instrumented classes
 ran green — **15 tests / 0 failures**, including Keystore, Room process-restart,

@@ -5,7 +5,12 @@ import com.crush.mobile.data.crush.Session
 import com.crush.mobile.data.crush.SubAgentReport
 import com.crush.mobile.domain.file.FileChangeSet
 import com.crush.mobile.engine.EngineState
+import com.crush.mobile.execution.CancellationState
 import com.crush.mobile.execution.ExecutionLifecycle
+import com.crush.mobile.execution.ExecutionTarget
+import com.crush.mobile.execution.ExecutionView
+import com.crush.mobile.execution.InteractionState
+import com.crush.mobile.execution.ObservationState
 import com.crush.mobile.project.ProjectRef
 import com.google.gson.JsonParser
 import java.io.File
@@ -510,6 +515,29 @@ class ChatViewStateTest {
             "the projection must not read the wall clock",
             source.readText().contains("System.currentTimeMillis"),
         )
+    }
+
+    @Test
+    fun `a cancelled completed run projects as Cancelled not completed`() {
+        val base = ExecutionView(
+            executionId = "e1",
+            runId = "r1",
+            target = ExecutionTarget("p", "ws", "s"),
+            lifecycle = ExecutionLifecycle.COMPLETED,
+            interaction = InteractionState.NONE,
+            observation = ObservationState.DETACHED,
+            cancellation = CancellationState.NOT_REQUESTED,
+            epoch = 1L,
+            lastObservedProgressAt = 1L,
+            reasonCode = "confirmed_cancelled",
+        )
+        val outcomes = listOf(
+            base,
+            base.copy(executionId = "e2", reasonCode = "done"),
+        ).toRecoveredOutcomes()
+
+        assertEquals("Cancelled", outcomes[0].statusLabel)
+        assertEquals("completed", outcomes[1].statusLabel)
     }
 
     private fun findSource(): File {

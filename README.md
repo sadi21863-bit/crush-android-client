@@ -29,11 +29,13 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > release is **deferred by the owner**; the AFA-first submission package and
 > the import-flow review hardening are prepared, not submitted.
 
-> **Current gate status (2026-12-06):** host gate **132 suites / 1192 tests / 0
+> **Current gate status (2026-12-06):** host gate **133 suites / 1199 tests / 0
 > failures / 0 errors / 0 skipped**; API 29 device **15/15 instrumented tests**
 > plus the six-cell recovery matrix (C1–C6, all visibly unknown/lost outcomes,
-> no duplicates). API 30+, tablet/foldable and spoken TalkBack are deferred;
-> RTL is ROM-blocked; Gate 7 remains deferred. Full disposition:
+> no duplicates). R37 debug fault injection is implemented and JVM-tested; its
+> device answer-post run is pending phone reconnection. API 30+, tablet/foldable
+> and spoken TalkBack are deferred; RTL is ROM-blocked; Gate 7 remains deferred.
+> Full disposition:
 > [docs/v2/FOUNDATION-GATE-MATRIX.md](docs/v2/FOUNDATION-GATE-MATRIX.md).
 
 Verified end-to-end on a physical arm64 device (Redmi Note 7 Pro, Android 10 / API 29):

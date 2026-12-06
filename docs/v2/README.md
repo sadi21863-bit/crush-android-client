@@ -74,7 +74,9 @@ the owner's trims.
   six-cell recovery matrix C1–C6 attempted, every kill produced a visible
   unknown/lost outcome with no duplicate tool or answer; font 1.3×/2.0× and
   phone landscape pass; RTL is ROM-blocked; API 30+/tablet/spoken TalkBack are
-  deferred. Record: `device-evidence-2026-12-05/MANIFEST.md` and
+  deferred. R37 debug fault injection is implemented and JVM-tested
+  (`tools/r37-fault.ps1`); its device answer-post run is pending phone
+  reconnection. Record: `device-evidence-2026-12-05/MANIFEST.md` and
   `FOUNDATION-GATE-MATRIX.md`.
 - Deferred, separate milestone: Gate 7 (signing, packaging, store listing,
   submission, rollout). It is not part of V2 and needs its own authorization.

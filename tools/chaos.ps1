@@ -20,6 +20,7 @@ param(
 $ErrorActionPreference = "Continue"
 $PKG = "com.crush.mobile"
 $ACT = "$PKG/.ui.screens.spike.SpikeActivity"
+$FAULT_ACT = "$PKG/.debug.FaultBridgeActivity"
 $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 $serial = "bbf8ca69"
 
@@ -69,13 +70,25 @@ function Test-Invariants {
     }
 }
 function Reset-Logs { & $adb -s $serial logcat -c 2>$null | Out-Null }
-function Start-App  { & $adb -s $serial shell am start -n $ACT 2>$null | Out-Null }
+# R37: a denied launch must fail loudly, never be swallowed as a green run.
+function Start-App {
+    $out = (& $adb -s $serial shell am start -n $ACT 2>&1 | Out-String).Trim()
+    if ($out -match 'Permission Denial|Error:|Exception') {
+        throw "SpikeActivity is unreachable on this build: $out"
+    }
+}
 
-# Crash the engine via the in-app fault hook. adb CANNOT SIGKILL an app-owned
+# Crash the engine via the debug fault bridge. adb CANNOT SIGKILL an app-owned
 # process on this ROM (SELinux denies it even through run-as), so the owning
-# process signals its own child. See SpikeActivity's com.crush.mobile.FAULT.
+# process signals its own child. The bridge is debug-source-set only.
 function Crash-Engine {
-    & $adb -s $serial shell "am start -n $ACT -a com.crush.mobile.FAULT --es fault kill_engine" 2>$null | Out-Null
+    $out = (& $adb -s $serial shell "am start -W -n $FAULT_ACT -a com.crush.mobile.FAULT --es fault kill_engine" 2>&1 | Out-String).Trim()
+    if ($out -match 'Permission Denial|Error:|Exception|does not exist') {
+        throw "R37 kill_engine denied: $out"
+    }
+    if ($out -notmatch 'Status: ok|Starting: Intent') {
+        throw "R37 kill_engine did not launch: $out"
+    }
 }
 
 # ---------------------------------------------------------------- scenarios

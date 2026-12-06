@@ -8,6 +8,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -326,5 +327,37 @@ class ExecutionControllerTest {
 
         assertTrue(errors.toString(), errors.isEmpty())
         assertEquals(n, c.executions.value.size)
+    }
+
+    @Test
+    fun `terminal records are pruned to the cap while active runs survive`() {
+        val c = ExecutionController()
+        fun startRunning(runId: String): String {
+            val e = c.start(target(), runId)
+            c.markAttempt(e.executionId)
+            c.markSubmissionAcknowledged(e.executionId)
+            c.markRunning(e.executionId, Attribution.CONFIRMED)
+            return e.executionId
+        }
+
+        repeat(200) { i ->
+            val id = startRunning("run-$i")
+            assertTrue(c.markTerminal(id, ExecutionLifecycle.COMPLETED, "done"))
+        }
+        val active = startRunning("active")
+        repeat(50) { i ->
+            val id = startRunning("late-$i")
+            assertTrue(c.markTerminal(id, ExecutionLifecycle.COMPLETED, "done"))
+        }
+
+        assertTrue(
+            "terminal map must stay bounded: size=${c.executions.value.size}",
+            c.executions.value.size <= 128,
+        )
+        assertNotNull(
+            "an active run must never be evicted",
+            c.executions.value[active],
+        )
+        assertEquals(ExecutionLifecycle.RUNNING, c.executions.value[active]?.lifecycle)
     }
 }

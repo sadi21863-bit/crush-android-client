@@ -47,8 +47,9 @@ Redmi Note 7 Pro (API 29); evidence is in `device-evidence-2026-12-05/`.
 
 ## 3. Six-cell recovery matrix (A-G1)
 
-Requires a run in flight and controlled kills. Until R37 is authorized, use only
-process-level kills that the ROM permits and record the limitation.
+Requires a run in flight and controlled kills. R37 is implemented as a
+debug-source-only bridge. Use `tools/r37-fault.ps1`; it fails loudly when the
+component is unreachable, so a denied injection is never a pass.
 
 | Cell | Kill point | Required observation |
 |---|---|---|
@@ -62,6 +63,18 @@ process-level kills that the ROM permits and record the limitation.
 Commands:
 
 ```powershell
+# C6: crash exactly after the answer POST resolves, before the ack is recorded
+powershell -File tools/r37-fault.ps1 -Fault arm_question_answer_crash
+# or, for a permission grant:
+powershell -File tools/r37-fault.ps1 -Fault arm_permission_answer_crash
+
+# Engine death while the app stays alive (scenario 7)
+powershell -File tools/r37-fault.ps1 -Fault kill_engine
+
+# Immediate app-process crash (C2/A-G1)
+powershell -File tools/r37-fault.ps1 -Fault crash_app
+
+# Fallback process-level kills when a cell does not need the bridge
 & $adb shell am kill com.crush.mobile          # background kill; ROM-dependent
 & $adb shell am force-stop com.crush.mobile    # harder stop
 & $adb logcat -c; & $adb logcat -d > cell-<n>.log

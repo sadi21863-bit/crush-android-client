@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.engine.EngineSocketsHostnameTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:11:26.391Z" hostname="LAPTOP-5US7QL1L" time="0.086">
+<testsuite name="com.crush.mobile.engine.EngineSocketsHostnameTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:41:16.516Z" hostname="LAPTOP-5US7QL1L" time="0.078">
   <properties/>
-  <testcase name="okClient for a missing socket file is null" classname="com.crush.mobile.engine.EngineSocketsHostnameTest" time="0.006"/>
+  <testcase name="okClient for a missing socket file is null" classname="com.crush.mobile.engine.EngineSocketsHostnameTest" time="0.008"/>
   <testcase name="referencing the object sets the junixsocket hostname property" classname="com.crush.mobile.engine.EngineSocketsHostnameTest" time="0.004"/>
-  <testcase name="probe on missing adapter yields null" classname="com.crush.mobile.engine.EngineSocketsHostnameTest" time="0.07"/>
+  <testcase name="probe on missing adapter yields null" classname="com.crush.mobile.engine.EngineSocketsHostnameTest" time="0.065"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

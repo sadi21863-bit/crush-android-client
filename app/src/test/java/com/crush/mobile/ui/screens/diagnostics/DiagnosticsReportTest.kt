@@ -32,7 +32,8 @@ class DiagnosticsReportTest {
         logTruncatedForDisplay: Boolean = false,
         engineResponding: Boolean? = true,
         notes: List<String> = emptyList(),
-        recoveredRuns: List<String> = emptyList(),
+        recoveredRuns: List<RecoveredRunEntry> = emptyList(),
+        dismissedRecoveredRuns: Int = 0,
     ) = DiagnosticsReport(
         appVersionName = "1.0.0",
         versionCode = 42,
@@ -58,6 +59,7 @@ class DiagnosticsReportTest {
         logTruncatedForDisplay = logTruncatedForDisplay,
         notes = notes,
         recoveredRuns = recoveredRuns,
+        dismissedRecoveredRuns = dismissedRecoveredRuns,
     )
 
     @Test
@@ -135,9 +137,12 @@ class DiagnosticsReportTest {
         val text = buildReport(
             report(
                 recoveredRuns = listOf(
-                    "Recovered run: unknown - evidence incomplete - " +
-                        "detached from current engine - your decision needed - " +
-                        "not active work (recovery:evidence_unavailable)",
+                    RecoveredRunEntry(
+                        id = "e1",
+                        line = "Recovered run: unknown - evidence incomplete - " +
+                            "detached from current engine - your decision needed - " +
+                            "not active work (recovery:evidence_unavailable)",
+                    ),
                 ),
             ),
             "now",
@@ -145,6 +150,27 @@ class DiagnosticsReportTest {
         assertTrue(text.contains("--- recovered runs ---"))
         assertTrue(text.contains("Recovered run: unknown - evidence incomplete"))
         assertTrue(text.contains("recovery:evidence_unavailable"))
+        // The id is a dismissal key, not part of the human-readable report.
+        assertFalse(text.contains("e1"))
+    }
+
+    @Test
+    fun `dismissed runs are counted but never re-listed`() {
+        val text = buildReport(
+            report(
+                recoveredRuns = emptyList(),
+                dismissedRecoveredRuns = 5,
+            ),
+            "now",
+        )
+
+        assertTrue(text.contains("--- recovered runs ---"))
+        assertTrue(text.contains("5 dismissed by user"))
+        assertTrue(text.contains("records remain in the local database"))
+        // "none recorded" would be a lie in THIS section: five records exist,
+        // all dismissed. (The crash section may say it for its own reasons.)
+        val recoveredSection = text.substringAfter("--- recovered runs ---")
+        assertFalse(recoveredSection.contains("none recorded"))
     }
 
     @Test

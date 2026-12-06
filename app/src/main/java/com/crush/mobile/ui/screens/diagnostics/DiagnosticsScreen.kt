@@ -38,6 +38,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -95,10 +96,12 @@ fun DiagnosticsScreen(
     // disk read plus possibly a loopback probe, so the two can differ by a
     // second and a header that lies about when the data was collected is
     // worthless.
-    LaunchedEffect(Unit) {
+    suspend fun reload() {
         report = loadDiagnostics(context)
         capturedAt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(Date())
     }
+
+    LaunchedEffect(Unit) { reload() }
 
     val current = report
 
@@ -144,7 +147,24 @@ fun DiagnosticsScreen(
             } else {
                 CrashSection(current.crash)
 
-                RecoveredRunsSection(current.recoveredRuns)
+                RecoveredRunsSection(
+                    runs = current.recoveredRuns,
+                    onDismiss = { ids ->
+                        scope.launch {
+                            if (acknowledgeRecoveredRuns(context, ids)) {
+                                reload()
+                                snackbarHostState.showSnackbar(
+                                    if (ids.size == 1) "Dismissed 1 recovered run"
+                                    else "Dismissed ${ids.size} recovered runs"
+                                )
+                            } else {
+                                snackbarHostState.showSnackbar(
+                                    "Could not dismiss - the record was left in place"
+                                )
+                            }
+                        }
+                    }
+                )
 
                 StatusSection(current)
 
@@ -225,18 +245,15 @@ fun DiagnosticsScreen(
  * read as "something is wrong" on every healthy install. The copied report
  * still says "none recorded" explicitly, because a developer reading a text
  * file cannot tell an omitted section from a lost one.
+ *
+ * Dismissal is presentation-only. The Room row stays as evidence; the persisted
+ * id set stops every surface from showing it again, including after a restart.
  */
-/**
- * Identical outcomes are common after a recovery sweep (and were the reason the
- * chat list became noisy). One line per DISTINCT outcome keeps the card
- * scannable without dropping the count; the copied report still lists every
- * record, because a developer needs to correlate each one.
- */
-internal fun groupRecoveredLines(runs: List<String>): List<Pair<String, Int>> =
-    runs.groupingBy { it }.eachCount().toList()
-
 @Composable
-private fun RecoveredRunsSection(runs: List<String>) {
+private fun RecoveredRunsSection(
+    runs: List<RecoveredRunEntry>,
+    onDismiss: (Set<String>) -> Unit,
+) {
     if (runs.isEmpty()) return
     CrushCard {
         CrushSectionHeader("Recovered runs")
@@ -249,16 +266,46 @@ private fun RecoveredRunsSection(runs: List<String>) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(12.dp))
-        groupRecoveredLines(runs).forEach { (line, count) ->
-            Text(
-                text = if (count > 1) "$count × $line" else line,
-                style = CrushType.metadata,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        groupRecoveredRuns(runs).forEach { group ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = if (group.ids.size > 1) {
+                        "${group.ids.size} × ${group.line}"
+                    } else {
+                        group.line
+                    },
+                    style = CrushType.metadata,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = { onDismiss(group.ids.toSet()) }) {
+                    Text(
+                        if (group.ids.size > 1) "Dismiss ${group.ids.size}" else "Dismiss",
+                        style = CrushType.control
+                    )
+                }
+            }
             Spacer(Modifier.height(6.dp))
         }
     }
 }
+
+/** One displayed line and the exact records it stands for. */
+internal data class RecoveredRunGroup(
+    val line: String,
+    val ids: List<String>,
+)
+
+/**
+ * Identical outcomes are common after a recovery sweep (and were the reason the
+ * chat list became noisy). One line per DISTINCT outcome keeps the card
+ * scannable without dropping the count; the copied report still lists every
+ * record, because a developer needs to correlate each one.
+ */
+internal fun groupRecoveredRuns(runs: List<RecoveredRunEntry>): List<RecoveredRunGroup> =
+    runs.groupBy { it.line }.map { (line, entries) ->
+        RecoveredRunGroup(line = line, ids = entries.map { it.id })
+    }
 
 /**
  * The crash, first and loudest.

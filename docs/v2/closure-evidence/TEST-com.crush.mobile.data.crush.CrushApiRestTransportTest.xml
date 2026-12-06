@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.crush.CrushApiRestTransportTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:07:47.861Z" hostname="LAPTOP-5US7QL1L" time="0.443">
+<testsuite name="com.crush.mobile.data.crush.CrushApiRestTransportTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:38:54.473Z" hostname="LAPTOP-5US7QL1L" time="0.169">
   <properties/>
-  <testcase name="the base url never leaves the http 127 0 0 1 shape - no tcp scheme" classname="com.crush.mobile.data.crush.CrushApiRestTransportTest" time="0.019"/>
-  <testcase name="the test-only plain client is reachable and the only tcp selector" classname="com.crush.mobile.data.crush.CrushApiRestTransportTest" time="0.207"/>
-  <testcase name="socket absent yields no client and surfaces the typed unavailable honestly" classname="com.crush.mobile.data.crush.CrushApiRestTransportTest" time="0.104"/>
+  <testcase name="the base url never leaves the http 127 0 0 1 shape - no tcp scheme" classname="com.crush.mobile.data.crush.CrushApiRestTransportTest" time="0.011"/>
+  <testcase name="the test-only plain client is reachable and the only tcp selector" classname="com.crush.mobile.data.crush.CrushApiRestTransportTest" time="0.034"/>
+  <testcase name="socket absent yields no client and surfaces the typed unavailable honestly" classname="com.crush.mobile.data.crush.CrushApiRestTransportTest" time="0.074"/>
   <testcase name="scrubbing keeps failure details free of the raw app dir prefix" classname="com.crush.mobile.data.crush.CrushApiRestTransportTest" time="0.0"/>
-  <testcase name="the transport heals on the same instance once the socket binds" classname="com.crush.mobile.data.crush.CrushApiRestTransportTest" time="0.102"/>
-  <testcase name="bare production construction is refused instead of a silent plain client" classname="com.crush.mobile.data.crush.CrushApiRestTransportTest" time="0.001"/>
+  <testcase name="the transport heals on the same instance once the socket binds" classname="com.crush.mobile.data.crush.CrushApiRestTransportTest" time="0.045"/>
+  <testcase name="bare production construction is refused instead of a silent plain client" classname="com.crush.mobile.data.crush.CrushApiRestTransportTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

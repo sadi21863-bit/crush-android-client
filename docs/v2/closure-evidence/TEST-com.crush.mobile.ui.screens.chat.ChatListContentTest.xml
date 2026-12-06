@@ -1,206 +1,210 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.ui.screens.chat.ChatListContentTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:13:39.292Z" hostname="LAPTOP-5US7QL1L" time="3.223">
+<testsuite name="com.crush.mobile.ui.screens.chat.ChatListContentTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:42:59.100Z" hostname="LAPTOP-5US7QL1L" time="49.416">
   <properties/>
-  <testcase name="a recovered run is one compact entry that opens Diagnostics" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.48"/>
-  <testcase name="a live engine has no Start engine button" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.431"/>
-  <testcase name="a stopped project engine offers a Start engine action" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.248"/>
-  <testcase name="a loading project list says sessions" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.236"/>
-  <testcase name="a stopped engine does not claim the list is empty" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.2"/>
-  <testcase name="a project lists its own sessions with Review and New session" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.312"/>
-  <testcase name="an unavailable list does not claim the chat pool is empty" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.407"/>
-  <testcase name="Crush Chat lists legacy chats and starts with a New chat action" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.283"/>
-  <testcase name="a loading chat list says chats" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.233"/>
-  <testcase name="a refused start keeps the button and names the reason" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.37"/>
+  <testcase name="a recovered run is one compact entry that opens Diagnostics" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="41.306"/>
+  <testcase name="a live engine has no Start engine button" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="1.506"/>
+  <testcase name="a stopped project engine offers a Start engine action" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.784"/>
+  <testcase name="a loading project list says sessions" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.92"/>
+  <testcase name="a stopped engine does not claim the list is empty" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.578"/>
+  <testcase name="a project lists its own sessions with Review and New session" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.835"/>
+  <testcase name="an unavailable list does not claim the chat pool is empty" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.358"/>
+  <testcase name="Crush Chat lists legacy chats and starts with a New chat action" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.66"/>
+  <testcase name="a loading chat list says chats" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.444"/>
+  <testcase name="a refused start keeps the button and names the reason" classname="com.crush.mobile.ui.screens.chat.ChatListContentTest" time="0.452"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@77f4881e in: PRE_ON_CREATE
+W/FileTestStorage: Output properties is not supported.
+I/Tracing: Tracer added: class androidx.test.platform.tracing.AndroidXTracer
+D/EventInjectionStrategy: Creating injection strategy with input manager.
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@31445640 in: PRE_ON_CREATE
 V/ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@77f4881e in: CREATED
-V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@77f4881e
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@77f4881e in: STARTED
-V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@77f4881e
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@77f4881e in: RESUMED
-V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@77f4881e
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@77f4881e in: PAUSED
-V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@77f4881e
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@77f4881e in: STOPPED
-V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@77f4881e
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@77f4881e in: DESTROYED
+D/DesktopModeFlags: Toggle override initialized to: OVERRIDE_UNSET
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@31445640 in: CREATED
+V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@31445640
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@31445640 in: STARTED
+V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@31445640
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@31445640 in: RESUMED
+V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@31445640
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@31445640 in: PAUSED
+V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@31445640
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@31445640 in: STOPPED
+V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@31445640
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@31445640 in: DESTROYED
 V/ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
-W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000001d6f4a0@385b33aa
+W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000035b6bd30@3df9d113
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@6bef8658 in: PRE_ON_CREATE
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60c7ad80 in: PRE_ON_CREATE
 V/ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@6bef8658 in: CREATED
-V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@6bef8658
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@6bef8658 in: STARTED
-V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@6bef8658
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@6bef8658 in: RESUMED
-V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@6bef8658
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@6bef8658 in: PAUSED
-V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@6bef8658
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@6bef8658 in: STOPPED
-V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@6bef8658
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@6bef8658 in: DESTROYED
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60c7ad80 in: CREATED
+V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@60c7ad80
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60c7ad80 in: STARTED
+V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@60c7ad80
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60c7ad80 in: RESUMED
+V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@60c7ad80
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60c7ad80 in: PAUSED
+V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@60c7ad80
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60c7ad80 in: STOPPED
+V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@60c7ad80
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60c7ad80 in: DESTROYED
 V/ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
-W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000001d6f4a0@2b7a5acd
+W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000035b6bd30@b836be1
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60c9665b in: PRE_ON_CREATE
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@17cf39be in: PRE_ON_CREATE
 V/ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60c9665b in: CREATED
-V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@60c9665b
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60c9665b in: STARTED
-V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@60c9665b
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60c9665b in: RESUMED
-V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@60c9665b
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60c9665b in: PAUSED
-V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@60c9665b
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60c9665b in: STOPPED
-V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@60c9665b
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60c9665b in: DESTROYED
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@17cf39be in: CREATED
+V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@17cf39be
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@17cf39be in: STARTED
+V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@17cf39be
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@17cf39be in: RESUMED
+V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@17cf39be
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@17cf39be in: PAUSED
+V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@17cf39be
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@17cf39be in: STOPPED
+V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@17cf39be
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@17cf39be in: DESTROYED
 V/ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
-W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000001d6f4a0@77187b1
+W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000035b6bd30@117fb3ff
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@222765f3 in: PRE_ON_CREATE
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2cbeb704 in: PRE_ON_CREATE
 V/ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@222765f3 in: CREATED
-V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@222765f3
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@222765f3 in: STARTED
-V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@222765f3
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@222765f3 in: RESUMED
-V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@222765f3
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@222765f3 in: PAUSED
-V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@222765f3
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@222765f3 in: STOPPED
-V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@222765f3
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@222765f3 in: DESTROYED
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2cbeb704 in: CREATED
+V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@2cbeb704
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2cbeb704 in: STARTED
+V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@2cbeb704
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2cbeb704 in: RESUMED
+V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@2cbeb704
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2cbeb704 in: PAUSED
+V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@2cbeb704
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2cbeb704 in: STOPPED
+V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@2cbeb704
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2cbeb704 in: DESTROYED
 V/ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
-W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000001d6f4a0@2ac4b5a2
+W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000035b6bd30@6621d1a8
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4180026c in: PRE_ON_CREATE
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60165af5 in: PRE_ON_CREATE
 V/ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4180026c in: CREATED
-V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@4180026c
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4180026c in: STARTED
-V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@4180026c
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4180026c in: RESUMED
-V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@4180026c
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4180026c in: PAUSED
-V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@4180026c
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4180026c in: STOPPED
-V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@4180026c
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4180026c in: DESTROYED
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60165af5 in: CREATED
+V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@60165af5
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60165af5 in: STARTED
+V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@60165af5
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60165af5 in: RESUMED
+V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@60165af5
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60165af5 in: PAUSED
+V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@60165af5
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60165af5 in: STOPPED
+V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@60165af5
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@60165af5 in: DESTROYED
 V/ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
-W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000001d6f4a0@1622b8a9
+W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000035b6bd30@42de3d50
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@63a6c04f in: PRE_ON_CREATE
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4d2038ee in: PRE_ON_CREATE
 V/ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@63a6c04f in: CREATED
-V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@63a6c04f
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@63a6c04f in: STARTED
-V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@63a6c04f
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@63a6c04f in: RESUMED
-V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@63a6c04f
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@63a6c04f in: PAUSED
-V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@63a6c04f
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@63a6c04f in: STOPPED
-V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@63a6c04f
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@63a6c04f in: DESTROYED
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4d2038ee in: CREATED
+V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@4d2038ee
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4d2038ee in: STARTED
+V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@4d2038ee
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4d2038ee in: RESUMED
+V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@4d2038ee
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4d2038ee in: PAUSED
+V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@4d2038ee
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4d2038ee in: STOPPED
+V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@4d2038ee
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4d2038ee in: DESTROYED
 V/ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
-W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000001d6f4a0@3ffbd1b1
+W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000035b6bd30@4d5d39a6
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4772292 in: PRE_ON_CREATE
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1a3388fd in: PRE_ON_CREATE
 V/ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4772292 in: CREATED
-V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@4772292
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4772292 in: STARTED
-V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@4772292
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4772292 in: RESUMED
-V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@4772292
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4772292 in: PAUSED
-V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@4772292
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4772292 in: STOPPED
-V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@4772292
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4772292 in: DESTROYED
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1a3388fd in: CREATED
+V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@1a3388fd
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1a3388fd in: STARTED
+V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@1a3388fd
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1a3388fd in: RESUMED
+V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@1a3388fd
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1a3388fd in: PAUSED
+V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@1a3388fd
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1a3388fd in: STOPPED
+V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@1a3388fd
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1a3388fd in: DESTROYED
 V/ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
-W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000001d6f4a0@1b55508a
+W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000035b6bd30@10dc30af
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4a7d8963 in: PRE_ON_CREATE
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4c039a11 in: PRE_ON_CREATE
 V/ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4a7d8963 in: CREATED
-V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@4a7d8963
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4a7d8963 in: STARTED
-V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@4a7d8963
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4a7d8963 in: RESUMED
-V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@4a7d8963
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4a7d8963 in: PAUSED
-V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@4a7d8963
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4a7d8963 in: STOPPED
-V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@4a7d8963
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4a7d8963 in: DESTROYED
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4c039a11 in: CREATED
+V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@4c039a11
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4c039a11 in: STARTED
+V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@4c039a11
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4c039a11 in: RESUMED
+V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@4c039a11
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4c039a11 in: PAUSED
+V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@4c039a11
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4c039a11 in: STOPPED
+V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@4c039a11
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@4c039a11 in: DESTROYED
 V/ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
-W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000001d6f4a0@370ff67b
+W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000035b6bd30@6ed1e7fe
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1d70b1c6 in: PRE_ON_CREATE
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2809034e in: PRE_ON_CREATE
 V/ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1d70b1c6 in: CREATED
-V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@1d70b1c6
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1d70b1c6 in: STARTED
-V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@1d70b1c6
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1d70b1c6 in: RESUMED
-V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@1d70b1c6
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1d70b1c6 in: PAUSED
-V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@1d70b1c6
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1d70b1c6 in: STOPPED
-V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@1d70b1c6
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@1d70b1c6 in: DESTROYED
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2809034e in: CREATED
+V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@2809034e
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2809034e in: STARTED
+V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@2809034e
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2809034e in: RESUMED
+V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@2809034e
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2809034e in: PAUSED
+V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@2809034e
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2809034e in: STOPPED
+V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@2809034e
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2809034e in: DESTROYED
 V/ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
-W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000001d6f4a0@4de68b54
+W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000035b6bd30@26ff4118
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3da48f2 in: PRE_ON_CREATE
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@73e9923b in: PRE_ON_CREATE
 V/ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3da48f2 in: CREATED
-V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@3da48f2
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3da48f2 in: STARTED
-V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@3da48f2
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3da48f2 in: RESUMED
-V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@3da48f2
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3da48f2 in: PAUSED
-V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@3da48f2
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3da48f2 in: STOPPED
-V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@3da48f2
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@3da48f2 in: DESTROYED
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@73e9923b in: CREATED
+V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@73e9923b
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@73e9923b in: STARTED
+V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@73e9923b
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@73e9923b in: RESUMED
+V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@73e9923b
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@73e9923b in: PAUSED
+V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@73e9923b
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@73e9923b in: STOPPED
+V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@73e9923b
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@73e9923b in: DESTROYED
 V/ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
-W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000001d6f4a0@30ad142c
+W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000035b6bd30@e5330b0
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

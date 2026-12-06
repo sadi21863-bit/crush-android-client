@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.engine.EnginePathsLogTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:11:24.930Z" hostname="LAPTOP-5US7QL1L" time="0.166">
+<testsuite name="com.crush.mobile.engine.EnginePathsLogTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:41:15.332Z" hostname="LAPTOP-5US7QL1L" time="0.15">
   <properties/>
-  <testcase name="a unix-socket listener directory is a candidate too" classname="com.crush.mobile.engine.EnginePathsLogTest" time="0.062"/>
-  <testcase name="the newest log wins when several server directories exist" classname="com.crush.mobile.engine.EnginePathsLogTest" time="0.034"/>
-  <testcase name="the log inside the real port-embedded directory is found" classname="com.crush.mobile.engine.EnginePathsLogTest" time="0.018"/>
-  <testcase name="directories that do not look like server listeners are ignored" classname="com.crush.mobile.engine.EnginePathsLogTest" time="0.018"/>
-  <testcase name="a server directory without a crush log is not a candidate" classname="com.crush.mobile.engine.EnginePathsLogTest" time="0.016"/>
+  <testcase name="a unix-socket listener directory is a candidate too" classname="com.crush.mobile.engine.EnginePathsLogTest" time="0.053"/>
+  <testcase name="the newest log wins when several server directories exist" classname="com.crush.mobile.engine.EnginePathsLogTest" time="0.029"/>
+  <testcase name="the log inside the real port-embedded directory is found" classname="com.crush.mobile.engine.EnginePathsLogTest" time="0.03"/>
+  <testcase name="directories that do not look like server listeners are ignored" classname="com.crush.mobile.engine.EnginePathsLogTest" time="0.021"/>
+  <testcase name="a server directory without a crush log is not a candidate" classname="com.crush.mobile.engine.EnginePathsLogTest" time="0.009"/>
   <testcase name="no server directory yields null" classname="com.crush.mobile.engine.EnginePathsLogTest" time="0.004"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

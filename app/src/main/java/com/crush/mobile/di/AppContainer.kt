@@ -5,6 +5,7 @@ import android.util.Log
 import com.crush.mobile.data.crush.WorkspaceManager
 import com.crush.mobile.data.local.KeySession
 import com.crush.mobile.data.local.LockState
+import com.crush.mobile.data.local.RecoveredAckStore
 import com.crush.mobile.data.local.SettingsDataStore
 import com.crush.mobile.domain.file.ReviewHistory
 import com.crush.mobile.data.project.PendingProjectTrust
@@ -131,6 +132,12 @@ class AppContainer(context: Context) {
     val settingsRepository: SettingsRepository by lazy {
         SettingsRepository(settingsDataStore)
     }
+
+    /**
+     * Recovered-run dismissals. Process-scoped like the store itself, so the
+     * list and Diagnostics read ONE flow instead of one instance each.
+     */
+    val recoveredAckStore: RecoveredAckStore by lazy { RecoveredAckStore(appContext) }
 
     val deviceProfile: DeviceProfile by lazy { DeviceProfile.detect(appContext) }
 

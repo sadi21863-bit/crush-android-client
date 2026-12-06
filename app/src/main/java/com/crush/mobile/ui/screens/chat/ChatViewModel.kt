@@ -781,6 +781,13 @@ class ChatViewModel(
                         .toRecoveredOutcomes(),
                 ),
             )
+        }
+        // A dismissal must reach the list without waiting for a restart. The
+        // controller map still holds the records; this is presentation only.
+        .combine(container.recoveredAckStore.acknowledged) { host, acknowledged ->
+            val visible = host.inputs.recoveredOutcomes.withoutAcknowledged(acknowledged)
+            if (visible.size == host.inputs.recoveredOutcomes.size) host
+            else host.copy(inputs = host.inputs.copy(recoveredOutcomes = visible))
         }.stateIn(
             viewModelScope,
             kotlinx.coroutines.flow.SharingStarted.WhileSubscribed(5_000),

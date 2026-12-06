@@ -470,6 +470,30 @@ class ChatViewStateTest {
     }
 
     @Test
+    fun `a dismissed recovered run disappears without touching the others`() {
+        val views = listOf(
+            recovered(ExecutionLifecycle.UNKNOWN, "recovery:evidence_unavailable", id = "keep-me"),
+            recovered(ExecutionLifecycle.SEND_AMBIGUOUS, "recovery:send_ambiguous", id = "dismiss-me"),
+        ).toRecoveredOutcomes()
+        val keep = views[0].id
+        val dismissed = views[1].id
+
+        val visible = views.withoutAcknowledged(setOf(dismissed))
+
+        assertEquals(listOf(keep), visible.map { it.id })
+        assertEquals(2, views.size) // dismissal never mutates the projection source
+    }
+
+    @Test
+    fun `an empty dismissal set keeps every recovered run`() {
+        val views = listOf(
+            recovered(ExecutionLifecycle.UNKNOWN, "recovery:evidence_unavailable"),
+        ).toRecoveredOutcomes()
+
+        assertEquals(views, views.withoutAcknowledged(emptySet()))
+    }
+
+    @Test
     fun `a confirmed cancellation is never rendered as successful completion`() {
         val cancelled = recovered(ExecutionLifecycle.COMPLETED, "confirmed_cancelled")
         val success = recovered(ExecutionLifecycle.COMPLETED, "confirmed_completion")
@@ -501,8 +525,9 @@ class ChatViewStateTest {
     private fun recovered(
         lifecycle: ExecutionLifecycle,
         reason: String,
+        id: String = "e",
     ) = com.crush.mobile.execution.ExecutionView(
-        executionId = "e",
+        executionId = id,
         runId = "r",
         target = com.crush.mobile.execution.ExecutionTarget("p1", "ws", "s"),
         lifecycle = lifecycle,

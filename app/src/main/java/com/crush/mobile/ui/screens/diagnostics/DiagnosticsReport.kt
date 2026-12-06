@@ -8,7 +8,9 @@ import com.crush.mobile.engine.EngineState
 import com.crush.mobile.ui.screens.chat.displayLine
 import com.crush.mobile.ui.screens.chat.toRecoveredOutcomes
 import com.crush.mobile.util.AppLog
+import com.crush.mobile.data.crush.runCatchingNonCancellation
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -52,10 +54,28 @@ data class DiagnosticsReport(
     val notes: List<String>,
     /**
      * Interrupted runs adopted by startup reconciliation, in the SAME wording
-     * the chat uses (one line per record). Empty is the normal case and is
-     * rendered as "none recorded", never as a failure.
+     * the chat uses. Dismissed records are already filtered out; empty is the
+     * normal case and is rendered as "none recorded", never as a failure.
      */
-    val recoveredRuns: List<String> = emptyList()
+    val recoveredRuns: List<RecoveredRunEntry> = emptyList(),
+
+    /**
+     * How many records the user dismissed. They are deliberately NOT listed
+     * (dismissal means "stop showing me this"), but the report is a developer
+     * hand-off: silently omitting them would imply none ever existed. Count
+     * only - no ids, no lines.
+     */
+    val dismissedRecoveredRuns: Int = 0,
+)
+
+/**
+ * One recovered record. The id is what a dismissal persists; the line is what
+ * every surface shows. Kept together so the UI can dismiss the EXACT rows it
+ * rendered rather than re-resolving them from a mutable controller.
+ */
+data class RecoveredRunEntry(
+    val id: String,
+    val line: String,
 )
 
 /**
@@ -159,18 +179,23 @@ suspend fun loadDiagnostics(context: Context): DiagnosticsReport =
 
         // ---- recovered runs ------------------------------------------------
         // Same controller map the chat renders from, projected with the chat's
-        // own labels. Diagnostics must never tell a different story than the
-        // list; this is the DETAIL view those compact list entries point at.
-        val recoveredRuns = runCatching {
-            (appContext as? CrushMobileApp)?.container?.executionController
-                ?.executions?.value.orEmpty()
+        // own labels and filtered by the SAME dismissal set the list uses.
+        // Diagnostics must never show a record the list was told to forget.
+        val recovered = runCatching {
+            val container = (appContext as? CrushMobileApp)?.container
+            val dismissed = container?.recoveredAckStore?.acknowledged?.first().orEmpty()
+            val all = container?.executionController?.executions?.value.orEmpty()
                 .values
                 .filter { it.recovered }
                 .toRecoveredOutcomes()
-                .map { it.displayLine() }
+                .map { RecoveredRunEntry(it.id, it.displayLine()) }
+            val visible = all.filterNot { it.id in dismissed }
+            // Pair keeps the count and the visible rows from being resolved
+            // against two different snapshots of the controller map.
+            visible to (all.size - visible.size)
         }.onFailure {
             notes += "Could not read recovered runs: ${it.javaClass.simpleName}"
-        }.getOrDefault(emptyList())
+        }.getOrDefault(emptyList<RecoveredRunEntry>() to 0)
 
         DiagnosticsReport(
             appVersionName = pkg?.versionName?.takeIf { it.isNotBlank() } ?: "unknown",
@@ -197,9 +222,23 @@ suspend fun loadDiagnostics(context: Context): DiagnosticsReport =
             logTotalLines = allLines.size,
             logTruncatedForDisplay = allLines.size > LOG_LINES_SHOWN,
             notes = notes,
-            recoveredRuns = recoveredRuns
+            recoveredRuns = recovered.first,
+            dismissedRecoveredRuns = recovered.second
         )
     }
+
+/**
+ * Persists a dismissal. Returns false when the write could not be proven, so
+ * the screen never removes a row it only hoped was saved.
+ */
+suspend fun acknowledgeRecoveredRuns(context: Context, ids: Set<String>): Boolean {
+    if (ids.isEmpty()) return true
+    val store = (context.applicationContext as? CrushMobileApp)
+        ?.container
+        ?.recoveredAckStore
+        ?: return false
+    return runCatchingNonCancellation { store.acknowledge(ids) }.isSuccess
+}
 
 /**
  * The single text block the user copies.
@@ -247,10 +286,18 @@ fun buildReport(report: DiagnosticsReport, capturedAt: String): String = buildSt
     }
     appendLine()
     appendLine("--- recovered runs ---")
-    if (report.recoveredRuns.isEmpty()) {
+    if (report.recoveredRuns.isEmpty() && report.dismissedRecoveredRuns == 0) {
         appendLine("none recorded")
     } else {
-        report.recoveredRuns.forEach { appendLine(it) }
+        report.recoveredRuns.forEach { appendLine(it.line) }
+        if (report.dismissedRecoveredRuns > 0) {
+            // Count only: the user asked not to see these, but a developer
+            // reading the report must not conclude they never existed.
+            appendLine(
+                "${report.dismissedRecoveredRuns} dismissed by user - " +
+                    "records remain in the local database"
+            )
+        }
     }
     appendLine()
     appendLine("--- app log (${report.logTail.size} of ${report.logTotalLines} lines) ---")

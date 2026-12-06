@@ -89,6 +89,11 @@ ONE compact entry — “N recovered run(s) … Details are in Diagnostics” wi
 View action — never one detail line per kill. The per-run outcomes live in
 Diagnostics' “Recovered runs” card and in the copied report.
 
+Dismissal (2026-12-06): acknowledging every record from the Diagnostics card
+must remove the banner from the list and keep it gone after a force-stop and
+relaunch. The execution rows stay in the database; only their presentation is
+suppressed.
+
 ## 4. API/accessibility rows
 
 | Row | Procedure | Pass criterion |

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.api.ZenModelsApiBaseUrlTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:07:22.245Z" hostname="LAPTOP-5US7QL1L" time="20.166">
+<testsuite name="com.crush.mobile.data.api.ZenModelsApiBaseUrlTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:38:48.368Z" hostname="LAPTOP-5US7QL1L" time="4.117">
   <properties/>
-  <testcase name="probe calls the constructed base's chat completions" classname="com.crush.mobile.data.api.ZenModelsApiBaseUrlTest" time="20.065"/>
-  <testcase name="fetch calls the constructed base and parses a groq shaped catalogue" classname="com.crush.mobile.data.api.ZenModelsApiBaseUrlTest" time="0.086"/>
+  <testcase name="probe calls the constructed base's chat completions" classname="com.crush.mobile.data.api.ZenModelsApiBaseUrlTest" time="3.972"/>
+  <testcase name="fetch calls the constructed base and parses a groq shaped catalogue" classname="com.crush.mobile.data.api.ZenModelsApiBaseUrlTest" time="0.144"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.di.AppContainerBindingTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:10:26.705Z" hostname="LAPTOP-5US7QL1L" time="1.272">
+<testsuite name="com.crush.mobile.di.AppContainerBindingTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:40:24.129Z" hostname="LAPTOP-5US7QL1L" time="1.644">
   <properties/>
-  <testcase name="a same-key project label update still moves the snapshot" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.486"/>
-  <testcase name="the initial snapshot is the legacy pair" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.083"/>
-  <testcase name="a colliding instance-key prefix is still a real project switch" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.183"/>
-  <testcase name="binding the chat pool moves the binding and key together" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.134"/>
-  <testcase name="every published snapshot pairs its binding with its own key" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.349"/>
+  <testcase name="a same-key project label update still moves the snapshot" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.35"/>
+  <testcase name="the initial snapshot is the legacy pair" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.172"/>
+  <testcase name="a colliding instance-key prefix is still a real project switch" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.764"/>
+  <testcase name="binding the chat pool moves the binding and key together" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.124"/>
+  <testcase name="every published snapshot pairs its binding with its own key" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.206"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
@@ -14,25 +14,30 @@ V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/Lifecycle: restoring last binding: saved row for 'proj:1a2b3c4d-0000-0000-0000-000000000000' is gone; legacy stays bound
+I/A2: reconcile rows=0 unsent=0 ambiguous=0 unknown=0 lost=0 completed=0 failed=0 deferred=0
+I/A2: reconcile rows=0 unsent=0 ambiguous=0 unknown=0 lost=0 completed=0 failed=0 deferred=0
+W/Lifecycle: restoring last binding: saved row for 'proj:1a2b3c4d-0000-0000-0000-000000000000' is gone; legacy stays bound
+I/A2: reconcile rows=0 unsent=0 ambiguous=0 unknown=0 lost=0 completed=0 failed=0 deferred=0
+W/Lifecycle: restoring last binding: saved row for 'proj:1a2b3c4d-0000-0000-0000-000000000000' is gone; legacy stays bound
 I/Lifecycle: stopping project engine for instance 'p00000000' (no run in flight)
 I/EngineRegistry: stop requested but no instance runtime is registered for 'p00000000'; skip (instance switched away)
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-I/A2: reconcile rows=0 unsent=0 ambiguous=0 unknown=0 lost=0 completed=0 failed=0 deferred=0
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
 I/Lifecycle: stopping project engine for instance 'chat' (no run in flight)
 I/EngineRegistry: stop requested but no instance runtime is registered for 'chat'; skip (instance switched away)
-I/Lifecycle: stopping project engine for instance 'p2ce5acd2' (no run in flight)
-I/EngineRegistry: stop requested but no instance runtime is registered for 'p2ce5acd2'; skip (instance switched away)
+I/Lifecycle: stopping project engine for instance 'p4f0164ce' (no run in flight)
+I/EngineRegistry: stop requested but no instance runtime is registered for 'p4f0164ce'; skip (instance switched away)
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

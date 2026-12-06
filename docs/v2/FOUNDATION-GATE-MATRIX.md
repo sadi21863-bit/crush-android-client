@@ -18,7 +18,7 @@ The repository gate is the same four-task command the CI workflow runs:
 
 | Item | Result | Evidence class |
 |---|---|---|
-| JVM/Robolectric suites | **135 suites / 1206 tests / 0 failures / 0 errors / 0 skipped** - first full gate 2026-11-29, re-proven 2026-11-30 after mutation probes, and re-run 2026-12-06 after R37 + the test-gap batch (incl. H-03) and the recovered-run placement batch | JVM-TESTED / ROBOLECTRIC-TESTED |
+| JVM/Robolectric suites | **136 suites / 1211 tests / 0 failures / 0 errors / 0 skipped** - first full gate 2026-11-29, re-proven 2026-11-30 after mutation probes, and re-run 2026-12-06 after R37 + the test-gap batch (incl. H-03), the recovered-run placement batch, and the recovered-run dismissal batch | JVM-TESTED / ROBOLECTRIC-TESTED |
 | `assembleDebug` | APK produced (`app-debug.apk`, 130,558,412 bytes) | BUILD-VERIFIED |
 | `assembleDebugAndroidTest` | APK produced (`app-debug-androidTest.apk`, 372,749 bytes) | BUILD-VERIFIED |
 | `lintRelease` | 0 errors, 1 pre-existing warning (`NotShrinkingResources`, `build.gradle.kts:107`) | TOOL-VERIFIED |
@@ -35,6 +35,10 @@ R37/test-batch rerun (2026-12-06): `BUILD SUCCESSFUL in 39m 29s`; 95 tasks;
 pre-existing warning. Earlier attempts were killed at `lintAnalyzeRelease` by
 workspace server restarts and are not counted. The CI workflow was **not
 executed remotely** for this branch (see Gate F).
+Recovered-run dismissal rerun (2026-12-06): `BUILD SUCCESSFUL in 21m 9s`; 95
+tasks; **136 suites / 1211 tests / 0 failures**; both APKs; lint 0 errors + the
+same pre-existing warning. Raw log: `dismissal-fullgate.log`, archived as
+`recovered-runs-dismiss-gate.txt`.
 
 ### Device instrumented gate (2026-12-05)
 

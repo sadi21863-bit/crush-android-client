@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.ui.screens.chat.RelativeTimeClockTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:15:04.610Z" hostname="LAPTOP-5US7QL1L" time="0.376">
+<testsuite name="com.crush.mobile.ui.screens.chat.RelativeTimeClockTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:44:00.994Z" hostname="LAPTOP-5US7QL1L" time="0.416">
   <properties/>
-  <testcase name="the clock advances after the interval" classname="com.crush.mobile.ui.screens.chat.RelativeTimeClockTest" time="0.359"/>
+  <testcase name="the clock advances after the interval" classname="com.crush.mobile.ui.screens.chat.RelativeTimeClockTest" time="0.409"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2384b1c3 in: PRE_ON_CREATE
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@5378393f in: PRE_ON_CREATE
 V/ActivityScenario: Activity lifecycle changed event received but ignored because the reported transition was not ON_CREATE while the last known transition was PRE_ON_CREATE
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2384b1c3 in: CREATED
-V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@2384b1c3
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2384b1c3 in: STARTED
-V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@2384b1c3
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2384b1c3 in: RESUMED
-V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@2384b1c3
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2384b1c3 in: PAUSED
-V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@2384b1c3
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2384b1c3 in: STOPPED
-V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@2384b1c3
-D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@2384b1c3 in: DESTROYED
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@5378393f in: CREATED
+V/ActivityScenario: Update currentActivityStage to CREATED, currentActivity=androidx.activity.ComponentActivity@5378393f
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@5378393f in: STARTED
+V/ActivityScenario: Update currentActivityStage to STARTED, currentActivity=androidx.activity.ComponentActivity@5378393f
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@5378393f in: RESUMED
+V/ActivityScenario: Update currentActivityStage to RESUMED, currentActivity=androidx.activity.ComponentActivity@5378393f
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@5378393f in: PAUSED
+V/ActivityScenario: Update currentActivityStage to PAUSED, currentActivity=androidx.activity.ComponentActivity@5378393f
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@5378393f in: STOPPED
+V/ActivityScenario: Update currentActivityStage to STOPPED, currentActivity=androidx.activity.ComponentActivity@5378393f
+D/LifecycleMonitor: Lifecycle status change: androidx.activity.ComponentActivity@5378393f in: DESTROYED
 V/ActivityScenario: Update currentActivityStage to DESTROYED, currentActivity=null
-W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000025ba74a0@3e5df9cb
+W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.view.ViewRootImpl$$Lambda/0x0000000035b6bd30@39d4b111
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -74,9 +74,9 @@ named tests. A9, B1, C8, C14, C1/15, C3, C18, E-04, F-03, H-03, I-01 and the
 epoch bump are now JVM/ROBOLECTRIC tested; B4 is partially tested; A10 remains
 source-verified with the stated test gap. R37 is implemented and JVM-tested;
 its device run is pending phone reconnection. C6's source handles every typed
-outcome and now has the R37 answer-post seam. Post-R37 gate: **135 suites /
-1206 tests / 0 failures** (`ui-cleanup-fullgate.log`; recovered-run placement
-batch included). Still open: D1-D5/X1 and
+outcome and now has the R37 answer-post seam. Post-R37 gate: **136 suites /
+1211 tests / 0 failures** (`dismissal-fullgate.log`; recovered-run placement
+and dismissal batches included). Still open: D1-D5/X1 and
 Gate 7.
 
 **Device gate (2026-12-05/06):** on the API 29 device, six instrumented classes

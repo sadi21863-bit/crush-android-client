@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.execution.ExecutionRoomRoundtripTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T14:11:44.573Z" hostname="LAPTOP-5US7QL1L" time="4.168">
+<testsuite name="com.crush.mobile.execution.ExecutionRoomRoundtripTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:41:27.365Z" hostname="LAPTOP-5US7QL1L" time="2.887">
   <properties/>
-  <testcase name="a confirmed run advances only an acknowledged row" classname="com.crush.mobile.execution.ExecutionRoomRoundtripTest" time="0.755"/>
-  <testcase name="an execution row roundtrips a restart byte-faithfully" classname="com.crush.mobile.execution.ExecutionRoomRoundtripTest" time="0.668"/>
-  <testcase name="migration chain preserves project and handoff rows and creates executions" classname="com.crush.mobile.execution.ExecutionRoomRoundtripTest" time="0.808"/>
-  <testcase name="stale phase writes are guarded no-ops" classname="com.crush.mobile.execution.ExecutionRoomRoundtripTest" time="0.793"/>
-  <testcase name="v4 to v5 copies the lease value into the canonical column" classname="com.crush.mobile.execution.ExecutionRoomRoundtripTest" time="0.575"/>
-  <testcase name="stale writes cannot clobber ambiguity or an unknown outcome" classname="com.crush.mobile.execution.ExecutionRoomRoundtripTest" time="0.543"/>
+  <testcase name="a confirmed run advances only an acknowledged row" classname="com.crush.mobile.execution.ExecutionRoomRoundtripTest" time="0.404"/>
+  <testcase name="an execution row roundtrips a restart byte-faithfully" classname="com.crush.mobile.execution.ExecutionRoomRoundtripTest" time="0.468"/>
+  <testcase name="migration chain preserves project and handoff rows and creates executions" classname="com.crush.mobile.execution.ExecutionRoomRoundtripTest" time="0.673"/>
+  <testcase name="stale phase writes are guarded no-ops" classname="com.crush.mobile.execution.ExecutionRoomRoundtripTest" time="0.561"/>
+  <testcase name="v4 to v5 copies the lease value into the canonical column" classname="com.crush.mobile.execution.ExecutionRoomRoundtripTest" time="0.411"/>
+  <testcase name="stale writes cannot clobber ambiguity or an unknown outcome" classname="com.crush.mobile.execution.ExecutionRoomRoundtripTest" time="0.349"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
@@ -15,12 +15,12 @@ V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-W/SQLiteConnection: Could not change the database journal mode of 'C:\Users\aditya\AppData\Local\Temp\robolectric-ExecutionRoomRoundtripTest_an_execution_row_roundtrips_a_restart_byte-faithfully16438110353341195854\com.crush.mobile-dataDir\databases\executions-roundtrip-test.db' from 'wal' to 'MEMORY' because the database is locked.  This usually means that there are other open connections to the database which prevents the database from enabling or disabling write-ahead logging mode.  Proceeding without changing the journal mode.
+W/SQLiteConnection: Could not change the database journal mode of 'C:\Users\aditya\AppData\Local\Temp\robolectric-ExecutionRoomRoundtripTest_an_execution_row_roundtrips_a_restart_byte-faithfully11963883321646529656\com.crush.mobile-dataDir\databases\executions-roundtrip-test.db' from 'wal' to 'MEMORY' because the database is locked.  This usually means that there are other open connections to the database which prevents the database from enabling or disabling write-ahead logging mode.  Proceeding without changing the journal mode.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
-W/SQLiteConnection: Could not change the database journal mode of 'C:\Users\aditya\AppData\Local\Temp\robolectric-ExecutionRoomRoundtripTest_migration_chain_preserves_project_and_handoff_rows_and_creates_executions1022932476815094606\com.crush.mobile-dataDir\databases\executions-roundtrip-test.db' from 'wal' to 'MEMORY' because the database is locked.  This usually means that there are other open connections to the database which prevents the database from enabling or disabling write-ahead logging mode.  Proceeding without changing the journal mode.
+W/SQLiteConnection: Could not change the database journal mode of 'C:\Users\aditya\AppData\Local\Temp\robolectric-ExecutionRoomRoundtripTest_migration_chain_preserves_project_and_handoff_rows_and_creates_executions162070320929287218\com.crush.mobile-dataDir\databases\executions-roundtrip-test.db' from 'wal' to 'MEMORY' because the database is locked.  This usually means that there are other open connections to the database which prevents the database from enabling or disabling write-ahead logging mode.  Proceeding without changing the journal mode.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]

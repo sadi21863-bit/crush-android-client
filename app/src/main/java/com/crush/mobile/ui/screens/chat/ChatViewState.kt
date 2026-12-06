@@ -326,6 +326,10 @@ fun RecoveredOutcomeView.displayLine(): String = buildString {
     detail?.takeIf { it.isNotBlank() }?.let { append(" (").append(it).append(")") }
 }
 
+/** Dismissed outcomes are hidden from every surface; the Room row stays as evidence. */
+fun List<RecoveredOutcomeView>.withoutAcknowledged(ids: Set<String>): List<RecoveredOutcomeView> =
+    if (ids.isEmpty()) this else filterNot { it.id in ids }
+
 /**
  * The pure projection (V2 plan §5.2.2).
  *

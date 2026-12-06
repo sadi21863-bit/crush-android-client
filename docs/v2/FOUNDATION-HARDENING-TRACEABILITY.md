@@ -35,7 +35,7 @@ OWNER-DECISION-REQUIRED.
 | E-05 | OkHttp `retryOnConnectionFailure(true)` can replay POST | Disable on REST POST client only | MockWebServer DISCONNECT_AT_START → 1 request | JVM-TESTED (config pin in `FinalClosureRegressionTest`: POST client `retryOnConnectionFailure=false`; SSE client unchanged) |
 | F-02 | logcat branch passes original throwable (unmasked) | Mask throwable before `Log.*` | Synthetic key never unmasked on either sink | ROBOLECTRIC-TESTED (`FinalClosureRegressionTest`: synthetic `oc_sk_…` in both message and throwable absent from `ShadowLog`) |
 | F-03 | Crash archive / on-screen diagnostics unmasked | Mask at recorder choke point | Synthetic key absent from archive and `crash.text` | ROBOLECTRIC-TESTED (`DiagnosticsRecorderRedactionTest`: provider-shaped secret in a throwable absent from the crash archive) |
-| H-03 | Relative-time labels frozen at composition | Bounded ticking clock in list/content | Compose test with injected clock | FIXED-SOURCE (`RelativeTimeClock.rememberTickingNowMs` used by `ChatListContent` and `ChatContent`); no injected-clock Compose test |
+| H-03 | Relative-time labels frozen at composition | Bounded ticking clock in list/content | Compose test with injected clock | FIXED-SOURCE + JVM-TESTED (`RelativeTimeClock.rememberTickingNowMs(nowMs=…)`; `RelativeTimeClockTest` advances the injected clock and observes two ticks) |
 | I-01 | ExecutionController never prunes terminal records; O(n) publish | Bounded terminal-record policy | JVM: 1000 terminals → capped map, active intact | FIXED-SOURCE + JVM-TESTED (`ExecutionControllerTest.terminal records are pruned to the cap while active runs survive`, 250 terminals + active) |
 | Epoch bump | `executionEpochs[key] = old+1` read-modify-write | `compute` atomic bump | JVM concurrent invalidation test | FIXED-SOURCE + JVM-TESTED (`AppContainer.kt:1064` uses `compute`; `AppContainerExecutionInvalidationTest.invalidationBumpsThePerInstanceEpoch`) |
 | I-02 | Transcript unbounded (R26) | Owner decision: cap vs 10-hour profile | OWNER-DECISION-REQUIRED | DOCKET |
@@ -70,12 +70,12 @@ deferred), and Gates A/B retain owner-decided items D1–D5/X1.
 
 **Register audit (2026-12-06):** A9, A10, B1, B4, C8, C14, C1/15, C3, C18,
 E-04, F-03, H-03, I-01 and the epoch bump were re-checked against source and
-named tests. A9, B1, C8, C14, C1/15, C3, C18, E-04, F-03, I-01 and the epoch
-bump are now JVM/ROBOLECTRIC tested; B4 is partially tested; A10 and H-03 are
+named tests. A9, B1, C8, C14, C1/15, C3, C18, E-04, F-03, H-03, I-01 and the
+epoch bump are now JVM/ROBOLECTRIC tested; B4 is partially tested; A10 remains
 source-verified with the stated test gap. R37 is implemented and JVM-tested;
 its device run is pending phone reconnection. C6's source handles every typed
-outcome and now has the R37 answer-post seam. Post-R37 gate: **133 suites /
-1199 tests / 0 failures** (`r37-fullgate2.log`). Still open: D1–D5/X1 and
+outcome and now has the R37 answer-post seam. Post-R37 gate: **134 suites /
+1200 tests / 0 failures** (`r37-fullgate3.log`). Still open: D1–D5/X1 and
 Gate 7.
 
 **Device gate (2026-12-05/06):** on the API 29 device, six instrumented classes

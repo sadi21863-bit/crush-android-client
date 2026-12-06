@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.ui.screens.chat.ChatStateMergeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-30T12:06:01.246Z" hostname="LAPTOP-5US7QL1L" time="0.016">
+<testsuite name="com.crush.mobile.ui.screens.chat.ChatStateMergeTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:45:07.936Z" hostname="LAPTOP-5US7QL1L" time="0.028">
   <properties/>
-  <testcase name="live rows the replay does not contain survive after it" classname="com.crush.mobile.ui.screens.chat.ChatStateMergeTest" time="0.006"/>
-  <testcase name="an empty replay keeps the live transcript whole" classname="com.crush.mobile.ui.screens.chat.ChatStateMergeTest" time="0.007"/>
-  <testcase name="a replay row is never duplicated by an identical live row" classname="com.crush.mobile.ui.screens.chat.ChatStateMergeTest" time="0.002"/>
+  <testcase name="live rows the replay does not contain survive after it" classname="com.crush.mobile.ui.screens.chat.ChatStateMergeTest" time="0.016"/>
+  <testcase name="an empty replay keeps the live transcript whole" classname="com.crush.mobile.ui.screens.chat.ChatStateMergeTest" time="0.005"/>
+  <testcase name="a replay row is never duplicated by an identical live row" classname="com.crush.mobile.ui.screens.chat.ChatStateMergeTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

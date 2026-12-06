@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.api.VisionCapableModelIdsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-30T11:58:39.557Z" hostname="LAPTOP-5US7QL1L" time="0.222">
+<testsuite name="com.crush.mobile.data.api.VisionCapableModelIdsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:40:42.786Z" hostname="LAPTOP-5US7QL1L" time="0.047">
   <properties/>
-  <testcase name="absence is not capability" classname="com.crush.mobile.data.api.VisionCapableModelIdsTest" time="0.218"/>
+  <testcase name="absence is not capability" classname="com.crush.mobile.data.api.VisionCapableModelIdsTest" time="0.042"/>
   <testcase name="malformed capabilities cannot throw or invent capability" classname="com.crush.mobile.data.api.VisionCapableModelIdsTest" time="0.001"/>
   <testcase name="missing provider or models block yields nothing" classname="com.crush.mobile.data.api.VisionCapableModelIdsTest" time="0.0"/>
   <testcase name="nested capabilities vision is read" classname="com.crush.mobile.data.api.VisionCapableModelIdsTest" time="0.001"/>

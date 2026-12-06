@@ -77,7 +77,7 @@ the real classes (not a device run).
 - Full gate (closure pass, 2026-11-28): `gradlew.bat :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintRelease` — `BUILD SUCCESSFUL in 40m 15s`; 95 tasks; **130 suites / 1187 tests / 0 failures / 0 errors / 0 skipped**; lint task successful. Baseline was 128/1181 (+2 suites, +6 tests). The earlier "lint 0 issues" wording was imprecise: the release lint report has **0 errors and 1 warning** (`NotShrinkingResources`, `build.gradle.kts:107`), pre-existing and untouched by either pass.
 - Full gate (final pass, 2026-11-29): the same four tasks under `--no-daemon --max-workers=2` — `BUILD SUCCESSFUL in 24m 33s`; 95 tasks; **132 suites / 1192 tests / 0 failures / 0 errors / 0 skipped** (+2 suites / +5 tests over the closure pass: 3 new invalidation/redaction/POST tests, 1 new direct-start cleanup test, 1 added stop-during-CONNECT test). Both APKs produced (`app-debug.apk`, `app-debug-androidTest.apk`). Release lint: **0 errors, 1 pre-existing warning** (`NotShrinkingResources`), unchanged. Raw log and all XMLs archived (§8).
 - Post-restoration full gate (2026-11-30, after the mutation probes): `BUILD SUCCESSFUL in 20m 41s`; 95 tasks; **132 suites / 1192 tests / 0 failures / 0 errors / 0 skipped**; both APKs and lint unchanged. This rerun is the proof that all three mutated files were restored correctly. A first post-restoration attempt was killed mid-test by a workspace server restart and produced no result; it is not counted. Raw log: `final-gate-run-postrestore.txt`.
-- Post-R37 full gate (2026-12-06): `BUILD SUCCESSFUL in 19m 48s`; 95 tasks; **133 suites / 1199 tests / 0 failures / 0 errors / 0 skipped** (+1 suite / +7 tests: `FaultHooksTest` 4, I-01 prune 1, C18 cancelled projection 1, B1 collision 1); both APKs; lint 0 errors + 1 pre-existing warning. Raw log: `r37-fullgate2.log`.
+- Post-R37 full gate (2026-12-06): `BUILD SUCCESSFUL in 28m 17s`; 95 tasks; **134 suites / 1200 tests / 0 failures / 0 errors / 0 skipped** (+2 suites / +8 tests: `FaultHooksTest` 4, I-01 prune 1, C18 cancelled projection 1, B1 collision 1, H-03 clock 1); both APKs; lint 0 errors + 1 pre-existing warning. Raw log: `r37-fullgate3.log`, archived as `r37-fullgate.txt`.
 - Several Gradle/KSP attempts stalled at daemon startup or `compileDebugKotlin` under ~1.4 GB free RAM; recovery was `Stop-Process -Name java -Force`, clearing `app/build/kspCaches` and `app/build/tmp`, and a fresh log filename. Logs were checked by mtime before being trusted. No source change was made during a compiling task without restarting it.
 - Credential pre-flight: `tools/check-secrets.ps1` now passes on tracked files (1070 files, 5 exact synthetic fixtures allowlisted). The script scans tracked files only; the two new untracked Kotlin files are covered by the same pinned hashes once committed. The scan does not inspect history or binary files.
 - Device instrumented gate (2026-12-05, API 29 `bbf8ca69`): six classes run separately — `SecureKeyStoreInstrumentedTest` 3/3, `ProjectStoreRoomPersistenceTest` 2/2, `MainActivitySmokeTest` 2/2, `TwoProjectAttachTest` 1/1, `TwoEngineInstancesPerProjectTest` 1/1, `MainActivityLockFlowTest` 6/6 — **15 tests / 0 failures**. The lock-flow recreation test that was previously blocked passed. `MainActivitySmokeTest` needed the documented MIUI launcher unblock; one earlier attempt was killed by MIUI `OneKeyClean` and is archived as an attempt, not evidence. Raw output and the device/build manifest are in `docs/v2/device-evidence-2026-12-05/`. The test APK used a temporary `testApplicationId=com.crush.mobile.devtest` to bypass a stale MIUI per-package deny; `app/build.gradle.kts` was reverted after the run.
@@ -115,13 +115,14 @@ validation; this does not affect the source, build or archived evidence.
 
 ## 8. Evidence artifacts
 
-`docs/v2/closure-evidence/` contains all **132** fresh JUnit XML files plus
+`docs/v2/closure-evidence/` contains all **134** fresh JUnit XML files plus
 `fullgate-run.txt` (prior closure-pass raw output), `final-gate-run.txt` (final
 full gate), `final-gate-run-postrestore.txt` (post-mutation gate),
 `final-targeted-run.txt` (the 174-test targeted run),
 `final-connect-rerun.txt` (the corrected CONNECT class rerun),
 `final-lint-results.sarif` (release lint: 0 errors, 1 pre-existing warning), and
-the three `mutation-probe-*-FAILURE.xml` artifacts. 141 files total.
+the three `mutation-probe-*-FAILURE.xml` artifacts, and `r37-fullgate.txt`
+(post-R37 gate). 144 files total.
 `docs/v2/device-evidence-2026-12-05/` holds the six per-class instrumentation
 logs, the killed-attempt log and the device manifest.
 

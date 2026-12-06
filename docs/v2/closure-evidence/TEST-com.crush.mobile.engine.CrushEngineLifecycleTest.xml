@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.engine.CrushEngineLifecycleTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-30T12:02:53.897Z" hostname="LAPTOP-5US7QL1L" time="33.443">
+<testsuite name="com.crush.mobile.engine.CrushEngineLifecycleTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:42:20.435Z" hostname="LAPTOP-5US7QL1L" time="34.84">
   <properties/>
-  <testcase name="stop before start is safe and repeated stop is idempotent" classname="com.crush.mobile.engine.CrushEngineLifecycleTest" time="31.991"/>
+  <testcase name="stop before start is safe and repeated stop is idempotent" classname="com.crush.mobile.engine.CrushEngineLifecycleTest" time="32.369"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]

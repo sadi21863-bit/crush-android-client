@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-11-30T12:07:06.073Z" hostname="LAPTOP-5US7QL1L" time="0.631">
+<testsuite name="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:46:17.186Z" hostname="LAPTOP-5US7QL1L" time="0.681">
   <properties/>
-  <testcase name="two submits for one batch admit exactly one" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.005"/>
+  <testcase name="two submits for one batch admit exactly one" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.01"/>
   <testcase name="null and empty batch ids are distinct identity keys" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.001"/>
-  <testcase name="cancel replaced during reattach sends no cancel" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.121"/>
-  <testcase name="submit replaced during reattach sends no answer" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.07"/>
-  <testcase name="failed cancel releases the guard and allows retry" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.062"/>
-  <testcase name="old submit success cannot clear a newer batch" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.039"/>
-  <testcase name="submit and cancel are mutually exclusive in both orders" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.0"/>
-  <testcase name="cancellation releases the guard" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.072"/>
-  <testcase name="old cancel success cannot clear a newer batch" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.048"/>
+  <testcase name="cancel replaced during reattach sends no cancel" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.128"/>
+  <testcase name="submit replaced during reattach sends no answer" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.041"/>
+  <testcase name="failed cancel releases the guard and allows retry" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.033"/>
+  <testcase name="old submit success cannot clear a newer batch" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.04"/>
+  <testcase name="submit and cancel are mutually exclusive in both orders" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.001"/>
+  <testcase name="cancellation releases the guard" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.068"/>
+  <testcase name="old cancel success cannot clear a newer batch" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.04"/>
   <testcase name="a claim for a non-current identity is rejected" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.001"/>
-  <testcase name="old completion cannot release a newer batch guard" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.071"/>
-  <testcase name="new batch is usable while an older request is unwinding" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.057"/>
+  <testcase name="old completion cannot release a newer batch guard" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.05"/>
+  <testcase name="new batch is usable while an older request is unwinding" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.059"/>
   <testcase name="two cancels for one batch admit exactly one" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.0"/>
-  <testcase name="failed submit releases the guard and allows retry" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.026"/>
-  <testcase name="newer operation state survives an older completion" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.03"/>
-  <testcase name="old failure cannot overwrite a newer batch error or operation" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.025"/>
+  <testcase name="failed submit releases the guard and allows retry" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.062"/>
+  <testcase name="newer operation state survives an older completion" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.041"/>
+  <testcase name="old failure cannot overwrite a newer batch error or operation" classname="com.crush.mobile.ui.screens.chat.QuestionOperationControllerTest" time="0.097"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

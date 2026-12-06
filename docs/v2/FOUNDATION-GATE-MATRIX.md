@@ -18,7 +18,7 @@ The repository gate is the same four-task command the CI workflow runs:
 
 | Item | Result | Evidence class |
 |---|---|---|
-| JVM/Robolectric suites | **133 suites / 1199 tests / 0 failures / 0 errors / 0 skipped** — first full gate 2026-11-29, re-proven 2026-11-30 after mutation probes, and re-run 2026-12-06 after R37 + the test-gap batch | JVM-TESTED / ROBOLECTRIC-TESTED |
+| JVM/Robolectric suites | **134 suites / 1200 tests / 0 failures / 0 errors / 0 skipped** — first full gate 2026-11-29, re-proven 2026-11-30 after mutation probes, and re-run 2026-12-06 after R37 + the test-gap batch (incl. H-03) | JVM-TESTED / ROBOLECTRIC-TESTED |
 | `assembleDebug` | APK produced (`app-debug.apk`, 130,558,412 bytes) | BUILD-VERIFIED |
 | `assembleDebugAndroidTest` | APK produced (`app-debug-androidTest.apk`, 372,749 bytes) | BUILD-VERIFIED |
 | `lintRelease` | 0 errors, 1 pre-existing warning (`NotShrinkingResources`, `build.gradle.kts:107`) | TOOL-VERIFIED |
@@ -30,11 +30,11 @@ Post-restoration rerun (2026-11-30): `BUILD SUCCESSFUL in 20m 41s`; 95 tasks;
 `docs/v2/closure-evidence/final-gate-run-postrestore.txt`; all 132 fresh JUnit
 XMLs are archived alongside it. A first post-restoration attempt was killed
 mid-test by a workspace server restart and produced no result; it is not counted.
-R37/test-batch rerun (2026-12-06): `BUILD SUCCESSFUL in 19m 48s`; 95 tasks;
-**133 suites / 1199 tests / 0 failures**; both APKs; lint 0 errors + 1
-pre-existing warning. A first attempt was killed at `lintAnalyzeRelease` by a
-workspace server restart and is not counted. The CI workflow was **not executed
-remotely** for this branch (see Gate F).
+R37/test-batch rerun (2026-12-06): `BUILD SUCCESSFUL in 28m 17s`; 95 tasks;
+**134 suites / 1200 tests / 0 failures**; both APKs; lint 0 errors + 1
+pre-existing warning. Earlier attempts were killed at `lintAnalyzeRelease` by
+workspace server restarts and are not counted. The CI workflow was **not
+executed remotely** for this branch (see Gate F).
 
 ### Device instrumented gate (2026-12-05)
 

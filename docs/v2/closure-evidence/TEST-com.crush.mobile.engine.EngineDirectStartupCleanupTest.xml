@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.engine.EngineDirectStartupCleanupTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-11-30T12:03:27.471Z" hostname="LAPTOP-5US7QL1L" time="1.063">
+<testsuite name="com.crush.mobile.engine.EngineDirectStartupCleanupTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:42:55.495Z" hostname="LAPTOP-5US7QL1L" time="1.141">
   <properties/>
-  <testcase name="terminal exec failure releases the egress bridge without a supervisor" classname="com.crush.mobile.engine.EngineDirectStartupCleanupTest" time="1.042"/>
+  <testcase name="terminal exec failure releases the egress bridge without a supervisor" classname="com.crush.mobile.engine.EngineDirectStartupCleanupTest" time="1.123"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 V/Configuration: Updating configuration, locales updated from [] to [en_US]
 I/CrushEngine: provider catalogue override applied: 4 models
-D/EngineProxy: bridge up on 127.0.0.1:52480
-I/CrushEngine: egress bridge up port=52480
-I/CrushEngine: exec: C:\Users\aditya\AppData\Local\Temp\robolectric-EngineDirectStartupCleanupTest_terminal_exec_failure_releases_the_egress_bridge_without_a_supervisor17389147881973046945\com.crush.mobile-dataDir\cache\direct-startup-native\libcrush.so server -H unix://C:\Users\aditya\AppData\Local\Temp\robolectric-EngineDirectStartupCleanupTest_terminal_exec_failure_releases_the_egress_bridge_without_a_supervisor17389147881973046945\com.crush.mobile-dataDir\files\crush-p-direct-startup.sock -D C:\Users\aditya\AppData\Local\Temp\robolectric-EngineDirectStartupCleanupTest_terminal_exec_failure_releases_the_egress_bridge_without_a_supervisor17389147881973046945\com.crush.mobile-dataDir\files\crush-p-direct-startup\state
+D/EngineProxy: bridge up on 127.0.0.1:51549
+I/CrushEngine: egress bridge up port=51549
+I/CrushEngine: exec: C:\Users\aditya\AppData\Local\Temp\robolectric-EngineDirectStartupCleanupTest_terminal_exec_failure_releases_the_egress_bridge_without_a_supervisor3509980483872711820\com.crush.mobile-dataDir\cache\direct-startup-native\libcrush.so server -H unix://C:\Users\aditya\AppData\Local\Temp\robolectric-EngineDirectStartupCleanupTest_terminal_exec_failure_releases_the_egress_bridge_without_a_supervisor3509980483872711820\com.crush.mobile-dataDir\files\crush-p-direct-startup.sock -D C:\Users\aditya\AppData\Local\Temp\robolectric-EngineDirectStartupCleanupTest_terminal_exec_failure_releases_the_egress_bridge_without_a_supervisor3509980483872711820\com.crush.mobile-dataDir\files\crush-p-direct-startup\state
 E/CrushEngine: exec failed
 java.io.IOException: injected exec failure
 	at com.crush.mobile.engine.EngineDirectStartupCleanupTest$terminal exec failure releases the egress bridge without a supervisor$1.invokeSuspend$lambda$2(EngineDirectStartupCleanupTest.kt:33)

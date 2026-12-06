@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.ui.screens.chat.ChatDenialNoteTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-30T12:05:38.921Z" hostname="LAPTOP-5US7QL1L" time="0.005">
+<testsuite name="com.crush.mobile.ui.screens.chat.ChatDenialNoteTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:44:48.164Z" hostname="LAPTOP-5US7QL1L" time="0.004">
   <properties/>
-  <testcase name="replay and re-render never duplicate the hint" classname="com.crush.mobile.ui.screens.chat.ChatDenialNoteTest" time="0.004"/>
+  <testcase name="replay and re-render never duplicate the hint" classname="com.crush.mobile.ui.screens.chat.ChatDenialNoteTest" time="0.003"/>
   <testcase name="an auto-deny yields exactly one hint per turn" classname="com.crush.mobile.ui.screens.chat.ChatDenialNoteTest" time="0.001"/>
   <testcase name="a blank tool name falls back to the generic wording" classname="com.crush.mobile.ui.screens.chat.ChatDenialNoteTest" time="0.0"/>
   <testcase name="a turn without an auto-deny adds no hint" classname="com.crush.mobile.ui.screens.chat.ChatDenialNoteTest" time="0.0"/>

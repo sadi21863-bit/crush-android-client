@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-11-30T11:59:56.083Z" hostname="LAPTOP-5US7QL1L" time="2.118">
+<testsuite name="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:40:51.086Z" hostname="LAPTOP-5US7QL1L" time="2.469">
   <properties/>
-  <testcase name="transport failure during policy apply fails closed" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.073"/>
-  <testcase name="fresh-lease reattach waits for a concurrent YOLO open" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.201"/>
-  <testcase name="out-of-order ASK and YOLO apply the later intent last" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="1.135"/>
-  <testcase name="cancelled reopen does not let the old fresh lease skip the policy" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.07"/>
-  <testcase name="a failed reattach can be retried and then applies the policy" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.084"/>
-  <testcase name="accepted mode applies policy before init and sends no credentials" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.084"/>
-  <testcase name="engine restart between policy and init invalidates the id before key use" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.204"/>
-  <testcase name="two overlapping opens converge on one attached workspace" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.132"/>
-  <testcase name="cancelled policy apply leaves no claim and never initialises" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.047"/>
-  <testcase name="generation change during reattach reopens, and a rejected new policy fails closed" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.046"/>
-  <testcase name="repeated open after a rejection creates and applies again" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.041"/>
+  <testcase name="transport failure during policy apply fails closed" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.085"/>
+  <testcase name="fresh-lease reattach waits for a concurrent YOLO open" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.124"/>
+  <testcase name="out-of-order ASK and YOLO apply the later intent last" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="1.121"/>
+  <testcase name="cancelled reopen does not let the old fresh lease skip the policy" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.352"/>
+  <testcase name="a failed reattach can be retried and then applies the policy" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.132"/>
+  <testcase name="accepted mode applies policy before init and sends no credentials" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.074"/>
+  <testcase name="engine restart between policy and init invalidates the id before key use" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.239"/>
+  <testcase name="two overlapping opens converge on one attached workspace" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.092"/>
+  <testcase name="cancelled policy apply leaves no claim and never initialises" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.106"/>
+  <testcase name="generation change during reattach reopens, and a rejected new policy fails closed" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.07"/>
+  <testcase name="repeated open after a rejection creates and applies again" classname="com.crush.mobile.data.crush.WorkspacePermissionPolicyScenariosTest" time="0.068"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

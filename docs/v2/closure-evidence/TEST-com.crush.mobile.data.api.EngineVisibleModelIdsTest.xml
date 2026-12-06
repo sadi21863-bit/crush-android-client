@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.api.EngineVisibleModelIdsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-30T11:58:38.143Z" hostname="LAPTOP-5US7QL1L" time="1.402">
+<testsuite name="com.crush.mobile.data.api.EngineVisibleModelIdsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T10:40:42.451Z" hostname="LAPTOP-5US7QL1L" time="0.323">
   <properties/>
-  <testcase name="providerEntryWithoutModelsBlockMeansNoVisibleIds" classname="com.crush.mobile.data.api.EngineVisibleModelIdsTest" time="1.155"/>
-  <testcase name="missingProviderEntryMeansNoVisibleIds" classname="com.crush.mobile.data.api.EngineVisibleModelIdsTest" time="0.035"/>
-  <testcase name="idsOutsideTheEnginePayloadAreDropped" classname="com.crush.mobile.data.api.EngineVisibleModelIdsTest" time="0.187"/>
+  <testcase name="providerEntryWithoutModelsBlockMeansNoVisibleIds" classname="com.crush.mobile.data.api.EngineVisibleModelIdsTest" time="0.177"/>
+  <testcase name="missingProviderEntryMeansNoVisibleIds" classname="com.crush.mobile.data.api.EngineVisibleModelIdsTest" time="0.012"/>
+  <testcase name="idsOutsideTheEnginePayloadAreDropped" classname="com.crush.mobile.data.api.EngineVisibleModelIdsTest" time="0.059"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

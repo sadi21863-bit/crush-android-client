@@ -15,12 +15,15 @@ import kotlinx.coroutines.delay
  * only — no execution or engine truth is derived from it.
  */
 @Composable
-fun rememberTickingNowMs(intervalMs: Long = 60_000L): Long {
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+fun rememberTickingNowMs(
+    intervalMs: Long = 60_000L,
+    nowMs: () -> Long = { System.currentTimeMillis() },
+): Long {
+    var now by remember { mutableLongStateOf(nowMs()) }
     LaunchedEffect(intervalMs) {
         while (true) {
             delay(intervalMs)
-            now = System.currentTimeMillis()
+            now = nowMs()
         }
     }
     return now

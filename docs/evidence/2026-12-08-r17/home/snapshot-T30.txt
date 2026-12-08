@@ -1,0 +1,413 @@
+# R17 snapshot - home / T30
+
+- captured: 2026-12-08T20:46:05.7915979+05:30
+- elapsed_s: 30 (T0: since case start; later: since action completion)
+- screenshot: home-T30.png
+
+## ps -A (app and libcrush.so)
+u0_a317      24536   619 5795916 127524 0                   0 S com.crush.mobile
+u0_a317      24680 24536 1382216  24236 0                   0 S libcrush.so
+
+## dumpsys activity services com.crush.mobile
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{58472bf u0 com.crush.mobile/.service.[redacted]}
+    intent={act=com.crush.mobile.action.BACKGROUND_RUN_START cmp=com.crush.mobile/.service.[redacted]}
+    packageName=com.crush.mobile
+    processName=com.crush.mobile
+    baseDir=/data/app/com.crush.[redacted]==/base.apk
+    dataDir=/data/user/0/com.crush.mobile
+    app=ProcessRecord{7b6b445 24536:com.crush.mobile/u0a317}
+    isForeground=true foregroundId=4127 foregroundNoti=Notification(channel=crush_background_runs pri=-1 contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 category=progress actions=1 vis=PRIVATE)
+    createTime=-57s957ms startingBgTimeout=--
+    lastActivity=-57s956ms restartTime=-57s956ms createdFromFg=true
+    startRequested=true delayedStop=false stopIfKilled=true callStart=true lastStartId=1
+    callerPackage=com.crush.mobile
+
+
+## dumpsys notification --noredact (lines mentioning com.crush.mobile)
+    NotificationRecord(0x02ca24b4: pkg=com.crush.mobile user=UserHandle{0} id=4127 tag=null importance=2 key=0|com.crush.mobile|4127|null|10317appImportanceLocked=false: Notification(channel=crush_background_runs pri=-1 contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 category=progress actions=1 vis=PRIVATE))
+      opPkg=com.crush.mobile
+      icon=Icon(typ=RESOURCE pkg=com.crush.mobile id=0x7f060007) / com.crush.mobile:drawable/ic_stat_crush
+      key=0|com.crush.mobile|4127|null|10317
+      groupKey=0|com.crush.mobile|4127|null|10317
+      contentIntent=PendingIntent{e78a8dd: PendingIntentRecord{c196453 com.crush.mobile startActivity (whitelist: 4f5483b:+30s0ms)}}
+          [0] "Stop" -> PendingIntent{4c16c52: PendingIntentRecord{e933190 com.crush.mobile startService (whitelist: 4f5483b:+30s0ms)}}
+          android.appInfo=ApplicationInfo (ApplicationInfo{211b0d3 com.crush.mobile})
+    StatusBarNotification(pkg=com.crush.mobile user=UserHandle{0} id=4127 tag=null key=0|com.crush.mobile|4127|null|10317: Notification(channel=crush_background_runs pri=-1 contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 category=progress actions=1 vis=PRIVATE))
+    StatusBarNotification(pkg=com.crush.mobile user=UserHandle{0} id=4127 tag=null key=0|com.crush.mobile|4127|null|10317: Notification(channel=crush_background_runs pri=-1 contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 category=progress actions=1 vis=PRIVATE))
+      AppSettings: com.crush.mobile (10317)
+      AppSettings: com.crush.mobile.r8probe (10251)
+      key='com.crush.mobile',
+    post_frequency{user_id=0,pkg=com.crush.mobile,day=0,count=4,muted=0/0,demoted=0}
+
+## dumpsys power (wake-lock/screen lines)
+  mWakefulness=Awake
+  mWakefulnessChanging=false
+Wake Locks: size=1
+  PARTIAL_WAKE_LOCK              'crush:background-run' ACQ=-58s464ms (uid=10317 pid=24536)
+
+## /proc/<pid>/oom_score_adj
+app 24536 = 200
+engine 24680 = 100
+
+## dumpsys deviceidle
+  Settings:
+    light_after_inactive_to=+3m0s0ms
+    light_pre_idle_to=+3m0s0ms
+    light_idle_to=+5m0s0ms
+    light_idle_factor=2.0
+    light_max_idle_to=+15m0s0ms
+    [redacted]=+1m0s0ms
+    [redacted]=+5m0s0ms
+    [redacted]=+5s0ms
+    [redacted]=+30s0ms
+    inactive_to=+30m0s0ms
+    sensing_to=+4m0s0ms
+    locating_to=+30s0ms
+    location_accuracy=20.0m
+    motion_inactive_to=+10m0s0ms
+    idle_after_inactive_to=+30m0s0ms
+    idle_pending_to=+5m0s0ms
+    max_idle_pending_to=+10m0s0ms
+    idle_pending_factor=2.0
+    quick_doze_delay_to=+1m0s0ms
+    idle_to=+1h0m0s0ms
+    max_idle_to=+6h0m0s0ms
+    idle_factor=2.0
+    min_time_to_alarm=+1h0m0s0ms
+    [redacted]=+5m0s0ms
+    [redacted]=+1m0s0ms
+    [redacted]=+20s0ms
+    [redacted]=+30s0ms
+    wait_for_unlock=true
+    pre_idle_factor_long=1.67
+    pre_idle_factor_short=0.33
+  Idling history:
+     light-idle: -2d9h58m28s295ms
+         normal: -2d9h54m2s686ms (unlocked)
+     light-idle: -2d9h48m47s830ms
+    light-maint: -2d9h43m47s753ms
+     light-idle: -2d9h43m42s700ms
+    light-maint: -2d9h30m53s153ms
+     light-idle: -2d9h30m47s967ms
+         normal: -2d9h19m1s503ms (alarm)
+     light-idle: -2d9h16m0s465ms
+    light-maint: -2d9h9m40s548ms
+     light-idle: -2d9h9m35s417ms
+         normal: -2d8h56m43s348ms (charging)
+     light-idle: -1d13h28m58s575ms
+         normal: -1d13h27m49s415ms (charging)
+     light-idle: -1d13h5m19s809ms
+         normal: -1d13h3m25s918ms (unlocked)
+     light-idle: -1d12h49m14s709ms
+    light-maint: -1d12h44m13s219ms
+     light-idle: -1d12h44m8s146ms
+         normal: -1d12h39m15s434ms (unlocked)
+     light-idle: -1d12h8m39s321ms
+         normal: -1d12h7m31s523ms (unlocked)
+     light-idle: -1d12h1m38s481ms
+         normal: -1d11h52m57s248ms (unlocked)
+     light-idle: -1d11h48m22s277ms
+    light-maint: -1d11h40m21s786ms
+     light-idle: -1d11h40m16s692ms
+         normal: -1d11h38m43s758ms (screen)
+     light-idle: -1d11h32m15s720ms
+         normal: -1d11h31m3s75ms (unlocked)
+     light-idle: -1d11h27m15s748ms
+         normal: -1d11h23m14s229ms (unlocked)
+     light-idle: -1d11h14m39s289ms
+         normal: -1d11h14m32s255ms (unlocked)
+     light-idle: -1d10h37m15s673ms
+         normal: -1d10h34m13s474ms (screen)
+     light-idle: -1d9h45m10s664ms
+         normal: -1d9h40m24s612ms (unlocked)
+     light-idle: -1d7h9m4s501ms
+         normal: -1d7h2m24s519ms (unlocked)
+     light-idle: -1d4h19m52s879ms
+         normal: -1d4h19m13s42ms (charging)
+     light-idle: -1d2h2m15s617ms
+         normal: -1d2h0m47s94ms (unlocked)
+     light-idle: -1d1h48m13s661ms
+    light-maint: -1d1h40m13s185ms
+     light-idle: -1d1h40m8s105ms
+         normal: -1d1h35m57s284ms (unlocked)
+     light-idle: -1d1h31m29s596ms
+         normal: -1d1h27m13s618ms (unlocked)
+     light-idle: -1d0h43m55s117ms
+         normal: -1d0h41m29s987ms (unlocked)
+     light-idle: -1d0h30m29s314ms
+    light-maint: -1d0h25m29s275ms
+     light-idle: -1d0h25m24s207ms
+         normal: -1d0h15m47s250ms (unlocked)
+     light-idle: -23h34m27s113ms
+         normal: -23h32m28s996ms (notification interaction)
+     light-idle: -14h42m14s740ms
+    light-maint: -14h34m41s950ms
+     light-idle: -14h34m35s501ms
+    light-maint: -14h24m8s216ms
+         normal: -14h24m4s628ms (unlocked)
+     light-idle: -14h15m46s873ms
+    light-maint: -14h8m40s822ms
+     light-idle: -14h8m35s782ms
+    light-maint: -13h55m10s455ms
+     light-idle: -13h52m14s8ms
+         normal: -13h51m23s330ms (charging)
+     light-idle: -12h55m6s443ms
+         normal: -12h53m11s40ms (unlocked)
+     light-idle: -12h42m39s72ms
+    light-maint: -12h34m12s220ms
+     light-idle: -12h34m7s146ms
+    light-maint: -12h23m39s409ms
+         normal: -12h23m19s421ms (unlocked)
+     light-idle: -12h9m11s917ms
+         normal: -12h7m41s562ms (unlocked)
+     light-idle: -10h48m57s524ms
+         normal: -10h43m17s940ms (unlocked)
+     light-idle: -10h33m57s495ms
+    light-maint: -10h26m52s13ms
+     light-idle: -10h26m45s323ms
+         normal: -10h24m37s673ms (unlocked)
+     light-idle: -10h17m58s881ms
+         normal: -10h14m17s869ms (unlocked)
+     light-idle: -10h7m53s192ms
+         normal: -10h6m57s778ms (unlocked)
+     light-idle: -8h16m11s116ms
+         normal: -8h13m47s990ms (unlocked)
+     light-idle: -59m24s414ms
+    light-maint: -54m23s408ms
+     light-idle: -54m18s353ms
+         normal: -52m55s911ms (unlocked)
+     light-idle: -46m48s68ms
+         normal: -44m20s876ms (unlocked)
+     light-idle: -38m13s620ms
+    light-maint: -31m59s352ms
+     light-idle: -31m33s352ms
+         normal: -28m49s487ms (unlocked)
+  Whitelist (except idle) system apps:
+    com.google.android.youtube
+    com.android.providers.calendar
+    com.android.updater
+    com.android.providers.downloads
+    com.qualcomm.qti.telephonyservice
+    com.android.vending
+    com.android.mms
+    com.facebook.services
+    com.android.cellbroadcastreceiver
+    com.google.android.gms
+    com.android.proxyhandler
+    com.qualcomm.qti.ims
+    com.google.android.apps.turbo
+    com.android.shell
+    com.android.deskclock
+    com.facebook.appmanager
+    com.qualcomm.atfwd
+    com.android.providers.contacts
+    com.miui.core
+  Whitelist system apps:
+    com.google.android.youtube
+    com.android.updater
+    com.android.providers.downloads
+    com.qualcomm.qti.telephonyservice
+    com.android.mms
+    com.facebook.services
+    com.android.cellbroadcastreceiver
+    com.google.android.gms
+    com.qualcomm.qti.ims
+    com.android.shell
+    com.android.deskclock
+    com.qualcomm.atfwd
+    com.miui.core
+  Whitelist user apps:
+    com.milink.service
+    com.xiaomi.account
+    com.whatsapp
+    com.miui.msa.global
+    com.miui.player
+    com.xiaomi.xmsf
+    com.xiaomi.mipicks
+    com.miui.analytics
+    com.miui.weather2
+    com.xiaomi.discover
+    com.lbe.security.miui
+    com.miui.home
+  Whitelist (except idle) all app ids:
+    1001
+    2000
+    9802
+    10064
+    10070
+    10072
+    10074
+    10077
+    10082
+    10085
+    10091
+    10094
+    10099
+    10105
+    10109
+    10112
+    10113
+    10114
+    10123
+    10128
+    10136
+    10141
+    10143
+    10152
+    10176
+    10184
+    10185
+    10196
+    10205
+    10210
+    10235
+  Whitelist user app ids:
+    10077
+    10082
+    10094
+    10105
+    10109
+    10112
+    10113
+    10123
+    10128
+    10141
+    10143
+    10235
+  Whitelist all app ids:
+    1001
+    2000
+    9802
+    10070
+    10077
+    10082
+    10085
+    10091
+    10094
+    10099
+    10105
+    10109
+    10112
+    10113
+    10114
+    10123
+    10128
+    10141
+    10143
+    10152
+    10185
+    10196
+    10205
+    10210
+    10235
+  mLightEnabled=true  mDeepEnabled=true
+  mForceIdle=false
+  mUseMotionSensor=true mMotionSensor={Sensor name="sns_smd  Wakeup", vendor="qualcomm", version=1, type=17, maxRange=1.0, resolution=1.0, power=0.025, minDelay=-1}
+  mScreenOn=true
+  mScreenLocked=false
+  mNetworkConnected=true
+  mCharging=true
+  mMotionActive=false
+  mNotMoving=false
+  mLocating=false mHasGps=false mHasNetwork=false mLocated=false
+  mState=ACTIVE mLightState=ACTIVE
+  mInactiveTimeout=+30m0s0ms
+
+
+## dumpsys activity activities (resumed/focus lines)
+    mResumedActivity: ActivityRecord{af9db2c u0 com.miui.home/.launcher.Launcher t1174}
+ ResumedActivity:ActivityRecord{af9db2c u0 com.miui.home/.launcher.Launcher t1174}
+  ResumedActivity: ActivityRecord{af9db2c u0 com.miui.home/.launcher.Launcher t1174}
+
+## dumpsys window windows (focus lines)
+
+
+## logcat -d (filtered)
+12-08 14:36:51.002 I/ActivityManager( 1949): Killing 4773:com.crush.mobile/u0a317 (adj 800): SwipeUpClean
+12-08 20:45:08.354 D/ProcessObserverV10( 5262): [redacted]:pid = 24536,uid=10317,serviceTypes=0
+12-08 20:45:37.420 D/ProcessObserverV10( 5262): [redacted]:pid = 1672,uid=10103,serviceTypes=0
+12-08 20:45:37.435 D/ProcessObserverV10( 5262): [redacted]:pid = 1672,uid=10103,serviceTypes=0
+
+## files/app.log (last 80 lines)
+20:38:34.149 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+20:38:34.276 D/EngineProxy: CONNECT opencode.ai:443 ok
+20:38:38.658 I/ExecutionEventAdapter: feed key=p2f254b81 type=SESSION attribution=UNATTRIBUTED epoch=2
+20:38:38.662 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+20:38:38.828 I/ExecutionEventAdapter: feed key=p2f254b81 type=AGENT_EVENT attribution=UNATTRIBUTED epoch=2
+20:38:38.830 I/ExecutionEventAdapter: feed key=p2f254b81 type=RUN_COMPLETE attribution=CONFIRMED epoch=2
+20:38:38.916 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+20:38:38.927 I/ExecutionController: confirmed key=p2f254b81 id=[redacted] run=[redacted] type=RUN_COMPLETE
+20:38:59.862 D/App: alive t=810248ms
+20:39:29.867 D/App: alive t=840254ms
+20:39:46.791 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+20:39:47.005 I/ExecutionEventAdapter: declare key=p2f254b81 run=[redacted] exec=[redacted] generation=1
+20:39:47.015 I/ChatViewModel: current-session reported: e07078ee
+20:39:47.088 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+20:39:47.093 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+20:39:47.294 D/EngineProxy: CONNECT opencode.ai:443 ok
+20:39:51.751 I/ChatViewModel: tool_call observed instance=p2f254b81 name=bash run=6d99a573
+20:39:51.756 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+20:39:52.842 I/ChatViewModel: permission requested: bash (id=7916f0a2); pendingPermission SET for run [redacted]
+20:39:52.844 W/ChatViewModel: prompt-wait: entering (run [redacted])
+20:39:52.846 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+20:39:52.847 I/ExecutionEventAdapter: feed key=p2f254b81 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=2
+20:39:52.848 I/ExecutionEventAdapter: feed key=p2f254b81 type=PERMISSION_REQUEST attribution=UNATTRIBUTED epoch=2
+20:39:53.971 W/ChatViewModel: prompt-wait: frame received; loop resumes (run [redacted])
+20:39:53.974 W/ChatViewModel: prompt-wait: entering (run [redacted])
+20:39:53.975 I/ExecutionEventAdapter: feed key=p2f254b81 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=2
+20:39:53.979 W/ChatViewModel: prompt CLOSED (grant ok; id=7916f0a2); pendingPermission cleared
+20:39:56.956 I/App: pause MainActivity@89244977
+20:39:57.030 I/App: stop MainActivity@89244977
+20:39:57.032 I/App: saveState MainActivity@89244977
+20:39:59.870 D/App: alive t=870256ms
+20:40:29.875 D/App: alive t=900261ms
+20:40:59.880 D/App: alive t=930266ms
+20:41:29.884 D/App: alive t=960271ms
+20:41:59.889 D/App: alive t=990275ms
+20:42:29.893 D/App: alive t=1020279ms
+20:42:47.421 I/App: start MainActivity@89244977
+20:42:47.436 I/App: resume MainActivity@89244977
+20:42:47.444 I/Main: resume gate=OPEN coldStart=false away=170s ciphertext=true wasUnlocked=true verified=true freshUnlock=false
+20:42:54.009 W/ChatViewModel: prompt-wait: frame received; loop resumes (run [redacted])
+20:42:54.012 I/ChatViewModel: tool_result observed instance=p2f254b81 call=call_7601d95 failed=false duration=180032ms
+20:42:54.016 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+20:42:54.017 I/ExecutionEventAdapter: feed key=p2f254b81 type=SESSION attribution=UNATTRIBUTED epoch=2
+20:42:54.018 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+20:42:54.019 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+20:42:54.134 D/EngineProxy: CONNECT opencode.ai:443 ok
+20:42:56.372 I/ExecutionEventAdapter: feed key=p2f254b81 type=SESSION attribution=UNATTRIBUTED epoch=2
+20:42:56.373 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+20:42:56.373 I/ExecutionEventAdapter: feed key=p2f254b81 type=AGENT_EVENT attribution=UNATTRIBUTED epoch=2
+20:42:56.374 I/ExecutionEventAdapter: feed key=p2f254b81 type=RUN_COMPLETE attribution=CONFIRMED epoch=2
+20:42:56.409 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+20:42:56.442 I/ExecutionController: confirmed key=p2f254b81 id=[redacted] run=[redacted] type=RUN_COMPLETE
+20:42:59.899 D/App: alive t=1050285ms
+20:43:29.906 D/App: alive t=1080292ms
+20:43:59.912 D/App: alive t=1110298ms
+20:44:30.091 D/App: alive t=1140477ms
+20:45:00.092 D/App: alive t=1170478ms
+20:45:08.365 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+20:45:08.812 I/ChatViewModel: current-session reported: e07078ee
+20:45:08.817 I/ExecutionEventAdapter: declare key=p2f254b81 run=[redacted] exec=[redacted] generation=1
+20:45:08.898 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+20:45:08.900 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+20:45:09.064 D/EngineProxy: CONNECT opencode.ai:443 ok
+20:45:11.529 I/ChatViewModel: tool_call observed instance=p2f254b81 name=bash run=13a6118c
+20:45:11.534 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+20:45:12.036 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+20:45:12.068 I/ChatViewModel: permission requested: bash (id=59cf8c41); pendingPermission SET for run [redacted]
+20:45:12.070 W/ChatViewModel: prompt-wait: entering (run [redacted])
+20:45:12.071 I/ExecutionEventAdapter: feed key=p2f254b81 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=2
+20:45:12.072 I/ExecutionEventAdapter: feed key=p2f254b81 type=PERMISSION_REQUEST attribution=UNATTRIBUTED epoch=2
+20:45:13.277 W/ChatViewModel: prompt-wait: frame received; loop resumes (run [redacted])
+20:45:13.279 W/ChatViewModel: prompt-wait: entering (run [redacted])
+20:45:13.280 I/ExecutionEventAdapter: feed key=p2f254b81 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=2
+20:45:13.284 W/ChatViewModel: prompt CLOSED (grant ok; id=59cf8c41); pendingPermission cleared
+20:45:30.128 D/App: alive t=1200515ms
+20:45:35.499 I/App: pause MainActivity@89244977
+20:45:36.617 I/App: stop MainActivity@89244977
+20:45:36.620 I/App: saveState MainActivity@89244977
+20:46:00.132 D/App: alive t=1230518ms
+

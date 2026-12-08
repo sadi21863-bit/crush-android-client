@@ -18,7 +18,7 @@ The repository gate is the same four-task command the CI workflow runs:
 
 | Item | Result | Evidence class |
 |---|---|---|
-| JVM/Robolectric suites | **138 suites / 1223 tests / 0 failures / 0 errors / 0 skipped** - first full gate 2026-11-29, re-proven 2026-11-30 after mutation probes, re-run 2026-12-06 after R37 + the test-gap batch (incl. H-03), the recovered-run placement batch, and the recovered-run dismissal batch, re-run 2026-12-08 after the model-verdict fix, and re-run 2026-12-08 after the V2-16 background-run batch plus the Groq removal / Hyper offer | JVM-TESTED / ROBOLECTRIC-TESTED |
+| JVM/Robolectric suites | **139 suites / 1228 tests / 0 failures / 0 errors / 0 skipped** - first full gate 2026-11-29, re-proven 2026-11-30 after mutation probes, re-run 2026-12-06 after R37 + the test-gap batch (incl. H-03), the recovered-run placement batch, and the recovered-run dismissal batch, re-run 2026-12-08 after the model-verdict fix, re-run 2026-12-08 after the V2-16 background-run batch plus the Groq removal / Hyper offer, and re-run 2026-12-09 after the API-33 notification-race fix and the onboarding provider-race fix | JVM-TESTED / ROBOLECTRIC-TESTED |
 | `assembleDebug` | APK produced (`app-debug.apk`, 130,558,488 bytes) | BUILD-VERIFIED |
 | `assembleDebugAndroidTest` | APK produced (`app-debug-androidTest.apk`, 316,557 bytes) | BUILD-VERIFIED |
 | `lintRelease` | 0 errors, 1 pre-existing warning (`NotShrinkingResources`, `build.gradle.kts:107`) | TOOL-VERIFIED |
@@ -47,6 +47,11 @@ V2-16 background-run + Groq-removal rerun (2026-12-08): `BUILD SUCCESSFUL in
 APKs; lint 0 errors + the same pre-existing warning. Raw log archived as
 `background-run-groq-gate.txt`; all 138 fresh JUnit XMLs and the lint text are
 under `background-run-2026-12-08/`.
+API-33 device-fix rerun (2026-12-09): `BUILD SUCCESSFUL in 21m 08s`; **139
+suites / 1228 tests / 0 failures / 0 errors / 0 skipped**; both APKs; lint 0
+errors + the same pre-existing warning. Net +1 suite / +5 tests over the
+previous gate (3 notification-race tests + 2 onboarding provider pins). Raw log:
+`api33-device-fixes-gate.txt`; JUnit XMLs under `api33-device-fixes-2026-12-09/`.
 
 ### Device instrumented gate (2026-12-05)
 
@@ -111,9 +116,18 @@ that integration.
   `FaultHooks`, `tools/r37-fault.ps1`); allowlist/one-shot behavior is
   JVM-tested. The device answer-post run is complete (2026-12-08): question and
   permission answers each added exactly one `unknown` record, no duplicates.
-- **R17 (background, measured 2026-12-08):** on API 29, screen-off, HOME,
+- **R17 (background, measured 2026-12-08/09):** on **API 29** screen-off, HOME,
   forced Doze and `am kill` all preserved the app, FGS and engine; force-stop
-  killed everything. LMK and API 30+ are NOT-PERFORMED, so A-G2 remains PARTIAL.
+  killed everything. Re-measured on **API 33** (Galaxy S10 Lite, `RF8N11X2BCH`):
+  the same four cases PASS, force-stop dies as expected, the API 31
+  background-start rule allows the start from a visible app
+  (`code:PROC_STATE_TOP`), and a screen-off case with `POST_NOTIFICATIONS`
+  **denied** also PASSes with no notification record at all. **A-G2's API 30+
+  row is therefore measured.** Still NOT-PERFORMED: LMK, API 34 type/permission
+  enforcement and the API 35 `dataSync` cap. Evidence:
+  `docs/evidence/2026-12-08-r17-api33/SUMMARY.md`. This run also found and fixed
+  one product defect (first-run notification race on API 33) and three harness
+  defects that had made every API 33 case read NOT-PERFORMED.
 
 ## 5. Verdict
 
@@ -121,8 +135,9 @@ The executable gate is green on restored source, the security pre-flight passes,
 the regression gate has mutation evidence for three central guards, the API 29
 instrumented suite is green (15/15), and all six recovery cells were exercised
 with visible unknown/lost outcomes and no duplicate tool or answer. The
-foundation programme is **not accepted**: Gate E still lacks API 30+/tablet and
-spoken TalkBack, RTL is ROM-blocked, Gate F is not met, and Gates A/B still
-contain owner-decided items. No CI,
-engine-inclusive, API 30+ or Gate 7 claim is made. The remaining device rows
-and exact commands are in `docs/archive/v2/DEVICE-VALIDATION-RUNBOOK.md`.
+foundation programme is **not accepted**: Gate E still lacks an API 30+
+instrumented pass, tablet and spoken TalkBack (the R17 background API 30+ row IS
+measured - see section 4), RTL is ROM-blocked, Gate F is not met, and Gates A/B
+still contain owner-decided items. No CI, engine-inclusive, API 34/35 or Gate 7
+claim is made. The remaining device rows and exact commands are in
+`docs/archive/v2/DEVICE-VALIDATION-RUNBOOK.md`.

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.execution.ExecutionControllerTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-08T20:15:27.453Z" hostname="LAPTOP-5US7QL1L" time="0.465">
+  <properties/>
+  <testcase name="invalidationMarksActiveExecutionsUnknownWithReason" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.074"/>
+  <testcase name="staleObserverCannotDetachAnotherObserver" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.042"/>
+  <testcase name="confirmedRunCompleteIsTheOnlyTerminalEngineEvidence" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.015"/>
+  <testcase name="definitiveRejectionIsFailedAndAcknowledgementIsNotRunning" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.002"/>
+  <testcase name="concurrentStartsAndActiveChecksDoNotRace" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.015"/>
+  <testcase name="intentIsRegisteredBeforePostAndAmbiguousOutcomeStaysUnknown" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.001"/>
+  <testcase name="retryCreatesNewIdentityAndKeepsOldRecord" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.001"/>
+  <testcase name="cancelResolvedIsNotAnExecutionTerminal" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.003"/>
+  <testcase name="unsubscribeIsDetachOnlyAndNeverCancels" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.006"/>
+  <testcase name="ambiguousPromptCannotOwnExecutionAndResolvedPromptDoesNotResume" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.003"/>
+  <testcase name="terminal records are pruned to the cap while active runs survive" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.218"/>
+  <testcase name="plausibleActivityCannotAdvancePhaseOrClearNoProgress" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.002"/>
+  <testcase name="publishedSnapshotsNeverRegressDuringConcurrentStarts" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.016"/>
+  <testcase name="hasActiveIsKeyedAndReleasesOnTerminal" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.0"/>
+  <testcase name="executionRunsWithNoObserver" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.0"/>
+  <testcase name="invalidationDuringConcurrentStartsMarksEveryRegisteredExecution" classname="com.crush.mobile.execution.ExecutionControllerTest" time="0.059"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

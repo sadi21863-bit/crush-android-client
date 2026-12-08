@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.data.project.ProjectTrustServiceTest" tests="25" skipped="0" failures="0" errors="0" timestamp="2026-12-08T20:14:24.526Z" hostname="LAPTOP-5US7QL1L" time="1.079">
+  <properties/>
+  <testcase name="a dotted crushrc consents and then Allows" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.079"/>
+  <testcase name="no record with a crushrc present is Required first-consent" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.052"/>
+  <testcase name="allow-path record persists the OBSERVED fingerprint when the folder is unchanged" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.062"/>
+  <testcase name="recordConsent produces the exact known fingerprint for the bytes" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.026"/>
+  <testcase name="noConfig recorded then the file appears is Required first-consent" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.029"/>
+  <testcase name="the dotted and plain names do not share a fingerprint for identical bytes" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.042"/>
+  <testcase name="allow-path record refuses a crushrc that appeared in the gate-record window" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.038"/>
+  <testcase name="allow-path record with the file still absent persists the noConfig state" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.02"/>
+  <testcase name="no record with no crushrc is Allow and the gate writes nothing" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.03"/>
+  <testcase name="matching fingerprint consents to Allow" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.032"/>
+  <testcase name="a stale caller-carried fingerprint is not persisted by the allow-path record" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.034"/>
+  <testcase name="consent survives a folder where the file was removed and re-planted as changed bytes" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.052"/>
+  <testcase name="crushrc removed after consent is Required re-verify" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.029"/>
+  <testcase name="one consent covers both configs and changing either re-gates" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.057"/>
+  <testcase name="allow-path record refuses a crushrc that vanished in the gate-record window" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.031"/>
+  <testcase name="the allow-path record refuses a dotted crushrc that appeared in the window" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.097"/>
+  <testcase name="a dotted crushrc alone is Required first-consent" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.054"/>
+  <testcase name="renaming the consented plain file to the dotfile re-gates" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.049"/>
+  <testcase name="removing the dotted file after a two-file consent re-gates" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.025"/>
+  <testcase name="changed bytes after consent is Required fingerprint moved" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.044"/>
+  <testcase name="noConfig state stays Allow while the folder stays crushrc-less" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.037"/>
+  <testcase name="a pre-dotfile plain-crushrc consent keeps the legacy digest and Allows" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.027"/>
+  <testcase name="allow-path record refuses bytes that swapped in the gate-record window" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.038"/>
+  <testcase name="adding a dotted crushrc beside a consented plain file re-gates" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.051"/>
+  <testcase name="a fake binder never binds without a record and the gate never consents for free" classname="com.crush.mobile.data.project.ProjectTrustServiceTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

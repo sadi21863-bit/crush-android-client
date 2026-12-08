@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.ui.theme.CrushTokensTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-08T20:19:36.896Z" hostname="LAPTOP-5US7QL1L" time="0.277">
+  <properties/>
+  <testcase name="theTypeScaleMatchesTheApprovedSizes" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.127"/>
+  <testcase name="userBubbleTextIsReadableOnItsOwnFill" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.02"/>
+  <testcase name="accentTextClearsAaOnEveryBaseSurface" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.011"/>
+  <testcase name="statusTextClearsAa" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.002"/>
+  <testcase name="materialSlotsUseTheSameScale" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.058"/>
+  <testcase name="diffLinesClearAaOnTheirSurfaceAndOnTheirTint" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.001"/>
+  <testcase name="darkTextRolesClearWcagAa" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.001"/>
+  <testcase name="touchTargetsMeetTheDocumentedMinimums" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.005"/>
+  <testcase name="errorContainersCarryTheirOwnText" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.001"/>
+  <testcase name="diffColorsFollowTheCompiledThemeNotTheSystemTheme" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.041"/>
+  <testcase name="tertiaryAsTextClearsAa" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.0"/>
+  <testcase name="everyRoleTheAppReadsIsSpecifiedFromThePalette" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.0"/>
+  <testcase name="lightTextRolesClearWcagAa" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.001"/>
+  <testcase name="theAccentIsNeutralGraphiteNotTheOldPurple" classname="com.crush.mobile.ui.theme.CrushTokensTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

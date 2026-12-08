@@ -21,7 +21,8 @@ Archived files keep their original relative links; some no longer resolve.
 
 | Path | Contents |
 |---|---|
-| [`evidence/2026-12-08-r17/`](evidence/2026-12-08-r17/) | Post-FGS R17 run: screen-off, HOME, Doze and `am kill` PASS; force-stop control; LMK and API 30+ not performed |
+| [`evidence/2026-12-08-r17/`](evidence/2026-12-08-r17/) | Post-FGS R17 run on API 29: screen-off, HOME, Doze and `am kill` PASS; force-stop control; LMK and API 30+ not performed |
+| [`evidence/2026-12-08-r17-api33/`](evidence/2026-12-08-r17-api33/) | The same matrix re-measured on **API 33** (Galaxy S10 Lite), plus the notification-denied case, the API 31 start-rule evidence and the three harness defects that run exposed |
 
 ## Archive
 

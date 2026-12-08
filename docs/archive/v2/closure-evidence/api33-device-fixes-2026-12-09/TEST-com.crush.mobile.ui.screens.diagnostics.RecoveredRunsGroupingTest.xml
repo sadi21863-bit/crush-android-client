@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.ui.screens.diagnostics.RecoveredRunsGroupingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-08T20:18:56.444Z" hostname="LAPTOP-5US7QL1L" time="0.013">
+  <properties/>
+  <testcase name="identical outcomes collapse to one group that carries every id" classname="com.crush.mobile.ui.screens.diagnostics.RecoveredRunsGroupingTest" time="0.011"/>
+  <testcase name="distinct outcomes keep their own groups and order" classname="com.crush.mobile.ui.screens.diagnostics.RecoveredRunsGroupingTest" time="0.0"/>
+  <testcase name="an empty list produces no card content" classname="com.crush.mobile.ui.screens.diagnostics.RecoveredRunsGroupingTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

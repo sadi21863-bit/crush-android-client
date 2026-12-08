@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.repository.SettingsLastBindingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:40:22.166Z" hostname="LAPTOP-5US7QL1L" time="1.211">
+<testsuite name="com.crush.mobile.data.repository.SettingsLastBindingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:22:56.510Z" hostname="LAPTOP-5US7QL1L" time="10.484">
   <properties/>
-  <testcase name="re-saving overwrites rather than accumulating" classname="com.crush.mobile.data.repository.SettingsLastBindingTest" time="0.731"/>
-  <testcase name="an empty or absent token reads as the legacy default" classname="com.crush.mobile.data.repository.SettingsLastBindingTest" time="0.225"/>
-  <testcase name="the last binding token survives a new repository instance" classname="com.crush.mobile.data.repository.SettingsLastBindingTest" time="0.236"/>
+  <testcase name="re-saving overwrites rather than accumulating" classname="com.crush.mobile.data.repository.SettingsLastBindingTest" time="5.985"/>
+  <testcase name="an empty or absent token reads as the legacy default" classname="com.crush.mobile.data.repository.SettingsLastBindingTest" time="2.251"/>
+  <testcase name="the last binding token survives a new repository instance" classname="com.crush.mobile.data.repository.SettingsLastBindingTest" time="2.23"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]

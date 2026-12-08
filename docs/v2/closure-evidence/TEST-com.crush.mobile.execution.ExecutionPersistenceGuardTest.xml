@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.execution.ExecutionPersistenceGuardTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:41:21.426Z" hostname="LAPTOP-5US7QL1L" time="0.004">
+<testsuite name="com.crush.mobile.execution.ExecutionPersistenceGuardTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:24:40.440Z" hostname="LAPTOP-5US7QL1L" time="0.007">
   <properties/>
-  <testcase name="markSent returning zero prevents the POST" classname="com.crush.mobile.execution.ExecutionPersistenceGuardTest" time="0.002"/>
+  <testcase name="markSent returning zero prevents the POST" classname="com.crush.mobile.execution.ExecutionPersistenceGuardTest" time="0.001"/>
   <testcase name="markAcked zero or throw does not advance the controller state" classname="com.crush.mobile.execution.ExecutionPersistenceGuardTest" time="0.0"/>
-  <testcase name="markSent throwing prevents the POST" classname="com.crush.mobile.execution.ExecutionPersistenceGuardTest" time="0.0"/>
-  <testcase name="only one affected row counts as a committed write" classname="com.crush.mobile.execution.ExecutionPersistenceGuardTest" time="0.0"/>
+  <testcase name="markSent throwing prevents the POST" classname="com.crush.mobile.execution.ExecutionPersistenceGuardTest" time="0.001"/>
+  <testcase name="only one affected row counts as a committed write" classname="com.crush.mobile.execution.ExecutionPersistenceGuardTest" time="0.001"/>
   <testcase name="a committed markSent permits the POST" classname="com.crush.mobile.execution.ExecutionPersistenceGuardTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

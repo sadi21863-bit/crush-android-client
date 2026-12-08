@@ -29,7 +29,7 @@ OWNER-DECISION-REQUIRED.
 | C3 | Stale/Conflict/IntegrityFailure collapse to one reason | Explicit reason map | Parameterized test: 3 outcomes → 3 reasons | FIXED-SOURCE + PARTIAL JVM-TESTED (`EvidenceInvalidation.reason`; Stale and Unavailable pinned by `FinalClosureRegressionTest`; Conflict/IntegrityFailure share the pure map but are not separately asserted) |
 | C10/11/12 | Buffer head removal, clear sync, replay re-peek | Head-only removal, single atomic lifecycle monitor, tombstone, re-peek loop | `FoundationClosureTest` latch/order tests + 5 existing buffer pins | FIXED-SOURCE + JVM-TESTED (2026-11-28 closure) |
 | C-replay | Deferred replay had no reliable retry trigger after ACK | `scheduleReplay` bounded delayed retries + startup re-drive + commit-gated invalidation + bounded deferred retries on failed invalidation | `FoundationClosureTest` unavailable-then-success; `EvidenceInvalidation` pure-rule pins | FIXED-SOURCE + STORE/PURE-RULE JVM-TESTED; container scheduler and `markUnknown()` integration NOT INTEGRATION-TESTED (no injection seam) |
-| C6 | Per-turn finishError handles only Applied | Handle all typed outcomes | JVM store+controller per outcome | FIXED-SOURCE (all `ConfirmedApply` branches at `ChatViewModel:4651-4679`); store outcomes JVM-tested; VM branch source-verified; R37 answer-post seam implemented (`FaultHooks`), device run pending phone reconnection |
+| C6 | Per-turn finishError handles only Applied | Handle all typed outcomes | JVM store+controller per outcome | FIXED-SOURCE (all `ConfirmedApply` branches at `ChatViewModel:4651-4679`); store outcomes JVM-tested; VM branch source-verified; R37 answer-post seam implemented and device-run (2026-12-08): question and permission answers each produced exactly one `unknown` record |
 | C18 | Live chat bubble shows cancelled run as plain completion | Use `rc.cancelled` in bubble | Compose/state test | FIXED-SOURCE + JVM-TESTED (`ChatViewStateTest.a cancelled completed run projects as Cancelled not completed`) |
 | E-04 | Send loop has no `attempt++` (unbounded if policy flips) | For-loop bounded to 2 | State test: exactly 2 POSTs with policy true | FIXED-SOURCE + JVM-TESTED (`ChatViewModel` bounded `for (attempt in 0 until 2)`; `ExecutionSendPolicyTest` unacknowledged POST never retried, 404 exactly one POST) |
 | E-05 | OkHttp `retryOnConnectionFailure(true)` can replay POST | Disable on REST POST client only | MockWebServer DISCONNECT_AT_START → 1 request | JVM-TESTED (config pin in `FinalClosureRegressionTest`: POST client `retryOnConnectionFailure=false`; SSE client unchanged) |
@@ -48,7 +48,8 @@ OWNER-DECISION-REQUIRED.
 | J21 | Gate 7 not authorized | Preserve boundary | N/A | NOT-PERFORMED |
 | D3/X1/A3 | Prompt identity unresolved | No implementation; `prompt_ref` stays NULL | N/A | OWNER-DECISION-REQUIRED |
 | D1/D2/D4/D5/D7 | Owner-controlled decisions open | Research + recommendation in docket | N/A | OWNER-DECISION-REQUIRED |
-| R37 | Device fault bridge | Debug-only allowlisted bridge + one-shot answer-post hooks | JVM: allowlist/one-shot; device: kill_engine, crash_app, C6 answer-post crash | IMPLEMENTED (2026-12-06): debug `FaultBridgeActivity` + `FaultHooks`, `tools/r37-fault.ps1`, chaos denial assertions; `FaultHooksTest` 4/4; device run pending phone reconnection |
+| R37 | Device fault bridge | Debug-only allowlisted bridge + one-shot answer-post hooks | JVM: allowlist/one-shot; device: kill_engine, crash_app, C6 answer-post crash | IMPLEMENTED + DEVICE-VERIFIED (2026-12-06/08): debug `FaultBridgeActivity` + `FaultHooks`, `tools/r37-fault.ps1`, chaos denial assertions; `FaultHooksTest` 4/4. Device: `kill_engine` recovery, `crash_app` clean restart, and both C6 answer-post cells (question and permission) each produced exactly +1 `unknown` record with no duplicate run/session; evidence `docs/v2/device-evidence-2026-12-08-r37-c6/` |
+| R38 | Live engine + failed model probe rendered as "engine not running" and "Starting the agent..." forever (device 2026-12-06) | Put the probe verdict in `modelsError`; empty chat shows "Model unavailable" + verdict; list shows "The agent has no model it can call" when a live instance is bound | JVM `ChatViewStateTest`; Robolectric `ChatListContentTest` | FIXED-SOURCE + JVM/ROBOLECTRIC-TESTED: failure reproduced twice pre-fix (`probed=24 retired=12 denied=1`), did **not** reproduce post-fix (provider recovered), so the new copy is not device-observed; pre-fix screenshots in `docs/v2/device-evidence-2026-12-06-model-error/` |
 
 **Final bounded pass (2026-11-29):** the commit-gated invalidation defect was
 closed (`EvidenceInvalidation` + `AppContainer` deferred replay), and A5/A12,
@@ -72,11 +73,12 @@ deferred), and Gates A/B retain owner-decided items D1–D5/X1.
 E-04, F-03, H-03, I-01 and the epoch bump were re-checked against source and
 named tests. A9, B1, C8, C14, C1/15, C3, C18, E-04, F-03, H-03, I-01 and the
 epoch bump are now JVM/ROBOLECTRIC tested; B4 is partially tested; A10 remains
-source-verified with the stated test gap. R37 is implemented and JVM-tested;
-its device run is pending phone reconnection. C6's source handles every typed
-outcome and now has the R37 answer-post seam. Post-R37 gate: **136 suites /
-1211 tests / 0 failures** (`dismissal-fullgate.log`; recovered-run placement
-and dismissal batches included). Still open: D1-D5/X1 and
+source-verified with the stated test gap. R37 is implemented, JVM-tested and
+device-run (2026-12-08): both C6 answer-post cells produced exactly one
+`unknown` record each. C6's source handles every typed
+outcome and now has the R37 answer-post seam. Latest full gate (2026-12-08):
+**136 suites / 1213 tests / 0 failures** (`model-error-fullgate.txt`; recovered-run
+placement, dismissal and model-verdict batches included). Still open: D1-D5/X1 and
 Gate 7.
 
 **Device gate (2026-12-05/06):** on the API 29 device, six instrumented classes
@@ -87,8 +89,9 @@ C1 idle, C2 mid-turn, C3 mid-tool, C4 parked permission, C5 parked question and
 C6 post-Submit all produced a visible unknown/lost outcome with no duplicate
 tool or answer; every kill was visible, none silent. Font 1.3×/2.0× and phone
 landscape passed. Evidence: `device-evidence-2026-12-05/`. Gate E remains
-PARTIAL: API 30+/tablet/spoken TalkBack are NOT-PERFORMED, RTL is ROM-blocked,
-and C6's narrower POST-before-ack ambiguity was not isolated (needs R37).
+PARTIAL: API 30+/tablet/spoken TalkBack are NOT-PERFORMED, RTL is ROM-blocked.
+C6's narrower POST-before-ack ambiguity was isolated on 2026-12-08 (R37
+question and permission cells, one `unknown` record each).
 
 Accepted V2-0…V2-9, V2-12…V2-15 and A1 contracts are preserved; no accepted test
 or security control is weakened.

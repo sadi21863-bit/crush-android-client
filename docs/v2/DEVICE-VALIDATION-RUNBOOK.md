@@ -94,6 +94,23 @@ must remove the banner from the list and keep it gone after a force-stop and
 relaunch. The execution rows stay in the database; only their presentation is
 suppressed.
 
+Answer-post cells (2026-12-08): both C6 hooks were run on the API 29 device.
+Question: `reconcile rows=5` → `rows=6, unknown=6`; permission: `rows=6` →
+`rows=7, unknown=7`. Each produced exactly one fail-closed `unknown` record and
+no duplicate session, and the older records stayed dismissed. Evidence is in
+`docs/v2/device-evidence-2026-12-08-r37-c6/`. When `tools/r37-fault.ps1` is
+called while a permission/question dialog is visible, its `am start -W` can
+wait on the modal activity even though the bridge has already run. If that
+happens, use the raw start and verify arming before answering:
+
+```powershell
+& $adb shell am start -n com.crush.mobile/.debug.FaultBridgeActivity `
+  -a com.crush.mobile.FAULT --es fault arm_permission_answer_crash
+& $adb logcat -d | Select-String 'R37Fault.*armed'
+```
+
+Do not answer until the `armed ...` line is observed; the hook is one-shot.
+
 ## 4. API/accessibility rows
 
 | Row | Procedure | Pass criterion |

@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.domain.file.FileReverterTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:40:30.420Z" hostname="LAPTOP-5US7QL1L" time="0.24">
+<testsuite name="com.crush.mobile.domain.file.FileReverterTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:23:21.996Z" hostname="LAPTOP-5US7QL1L" time="0.348">
   <properties/>
-  <testcase name="a created file edited after the turn is refused" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.022"/>
-  <testcase name="an empty after-state restores the before text" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.021"/>
-  <testcase name="subfolder paths revert relative to the given root" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.023"/>
-  <testcase name="a path escaping the workspace is refused before any IO" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.02"/>
-  <testcase name="a deleted file is restored and its parent directories re-created" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.043"/>
+  <testcase name="a created file edited after the turn is refused" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.046"/>
+  <testcase name="an empty after-state restores the before text" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.025"/>
+  <testcase name="subfolder paths revert relative to the given root" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.032"/>
+  <testcase name="a path escaping the workspace is refused before any IO" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.024"/>
+  <testcase name="a deleted file is restored and its parent directories re-created" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.06"/>
   <testcase name="a modified file that is now missing is refused" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.015"/>
-  <testcase name="a deleted path that exists again is refused" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.015"/>
-  <testcase name="a created file that vanished after the turn is refused" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.01"/>
-  <testcase name="a created file is deleted" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.012"/>
-  <testcase name="no images on a path is refused" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.016"/>
-  <testcase name="a modified file whose content moved on since the turn is refused untouched" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.024"/>
-  <testcase name="a modified file is restored to its pre-turn text" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.017"/>
+  <testcase name="a deleted path that exists again is refused" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.026"/>
+  <testcase name="a created file that vanished after the turn is refused" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.016"/>
+  <testcase name="a created file is deleted" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.021"/>
+  <testcase name="no images on a path is refused" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.017"/>
+  <testcase name="a modified file whose content moved on since the turn is refused untouched" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.033"/>
+  <testcase name="a modified file is restored to its pre-turn text" classname="com.crush.mobile.domain.file.FileReverterTest" time="0.031"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.local.RecoveredAckStoreTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:40:11.398Z" hostname="LAPTOP-5US7QL1L" time="2.004">
+<testsuite name="com.crush.mobile.data.local.RecoveredAckStoreTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:20:03.209Z" hostname="LAPTOP-5US7QL1L" time="17.258">
   <properties/>
-  <testcase name="acknowledgements are additive and an empty set is a no-op" classname="com.crush.mobile.data.local.RecoveredAckStoreTest" time="1.682"/>
-  <testcase name="dismissed ids are written to the real preferences file" classname="com.crush.mobile.data.local.RecoveredAckStoreTest" time="0.309"/>
+  <testcase name="acknowledgements are additive and an empty set is a no-op" classname="com.crush.mobile.data.local.RecoveredAckStoreTest" time="11.281"/>
+  <testcase name="dismissed ids are written to the real preferences file" classname="com.crush.mobile.data.local.RecoveredAckStoreTest" time="5.955"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]

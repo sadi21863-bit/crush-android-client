@@ -231,7 +231,9 @@ With their ledger links, newest evidence first:
   ([p1-attack-surface.md](p1-attack-surface.md) §"On-device verification")
   and used for the 2026-11-02 measurements
   ([engine-egress-dns-2026-11-02.md](engine-egress-dns-2026-11-02.md),
-  the r8probe turn). x86_64 emulators cannot run this app (arm64 engine).
+  the r8probe turn). x86_64 emulators need qualification: an arm64 AVD on an
+x86_64 host is rejected, while an x86_64 guest with the ARM native bridge runs
+the UI but the arm64 engine SIGSEGVs in Go's vDSO init (issue #2).
 - Release-signing prerequisites **already present**: gitignored `keystore/`
   (guarded by `.gitignore`: `keystore/`, `*.jks`, `*.keystore`) holds the JKS
   and `keystore/credentials.properties` — the path the release signing

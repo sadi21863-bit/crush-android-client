@@ -158,6 +158,7 @@ class ChatListContentTest {
                 bindingKind = BindingKind.Legacy,
                 sessions = emptyList(),
                 engineReady = false,
+                engineStartable = true,
                 prewarm = false,
             )
         )
@@ -165,6 +166,27 @@ class ChatListContentTest {
         compose.onNodeWithText("Chats aren't available", substring = true)
             .assertIsDisplayed()
         compose.onAllNodesWithText("No chats yet").assertCountEquals(0)
+    }
+
+    @Test
+    fun `a live engine with no callable model names the model problem, not a dead engine`() {
+        val verdict = "None of the models OpenCode Go lists can be called right now " +
+            "(12 retired, 1 not enabled for this key)."
+        setContent(
+            ChatFixtures.view(
+                bindingKind = BindingKind.Legacy,
+                sessions = emptyList(),
+                engineReady = false,
+                engineStartable = false,
+                modelsError = verdict,
+            )
+        )
+
+        compose.onNodeWithText("The agent has no model it can call", substring = true)
+            .assertIsDisplayed()
+        compose.onNodeWithText(verdict, substring = true).assertIsDisplayed()
+        compose.onAllNodesWithText("Chat engine is not running", substring = true)
+            .assertCountEquals(0)
     }
 
     @Test

@@ -1687,18 +1687,28 @@ class ChatViewModel(
                 "no usable model: probed=${result.probed} retired=${result.retired} " +
                     "denied=${result.denied} badKey=${result.badKey}"
             )
+            // Device 2026-12-06: the verdict used to live ONLY in `phase`. The
+            // empty-state copy shows `phase` only for a settled Failed or
+            // Recoverable engine, so a live engine whose probe failed rendered
+            // "Starting the agent..." forever with no explanation, and the list
+            // claimed the engine was not running. Record the verdict on the
+            // catalogue as well: it is a model-access fact, the empty state and
+            // the list can both surface it, and loadModels/bootstrap clear it
+            // when a later attempt succeeds.
+            val verdict = ModelChoice.explainNoUsableModel(
+                // Name the ACTIVE provider: the message is the model
+                // access verdict for THIS key, and every registry row
+                // (hyper measured 2026-11-01) must be described by its
+                // own display name, never by the Zen-era constant.
+                providerName = Providers.byId(providerId)?.displayName ?: providerId,
+                listed = models.size,
+                result = result
+            )
             _state.update {
                 it.copy(
-                    phase = ModelChoice.explainNoUsableModel(
-                        // Name the ACTIVE provider: the message is the model
-                        // access verdict for THIS key, and every registry row
-                        // (hyper measured 2026-11-01) must be described by its
-                        // own display name, never by the Zen-era constant.
-                        providerName = Providers.byId(providerId)?.displayName ?: providerId,
-                        listed = models.size,
-                        result = result
-                    ),
+                    phase = verdict,
                     models = models,
+                    modelsError = verdict,
                     engineReady = false
                 )
             }

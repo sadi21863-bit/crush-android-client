@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.crush.CrushConnectionWorkspaceSwitchTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:38:55.116Z" hostname="LAPTOP-5US7QL1L" time="0.103">
+<testsuite name="com.crush.mobile.data.crush.CrushConnectionWorkspaceSwitchTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:14:05.294Z" hostname="LAPTOP-5US7QL1L" time="0.124">
   <properties/>
   <testcase name="reattaching the SAME workspace does not churn the reader" classname="com.crush.mobile.data.crush.CrushConnectionWorkspaceSwitchTest" time="0.019"/>
-  <testcase name="a change of client id on the same workspace still replaces the reader" classname="com.crush.mobile.data.crush.CrushConnectionWorkspaceSwitchTest" time="0.008"/>
-  <testcase name="the old socket is closed rather than left blocking" classname="com.crush.mobile.data.crush.CrushConnectionWorkspaceSwitchTest" time="0.032"/>
-  <testcase name="a 404 shutdown clears the reader so the SAME identity can reconnect" classname="com.crush.mobile.data.crush.CrushConnectionWorkspaceSwitchTest" time="0.033"/>
-  <testcase name="switching workspace replaces the reader rather than reusing it" classname="com.crush.mobile.data.crush.CrushConnectionWorkspaceSwitchTest" time="0.01"/>
+  <testcase name="a change of client id on the same workspace still replaces the reader" classname="com.crush.mobile.data.crush.CrushConnectionWorkspaceSwitchTest" time="0.012"/>
+  <testcase name="the old socket is closed rather than left blocking" classname="com.crush.mobile.data.crush.CrushConnectionWorkspaceSwitchTest" time="0.039"/>
+  <testcase name="a 404 shutdown clears the reader so the SAME identity can reconnect" classname="com.crush.mobile.data.crush.CrushConnectionWorkspaceSwitchTest" time="0.041"/>
+  <testcase name="switching workspace replaces the reader rather than reusing it" classname="com.crush.mobile.data.crush.CrushConnectionWorkspaceSwitchTest" time="0.009"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

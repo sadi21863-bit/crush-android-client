@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.di.EngineBindingTokenTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:40:29.749Z" hostname="LAPTOP-5US7QL1L" time="0.011">
+<testsuite name="com.crush.mobile.di.EngineBindingTokenTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:23:20.785Z" hostname="LAPTOP-5US7QL1L" time="0.045">
   <properties/>
-  <testcase name="non-project tokens decode to null" classname="com.crush.mobile.di.EngineBindingTokenTest" time="0.003"/>
-  <testcase name="a malformed uuid inside a project token fails safe to null" classname="com.crush.mobile.di.EngineBindingTokenTest" time="0.001"/>
-  <testcase name="a project token decodes back to the same row id" classname="com.crush.mobile.di.EngineBindingTokenTest" time="0.006"/>
-  <testcase name="legacy and chat have stable tokens" classname="com.crush.mobile.di.EngineBindingTokenTest" time="0.001"/>
-  <testcase name="a project token carries the FULL uuid not the lossy instance key" classname="com.crush.mobile.di.EngineBindingTokenTest" time="0.0"/>
+  <testcase name="non-project tokens decode to null" classname="com.crush.mobile.di.EngineBindingTokenTest" time="0.007"/>
+  <testcase name="a malformed uuid inside a project token fails safe to null" classname="com.crush.mobile.di.EngineBindingTokenTest" time="0.0"/>
+  <testcase name="a project token decodes back to the same row id" classname="com.crush.mobile.di.EngineBindingTokenTest" time="0.011"/>
+  <testcase name="legacy and chat have stable tokens" classname="com.crush.mobile.di.EngineBindingTokenTest" time="0.0"/>
+  <testcase name="a project token carries the FULL uuid not the lossy instance key" classname="com.crush.mobile.di.EngineBindingTokenTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

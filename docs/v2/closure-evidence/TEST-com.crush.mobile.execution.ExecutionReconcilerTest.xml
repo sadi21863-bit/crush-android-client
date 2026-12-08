@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.execution.ExecutionReconcilerTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:41:21.448Z" hostname="LAPTOP-5US7QL1L" time="5.906">
+<testsuite name="com.crush.mobile.execution.ExecutionReconcilerTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:24:40.494Z" hostname="LAPTOP-5US7QL1L" time="10.107">
   <properties/>
-  <testcase name="C1 idle has no record and mints no execution" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.426"/>
-  <testcase name="prompt ambiguity is deferred untouched and reconciliation is idempotent" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.608"/>
-  <testcase name="an evidence gap is unknown not lost" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.78"/>
-  <testcase name="boundary two lost acknowledgement becomes ambiguous with no auto resend" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.485"/>
-  <testcase name="C2 C3 with no evidence are unknown not lost" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.373"/>
-  <testcase name="an ambiguous send stays visible through three restart cycles" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.374"/>
-  <testcase name="confirmed running evidence stays unknown instead of becoming lost" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.478"/>
-  <testcase name="confirmed failed history adopts FAILED not COMPLETED" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.351"/>
-  <testcase name="a failed probe is an evidence gap not a loss" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.348"/>
-  <testcase name="recovered outcomes can be adopted by the controller without claiming a live engine" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.36"/>
-  <testcase name="generation mismatch and missing generation never adopt into a replacement engine" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.552"/>
-  <testcase name="confirmed terminal history and confirmed absence are distinguished" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.369"/>
-  <testcase name="boundary one intent before send recovers as visibly unsent" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.365"/>
+  <testcase name="C1 idle has no record and mints no execution" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.654"/>
+  <testcase name="prompt ambiguity is deferred untouched and reconciliation is idempotent" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.799"/>
+  <testcase name="an evidence gap is unknown not lost" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="1.284"/>
+  <testcase name="boundary two lost acknowledgement becomes ambiguous with no auto resend" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.732"/>
+  <testcase name="C2 C3 with no evidence are unknown not lost" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.655"/>
+  <testcase name="an ambiguous send stays visible through three restart cycles" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.757"/>
+  <testcase name="confirmed running evidence stays unknown instead of becoming lost" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.719"/>
+  <testcase name="confirmed failed history adopts FAILED not COMPLETED" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.649"/>
+  <testcase name="a failed probe is an evidence gap not a loss" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.593"/>
+  <testcase name="recovered outcomes can be adopted by the controller without claiming a live engine" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.691"/>
+  <testcase name="generation mismatch and missing generation never adopt into a replacement engine" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.891"/>
+  <testcase name="confirmed terminal history and confirmed absence are distinguished" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.892"/>
+  <testcase name="boundary one intent before send recovers as visibly unsent" classname="com.crush.mobile.execution.ExecutionReconcilerTest" time="0.759"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]

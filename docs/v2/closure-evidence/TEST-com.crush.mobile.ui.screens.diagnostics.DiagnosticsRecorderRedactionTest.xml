@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.ui.screens.diagnostics.DiagnosticsRecorderRedactionTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:44:01.981Z" hostname="LAPTOP-5US7QL1L" time="0.317">
+<testsuite name="com.crush.mobile.ui.screens.diagnostics.DiagnosticsRecorderRedactionTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:28:45.078Z" hostname="LAPTOP-5US7QL1L" time="0.269">
   <properties/>
-  <testcase name="a provider shaped secret in a throwable is masked in the archive" classname="com.crush.mobile.ui.screens.diagnostics.DiagnosticsRecorderRedactionTest" time="0.292"/>
+  <testcase name="a provider shaped secret in a throwable is masked in the archive" classname="com.crush.mobile.ui.screens.diagnostics.DiagnosticsRecorderRedactionTest" time="0.247"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]

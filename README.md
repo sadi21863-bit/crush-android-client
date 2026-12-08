@@ -29,11 +29,12 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > release is **deferred by the owner**; the AFA-first submission package and
 > the import-flow review hardening are prepared, not submitted.
 
-> **Current gate status (2026-12-06):** host gate **136 suites / 1211 tests / 0
+> **Current gate status (2026-12-08):** host gate **136 suites / 1213 tests / 0
 > failures / 0 errors / 0 skipped**; API 29 device **15/15 instrumented tests**
 > plus the six-cell recovery matrix (C1–C6, all visibly unknown/lost outcomes,
-> no duplicates). R37 debug fault injection is implemented and JVM-tested; its
-> device answer-post run is pending phone reconnection. API 30+, tablet/foldable
+> no duplicates). R37 debug fault injection is implemented, JVM-tested and
+> device-run: on 2026-12-08 the C6 question and permission answer-post cells each
+> produced exactly one fail-closed unknown record. API 30+, tablet/foldable
 > and spoken TalkBack are deferred; RTL is ROM-blocked; Gate 7 remains deferred.
 > Full disposition:
 > [docs/v2/FOUNDATION-GATE-MATRIX.md](docs/v2/FOUNDATION-GATE-MATRIX.md).
@@ -56,6 +57,7 @@ Verified end-to-end on a physical arm64 device (Redmi Note 7 Pro, Android 10 / A
 | Review screen (revert + export) | ✅ device-proven 2026-11-07 ([capabilities.md](docs/capabilities.md) Gate-2): reverting restores the workspace record, and the "Export a copy" no-op found live in the first drive was fixed same-day (`bf5019a`) |
 | Chat save/copy surface | ✅ device-proven 2026-11-08 (`fe9e7e8`): code-block Copy/Save chips plus per-message "Copy message" / "Save as Markdown" through the SAF `CreateDocument` picker (`ChatExport.kt`) |
 | Chat tool policy (deny all) | ✅ shipped 2026-11-05 (S-01): `EngineConfigInjector.injectChatToolPolicy` writes `options.disabled_tools` and readback-verifies; the `chatPolicyGate` fails closed (`CrushEngine.kt`, pinned by unit tests). The on-disk list is engine-version sized: 31 ids on v0.99.0, **35 ids on v0.100.0** (measured 2026-11-12) |
+| Chat model-access copy | ✅ fixed 2026-12-06/08 (R38): a live engine with a failed model probe now shows "Model unavailable" plus the probe verdict in the chat, and "The agent has no model it can call" on the list, instead of "The Chat engine is not running" / "Starting the agent..." forever (`ChatViewModel`, `ChatViewState.emptyCopy`, `ChatListContent`; +2 pinned tests) |
 | Engine v0.100.0 + version-aware permission adapter | ✅ device-proven 2026-11-12 (`6800c0e`): v0.100.0 boots and streams; the wire family follows the bound engine's own version (`SKIP_FLAG`/`yolo` on 0.99, `MODE_ENUM`/`permission_mode` on 0.100+); the rollback drill proved v0.99 opens v0.100 session data unchanged |
 | Projects mode (import-only) | ✅ built — an imported folder becomes its own keyed engine instance (`crush-<key>.sock`); the runtime registry caps liveness at two live engines, chat + one project (`AppContainer.kt`, `EngineInstanceRegistry.kt`). Import asks for All Files Access **just in time** behind a rationale dialog (Android 11+; never at launch) and refuses the volume root, so the workspace is a chosen folder rather than all of shared storage. The dialog/root-refusal path (`af178f8`) is compile/unit-pinned only — the API 29 test device cannot exercise the API 30+ flow |
 
@@ -78,14 +80,28 @@ The engine binary is **not committed** (95 MB; see [Fetching the engine](#fetchi
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-An **x86_64 emulator cannot run this app.** The engine is an arm64 ELF binary. Google publishes arm64 system images for API 21–36, but the emulator refuses ARM guests on an x86_64 host:
+**Emulators need qualification.** The app ships only `arm64-v8a`, and the
+engine is an arm64 ELF binary. That gives two different x86_64 paths:
 
-```
-FATAL | Avd's CPU Architecture 'arm64' is not supported by the QEMU2 emulator
- on x86_64 host. System image must match the host architecture.
-```
+- **An arm64 AVD on an x86_64 host is still rejected** by AOSP for API 28+
+  (the app's `minSdk` is 29), so this path is genuinely unavailable:
 
-This is why verification is done on real hardware.
+  ```
+  FATAL | Avd's CPU Architecture 'arm64' is not supported by the QEMU2 emulator
+   on x86_64 host. System image must match the host architecture.
+  ```
+
+- **An x86_64 guest image with the ARM native bridge does install and run the
+  UI**, but the unmodified arm64 engine SIGSEGVs during startup inside Go's
+  `runtime.vdsoFindVersion`: the bridge supplies a synthetic AArch64 vDSO with
+  no `DT_VERDEF`, and Go dereferences the missing version table. The shipped
+  APK still cannot run a turn on x86_64. Issue
+  [#2](https://github.com/sadi21863-bit/crush-android-client/issues/2) has the
+  full repro (tombstones, `pc 0x8e238`, fault addr `0x2`) and a 4-byte
+  proof-of-concept engine patch that boots the engine to provider auth; the
+  patch bypasses the release SHA-256 pin, so it is not shippable.
+
+Verification is done on real arm64 hardware.
 
 ## Fetching the engine
 

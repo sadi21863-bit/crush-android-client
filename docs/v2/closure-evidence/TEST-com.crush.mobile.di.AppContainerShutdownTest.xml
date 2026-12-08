@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.di.AppContainerShutdownTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:40:27.803Z" hostname="LAPTOP-5US7QL1L" time="1.938">
+<testsuite name="com.crush.mobile.di.AppContainerShutdownTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:23:17.368Z" hostname="LAPTOP-5US7QL1L" time="3.399">
   <properties/>
-  <testcase name="shutdown snapshots the legacy supervisor and every registered project once" classname="com.crush.mobile.di.AppContainerShutdownTest" time="1.918"/>
+  <testcase name="shutdown snapshots the legacy supervisor and every registered project once" classname="com.crush.mobile.di.AppContainerShutdownTest" time="3.366"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]

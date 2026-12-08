@@ -353,6 +353,24 @@ class ChatViewStateTest {
     }
 
     @Test
+    fun `a live engine with no callable model shows the verdict, not starting forever`() {
+        val verdict = "None of the models OpenCode Go lists can be called right now " +
+            "(12 retired, 1 not enabled for this key)."
+
+        val copy = ChatUiState(
+            engineReady = false,
+            modelsError = verdict,
+            phase = verdict,
+        ).toViewState(
+            ChatHostInputs(prewarm = true, snapshotReady = true)
+        ).emptyCopy()
+
+        assertEquals("Model unavailable", copy.title)
+        assertEquals(verdict, copy.body)
+        assertFalse(copy.body.contains("Starting the agent"))
+    }
+
+    @Test
     fun `a ready chat pool empty state says tools are off`() {
         val copy = ChatUiState(engineReady = true).toViewState(
             ChatHostInputs(

@@ -161,24 +161,48 @@ fun ChatListContent(
                 )
 
                 list.items.isEmpty() && (!engineReady || list.unavailable) -> {
-                    CrushBanner(
-                        text = if (isCode) {
-                            "Sessions aren't available. Start one to connect this project's engine."
-                        } else {
-                            "Chats aren't available. Start one to connect the engine."
-                        },
-                        tone = CrushTone.Warning,
-                    )
-                    Spacer(Modifier.height(CrushSpacing.md))
-                    Text(
-                        if (isCode) {
-                            "The project engine is not running, so its session list has not been loaded."
-                        } else {
-                            "The Chat engine is not running, so the chat list has not been loaded."
-                        },
-                        style = CrushType.body,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    val modelError = state.model.catalogue.error
+                    // Device 2026-12-06: `engineReady == false` is NOT "the
+                    // engine is not running". A live engine whose model probe
+                    // failed used to be described as a dead engine, hiding the
+                    // one fact the user can act on. Prefer the model verdict
+                    // when a live instance is bound; the stopped-engine copy
+                    // stands when the projection says the engine is startable.
+                    if (modelError != null && !state.run.engineStartable) {
+                        CrushBanner(
+                            text = if (isCode) {
+                                "Sessions aren't available. The agent has no model it can call."
+                            } else {
+                                "Chats aren't available. The agent has no model it can call."
+                            },
+                            tone = CrushTone.Warning,
+                        )
+                        Spacer(Modifier.height(CrushSpacing.md))
+                        Text(
+                            modelError,
+                            style = CrushType.body,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        CrushBanner(
+                            text = if (isCode) {
+                                "Sessions aren't available. Start one to connect this project's engine."
+                            } else {
+                                "Chats aren't available. Start one to connect the engine."
+                            },
+                            tone = CrushTone.Warning,
+                        )
+                        Spacer(Modifier.height(CrushSpacing.md))
+                        Text(
+                            if (isCode) {
+                                "The project engine is not running, so its session list has not been loaded."
+                            } else {
+                                "The Chat engine is not running, so the chat list has not been loaded."
+                            },
+                            style = CrushType.body,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
 
                 list.items.isEmpty() -> CrushEmptyState(

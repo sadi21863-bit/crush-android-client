@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:39:04.619Z" hostname="LAPTOP-5US7QL1L" time="61.446">
+<testsuite name="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:14:17.379Z" hostname="LAPTOP-5US7QL1L" time="304.231">
   <properties/>
-  <testcase name="confirm through the guarded approve" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="49.929"/>
-  <testcase name="rows-for-source newest-first all" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="0.886"/>
-  <testcase name="untouched draft rewrite covenant" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="1.476"/>
-  <testcase name="discard refused on dispatched" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="0.523"/>
-  <testcase name="latest dispatched only" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="0.721"/>
-  <testcase name="dispatch stamps the tree digest" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="0.824"/>
-  <testcase name="a failed dispatch stays resumable" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="0.858"/>
-  <testcase name="discard abandons approved" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="0.845"/>
-  <testcase name="resume stamp keeps approval" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="0.905"/>
-  <testcase name="cancel before confirm inserts nothing" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="0.764"/>
-  <testcase name="no-alias replace path" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="0.767"/>
+  <testcase name="confirm through the guarded approve" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="225.478"/>
+  <testcase name="rows-for-source newest-first all" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="7.714"/>
+  <testcase name="untouched draft rewrite covenant" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="8.954"/>
+  <testcase name="discard refused on dispatched" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="8.329"/>
+  <testcase name="latest dispatched only" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="7.322"/>
+  <testcase name="dispatch stamps the tree digest" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="6.912"/>
+  <testcase name="a failed dispatch stays resumable" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="6.367"/>
+  <testcase name="discard abandons approved" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="7.874"/>
+  <testcase name="resume stamp keeps approval" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="7.244"/>
+  <testcase name="cancel before confirm inserts nothing" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="6.983"/>
+  <testcase name="no-alias replace path" classname="com.crush.mobile.data.handoff.HandoffDispatchSequencingTest" time="7.665"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]

@@ -231,6 +231,14 @@ fun ChatViewState.emptyCopy(): EmptyChatCopy {
             title = "Agent needs attention",
             body = "The agent is running but not ready. Send a message to retry the handshake.",
         )
+        // Device 2026-12-06: a live engine with a failed model probe is
+        // Starting, not Failed, so the verdict never reached this copy and the
+        // empty chat said "Starting the agent..." forever. The catalogue error
+        // is the actionable model-access verdict; show it instead.
+        !run.engineReady && model.catalogue.error != null -> EmptyChatCopy(
+            title = "Model unavailable",
+            body = model.catalogue.error,
+        )
         !composer.prewarm && !run.engineReady -> EmptyChatCopy(
             title = title,
             body = "Type below - the agent starts when you begin typing.",

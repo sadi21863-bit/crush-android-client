@@ -1,0 +1,11 @@
+﻿app-prev.log:
+14:05:11.963 I/ChatViewModel: permission requested: write (id=324fc05e); pendingPermission SET for run db843a8b-37d4-4ee9-bc5e-bf60c95d1572
+14:05:11.965 W/ChatViewModel: prompt-wait: entering (run 0e8fa098-3da5-4daf-a8c3-67e071e3b100)
+14:09:02.554 W/FaultHooks: armed answer-post crash firing (question=false)
+
+app.log:
+14:09:31.525 I/A2: reconcile rows=7 unsent=0 ambiguous=0 unknown=7 lost=0 completed=0 failed=0 deferred=0
+14:10:16.388 I/ChatViewModel: resuming session 6e5026f3-b134-4893-9460-5c97bdd152c2 (6 msgs)
+
+logcat:
+12-08 14:09:02.588 I/ActivityManager( 1949): Process com.crush.mobile (pid 29692) has died: fore TOP

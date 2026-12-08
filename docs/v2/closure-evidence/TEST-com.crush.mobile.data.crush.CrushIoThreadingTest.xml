@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.crush.CrushIoThreadingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:38:55.744Z" hostname="LAPTOP-5US7QL1L" time="0.143">
+<testsuite name="com.crush.mobile.data.crush.CrushIoThreadingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:14:06.081Z" hostname="LAPTOP-5US7QL1L" time="0.187">
   <properties/>
-  <testcase name="health actually issues the request" classname="com.crush.mobile.data.crush.CrushIoThreadingTest" time="0.033"/>
-  <testcase name="deleteSession actually issues the DELETE request" classname="com.crush.mobile.data.crush.CrushIoThreadingTest" time="0.055"/>
-  <testcase name="health reports false rather than throwing when the server errors" classname="com.crush.mobile.data.crush.CrushIoThreadingTest" time="0.053"/>
+  <testcase name="health actually issues the request" classname="com.crush.mobile.data.crush.CrushIoThreadingTest" time="0.066"/>
+  <testcase name="deleteSession actually issues the DELETE request" classname="com.crush.mobile.data.crush.CrushIoThreadingTest" time="0.063"/>
+  <testcase name="health reports false rather than throwing when the server errors" classname="com.crush.mobile.data.crush.CrushIoThreadingTest" time="0.056"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

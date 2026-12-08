@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.data.local.KeySessionLockTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-06T15:40:08.752Z" hostname="LAPTOP-5US7QL1L" time="2.625">
+<testsuite name="com.crush.mobile.data.local.KeySessionLockTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-08T09:19:39.524Z" hostname="LAPTOP-5US7QL1L" time="23.659">
   <properties/>
-  <testcase name="a throwing store is contained" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.293"/>
-  <testcase name="require serves the key without unlocking" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.165"/>
-  <testcase name="an absent key yields empty, not null, and does not unlock" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.153"/>
-  <testcase name="only put unlocks" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.145"/>
-  <testcase name="require after clear re-reads but stays locked" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.202"/>
-  <testcase name="clear re-locks and drops the key from memory" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.226"/>
-  <testcase name="the gate and the key cannot disagree" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.121"/>
-  <testcase name="peek exposes the key only after put" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.155"/>
-  <testcase name="require does not cache, so it re-reads each time" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.266"/>
-  <testcase name="scoped clear drops only the named provider's cached key" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.296"/>
-  <testcase name="a blank key never unlocks" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.181"/>
-  <testcase name="peek exposes nothing while locked" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.352"/>
+  <testcase name="a throwing store is contained" classname="com.crush.mobile.data.local.KeySessionLockTest" time="2.797"/>
+  <testcase name="require serves the key without unlocking" classname="com.crush.mobile.data.local.KeySessionLockTest" time="3.034"/>
+  <testcase name="an absent key yields empty, not null, and does not unlock" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.364"/>
+  <testcase name="only put unlocks" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.638"/>
+  <testcase name="require after clear re-reads but stays locked" classname="com.crush.mobile.data.local.KeySessionLockTest" time="1.549"/>
+  <testcase name="clear re-locks and drops the key from memory" classname="com.crush.mobile.data.local.KeySessionLockTest" time="2.332"/>
+  <testcase name="the gate and the key cannot disagree" classname="com.crush.mobile.data.local.KeySessionLockTest" time="2.214"/>
+  <testcase name="peek exposes the key only after put" classname="com.crush.mobile.data.local.KeySessionLockTest" time="1.787"/>
+  <testcase name="require does not cache, so it re-reads each time" classname="com.crush.mobile.data.local.KeySessionLockTest" time="3.024"/>
+  <testcase name="scoped clear drops only the named provider's cached key" classname="com.crush.mobile.data.local.KeySessionLockTest" time="1.142"/>
+  <testcase name="a blank key never unlocks" classname="com.crush.mobile.data.local.KeySessionLockTest" time="1.567"/>
+  <testcase name="peek exposes nothing while locked" classname="com.crush.mobile.data.local.KeySessionLockTest" time="3.133"/>
   <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
 W/OverlayConfig: partition_order.xml does not exist.
 V/Configuration: Updating configuration, locales updated from [] to [en_US]

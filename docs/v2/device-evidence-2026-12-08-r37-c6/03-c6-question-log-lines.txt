@@ -1,0 +1,10 @@
+﻿22:59:57.963 I/ChatViewModel: question batch requested (raw {"id":"<masked>","session_id":"<masked>","tool_call_id":"[redacted-key]","questions":[{"id":"<masked>","type":"single_choice","question":"Which color do you prefer?","description":"Pick the one you like better. I'll use your choice for whatever comes next.","choices":[{"id":"red","label":"Red","description":"Warm, bold, high visibility"},{"id":"blue","label":"Blue","description":"Cool, calm, easy on the eyes"}]}]})
+22:59:57.966 W/ChatViewModel: prompt-wait: entering (run <masked>)
+22:59:57.970 I/ExecutionEventAdapter: feed key=p2f254b81 type=QUESTION_REQUEST attribution=UNATTRIBUTED epoch=1
+07:12:35.895 I/ChatViewModel: tool_call observed instance=p2f254b81 name=question run=d1a69aaa
+07:12:36.979 I/ChatViewModel: question batch requested (raw {"id":"<masked>","session_id":"<masked>","tool_call_id":"[redacted-key]","questions":[{"id":"<masked>","type":"single_choice","question":"Which color do you prefer?","description":"Pick the one you like better. I'll use your choice for whatever comes next.","choices":[{"id":"red","label":"Red","description":"Warm, bold, high visibility"},{"id":"blue","label":"Blue","description":"Cool, calm, easy on the eyes"}]}]})
+07:12:36.981 W/ChatViewModel: prompt-wait: entering (run <masked>)
+07:12:36.983 I/ExecutionEventAdapter: feed key=p2f254b81 type=QUESTION_REQUEST attribution=UNATTRIBUTED epoch=1
+07:12:56.100 W/FaultHooks: armed answer-post crash firing (question=true)
+---
+13:51:58.632 I/A2: reconcile rows=6 unsent=0 ambiguous=0 unknown=6 lost=0 completed=0 failed=0 deferred=0

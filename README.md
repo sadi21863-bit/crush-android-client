@@ -29,7 +29,7 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > release is **deferred by the owner**; the AFA-first submission package and
 > the import-flow review hardening are prepared, not submitted.
 
-> **Current gate status (2026-12-08):** host gate **136 suites / 1213 tests / 0
+> **Current gate status (2026-12-08):** host gate **138 suites / 1223 tests / 0
 > failures / 0 errors / 0 skipped**; API 29 device **15/15 instrumented tests**
 > plus the six-cell recovery matrix (C1–C6, all visibly unknown/lost outcomes,
 > no duplicates). R37 debug fault injection is implemented, JVM-tested and
@@ -49,6 +49,7 @@ Verified end-to-end on a physical arm64 device (Redmi Note 7 Pro, Android 10 / A
 | Session history, resume, delete | ✅ verified — a failed delete no longer reports success |
 | Markdown rendering | ✅ verified — code blocks, inline code, emphasis, lists |
 | Live model discovery with probing | ✅ verified — never hardcoded |
+| Background execution (FGS) | ✅ verified 2026-12-08: `specialUse` foreground service kept the app/engine alive through screen-off, HOME, forced Doze and `am kill`; force-stop still ends everything. API 30+ and LMK not performed ([docs/background-execution.md](docs/background-execution.md)) |
 | Long-lived workspace SSE | ✅ verified — no ~30s reap between turns |
 | Tool-call visibility | ✅ built — wire format CONFIRMED 2026-10-25 (D3): tool_call parts carry data {id, name, input (args as a JSON string), finished (bool)}; parser reads data first, pinned by unit tests. Completion is **not** `finished:true` (part-final): rows complete on the live `role=tool` result (or run/turn end) and show engine-supplied durations (`metadata.start_time` → `end_time`), device-proven 2026-11-14 (`b7b4ae5`) |
 | File diffs | ✅ built and JVM-tested — a real edited-file turn rendered on device 2026-10-29 (z6/z7: `diff-created(+1/-0)`, diff-edit routes, `snapKeys=[4 files]`, `0 unreadable` after the `readNBytes` API-33 defect was fixed); the multi-file, real-code-edit prong is device-proven in the P4 Gate-2 drives (2026-11-07: two files edited in one turn, hunks on screen, byte-identical revert) |
@@ -350,7 +351,7 @@ App-side mitigations:
   hardcoded id is fed to the provider any more (that guess was the "large model
   not found in provider" a friend hit on a fresh install). Discovery-first
   bootstrap probes a live id before the app reports ready.
-- **Multi-provider plumbing is in; four providers are verified to varying degrees.** See [docs/providers.md](docs/providers.md). Thirteen Catwalk ids are offered and the provider is chosen in Settings; `opencode-zen`, `openrouter` and `opencode-go` have completed real turns on a device (`groq` was probe-verified but is parked as a test target after a key rotation), and `hyper` has a verified key that stops at its $0 credit ceiling. The `isKnown` badge stays a narrower claim — only providers whose default handshake path is known-good — so `opencode-go` is device-proven yet deliberately unbadged (its catalogue/chat wiring is plan-dependent). Everything else is labelled unverified rather than claimed working.
+- **Multi-provider plumbing is in; Settings offers four ids, three with device evidence.** See [docs/providers.md](docs/providers.md). Twelve Catwalk ids are curated. `opencode-zen`, `openrouter` and `opencode-go` have completed real turns on a device. Groq was removed as a provider on 2026-12-08 (its 8K-TPM free tier cannot host the agent). Hyper is offered in **Settings only** as an explicitly unverified row so a funded key can be added; onboarding still hides unverified rows. `isKnown` marks a known-good default handshake, not every model or plan.
 - **OAuth is not implemented.** Crush exposes /config/refresh-oauth and a Copilot import; the app calls neither. The endpoint that *initiates* an OAuth flow is not in the spec at all, so the redirect capture would have to be built from scratch.
 - **`WorkspaceLease` and the force-retry paths are NOT dead scaffolding.** An
   earlier revision of this README called them redundant relics of the
@@ -535,10 +536,11 @@ Bring-up facts (measured 2026-11-01, first green recorded 2026-11-02):
 | Document | Contents |
 | Document | Contents |
 |---|---|
-| [`docs/`](docs/) | Documentation map: the nine current documents plus the archive |
+| [`docs/`](docs/) | Documentation map: the ten current documents plus the archive |
 | [`docs/CRUSH-MOBILE-STATUS-AND-DECISIONS.md`](docs/CRUSH-MOBILE-STATUS-AND-DECISIONS.md) | Project state: commit chain, gates, decisions, risk register |
 | [`docs/FOUNDATION-GATE-MATRIX.md`](docs/FOUNDATION-GATE-MATRIX.md) | A-G gate disposition and R-row status |
 | [`docs/capabilities.md`](docs/capabilities.md) | What works vs. what does not, per feature |
+| [`docs/background-execution.md`](docs/background-execution.md) | Background execution: D1 decision, foreground-service design, R17 measurement |
 | [`docs/project-analysis.md`](docs/project-analysis.md) | Architecture, known defects, capability plan |
 | [`docs/ui-spec.md`](docs/ui-spec.md) | UI/UX spec and roadmap |
 | [`docs/toolchain.md`](docs/toolchain.md) | Versions, AGP 10 contingency, backup plan |

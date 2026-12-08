@@ -197,7 +197,7 @@ Ordered by how much each matters for a coding agent. Detail in
    edited per turn with byte-identical Revert).
 2. **Tool-call timeline** — summary per message, not a live view.
 3. **Per-turn cost display**.
-4. **Verify a third provider** — `opencode-zen` and `openrouter` are verified end to end (OpenRouter since 2026-10-17, including the model-probe fallback order); `groq` is probe-verified but parked (8K TPM). Next candidates: `hyper` (device-code flow, no OAuth plumbing needed) or `gemini`. See [providers.md](providers.md).
+4. **Verify a third provider** - `opencode-zen`, `openrouter` and `opencode-go` are verified end to end. Groq was removed as a provider on 2026-12-08 (8K TPM free tier). Hyper is offered in Settings as an explicitly unverified row pending a funded key; `gemini` is the next untested candidate. See [providers.md](providers.md).
 5. **Multi-project** — one app-private workspace.
 6. **Instrumentation tests**.
 7. **Remote crash reporting** — in-app export only.
@@ -239,7 +239,7 @@ Re-baselined 2026-10-20 after the D-table audit: D1 was already fixed, D10 the
 "remove the scaffolding" instruction was closed as incorrect (the lease is the
 live fallback path), and D2 was resolved by the UDS pivot — so the original
 items 3, 6, 7 drop out. The exposed **Groq** key was rotated by the user
-(2026-10-25); groq stays parked as a test target. **2026-10-31 re-check:**
+(2026-10-25); Groq was removed from the app as a provider on 2026-12-08. **2026-10-31 re-check:**
 items 1 and 2 below are closed (D12 verified on device 2026-10-29; the
 file-diff turn and the "1 unreadable" miss were closed the same day by
 `d779c17`/`584bf3d` + z7 verification), so the live list is 3–5.

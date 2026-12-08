@@ -240,6 +240,11 @@ Owner-pack references below are the pack/audit finding IDs
   must never strand rows or touch user files (plan §7 A10 family).
 - **Snapshot honesty** — "not measured" ≠ "no changes": coverage limits
   stated, never an unqualified "clean" (plan §7 A13 / F10).
+- **R17 background execution (measured 2026-12-08)** — D1 = hybrid (c). On API
+  29 the `specialUse` foreground service survived screen-off, HOME, forced Doze
+  and `am kill` with the same app and engine pids; force-stop killed everything.
+  API 30+, LMK and Play `specialUse` review remain open. Details:
+  [`background-execution.md`](background-execution.md).
 - **3k-line ChatViewModel extraction** — gradual RunCoordinator-style
   extraction, no rewrite (plan §7 F12; pack sizes it at ~3k lines).
 
@@ -256,6 +261,7 @@ mirrored locally with their full reasoning in the plan doc
 | Q2 chat tool policy | deny ALL tools in v1; smart-transfer + read-only allowlist deferred |
 | Q3 default mode | fixed Chat default; Settings toggle backlogged |
 | Q4 legacy history | kept, on user delegation; never a silent wipe |
+| D1 background execution | hybrid (c): `specialUse` foreground service only while a run is active; Play `specialUse` review remains open (2026-12-08) |
 
 ## 5. Gate roadmap (owner-pack gate numbering; STATUS is the row's truth)
 
@@ -1019,13 +1025,15 @@ navigate.
   the owner's device. The old `false` was stale, not conservative - and once
   the pickers gate on `isKnown`, leaving it false would have hidden the
   provider the app actually runs.
-- Offered today: OpenCode Zen, OpenRouter, OpenCode Go, Groq. Hidden but
-  still resolvable, so a persisted id keeps booting: Hyper, Cerebras,
-  DeepSeek, OpenAI, Anthropic, Google Gemini, Vertex AI, xAI, GitHub
-  Copilot.
-- Groq stays offered because it has completed handshakes on this build. It
-  is NOT a viable free-tier target (8K TPM caps every agent shape - see
-  docs/providers/groq.md); a paid Groq key is unaffected.
+- Offered in Settings today: OpenCode Zen, OpenRouter, OpenCode Go, plus
+  Hyper as an explicitly unverified row at the owner's request (2026-12-08).
+  Onboarding offers only the three tested ids. Hidden but still resolvable, so
+  a persisted id keeps booting: Cerebras, DeepSeek, OpenAI, Anthropic, Google
+  Gemini, Vertex AI, xAI, GitHub Copilot.
+- Groq was removed as a provider on 2026-12-08 (its 8K-TPM free tier cannot
+  host any agent shape; the exposed key had already been rotated). A persisted
+  `groq` id resolves to the default; no Groq key is stored on this device.
+  Historical deep dive: docs/archive/providers/groq.md.
 
 **Tests**
 

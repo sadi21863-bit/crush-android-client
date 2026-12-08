@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.data.local.RecoveredAckStoreTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-08T16:58:30.518Z" hostname="LAPTOP-5US7QL1L" time="1.913">
+  <properties/>
+  <testcase name="acknowledgements are additive and an empty set is a no-op" classname="com.crush.mobile.data.local.RecoveredAckStoreTest" time="1.542"/>
+  <testcase name="dismissed ids are written to the real preferences file" classname="com.crush.mobile.data.local.RecoveredAckStoreTest" time="0.358"/>
+  <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

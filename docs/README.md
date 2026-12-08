@@ -1,6 +1,6 @@
 # Documentation map
 
-Nine documents are current. Everything else was moved to
+Ten documents are current. Everything else was moved to
 [`archive/`](archive/) on 2026-12-08: it is kept as evidence, not guidance.
 Archived files keep their original relative links; some no longer resolve.
 
@@ -9,12 +9,19 @@ Archived files keep their original relative links; some no longer resolve.
 | [CRUSH-MOBILE-STATUS-AND-DECISIONS.md](CRUSH-MOBILE-STATUS-AND-DECISIONS.md) | Project state: commit chain, gates, agreed decisions, risk register |
 | [FOUNDATION-GATE-MATRIX.md](FOUNDATION-GATE-MATRIX.md) | A–G gate disposition and R-row status: device-verified vs not performed |
 | [capabilities.md](capabilities.md) | Feature ledger: works, does not work, evidence |
+| [background-execution.md](background-execution.md) | Background execution: D1 decision, foreground-service design, R17 measurement and limits |
 | [project-analysis.md](project-analysis.md) | Architecture, defects, capability plan |
 | [ui-spec.md](ui-spec.md) | UI/UX spec and roadmap |
 | [toolchain.md](toolchain.md) | Versions, AGP 10 contingency |
 | [engine-acceptance-kit.md](engine-acceptance-kit.md) | Per-engine-version acceptance (T0–T3) |
 | [providers.md](providers.md) | Provider ids, adding one, why OAuth is absent |
 | [decisions-open.md](decisions-open.md) | Human-gated decisions and their status |
+
+## Evidence
+
+| Path | Contents |
+|---|---|
+| [`evidence/2026-12-08-r17/`](evidence/2026-12-08-r17/) | Post-FGS R17 run: screen-off, HOME, Doze and `am kill` PASS; force-stop control; LMK and API 30+ not performed |
 
 ## Archive
 

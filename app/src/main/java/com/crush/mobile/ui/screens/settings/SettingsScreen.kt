@@ -47,7 +47,7 @@ fun SettingsScreen(
             settings = settings,
             // Only providers tested on this build (plus any slot already in the
             // vault, so a credential is never stranded behind a hidden row).
-            providers = Providers.offerable(uiState.vaultIds + settings.providerId),
+            providers = Providers.settingsOfferable(uiState.vaultIds + settings.providerId),
             selectedProvider = provider,
             vaultIds = uiState.vaultIds,
             error = uiState.error,

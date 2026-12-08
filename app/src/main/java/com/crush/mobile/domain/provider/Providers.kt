@@ -76,13 +76,23 @@ data class Provider(
      */
     val isActive: Boolean = true,
     /**
+     * Owner-authorized experimental offer.
+     *
+     * True only for a row the owner explicitly wants to configure before a
+     * completed handshake. It is offered in Settings (which already prints
+     * "unverified on this build" for an unknown row), never in first-run
+     * onboarding ([Providers.AVAILABLE]). This is not a verification claim;
+     * flip [isKnown] only after a real turn succeeds.
+     */
+    val offeredUnverified: Boolean = false,
+    /**
      * True when this provider has a genuinely free tier reachable by API key.
      *
      * Distinct from [isKnown]: these describe different facts. A provider can
-     * be free yet not handshake-verified (none currently), or verified but a
-     * bad TEST target ([groq]: 8K TPM caps every agent shape out of the free
-     * tier). A user whose paid plan lapsed needs to know which of these can
-     * still be tested against.
+     * be free yet not handshake-verified, or verified but a bad TEST target
+     * because its free tier cannot host the agent's request size. A user whose
+     * paid plan lapsed needs to know which of these can still be tested
+     * against.
      *
      * 2026-10-17 corrections from per-provider research under docs/providers:
      * Hyper's free credits are retired and approved accounts get none;
@@ -105,29 +115,19 @@ data class Provider(
     val modelsBase: String? = null,
     /**
      * Ids to probe FIRST, best first, when shortlisting from the live
-     * catalogue. Measured, not preferred: for groq the natural order put
-     * `allam-2-7b` first (alphabetically) which answers probes but cannot run
-     * the agent ("tool calling is not supported with this model"), while the
-     * models that can are named explicitly here. Empty = no preference.
-     *
-     * NOTE: groq itself is parked (2026-10-17). Its free tier caps every
-     * model at 8,000 tokens per minute and no agent shape fits - the coder
-     * agent's minimal request measures ~11.4K and even the leanest agent
-     * measures ~8.6K on-device, both over the cap. This list stays because the
-     * probe order is measured knowledge, not because groq is a supported
-     * target.
+     * catalogue. Measured, not preferred: OpenRouter's natural order would put
+     * a non-tool model first, while the ids below list "tools" in
+     * `supported_parameters`; moderated routes sort later. Empty = no
+     * preference.
      */
     val preferredModelIds: List<String> = emptyList(),
     /**
      * Engine agent id to seat as MAIN after init, or "" for the engine's own
      * default (the full-coder build agent).
      *
-     * Currently unused by any listed provider: seating `plan` as main dropped
-     * Groq's request to ~8.6K, but that is STILL over the free tier's 8,000
-     * TPM cap on-device (measured twice, 2026-10-17), so no agent shape
-     * survives there and the field is parked until a real use appears.
-     * The plumbing (CrushSession.ensureAgentReady + POST /agent/main after
-     * init) stays because it is provider-generic.
+     * Currently unused by any listed provider; the plumbing
+     * (CrushSession.ensureAgentReady + POST /agent/main after init) stays
+     * because it is provider-generic.
      */
     val mainAgent: String = "",
     /**
@@ -198,7 +198,12 @@ object Providers {
             hasFreeTier = false,
             // Verified live 2026-10-16: GET /v1/models -> HTTP 200 with 22
             // models, no auth required to list.
-            modelsBase = "https://hyper.charm.land/v1"
+            modelsBase = "https://hyper.charm.land/v1",
+            // 2026-12-08: offered in Settings as UNVERIFIED at the owner's
+            // request so a funded key can be added now. Onboarding still hides
+            // it because no chat turn has completed; flip isKnown only after a
+            // real turn succeeds.
+            offeredUnverified = true
         ),
         Provider(
             id = "openrouter",
@@ -214,8 +219,8 @@ object Providers {
             // is per-REQUEST (20/min, 50/day without a $10 credit purchase -
             // docs/providers/openrouter.md), NOT per-token. That is what makes
             // this the project's test target from 2026-10-17: the agent's
-            // ~11.4K-token request size, fatal under Groq's 8K-TPM cap, is
-            // irrelevant here because free models carry 256K-1M contexts.
+            // ~11.4K-token request size is irrelevant here because free models
+            // carry 256K-1M contexts.
             hasFreeTier = true,
             modelsBase = "https://openrouter.ai/api/v1",
             // Tool-capable free ids, best first, measured live against
@@ -258,28 +263,6 @@ object Providers {
             chatBases = listOf(
                 "https://opencode.ai/inference/go/openai/v1",
                 "https://opencode.ai/inference/openai/v1"
-            )
-        ),
-        Provider(
-            id = "groq",
-            displayName = "Groq",
-            isKnown = true,
-            keyHint = "console.groq.com/keys",
-            // Parked 2026-10-17 as a test target: free tier caps every model
-            // at 8K tokens per minute (per-TOKEN, not per-request) and no
-            // agent shape fits - see the parked-list note on
-            // preferredModelIds below and docs/providers/groq.md.
-            hasFreeTier = true,
-            modelsBase = "https://api.groq.com/openai/v1",
-            // A 200 probe is not agent capability: allam-2-7b answers chat
-            // probes but rejects the agent's tool schema outright, and the
-            // oss models are the ones the engine accepted end-to-end. Order
-            // taken from the live catalogue plus those measurements.
-            preferredModelIds = listOf(
-                "openai/gpt-oss-120b",
-                "openai/gpt-oss-20b",
-                "qwen/qwen3.8-27b",
-                "allam-2-7b"
             )
         ),
         Provider(
@@ -383,6 +366,15 @@ object Providers {
      */
     fun offerable(extraIds: Collection<String> = emptySet()): List<Provider> =
         ALL.filter { it.isKnown || it.id in extraIds }
+
+    /**
+     * Settings' offer list: every tested row, every owner-authorized
+     * experimental row (currently Hyper), and any id with a stored key.
+     * Onboarding uses [AVAILABLE] and stays tested-only; Settings already
+     * prints "unverified on this build" for a row whose handshake is unproven.
+     */
+    fun settingsOfferable(extraIds: Collection<String> = emptySet()): List<Provider> =
+        ALL.filter { it.isKnown || it.offeredUnverified || it.id in extraIds }
 
     /**
      * What a picker offers with no configured slots to preserve - onboarding's

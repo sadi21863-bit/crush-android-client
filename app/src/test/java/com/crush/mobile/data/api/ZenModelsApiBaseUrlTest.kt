@@ -15,13 +15,12 @@ import org.junit.Test
  * The catalogue client must call the SELECTED provider's base, not Zen's.
  *
  * The first version of this client had no base parameter and always probed
- * opencode.ai/zen - with a Groq key that answers 401, and the app then showed
+ * opencode.ai/zen - with a foreign provider key that answers 401, and the app then showed
  * an empty catalogue that looked like "the provider is broken" rather than
  * "the base is wrong". These tests pin the routing: the base passed to the
  * constructor is the one called, for listing and for the 1-token probe alike,
  * and the responses it parses are the OpenAI-compatible `data[]` shape every
- * carrier provider returns (Groq's here, because that is the provider being
- * tested for end to end).
+ * carrier provider returns (OpenRouter's here, a carrier this project also tests).
  */
 class ZenModelsApiBaseUrlTest {
 
@@ -39,8 +38,8 @@ class ZenModelsApiBaseUrlTest {
                         .setResponseCode(200)
                         .setBody(
                             """{"object":"list","data":[
-                                {"id":"openai/gpt-oss-120b","owned_by":"openai"},
-                                {"id":"qwen/qwen3.8-27b","owned_by":"Groq"}
+                                {"id":"google/gemma-4-31b-it:free","owned_by":"Google"},
+                                {"id":"nvidia/nemotron-3-super-120b-a12b:free","owned_by":"NVIDIA"}
                             ]}"""
                         )
                     path.endsWith("/chat/completions") -> MockResponse()
@@ -64,14 +63,14 @@ class ZenModelsApiBaseUrlTest {
     }
 
     @Test
-    fun `fetch calls the constructed base and parses a groq shaped catalogue`() = runTest {
+    fun `fetch calls the constructed base and parses a carrier shaped catalogue`() = runTest {
         val zen = ZenModelsApi({ "test-key" }, base)
 
         val result = zen.fetch()
 
         assertTrue("expected success, got: ${result.error}", result.error == null)
         assertEquals(
-            listOf("openai/gpt-oss-120b", "qwen/qwen3.8-27b"),
+            listOf("google/gemma-4-31b-it:free", "nvidia/nemotron-3-super-120b-a12b:free"),
             result.models.map { it.id }
         )
         val path = server.takeRequest().path.orEmpty()
@@ -82,7 +81,7 @@ class ZenModelsApiBaseUrlTest {
     fun `probe calls the constructed base's chat completions`() = runTest {
         val zen = ZenModelsApi({ "test-key" }, base)
 
-        val verdict = zen.probe("openai/gpt-oss-120b").verdict
+        val verdict = zen.probe("google/gemma-4-31b-it:free").verdict
 
         assertEquals(ProbeVerdict.WORKS, verdict)
         val path = server.takeRequest().path.orEmpty()

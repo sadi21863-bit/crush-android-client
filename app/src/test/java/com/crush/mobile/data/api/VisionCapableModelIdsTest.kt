@@ -58,7 +58,7 @@ class VisionCapableModelIdsTest {
     fun `legacy supports_images is still honored`() {
         val providers = listOf(
             provider(
-                "groq",
+                "openrouter",
                 listOf(
                     model("old-vision", """{"supports_images":true}"""),
                     model("old-text", """{"supports_images":false}""")
@@ -67,7 +67,7 @@ class VisionCapableModelIdsTest {
         )
         assertEquals(
             setOf("old-vision"),
-            ZenModelsApi.visionCapableModelIds(providers, "groq")
+            ZenModelsApi.visionCapableModelIds(providers, "openrouter")
         )
     }
 

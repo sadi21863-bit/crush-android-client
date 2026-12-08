@@ -40,16 +40,16 @@ class OnboardingContentTest {
         keyHint = "opencode.ai/zen",
     )
 
-    private val groq = Provider(
-        id = "groq",
-        displayName = "Groq",
+    private val openrouter = Provider(
+        id = "openrouter",
+        displayName = "OpenRouter",
         isKnown = true,
-        keyHint = "console.groq.com",
+        keyHint = "openrouter.ai/keys",
         hasFreeTier = true,
     )
 
     private fun state(selected: Provider = zen) = OnboardingViewState(
-        providers = listOf(zen, groq),
+        providers = listOf(zen, openrouter),
         selectedProvider = selected,
     )
 
@@ -91,15 +91,15 @@ class OnboardingContentTest {
 
     @Test
     fun `a free-tier provider is labelled in the slot and the menu`() {
-        setContent(state(selected = groq))
+        setContent(state(selected = openrouter))
 
-        compose.onNodeWithContentDescription("Provider: Groq, free tier").assertIsDisplayed()
-        compose.onNodeWithText("Groq (free tier)").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Provider: OpenRouter, free tier").assertIsDisplayed()
+        compose.onNodeWithText("OpenRouter (free tier)").assertIsDisplayed()
 
-        compose.onNodeWithContentDescription("Provider: Groq, free tier").performClick()
+        compose.onNodeWithContentDescription("Provider: OpenRouter, free tier").performClick()
         compose.waitForIdle()
 
-        compose.onAllNodesWithText("Groq (free tier)").assertCountEquals(2)
+        compose.onAllNodesWithText("OpenRouter (free tier)").assertCountEquals(2)
     }
 
     @Test
@@ -109,22 +109,22 @@ class OnboardingContentTest {
 
         compose.onNodeWithText("OpenCode Zen").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Groq (free tier)").performClick()
+        compose.onNodeWithText("OpenRouter (free tier)").performClick()
         compose.waitForIdle()
 
-        assertEquals(listOf(groq.id), chosen)
+        assertEquals(listOf(openrouter.id), chosen)
     }
 
     @Test
     fun `the key hint and placeholder follow the selected provider`() {
-        setContent(state(selected = groq))
+        setContent(state(selected = openrouter))
 
-        compose.onNodeWithText("Get your key at console.groq.com").assertIsDisplayed()
+        compose.onNodeWithText("Get your key at openrouter.ai/keys").assertIsDisplayed()
         // The placeholder only renders while the field has focus (the floating
         // label occupies it otherwise), so focus it before asserting.
         compose.onNode(hasSetTextAction()).performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("gsk_...", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("sk-or-...", useUnmergedTree = true).assertExists()
     }
 
     @Test

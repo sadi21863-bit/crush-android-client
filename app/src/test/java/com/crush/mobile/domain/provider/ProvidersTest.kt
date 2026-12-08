@@ -109,7 +109,7 @@ class ProvidersTest {
         // cost before finding out. isKnown is the gate; hidden rows stay in ALL
         // so a persisted id still resolves and boots.
         assertEquals(
-            listOf("opencode-zen", "openrouter", "opencode-go", "groq"),
+            listOf("opencode-zen", "openrouter", "opencode-go"),
             Providers.AVAILABLE.map { it.id }
         )
         assertTrue(Providers.AVAILABLE.all { it.isKnown })
@@ -209,12 +209,29 @@ class ProvidersTest {
     }
 
     @Test
-    fun `groq stays free and carries its compat base`() {
-        // The provider chosen for project testing. The base is what the model
-        // catalogue will call instead of blithely probing Zen with a Groq key.
-        val groq = Providers.byId("groq")!!
-        assertTrue(groq.hasFreeTier)
-        assertEquals("https://api.groq.com/openai/v1", groq.modelsBase)
+    fun `groq was removed and resolves to the default`() {
+        // 2026-12-08: Groq was removed as a provider (8K-TPM free tier cannot
+        // host any agent shape). A stale persisted id must still boot: the
+        // resolver falls back to the default rather than failing.
+        assertNull(Providers.byId("groq"))
+        assertFalse(Providers.AVAILABLE.any { it.id == "groq" })
+        assertSame(Providers.DEFAULT, Providers.resolve("groq"))
+    }
+
+    @Test
+    fun `Hyper is offered in Settings as unverified, never in onboarding`() {
+        // 2026-12-08: the owner asked to add a funded Hyper key later. Settings
+        // may offer an owner-authorized experimental row; first-run onboarding
+        // stays tested-only and the row is labelled unverified there.
+        val hyper = Providers.byId("hyper")!!
+        assertFalse(hyper.isKnown)
+        assertTrue(hyper.offeredUnverified)
+        assertFalse(Providers.AVAILABLE.any { it.id == "hyper" })
+        assertTrue(Providers.settingsOfferable(emptySet()).any { it.id == "hyper" })
+        assertTrue(
+            "a stored key also keeps an untested row in Settings",
+            Providers.settingsOfferable(setOf("cerebras")).any { it.id == "cerebras" }
+        )
     }
 
     @Test

@@ -308,7 +308,6 @@ fun OnboardingContent(
  */
 private fun keyPlaceholder(provider: Provider): String = when {
     provider.id.startsWith("opencode") -> "oc_sk_..."
-    provider.id == "groq" -> "gsk_..."
     provider.id == "hyper" -> "sk-hyper-..."
     provider.id == "openrouter" -> "sk-or-..."
     provider.id == "copilot" -> "OAuth sign-in only"

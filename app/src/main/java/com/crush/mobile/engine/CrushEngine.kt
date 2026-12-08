@@ -239,35 +239,10 @@ class CrushEngine(
             // a file with no listener behind it.
             val socketFile = EngineSockets.socketPath(appContext, instanceKey)
 
-            // LAST-MINUTE CATALOG OVERRIDE.
-            //
-            // The engine parses its config ONCE per process, so any provider
-            // catalogue repair has to land in the file BEFORE this spawn. The
-            // engine's Catwalk cache is authoritative for most providers but
-            // measured stale for groq (see EngineConfigInjector for the
-            // numbers), so the override list is merged in here, idempotently.
-            // Nothing must be logged with the file around - it holds the raw
-            // provider key.
-            runCatching {
-                val injected = com.crush.mobile.data.crush.EngineConfigInjector.syncProviderModels(
-                    paths.globalData,
-                    "groq",
-                    com.crush.mobile.data.crush.EngineConfigInjector.providerCatalog("groq"),
-                    // Single-writer contract (decision item 4): this call site
-                    // IS the pre-spawn window - no engine process exists yet -
-                    // so the parameter is passed explicitly to pin the
-                    // ordering against future call-site drift.
-                    engineRunning = false
-                )
-                if (injected.changed) {
-                    Log.i(TAG, "provider catalogue override applied: ${injected.ids.size} models")
-                }
-            }.onFailure { Log.w(TAG, "catalog override skipped: ${it.message}") }
-
             // S3: THE CHAT POOL'S TOOL POLICY (S1-measured mechanism). The chat
             // pool is conversation-only, so its process starts with every
             // built-in tool hidden via options.disabled_tools. Same pre-spawn
-            // window as the catalogue override above - the engine parses its
+            // window as every other engine config write - the engine parses its
             // config ONCE per process, so anything later cannot reach it.
             //
             // S-01/P0-2 fail-closed gate (2026-11-05): the injector now returns

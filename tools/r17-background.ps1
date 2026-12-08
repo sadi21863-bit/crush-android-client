@@ -259,12 +259,19 @@ function Get-NotificationState {
     $lines = @($r.Text -split "`r?`n" | Where-Object { $_ -match [regex]::Escape($PKG) })
     $idSeen = @($lines | Where-Object { $_ -match ('\b' + $NOTIF_ID + '\b') }).Count -gt 0
     $channelSeen = @($lines | Where-Object { $_ -match [regex]::Escape($CHANNEL) }).Count -gt 0
+    # PRESENT must mean A LIVE NOTIFICATION, not "some line mentions the app".
+    # 2026-12-08, API 33 measured: with POST_NOTIFICATIONS denied, dumpsys still
+    # prints `AppSettings: com.crush.mobile` and a `stop :` line, and the old
+    # `Present = lines.Count -gt 0` reported a notification that did not exist.
+    # A real one always appears as a NotificationRecord carrying the id.
+    $recordSeen = @($lines | Where-Object { $_ -match 'NotificationRecord' }).Count -gt 0
     return [pscustomobject]@{
-        Present    = ($lines.Count -gt 0)
+        Present    = [bool]($recordSeen -or $idSeen -or $channelSeen)
         LineCount  = $lines.Count
         Text       = ($lines -join "`n")
         HasId      = [bool]$idSeen
         HasChannel = [bool]$channelSeen
+        HasRecord  = [bool]$recordSeen
         Code       = $r.Code
     }
 }
@@ -297,10 +304,24 @@ function Get-IdleState {
 
 function Get-ResumedState {
     $r = Invoke-Adb -AdbArgs @('shell', 'dumpsys', 'activity', 'activities')
-    $w = Invoke-Adb -AdbArgs @('shell', 'dumpsys', 'window', 'windows')
+    # FOCUS SOURCE (2026-12-08, API 33 measured): `dumpsys window windows` does
+    # NOT carry mCurrentFocus on Android 13 - only the full `dumpsys window`
+    # does. API 29 carries it in both. Try the full dump first, then fall back
+    # to the per-window dump for builds where only that one has it.
+    $w = Invoke-Adb -AdbArgs @('shell', 'dumpsys', 'window')
+    if (-not ($w.Text -match 'mCurrentFocus=')) {
+        $w = Invoke-Adb -AdbArgs @('shell', 'dumpsys', 'window', 'windows')
+    }
     $lines = @($r.Text -split "`r?`n" | Where-Object { $_ -match 'ResumedActivity|mFocusedActivity|topResumedActivity' })
     $focusLines = @($w.Text -split "`r?`n" | Where-Object { $_ -match 'mCurrentFocus|mFocusedApp' })
-    $appResumed = ($r.Text -match 'mResumedActivity:[^\n]*com\.crush\.mobile') -or ($r.Text -match 'topResumedActivity:[^\n]*com\.crush\.mobile')
+    # RESUMED SYNTAX (2026-12-08, API 33 measured): Android 13 prints
+    # `topResumedActivity=ActivityRecord{...}` with an EQUALS sign, while
+    # Android 10 prints `mResumedActivity: ActivityRecord{...}` with a colon.
+    # The old colon-only pattern matched NOTHING on API 33, so appResumed was
+    # always false and every case was recorded NOT-PERFORMED while the app was
+    # plainly in the foreground. Accept both separators and the bare
+    # `ResumedActivity:` spelling some OEMs emit.
+    $appResumed = ($r.Text -match '(mResumedActivity|ResumedActivity|topResumedActivity)\s*[:=][^\n]*com\.crush\.mobile')
     $focusSeen = ($w.Text -match 'mCurrentFocus=')
     $appFocused = ($w.Text -match 'mCurrentFocus=Window\{[^}\r\n]*com\.crush\.mobile')
     $appForeground = if ($focusSeen) { ($appResumed -and $appFocused) } else { $appResumed }

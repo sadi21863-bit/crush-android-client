@@ -119,6 +119,32 @@ class SettingsViewModel(
         viewModelScope.launch { settingsRepository.saveProviderId(id) }
     }
 
+    /**
+     * Awaited variant for the onboarding hand-off (2026-12-08).
+     *
+     * The fire-and-forget [saveProviderId] is fine from Settings, where no
+     * first bootstrap is racing it. Onboarding is different: it navigates to
+     * Chat as soon as its callback fires, and Chat's first bootstrap reads the
+     * PERSISTED provider to decide which key scope to unlock. A launched write
+     * loses that race, so a first-run user who picked a non-default provider
+     * landed in Chat with the default provider selected, the key stored under
+     * the chosen one, and the header reading "no API key - add one in
+     * Settings" while a perfectly good key sat in the vault. Measured on a
+     * fresh API 33 install 2026-12-08: key under `opencode-go`, persisted
+     * provider still `opencode-zen`.
+     *
+     * Returns false instead of throwing, same contract as [saveApiKeyAwait].
+     */
+    suspend fun saveProviderIdAwait(id: String): Boolean =
+        runCatching { settingsRepository.saveProviderId(id) }
+            .onFailure {
+                AppLog.e(TAG, "saveProviderId failed", it)
+                _uiState.value = _uiState.value.copy(
+                    error = "Could not save the provider choice."
+                )
+            }
+            .isSuccess
+
     fun saveThemeMode(mode: String) {
         viewModelScope.launch { settingsRepository.saveThemeMode(mode) }
     }

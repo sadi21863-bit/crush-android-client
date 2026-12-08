@@ -53,11 +53,14 @@ fun OnboardingScreen(
         onSelectProvider = { providerId = it },
         onSubmit = { key, onResult ->
             scope.launch {
-                val ok = viewModel.saveApiKeyAwait(key, providerId)
-                // Persist the choice only after the key landed: the chat
-                // screen reads the persisted provider on its first
-                // bootstrap to decide which key scope to read.
-                if (ok) viewModel.saveProviderId(providerId)
+                var ok = viewModel.saveApiKeyAwait(key, providerId)
+                // Persist the choice only after the key landed, and AWAIT it
+                // before navigating: the chat screen reads the persisted
+                // provider on its first bootstrap to decide which key scope to
+                // read, so a launched write can lose that race (measured on a
+                // fresh API 33 install 2026-12-08 - key under `opencode-go`,
+                // provider still `opencode-zen`, chat said "no API key").
+                if (ok) ok = viewModel.saveProviderIdAwait(providerId)
                 onResult(ok)
             }
         },

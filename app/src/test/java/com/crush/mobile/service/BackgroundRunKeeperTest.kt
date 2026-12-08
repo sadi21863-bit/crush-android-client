@@ -266,4 +266,69 @@ class BackgroundRunKeeperTest {
         assertTrue("destruction is not a user stop request", received.isEmpty())
         assertEquals("the kernel already destroyed the service", 0, gateway.stops)
     }
+
+    @Test
+    fun `a granted notification permission re-posts the current run state`() = runTest {
+        // API 33 measured 2026-12-08: startForeground() can run BEFORE the
+        // POST_NOTIFICATIONS answer, and Android 13 does not post the dropped
+        // notification retroactively. The first run after a fresh install was
+        // notification-less; the next run posted id 4127 normally. The refresh
+        // must re-publish the CURRENT count through the ordinary update path.
+        val inFlight = MutableStateFlow<Set<String>>(emptySet())
+        val gateway = RecordingGateway()
+        val keeper = keeper(inFlight, gateway)
+
+        keeper.start()
+        advanceUntilIdle()
+        inFlight.value = setOf("run-a", "run-b")
+        advanceUntilIdle()
+        assertEquals(listOf(2), gateway.starts)
+        assertTrue(gateway.updates.isEmpty())
+
+        keeper.onNotificationPermissionGranted()
+        advanceUntilIdle()
+
+        assertEquals("the current count is re-published", listOf(2), gateway.updates)
+        assertEquals("a refresh is not a second service start", listOf(2), gateway.starts)
+        assertEquals("a refresh never stops the host", 0, gateway.stops)
+    }
+
+    @Test
+    fun `a notification refresh does nothing when no run is active`() = runTest {
+        val inFlight = MutableStateFlow<Set<String>>(emptySet())
+        val gateway = RecordingGateway()
+        val keeper = keeper(inFlight, gateway)
+
+        keeper.start()
+        advanceUntilIdle()
+        keeper.onNotificationPermissionGranted()
+        advanceUntilIdle()
+
+        assertTrue("nothing to post for an idle app", gateway.updates.isEmpty())
+        assertTrue(gateway.starts.isEmpty())
+        assertEquals(0, gateway.stops)
+    }
+
+    @Test
+    fun `a notification refresh cannot resurrect a host that never started`() = runTest {
+        // A denied FGS start (API 31+ background rule, missing type permission)
+        // leaves running=false. Granting notifications must not start the
+        // service from a context the platform already refused.
+        val inFlight = MutableStateFlow<Set<String>>(emptySet())
+        val gateway = RecordingGateway(startFailures = 1)
+        val keeper = keeper(inFlight, gateway)
+
+        keeper.start()
+        advanceUntilIdle()
+        inFlight.value = setOf("run-a")
+        advanceUntilIdle()
+        assertFalse(keeper.status.value.serviceRunning)
+
+        keeper.onNotificationPermissionGranted()
+        advanceUntilIdle()
+
+        assertEquals("no retry outside a count change", listOf(1), gateway.starts)
+        assertTrue(gateway.updates.isEmpty())
+        assertFalse(keeper.status.value.serviceRunning)
+    }
 }

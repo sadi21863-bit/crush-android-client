@@ -116,6 +116,28 @@ class BackgroundRunKeeper(
         _status.update { it.copy(serviceRunning = false) }
     }
 
+    /**
+     * Re-publishes the ongoing notification once POST_NOTIFICATIONS is granted
+     * (API 33+, measured 2026-12-08 on a Samsung SM-G770F).
+     *
+     * The service starts WITH the run, and the permission prompt is triggered
+     * by that same run-start event, so `startForeground()` can win the race.
+     * Android 13 then posts nothing and does NOT post it retroactively when the
+     * user taps Allow: the first run after a fresh install showed no
+     * notification at all, while the very next run posted id 4127 normally.
+     *
+     * This only re-posts the CURRENT state through the normal update path -
+     * same guarantees as [requestStop]: it never starts, stops or cancels a
+     * run, and it is a no-op when nothing is in flight or the host is down.
+     */
+    fun onNotificationPermissionGranted() {
+        val count = inFlight.value.size
+        if (count <= 0) return
+        val runningNow = synchronized(lock) { running }
+        if (!runningNow) return
+        updateService(count)
+    }
+
     private fun onActiveCount(count: Int) {
         val active = count > 0
         val runningNow = synchronized(lock) { running }

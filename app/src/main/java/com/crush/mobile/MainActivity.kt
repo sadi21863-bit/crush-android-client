@@ -244,6 +244,16 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             ActivityResultContracts.RequestPermission()
         ) { granted ->
             AppLog.i("Main", "POST_NOTIFICATIONS granted=$granted")
+            // API 33+ (measured 2026-12-08): the service's startForeground()
+            // can beat this prompt, and Android 13 does not post the dropped
+            // notification when the user later allows it - the first run after
+            // a fresh install would stay notification-less until the next run.
+            // Re-publishing the current state fixes that without touching the
+            // run. Denial is honoured: nothing is retried.
+            if (granted) {
+                runCatching { container.backgroundRuns.onNotificationPermissionGranted() }
+                    .onFailure { AppLog.w("Main", "notification refresh failed", it) }
+            }
         }
 
         // The keeper is process-scoped in the container; start() is idempotent,

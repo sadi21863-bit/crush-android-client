@@ -67,9 +67,9 @@ offer an id this engine's pinned Catwalk does not know.
 | `xai` | no | |
 | `copilot` | n/a | **OAuth, not supported yet** — see below |
 
-Deep-dive research for every row: [`providers/`](providers/) — one .md per
+Deep-dive research for every row: [`providers/`](archive/providers/) — one .md per
 provider, sourced from official pages on 2026-10-17. The ranking and the
-Cross-provider summary live in [provider-research-2026-10-17.md](provider-research-2026-10-17.md).
+Cross-provider summary live in [provider-research-2026-10-17.md](archive/root/provider-research-2026-10-17.md).
 
 `isKnown` is true for exactly three entries: `opencode-zen` (the original),
 `openrouter` (full agent turn streamed on device 2026-10-17 — note its first
@@ -124,7 +124,7 @@ OpenCode Zen's free tier is **withdrawn** — measured, see
 43 models but can call none: 33 × HTTP 402, and the ten `*-free` ids × HTTP 403.
 
 So for end-to-end testing, the realistic free routes (ranked by
-[provider-research-2026-10-17.md](provider-research-2026-10-17.md)):
+[provider-research-2026-10-17.md](archive/root/provider-research-2026-10-17.md)):
 
 1. Settings → Provider → **OpenRouter — the project's test provider.** 16
    `:free` models live today; the caps are per-REQUEST (20/min, 50/day below
@@ -137,7 +137,7 @@ So for end-to-end testing, the realistic free routes (ranked by
    minute — per-TOKEN, not per-request — and no agent shape fits: the coder
    agent's minimal request measures ~11.4K tokens, the leanest agent shape
    ~8.6K, both over the cap (measured on-device 2026-10-17). Key is valid and
-   probes answer 200; agent turns do not. Deep dive: [`providers/groq.md`](providers/groq.md).
+   probes answer 200; agent turns do not. Deep dive: [`providers/groq.md`](archive/providers/groq.md).
    Upstream's stale Groq catalogue is filed as charmbracelet/crush#4087.
 4. Hyper is out: approved accounts see no free tier or credits (first-hand
    2026-10-17); prepaid starts at $5. Cerebras needs a card for its $5
@@ -216,9 +216,9 @@ hold a provider's raw API key.
 
 ## Deep-dive research files
 
-One file per provider in [`providers/`](providers/), researched from official
+One file per provider in [`providers/`](archive/providers/), researched from official
 sources on 2026-10-17: `gemini.md`, `hyper.md`, `groq.md`, `openrouter.md`,
 `opencode-zen.md`, `opencode-go.md`, `deepseek.md`, `openai.md`,
 `anthropic.md`, `cerebras.md`, `vertexai.md`, `xai.md`, `copilot.md`. The
 cross-provider ranking lives in
-[provider-research-2026-10-17.md](provider-research-2026-10-17.md).
+[provider-research-2026-10-17.md](archive/root/provider-research-2026-10-17.md).

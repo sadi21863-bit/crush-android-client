@@ -37,7 +37,7 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > produced exactly one fail-closed unknown record. API 30+, tablet/foldable
 > and spoken TalkBack are deferred; RTL is ROM-blocked; Gate 7 remains deferred.
 > Full disposition:
-> [docs/v2/FOUNDATION-GATE-MATRIX.md](docs/v2/FOUNDATION-GATE-MATRIX.md).
+> [docs/FOUNDATION-GATE-MATRIX.md](docs/FOUNDATION-GATE-MATRIX.md).
 
 Verified end-to-end on a physical arm64 device (Redmi Note 7 Pro, Android 10 / API 29):
 
@@ -142,7 +142,7 @@ It is launched with `-H unix://<app-private path>/crush.sock`; Android keeps a
 filesystem socket owned 0700/0600 in a 0700 directory reachable only by the
 app's UID. `tcp://127.0.0.1:$port` (the pre-2026-10 arrangement) was *not*
 isolation: loopback is shared by every app on the device. See
-[Security](#security) and [docs/p1-attack-surface.md](docs/p1-attack-surface.md).
+[Security](#security) and [docs/archive/root/p1-attack-surface.md](docs/archive/root/p1-attack-surface.md).
 
 **4. `/v1/health` returns an empty body.** Use `/v1/version` as the readiness probe.
 
@@ -223,7 +223,7 @@ UID: sibling apps, `adb shell` (uid 2000), and adbd included. The previous
 `GET /v1/version` and `GET /v1/workspaces` returned `HTTP 200` to **a different
 app UID** with no credentials, and `GET /v1/workspaces/{id}/config`
 **returned the plaintext provider key** (both recorded in
-[docs/p1-attack-surface.md](docs/p1-attack-surface.md) §4/§8).
+[docs/archive/root/p1-attack-surface.md](docs/archive/root/p1-attack-surface.md) §4/§8).
 
 The root-kit caveat is honest: root/adbd with `CAP_DAC_OVERRIDE` can still read
 the socket. That is a root-equivalent threat, outside the sibling-app model.
@@ -302,8 +302,8 @@ App-side mitigations:
   The old loopback-TCP arrangement (any UID, any port) where the per-launch
   EngineGate was planned no longer exists; the engine binds only
   `unix://<app-private path>`. The gate itself was never built — superseded.
-  Evidence: [docs/p1-attack-surface.md](docs/p1-attack-surface.md) §4/§8,
-  decision record [docs/p1-gate-design.md](docs/p1-gate-design.md).
+  Evidence: [docs/archive/root/p1-attack-surface.md](docs/archive/root/p1-attack-surface.md) §4/§8,
+  decision record [docs/archive/root/p1-gate-design.md](docs/archive/root/p1-gate-design.md).
 - **Delete's 404 is now disambiguated (2026-11-13).** A 404 on a workspace
   the ~30s reap has already taken used to be indistinguishable from a 404 on
   the session itself. The flow now re-lists the workspace's sessions: only a
@@ -371,7 +371,7 @@ App-side mitigations:
   (`:app:assembleDebugAndroidTest`) so test-code breakage cannot ship. Honest
   scope, documented in-file: the tests do not answer real biometric prompts —
   those unlock paths carry standing hands-on evidence instead. Evidence:
-  [docs/external-review-triage.md](docs/external-review-triage.md)
+  [docs/archive/root/external-review-triage.md](docs/archive/root/external-review-triage.md)
   ("App-lock flow verified only manually" row, closed),
   [docs/capabilities.md](docs/capabilities.md).
 - **Store/R8/keystore decisions: largely landed; residue still parked.** The
@@ -533,29 +533,19 @@ Bring-up facts (measured 2026-11-01, first green recorded 2026-11-02):
 ## Docs
 
 | Document | Contents |
+| Document | Contents |
 |---|---|
+| [`docs/`](docs/) | Documentation map: the nine current documents plus the archive |
+| [`docs/CRUSH-MOBILE-STATUS-AND-DECISIONS.md`](docs/CRUSH-MOBILE-STATUS-AND-DECISIONS.md) | Project state: commit chain, gates, decisions, risk register |
+| [`docs/FOUNDATION-GATE-MATRIX.md`](docs/FOUNDATION-GATE-MATRIX.md) | A-G gate disposition and R-row status |
 | [`docs/capabilities.md`](docs/capabilities.md) | What works vs. what does not, per feature |
-| [`docs/CRUSH-MOBILE-STATUS-AND-DECISIONS.md`](docs/CRUSH-MOBILE-STATUS-AND-DECISIONS.md) | Where the work stands now: commit chain, gate roadmap, agreed decisions, risk register |
-| [`docs/engine-acceptance-kit.md`](docs/engine-acceptance-kit.md) | The per-engine-version test system: T0–T3 tiers, device rails, promotion/rollback rules |
-| [`docs/v0100-ladder-plan-2026-11-12.md`](docs/v0100-ladder-plan-2026-11-12.md) | The v0.100.0 execution ladder: adapter, rails, evidence, decisions |
-| [`docs/research-engine-v0100-2026-11-12.md`](docs/research-engine-v0100-2026-11-12.md) | v0.100.0 engine research: API deltas, permission wire, SSE shapes |
-| [`docs/backlog-research-2026-11-13.md`](docs/backlog-research-2026-11-13.md) | Standing-backlog research: store blockers, rails 3/4/6, sysadmin/piped permissions, timeline, attachments |
-| [`docs/storage-strategy-research-2026-11-14.md`](docs/storage-strategy-research-2026-11-14.md) | All Files Access vs narrow SAF vs the two-flavor split; why a live sync is not equivalent |
-| [`docs/play-afa-submission-2026-11-14.md`](docs/play-afa-submission-2026-11-14.md) | Prepared (NOT submitted) Play submission package: declaration, listing, demo script, reviewer access, honest limits |
-| [`docs/decisions-open.md`](docs/decisions-open.md) | Human-gated decisions and their current status (key rotation, app lock, storage, release) |
-| [`docs/adr-0001-project-workspace-identity.md`](docs/adr-0001-project-workspace-identity.md) | Project identity: path-keyed workspaces, one engine instance per project |
-| [`docs/chat-code-modes-plan-2026-11-04.md`](docs/chat-code-modes-plan-2026-11-04.md) | Chat/Code mode split: decisions, shipped slices, verification matrix |
-| [`docs/toolchain.md`](docs/toolchain.md) | Versions, AGP 10 contingency, backup plan |
 | [`docs/project-analysis.md`](docs/project-analysis.md) | Architecture, known defects, capability plan |
-| [`docs/p1-attack-surface.md`](docs/p1-attack-surface.md) | The mapped sibling-app surface and the UDS mitigation evidence |
-| [`docs/external-review-triage.md`](docs/external-review-triage.md) | Every external finding, verified/fixed/open, with evidence |
-| [`docs/providers.md`](docs/providers.md) | Provider ids, adding one, and why OAuth is absent |
-| [`docs/dynamic-autotuning.md`](docs/dynamic-autotuning.md) | Thermal/memory tuning design and results |
-| [`docs/baseline-2026-10-16.md`](docs/baseline-2026-10-16.md) | What the pre-release checklist verified, measured, and did **not** |
 | [`docs/ui-spec.md`](docs/ui-spec.md) | UI/UX spec and roadmap |
-| [`docs/termux-project-plan.md`](docs/termux-project-plan.md) | Separate 32-bit / real-dev-environment project |
+| [`docs/toolchain.md`](docs/toolchain.md) | Versions, AGP 10 contingency, backup plan |
+| [`docs/engine-acceptance-kit.md`](docs/engine-acceptance-kit.md) | Per-engine-version acceptance (T0-T3) |
+| [`docs/providers.md`](docs/providers.md) | Provider ids, adding one, why OAuth is absent |
+| [`docs/decisions-open.md`](docs/decisions-open.md) | Human-gated decisions and their status |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Attribution convention, build and test rules |
-
 ## Licence and attribution
 
 **Crush is licensed under FSL-1.1-MIT, not MIT.** See
@@ -632,4 +622,4 @@ Spot-checked against the current tree; items not listed above were found accurat
   the rollback drill all passed; the post-merge gate was runner-verified at
   **689 tests across 74 suites**, and the current tree is at **716 tests
   across 76 suites** (per-XML census 2026-11-14). See
-  [docs/v0100-ladder-plan-2026-11-12.md](docs/v0100-ladder-plan-2026-11-12.md).
+  [docs/archive/root/v0100-ladder-plan-2026-11-12.md](docs/archive/root/v0100-ladder-plan-2026-11-12.md).

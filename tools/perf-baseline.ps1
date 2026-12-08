@@ -22,7 +22,7 @@
 #   powershell -File tools/perf-baseline.ps1 -Serial bbf8ca69 -Runs 3
 #   powershell -File tools/perf-baseline.ps1 -Label after-v2-9
 #
-# Output: docs/parity/<date>-v2-baseline-perf/ (raw files + RESULTS.md).
+# Output: docs/archive/parity/<date>-v2-baseline-perf/ (raw files + RESULTS.md).
 # No credential value is read or written. `dumpsys` output can contain paths
 # and pids only.
 
@@ -45,12 +45,12 @@ $activity = "$pkg/.MainActivity"
 
 if (-not $OutDir) {
     $stamp = Get-Date -Format "yyyy-MM-dd"
-    $OutDir = "docs/parity/$stamp-v2-baseline-perf"
+    $OutDir = "docs/archive/parity/$stamp-v2-baseline-perf"
     # A second capture on the same day must not overwrite the first: the
     # numbers are only useful as a series, and a silent overwrite destroys the
     # baseline it is compared against. Explicit -OutDir keeps its old meaning.
     if (Test-Path (Join-Path $OutDir "starts.csv")) {
-        $OutDir = "docs/parity/$stamp-" + (Get-Date -Format "HHmmss") + "-v2-baseline-perf"
+        $OutDir = "docs/archive/parity/$stamp-" + (Get-Date -Format "HHmmss") + "-v2-baseline-perf"
     }
 }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null

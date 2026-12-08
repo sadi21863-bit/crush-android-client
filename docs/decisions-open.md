@@ -2,7 +2,7 @@
 
 Decisions no agent can make alone. Each one is either a money/security trade,
 a product stance, or a task assigned to the human (creating credentials).
-Everything here is distilled from [`deep-analysis-2026-10-27.md`](deep-analysis-2026-10-27.md)
+Everything here is distilled from [`deep-analysis-2026-10-27.md`](archive/root/deep-analysis-2026-10-27.md)
 §4; this file exists so the backlog can say "awaiting a human call" instead of
 silently rotting.
 
@@ -162,7 +162,7 @@ material is kept here.**
 **2026-11-13:** the rotation/deletion runbook (Console → create replacement
 with expiry → paste on device → verify a turn → revoke old → confirm 401 →
 delete file → hunt copies) is in
-[backlog-research-2026-11-13.md](backlog-research-2026-11-13.md) §A1.
+[backlog-research-2026-11-13.md](archive/root/backlog-research-2026-11-13.md) §A1.
 **2026-11-14:** the owner executed it.
 
 `"opencode api key for testing.txt"` used to sit at the repo root (removed
@@ -191,7 +191,7 @@ only, engine as sole writer of `crush.json`), which is why it is deferred
 rather than patched.
 
 **2026-11-08: designed AND landed.** The pending design doc was authored the
-same day ([key-path-single-writer-design.md](key-path-single-writer-design.md),
+same day ([key-path-single-writer-design.md](archive/root/key-path-single-writer-design.md),
 "designed 2026-10-31"), and the implementable half A shipped in `5b1b222`:
 the injector's only legal write window is "engine down" —
 `syncProviderModels` takes an explicit `engineRunning` window param and an
@@ -217,7 +217,7 @@ ships).**
 **2026-11-13:** Play does **not** require an app lock — this is an internal
 store gate. The smallest safe fail-closed batch (distinct `NoCredential`
 outcome + recovery LockOverlay + one shared key-write guard + tests) is in
-[backlog-research-2026-11-13.md](backlog-research-2026-11-13.md) §A3.
+[backlog-research-2026-11-13.md](archive/root/backlog-research-2026-11-13.md) §A3.
 
 **2026-11-13 (#21): the fresh-install first-launch bypass is by design, not
 a defect.** `AppLockPolicy.decide` returns `OPEN` only when `hasCiphertext`
@@ -333,7 +333,7 @@ delete — the legacy row itself stays.
 ## 10. Chat/Code modes — navigation, tool policy, default mode, legacy history
 
 **Status: DECIDED 2026-11-04 (user) and SHIPPED 2026-11-08 — folded into
-[`chat-code-modes-plan-2026-11-04.md`](chat-code-modes-plan-2026-11-04.md)
+[`chat-code-modes-plan-2026-11-04.md`](archive/root/chat-code-modes-plan-2026-11-04.md)
 §5. The original "implementation NOT started, awaiting go" header was true on
 2026-11-04 only; the shipped-state section at the bottom of this item is the
 current truth.**
@@ -392,7 +392,7 @@ GLOBAL while tool grants live per engine instance, exactly as planned:
 
 The "implementation NOT started, awaiting the user's explicit go" framing
 above (and §5 of
-[chat-code-modes-plan-2026-11-04.md](chat-code-modes-plan-2026-11-04.md))
+[chat-code-modes-plan-2026-11-04.md](archive/root/chat-code-modes-plan-2026-11-04.md))
 is superseded by that plan's 2026-11-08 addendum.
 
 ## 11. Import storage-access strategy (All Files Access vs narrow SAF)
@@ -406,7 +406,7 @@ listing (Google Play policy). Raised by the independent review (F05).**
 
 **2026-11-13:** current Play policy research (AFA's permitted categories do
 not include "developer tool"; the narrow-SAF + mirror option) is in
-[backlog-research-2026-11-13.md](backlog-research-2026-11-13.md) §A2, with
+[backlog-research-2026-11-13.md](archive/root/backlog-research-2026-11-13.md) §A2, with
 the recommended B-MVP. Owner decision needed.
 
 **2026-11-14 decision (owner):** submit the store build with
@@ -419,12 +419,12 @@ the core import-and-edit flow. The owner accepts that AFA review is
 discretionary, can take weeks, and can block or remove the listing.
 **Fallback (pre-scoped, no code yet):** if Play rejects or removes the AFA
 artifact, switch to the two-flavor split researched in
-[storage-strategy-research-2026-11-14.md](storage-strategy-research-2026-11-14.md)
+[storage-strategy-research-2026-11-14.md](archive/root/storage-strategy-research-2026-11-14.md)
 — Play = narrow SAF + app-private mirror + explicit Save/Reload (B-MVP);
 sideload/dev = AFA direct. No mirror code is written until the Play response
 makes it necessary.
 
-**Submission package:** [play-afa-submission-2026-11-14.md](play-afa-submission-2026-11-14.md)
+**Submission package:** [play-afa-submission-2026-11-14.md](archive/root/play-afa-submission-2026-11-14.md)
 — declaration answers, listing copy, demo-video script, reviewer access, and
 the honest limits. Code hardening shipped with it (`af178f8`): the AFA request
 is just-in-time behind a rationale dialog (never at launch), and the importer

@@ -6,7 +6,7 @@ ratchet + fetch pins live in `main`; the v0.100.0 row was promoted on
 and the rollback drill (v0.99.0 opened the v0.100 engine state DB unchanged).
 This document is the runbook every future engine version follows; the
 v0.100.0-specific execution record is
-[`v0100-ladder-plan-2026-11-12.md`](v0100-ladder-plan-2026-11-12.md).
+[`v0100-ladder-plan-2026-11-12.md`](archive/root/v0100-ladder-plan-2026-11-12.md).
 
 An engine is an **executable artifact we ship and exec**: provenance, catalogue,
 and runtime behavior are the three axes, and each has a tier below. The kit's

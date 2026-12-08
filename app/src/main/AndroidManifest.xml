@@ -6,6 +6,16 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!--
+        V2-16 foreground liveness host. The service only runs while a chat/code
+        run is already in flight (see ExecutionForegroundService); specialUse is
+        the accepted type from docs/archive/v2/V2-16-FGS-FEASIBILITY.md.
+    -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!--
         "Import folder as project" (2026-11-04): the engine child (a native
         process under this app's UID) must read and write a USER folder on
         shared storage, e.g. /storage/emulated/0/Test project folder. On
@@ -57,5 +67,20 @@
             to the debug-only source set (app/src/debug/AndroidManifest.xml) on
             2026-10-27, so it no longer ships in release APKs.
         -->
+
+        <!--
+            V2-16 liveness host: START_NOT_STICKY and stopWithTask=false so
+            Android never resurrects a service for a run whose owning process
+            is gone, but removing the task does not kill an active run.
+        -->
+        <service
+            android:name=".service.ExecutionForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse"
+            android:stopWithTask="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="on-device AI coding agent run" />
+        </service>
     </application>
 </manifest>

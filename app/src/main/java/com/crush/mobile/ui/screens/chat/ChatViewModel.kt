@@ -1978,6 +1978,20 @@ class ChatViewModel(
         }
     }
 
+    init {
+        // V2-16: the notification's Stop action is only a REQUEST, keyed by
+        // the engine instance that owns the run. Consume it solely when it
+        // names the run this ViewModel currently holds, and go through the one
+        // existing stop path - never add a second cancellation mechanism.
+        viewModelScope.launch {
+            container.backgroundRunStopRequests.collect { requestedKey ->
+                if (activeRun?.instanceKey == requestedKey) {
+                    stopStreaming()
+                }
+            }
+        }
+    }
+
     override fun onCleared() {
         AppLog.i(TAG, "A1 onCleared: detach only; process transport stays")
         // A1: leaving a screen only detaches observation. The controller keeps

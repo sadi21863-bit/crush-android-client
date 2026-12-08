@@ -2,6 +2,7 @@ package com.crush.mobile.ui.screens.diagnostics
 
 import android.content.Context
 import android.os.Build
+import androidx.core.app.NotificationManagerCompat
 import com.crush.mobile.CrushMobileApp
 import com.crush.mobile.engine.EngineSockets
 import com.crush.mobile.engine.EngineState
@@ -66,6 +67,22 @@ data class DiagnosticsReport(
      * only - no ids, no lines.
      */
     val dismissedRecoveredRuns: Int = 0,
+
+    /**
+     * V2-16 liveness host, stated honestly. The foreground service only hosts
+     * the process/CPU; it never owns a run. A non-null [backgroundStartError]
+     * is the last failed start and is kept because a denied start on API 31+
+     * is otherwise invisible (the run itself continues).
+     */
+    val backgroundActive: Int = 0,
+    val backgroundServiceRunning: Boolean = false,
+    val backgroundStartError: String? = null,
+    /**
+     * null means "not checked", which is a real outcome: the platform query
+     * can fail, and that must not be rendered as "blocked". "allowed" and
+     * "blocked" are the only two permission answers.
+     */
+    val notificationsEnabled: Boolean? = null,
 )
 
 /**
@@ -177,6 +194,28 @@ suspend fun loadDiagnostics(context: Context): DiagnosticsReport =
             notes += "Engine probe did not complete (the socket may be busy, not dead)"
         }
 
+        // ---- background run ------------------------------------------------
+        // The SAME keeper the Activity started; `.value` is a plain StateFlow
+        // read and never starts the service. Reading it lazily builds the
+        // keeper, which is inert until start() is called.
+        val backgroundStatus = runCatching {
+            (appContext as? CrushMobileApp)?.container?.backgroundRuns?.status?.value
+        }.onFailure {
+            notes += "Could not read background run status: ${it.javaClass.simpleName}"
+        }.getOrNull()
+        // A missing container would otherwise render as a healthy "idle".
+        if (backgroundStatus == null) {
+            notes += "Background run status unavailable (app container not initialised)"
+        }
+
+        // null from this call would mean "could not query", which is why the
+        // report field is Boolean? - never fold that into "blocked".
+        val notificationsEnabled = runCatching {
+            NotificationManagerCompat.from(appContext).areNotificationsEnabled()
+        }.onFailure {
+            notes += "Could not read notification permission: ${it.javaClass.simpleName}"
+        }.getOrNull()
+
         // ---- recovered runs ------------------------------------------------
         // Same controller map the chat renders from, projected with the chat's
         // own labels and filtered by the SAME dismissal set the list uses.
@@ -223,7 +262,11 @@ suspend fun loadDiagnostics(context: Context): DiagnosticsReport =
             logTruncatedForDisplay = allLines.size > LOG_LINES_SHOWN,
             notes = notes,
             recoveredRuns = recovered.first,
-            dismissedRecoveredRuns = recovered.second
+            dismissedRecoveredRuns = recovered.second,
+            backgroundActive = backgroundStatus?.activeCount ?: 0,
+            backgroundServiceRunning = backgroundStatus?.serviceRunning ?: false,
+            backgroundStartError = backgroundStatus?.lastStartError,
+            notificationsEnabled = notificationsEnabled,
         )
     }
 
@@ -274,6 +317,20 @@ fun buildReport(report: DiagnosticsReport, capturedAt: String): String = buildSt
             false -> "no"
         } + (report.engineProbeNote?.let { " ($it)" } ?: "")
     )
+    appendLine()
+    appendLine("--- background ---")
+    appendLine("active        : ${report.backgroundActive}")
+    appendLine("service       : ${if (report.backgroundServiceRunning) "on" else "off"}")
+    appendLine(
+        "notifications : " + when (report.notificationsEnabled) {
+            null -> "not checked"
+            true -> "allowed"
+            false -> "blocked"
+        }
+    )
+    // Absent is the normal case: no start has failed. Only a real failure is
+    // printed, so the report does not imply one happened.
+    report.backgroundStartError?.let { appendLine("last error    : $it") }
     appendLine()
     appendLine("--- crash ---")
     if (report.crash == null) {

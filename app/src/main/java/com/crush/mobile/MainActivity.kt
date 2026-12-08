@@ -1,6 +1,9 @@
 package com.crush.mobile
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import android.view.WindowManager
@@ -27,6 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.crush.mobile.engine.EngineCompatibility
 import com.crush.mobile.ui.CrushrcTrustDialog
@@ -42,6 +49,7 @@ import com.crush.mobile.data.local.SecureKeyStore
 import com.crush.mobile.data.local.DeviceCredentialPrompt
 import com.crush.mobile.util.AppLog
 import java.io.File
+import kotlinx.coroutines.launch
 
 /**
  * Terminal screen for a device that cannot run the bundled engine.
@@ -101,6 +109,16 @@ private fun EngineUnsupportedScreen(
 class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     private lateinit var credentialLauncher: ActivityResultLauncher<Intent>
+
+    /**
+     * V2-16: the notification is the user-perceptible half of the foreground
+     * service. Requested once per activity instance, and only while a run is
+     * actually active (see [requestNotificationPermissionIfNeeded]).
+     */
+    private lateinit var notificationPermissionLauncher: ActivityResultLauncher<String>
+
+    /** One ask per instance, so a denial does not produce a prompt loop. */
+    private var notificationPermissionRequested = false
 
     private var coldStart = true
 
@@ -169,6 +187,28 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         }
     }
 
+    /**
+     * V2-16: ask for POST_NOTIFICATIONS the first time a run becomes active
+     * while this activity is RESUMED. Below API 33 the permission does not
+     * exist, so this is a no-op. Denial is honoured: the foreground service
+     * still runs (and remains visible in the Task Manager), it just has no
+     * notification-drawer entry - the documented denial UX from the V2-16
+     * feasibility report (F6).
+     */
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (notificationPermissionRequested) return
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        notificationPermissionRequested = true
+        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppLog.i("Main", "onCreate")
@@ -197,6 +237,25 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
             DeviceCredentialPrompt.deliverResult(result.resultCode)
         }
         DeviceCredentialPrompt.register(this, credentialLauncher)
+
+        // V2-16: the notification-permission launcher follows the credential
+        // launcher pattern and is registered before any run can become active.
+        notificationPermissionLauncher = registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            AppLog.i("Main", "POST_NOTIFICATIONS granted=$granted")
+        }
+
+        // The keeper is process-scoped in the container; start() is idempotent,
+        // so an activity recreation only re-arms the same collector.
+        container.backgroundRuns.start()
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                container.runInFlight.collect { active ->
+                    if (active.isNotEmpty()) requestNotificationPermissionIfNeeded()
+                }
+            }
+        }
 
         // Before setContent, so the very first frame is already the decision
         // rather than a frame of chat that has to be taken back.

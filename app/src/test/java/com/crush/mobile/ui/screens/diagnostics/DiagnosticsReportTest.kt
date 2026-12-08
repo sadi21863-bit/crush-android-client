@@ -34,6 +34,10 @@ class DiagnosticsReportTest {
         notes: List<String> = emptyList(),
         recoveredRuns: List<RecoveredRunEntry> = emptyList(),
         dismissedRecoveredRuns: Int = 0,
+        backgroundActive: Int = 0,
+        backgroundServiceRunning: Boolean = false,
+        backgroundStartError: String? = null,
+        notificationsEnabled: Boolean? = null,
     ) = DiagnosticsReport(
         appVersionName = "1.0.0",
         versionCode = 42,
@@ -60,7 +64,15 @@ class DiagnosticsReportTest {
         notes = notes,
         recoveredRuns = recoveredRuns,
         dismissedRecoveredRuns = dismissedRecoveredRuns,
+        backgroundActive = backgroundActive,
+        backgroundServiceRunning = backgroundServiceRunning,
+        backgroundStartError = backgroundStartError,
+        notificationsEnabled = notificationsEnabled,
     )
+
+    /** The copy-out block for one section, up to the next section header. */
+    private fun String.backgroundSection(): String =
+        substringAfter("--- background ---").substringBefore("--- crash ---")
 
     @Test
     fun `the report keeps its whole-block order`() {
@@ -69,14 +81,66 @@ class DiagnosticsReportTest {
         val header = text.indexOf("=== Crush Mobile 1.0.0 (42) ===")
         val device = text.indexOf("--- device ---")
         val engine = text.indexOf("--- engine ---")
+        val background = text.indexOf("--- background ---")
         val crash = text.indexOf("--- crash ---")
         val log = text.indexOf("--- app log (0 of 0 lines) ---")
 
         assertTrue("header first", header == 0)
         assertTrue("device after header", device > header)
         assertTrue("engine after device", engine > device)
-        assertTrue("crash after engine", crash > engine)
+        assertTrue("background after engine", background > engine)
+        assertTrue("crash after background", crash > background)
         assertTrue("log last", log > crash)
+    }
+
+    @Test
+    fun `the background section states an idle host honestly`() {
+        val section = buildReport(report(), "now").backgroundSection()
+
+        assertTrue(section.contains("active        : 0"))
+        assertTrue(section.contains("service       : off"))
+        assertTrue(section.contains("notifications : not checked"))
+        assertFalse("no error means no error line", section.contains("last error"))
+    }
+
+    @Test
+    fun `a running host with blocked notifications is stated`() {
+        val section = buildReport(
+            report(
+                backgroundActive = 2,
+                backgroundServiceRunning = true,
+                notificationsEnabled = false,
+            ),
+            "now",
+        ).backgroundSection()
+
+        assertTrue(section.contains("active        : 2"))
+        assertTrue(section.contains("service       : on"))
+        assertTrue(section.contains("notifications : blocked"))
+    }
+
+    @Test
+    fun `allowed notifications are not reported as unknown`() {
+        val section = buildReport(report(notificationsEnabled = true), "now")
+            .backgroundSection()
+
+        assertTrue(section.contains("notifications : allowed"))
+    }
+
+    @Test
+    fun `a background start error is copied out when present`() {
+        val text = buildReport(
+            report(
+                backgroundActive = 1,
+                backgroundStartError = "startForeground denied",
+            ),
+            "now",
+        )
+
+        assertTrue(
+            "a denied start must reach the developer, not vanish",
+            text.contains("last error    : startForeground denied"),
+        )
     }
 
     @Test

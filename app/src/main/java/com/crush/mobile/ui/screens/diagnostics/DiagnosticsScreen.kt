@@ -414,6 +414,32 @@ private fun StatusSection(report: DiagnosticsReport) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        // V2-16 liveness host. "idle" is the normal case and must not read as
+        // a fault; a run whose host is not running is stated, not hidden.
+        StatusRow(
+            "Background run",
+            when {
+                report.backgroundActive <= 0 -> "idle"
+                report.backgroundServiceRunning ->
+                    "active (${report.backgroundActive}), service on"
+                else -> "active (${report.backgroundActive}), service off"
+            }
+        )
+        StatusRow(
+            "Notifications",
+            when (report.notificationsEnabled) {
+                true -> "allowed"
+                false -> "BLOCKED"
+                null -> "not checked"
+            }
+        )
+        report.backgroundStartError?.let {
+            Text(
+                "! background service: $it",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
         // A silent gap is worse than a stated one: an uncollected field reads
         // as a healthy one.
         report.notes.forEach {

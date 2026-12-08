@@ -27,6 +27,8 @@ import com.crush.mobile.execution.ExecutionLifecycle
 import com.crush.mobile.execution.ExecutionReconciler
 import com.crush.mobile.execution.ExecutionStore
 import com.crush.mobile.execution.ExecutionTarget
+import com.crush.mobile.service.AndroidKeepAliveGateway
+import com.crush.mobile.service.BackgroundRunKeeper
 import com.crush.mobile.data.crush.CrushConnection
 import com.crush.mobile.data.crush.runCatchingNonCancellation
 import com.crush.mobile.data.crush.CrushEventRouter
@@ -37,11 +39,13 @@ import com.crush.mobile.engine.EngineSupervisor
 import com.crush.mobile.data.crush.ConnectionRegistry
 import com.crush.mobile.ui.LaunchRouteState
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -611,6 +615,24 @@ class AppContainer(context: Context) {
     }
 
     /**
+     * V2-16 liveness host: maps the in-flight run COUNT to the foreground
+     * service. Lazily built because the gateway is only useful once an
+     * Activity/service actually asks for it. Deliberately NOT started in
+     * [init] - the Activity calls [BackgroundRunKeeper.start], which is
+     * idempotent.
+     */
+    val backgroundRuns: BackgroundRunKeeper by lazy {
+        BackgroundRunKeeper(
+            containerScope,
+            runInFlight,
+            AndroidKeepAliveGateway(appContext),
+        )
+    }
+
+    /** Keys the notification's Stop action asked to stop, one per active run. */
+    val backgroundRunStopRequests: SharedFlow<String> get() = backgroundRuns.stopRequests
+
+    /**
      * S3: WHICH surface the chat layer is bound to. The derived
      * [activeInstanceKey] stays the single engine selector ("" legacy /
      * [EnginePaths.CHAT_INSTANCE_KEY] chat pool / "p<uuid8>" project row);
@@ -684,6 +706,18 @@ class AppContainer(context: Context) {
     var engineRunInFlightFor: String? = null
         private set
 
+    /** Guards the in-flight set and the marker above as ONE transition. */
+    private val runInFlightLock = Any()
+
+    /**
+     * Every engine instance with a run in flight, for the V2-16 foreground
+     * liveness host. Distinct from the legacy single-key marker: the marker
+     * keeps its key-guarded semantics for the switch guard, while this set can
+     * honestly hold more than one key when runs overlap during a switch.
+     */
+    private val _runInFlight = MutableStateFlow<Set<String>>(emptySet())
+    val runInFlight: StateFlow<Set<String>> = _runInFlight.asStateFlow()
+
     /** ViewModel seam for the in-flight marker; clear is key-guarded so a
      *  mid-run instance switch leaves the OLD key flagged (its run rides
      *  its own linger) instead of erasing a different key's signal.
@@ -692,13 +726,28 @@ class AppContainer(context: Context) {
      *  connection revocation deferred earlier by the stop-on-switch guard -
      *  when that guard skipped because a run was in flight, the registered
      *  connection's stop runs here the moment the turn ends. The key guard
-     *  is the SAME expression, so a foreign key's flush can never fire. */
+     *  is the SAME expression, so a foreign key's flush can never fire.
+     *
+     *  The set update rides the same lock so the two signals cannot tear. */
     fun reportRunInFlight(instanceKey: String, inFlight: Boolean) {
-        if (inFlight) engineRunInFlightFor = instanceKey
-        else if (engineRunInFlightFor == instanceKey) {
-            engineRunInFlightFor = null
-            connectionRegistry.flushDeferredRevocation(instanceKey)
+        val flushDeferred = synchronized(runInFlightLock) {
+            if (inFlight) {
+                _runInFlight.update { it + instanceKey }
+                engineRunInFlightFor = instanceKey
+                false
+            } else {
+                _runInFlight.update { it - instanceKey }
+                if (engineRunInFlightFor == instanceKey) {
+                    engineRunInFlightFor = null
+                    true
+                } else {
+                    false
+                }
+            }
         }
+        // Outside the lock: the registry has its own lock and this keeps the
+        // container lock free of cross-object work.
+        if (flushDeferred) connectionRegistry.flushDeferredRevocation(instanceKey)
     }
 
     /**

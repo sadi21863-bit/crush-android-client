@@ -1,0 +1,600 @@
+# R17 snapshot - screen-off / T0
+
+- captured: 2026-12-09T01:33:40.2037416+05:30
+- elapsed_s: 0 (T0: since case start; later: since action completion)
+- screenshot: screen-off-T0.png
+
+## ps -A (app and libcrush.so)
+u0_a315      13977   991 6373424 246676 0                   0 S com.crush.mobile
+u0_a315      14148 13977 1383048  75164 0                   0 S libcrush.so
+
+## dumpsys activity services com.crush.mobile
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{d1a66a9 u0 com.crush.mobile/.service.[redacted]}
+    intent={act=com.crush.mobile.action.BACKGROUND_RUN_START cmp=com.crush.mobile/.service.[redacted]}
+    packageName=com.crush.mobile
+    processName=com.crush.mobile
+    baseDir=/data/app/~~fR_4w-9QPBRNY-395SPa6Q==/com.crush.[redacted]==/base.apk
+    dataDir=/data/user/0/com.crush.mobile
+    app=ProcessRecord{5d10506 13977:com.crush.mobile/u0a315}
+    [redacted]=true
+    recentCallingPackage=com.crush.mobile
+    recentCallingUid=10315
+    allowStartForeground=PROC_STATE_TOP
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.crush.mobile; callingUid: 10315; uidState: TOP ; intent: Intent { act=com.crush.mobile.action.BACKGROUND_RUN_START cmp=com.crush.mobile/.service.[redacted] (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null]
+    isForeground=true foregroundId=4127 foregroundNoti=Notification(channel=crush_background_runs shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x4a color=0x00000000 category=progress actions=1 vis=PRIVATE semFlags=0x0 semPriority=0 semMissedCount=0)
+    createTime=-52s805ms startingBgTimeout=--
+    lastActivity=-52s805ms restartTime=-52s805ms createdFromFg=true
+    startRequested=true delayedStop=false stopIfKilled=true callStart=true lastStartId=1
+
+
+## dumpsys notification --noredact (lines mentioning com.crush.mobile)
+      AppSettings: com.crush.mobile (10315) importance=NONE userSet=true
+      key='com.crush.mobile',
+   [12-09 00:05:09.411] stop : com.crush.mobile,1
+
+## dumpsys power (wake-lock/screen lines)
+  mWakefulness=Awake
+  mWakefulnessChanging=false
+Wake Locks: size=1
+  PARTIAL_WAKE_LOCK              'crush:background-run' ACQ=-54s260ms (uid=10315 pid=13977 displayId=-1 lock=67d7bf2)
+  [95]  12-08 23:50:20.317 1000  OFF power_button                             com.crush.mobile
+  [96]  12-08 23:51:23.775 1000  ON  double_tap                               com.crush.mobile
+  [97]  12-08 23:51:49.144 1000  OFF timeout                                  com.crush.mobile
+  [98]  12-08 23:52:51.406 1000  ON  double_tap                               com.crush.mobile
+  [99]  12-09 00:02:42.305 1000  OFF power_button                             com.crush.mobile
+  [100] 12-09 00:05:23.953 1000  ON  double_tap                               com.crush.mobile
+  12-09 01:32:50.386 - 10315 - ACQ crush:background-run (partial)
+
+## /proc/<pid>/oom_score_adj
+app 13977 = 0
+engine 14148 = 101
+
+## dumpsys deviceidle
+  Settings:
+    flex_time_short=+1m0s0ms
+    light_after_inactive_to=+1m0s0ms
+    light_idle_to=+5m0s0ms
+    light_idle_factor=2.0
+    light_max_idle_to=+20m0s0ms
+    [redacted]=+1m0s0ms
+    [redacted]=+3m0s0ms
+    [redacted]=+5s0ms
+    [redacted]=+30s0ms
+    inactive_to=+15m0s0ms
+    sensing_to=+2m0s0ms
+    locating_to=+30s0ms
+    location_accuracy=20.0m
+    motion_inactive_to=+7m0s0ms
+    motion_inactive_to_flex=+1m0s0ms
+    idle_after_inactive_to=+20m0s0ms
+    idle_pending_to=+5m0s0ms
+    max_idle_pending_to=+10m0s0ms
+    idle_pending_factor=2.0
+    quick_doze_delay_to=+1m0s0ms
+    idle_to=+1h0m0s0ms
+    max_idle_to=+6h0m0s0ms
+    idle_factor=2.0
+    min_time_to_alarm=+30m0s0ms
+    [redacted]=+5m0s0ms
+    [redacted]=+1m0s0ms
+    [redacted]=+20s0ms
+    [redacted]=+30s0ms
+    wait_for_unlock=true
+    pre_idle_factor_long=1.67
+    pre_idle_factor_short=0.33
+    use_window_alarms=false
+  Idling history:
+     light-idle: -13h2m39s767ms
+         normal: -12h55m46s869ms (unlocked)
+     light-idle: -12h43m8s709ms
+    light-maint: -12h29m35s357ms
+     light-idle: -12h29m23s768ms
+    light-maint: -12h16m53s999ms
+     light-idle: -12h16m48s889ms
+      deep-idle: -12h6m30s626ms
+         normal: -11h48m44s162ms (unlocked)
+     light-idle: -11h45m35s893ms
+         normal: -11h44m50s291ms (screen)
+     light-idle: -11h42m26s12ms
+    light-maint: -11h34m31s767ms
+     light-idle: -11h34m20s354ms
+    light-maint: -11h24m15s368ms
+     light-idle: -11h24m10s284ms
+         normal: -11h20m9s622ms (unlocked)
+     light-idle: -11h16m13s791ms
+    light-maint: -11h10m7s569ms
+     light-idle: -11h10m2s469ms
+    light-maint: -10h57m54s796ms
+     light-idle: -10h57m49s622ms
+    light-maint: -10h33m29s412ms
+     light-idle: -10h32m51s648ms
+    light-maint: -10h11m5s828ms
+     light-idle: -10h10m54s377ms
+         normal: -10h4m11s988ms (unlocked)
+     light-idle: -9h58m2s923ms
+    light-maint: -9h50m49s842ms
+     light-idle: -9h50m44s758ms
+    light-maint: -9h35m48s319ms
+     light-idle: -9h35m37s922ms
+         normal: -9h28m26s385ms (charging)
+     light-idle: -9h26m39s416ms
+    light-maint: -9h18m23s864ms
+     light-idle: -9h18m17s591ms
+         normal: -9h10m37s56ms (unlocked)
+     light-idle: -9h4m53s945ms
+         normal: -9h0m19s580ms (unlocked)
+     light-idle: -8h56m42s530ms
+    light-maint: -8h50m57s528ms
+     light-idle: -8h50m52s462ms
+         normal: -8h44m24s451ms (unlocked)
+     light-idle: -8h39m58s875ms
+    light-maint: -8h33m11s846ms
+     light-idle: -8h33m6s777ms
+         normal: -8h28m9s68ms (charging)
+     light-idle: -8h26m21s887ms
+    light-maint: -8h18m24s902ms
+     light-idle: -8h18m19s839ms
+    light-maint: -8h1m53s160ms
+     light-idle: -8h1m48s7ms
+         normal: -7h41m58s891ms (charging)
+     light-idle: -6h59m47s934ms
+    light-maint: -6h48m35s42ms
+     light-idle: -6h48m28s990ms
+         normal: -6h47m34s402ms (unlocked)
+     light-idle: -6h44m55s190ms
+    light-maint: -6h38m8s210ms
+     light-idle: -6h38m3s98ms
+         normal: -6h36m11s444ms (unlocked)
+     light-idle: -6h29m47s936ms
+         normal: -6h29m1s284ms (screen)
+     light-idle: -6h26m33s36ms
+         normal: -6h25m28s634ms (screen)
+     light-idle: -6h20m21s959ms
+    light-maint: -6h11m52s931ms
+     light-idle: -6h11m42s359ms
+         normal: -6h9m55s200ms (unlocked)
+     light-idle: -6h7m3s439ms
+         normal: -6h5m53s268ms (screen)
+     light-idle: -6h3m21s286ms
+    light-maint: -5h55m34s963ms
+         normal: -5h55m34s677ms (screen)
+     light-idle: -5h52m43s980ms
+         normal: -5h46m32s588ms (screen)
+     light-idle: -5h43m9s987ms
+    light-maint: -5h38m9s460ms
+     light-idle: -5h38m4s382ms
+    light-maint: -5h21m33s988ms
+     light-idle: -5h21m23s970ms
+         normal: -4h50m39s503ms (charging)
+     light-idle: -4h32m16s857ms
+    light-maint: -4h23m44s347ms
+     light-idle: -4h23m36s480ms
+    light-maint: -4h13m35s852ms
+     light-idle: -4h13m27s396ms
+         normal: -4h11m2s712ms (unlocked)
+     light-idle: -4h6m19s19ms
+         normal: -4h5m49s889ms (unlocked)
+     light-idle: -3h57m31s471ms
+    light-maint: -3h45m20s37ms
+     light-idle: -3h45m14s960ms
+         normal: -3h40m17s195ms (charging)
+     light-idle: -3h27m26s980ms
+         normal: -3h26m56s319ms (unlocked)
+     light-idle: -3h24m4s684ms
+         normal: -3h21m25s407ms (screen)
+      deep-idle: -1h17m56s401ms
+         normal: -1h15m17s160ms (exit-force)
+  Whitelist (except idle) system apps:
+    com.sec.vsim.ericssonnsds.webapp
+    com.samsung.android.app.galaxyfinder
+    com.samsung.android.app.cocktailbarservice
+    com.microsoft.appmanager
+    com.android.providers.calendar
+    com.osp.app.signin
+    com.sec.android.app.safetyassurance
+    com.samsung.android.knox.containercore
+    com.samsung.android.easysetup
+    com.samsung.android.aware.service
+    com.sec.android.easyonehand
+    com.samsung.android.rubin.app
+    com.android.providers.downloads
+    com.sec.android.widgetapp.easymodecontactswidget
+    com.sec.android.app.samsungapps
+    com.samsung.android.inputshare
+    com.sec.android.daemonapp
+    com.android.vending
+    com.samsung.android.privateshare
+    com.samsung.android.sm.devicesecurity
+    com.samsung.android.service.stplatform
+    com.samsung.android.messaging
+    com.samsung.klmsagent
+    com.samsung.android.bixby.agent
+    com.sec.imsservice
+    com.facebook.services
+    com.samsung.android.mobileservice
+    com.samsung.android.mdx.kit
+    com.samsung.android.kgclient
+    com.samsung.android.game.gametools
+    com.samsung.android.app.contacts
+    com.samsung.android.service.peoplestripe
+    com.samsung.android.app.smartcapture
+    com.sec.android.app.clockpackage
+    com.samsung.android.server.wifi.mobilewips
+    com.google.android.gms
+    com.sec.spp.push
+    com.android.proxyhandler
+    com.samsung.android.allshare.service.fileshare
+    com.samsung.adaptivebrightnessgo
+    com.android.managedprovisioning
+    com.samsung.android.authfw
+    com.samsung.android.dialer
+    com.samsung.android.game.gos
+    com.samsung.android.forest
+    com.samsung.android.beaconmanager
+    com.samsung.android.mdx
+    com.samsung.android.scs
+    com.sec.unifiedwfc
+    com.samsung.android.app.updatecenter
+    com.samsung.android.samsungpass
+    com.samsung.android.knox.analytics.uploader
+    com.google.android.apps.turbo
+    com.samsung.android.bluelightfilter
+    com.samsung.android.providers.contacts
+    com.android.shell
+    com.sec.enterprise.knox.cloudmdm.smdms
+    com.google.android.apps.carrier.carrierwifi
+    com.samsung.android.app.appsedge
+    com.samsung.android.sdk.handwriting
+    com.facebook.appmanager
+    com.samsung.android.smartsuggestions
+    com.google.android.cellbroadcastreceiver
+    com.samsung.android.allshare.service.mediashare
+    com.samsung.sec.android.application.csc
+    com.samsung.android.sdm.config
+    com.samsung.android.video
+  Whitelist system apps:
+    com.sec.vsim.ericssonnsds.webapp
+    com.samsung.android.app.galaxyfinder
+    com.samsung.android.app.cocktailbarservice
+    com.microsoft.appmanager
+    com.android.providers.calendar
+    com.osp.app.signin
+    com.sec.android.app.safetyassurance
+    com.samsung.android.knox.containercore
+    com.samsung.android.easysetup
+    com.samsung.android.aware.service
+    com.sec.android.easyonehand
+    com.samsung.android.rubin.app
+    com.android.providers.downloads
+    com.sec.android.widgetapp.easymodecontactswidget
+    com.sec.android.app.samsungapps
+    com.samsung.android.inputshare
+    com.sec.android.daemonapp
+    com.samsung.android.privateshare
+    com.samsung.android.sm.devicesecurity
+    com.samsung.android.service.stplatform
+    com.samsung.android.messaging
+    com.samsung.klmsagent
+    com.samsung.android.bixby.agent
+    com.sec.imsservice
+    com.facebook.services
+    com.samsung.android.mobileservice
+    com.samsung.android.mdx.kit
+    com.samsung.android.kgclient
+    com.samsung.android.game.gametools
+    com.samsung.android.app.contacts
+    com.samsung.android.service.peoplestripe
+    com.samsung.android.app.smartcapture
+    com.sec.android.app.clockpackage
+    com.samsung.android.server.wifi.mobilewips
+    com.google.android.gms
+    com.sec.spp.push
+    com.samsung.android.allshare.service.fileshare
+    com.samsung.adaptivebrightnessgo
+    com.android.managedprovisioning
+    com.samsung.android.authfw
+    com.samsung.android.dialer
+    com.samsung.android.game.gos
+    com.samsung.android.forest
+    com.samsung.android.beaconmanager
+    com.samsung.android.mdx
+    com.samsung.android.scs
+    com.sec.unifiedwfc
+    com.samsung.android.app.updatecenter
+    com.samsung.android.samsungpass
+    com.samsung.android.knox.analytics.uploader
+    com.samsung.android.bluelightfilter
+    com.android.shell
+    com.sec.enterprise.knox.cloudmdm.smdms
+    com.samsung.android.app.appsedge
+    com.samsung.android.sdk.handwriting
+    com.samsung.android.smartsuggestions
+    com.google.android.cellbroadcastreceiver
+    com.samsung.android.allshare.service.mediashare
+    com.samsung.sec.android.application.csc
+    com.samsung.android.sdm.config
+    com.samsung.android.video
+  Whitelist user apps:
+    com.msg.thesaint
+    com.sec.android.daemonapp
+    com.samsung.android.app.smartcapture
+    com.samsung.android.ipsgeofence
+    com.samsung.android.app.appsedge
+  Whitelist (except idle) all app ids:
+    1000
+    1001
+    2000
+    5003
+    5006
+    5010
+    5012
+    5021
+    5022
+    5025
+    5250
+    5278
+    10038
+    10039
+    10046
+    10047
+    10050
+    10051
+    10052
+    10056
+    10061
+    10062
+    10065
+    10066
+    10070
+    10072
+    10074
+    10076
+    10078
+    10079
+    10082
+    10084
+    10086
+    10087
+    10091
+    10094
+    10095
+    10098
+    10099
+    10100
+    10101
+    10102
+    10105
+    10107
+    10109
+    10110
+    10119
+    10127
+    10130
+    10137
+    10145
+    10146
+    10149
+    10150
+    10161
+    10168
+    10176
+    10195
+    10196
+    10199
+    10204
+    10208
+    10221
+    10224
+    10228
+    10229
+    10253
+    10329
+  Whitelist user app ids:
+    5022
+    10039
+    10145
+    10168
+    10329
+  Whitelist all app ids:
+    1000
+    1001
+    2000
+    5003
+    5006
+    5010
+    5012
+    5021
+    5022
+    5025
+    5250
+    5278
+    10038
+    10039
+    10046
+    10050
+    10051
+    10052
+    10056
+    10061
+    10062
+    10065
+    10066
+    10070
+    10072
+    10074
+    10076
+    10078
+    10079
+    10082
+    10084
+    10086
+    10091
+    10094
+    10095
+    10098
+    10099
+    10100
+    10101
+    10102
+    10105
+    10107
+    10109
+    10110
+    10119
+    10127
+    10130
+    10145
+    10146
+    10149
+    10150
+    10161
+    10168
+    10176
+    10195
+    10196
+    10199
+    10204
+    10208
+    10228
+    10253
+    10329
+  mLightEnabled=true  mDeepEnabled=true
+  mForceIdle=false
+  mUseMotionSensor=true mMotionSensor={Sensor name="smd  Wakeup", vendor="Samsung", version=1, type=17, maxRange=1.0, resolution=1.0, power=0.001, minDelay=-1}
+  mScreenOn=true
+  mScreenLocked=false
+  mNetworkConnected=true
+  mCharging=true
+  mMotionActive=true
+  mNotMoving=false
+  mMotionListener.activatedTimeElapsed=400372901
+  mLastMotionEventElapsed=400114328
+  4 stationary listeners registered
+  mLocating=false mHasGps=true mHasNetwork=false mLocated=false
+  mState=ACTIVE mLightState=ACTIVE
+  mInactiveTimeout=+15m0s0ms
+  mNextLightIdleDelay=+5m0s0ms
+  mCurLightIdleBudget=+1m0s0ms
+
+
+## dumpsys activity activities (resumed/focus lines)
+    topResumedActivity=ActivityRecord{4ebdfc4 u0 com.crush.mobile/.MainActivity} t7598}
+  ResumedActivity: ActivityRecord{4ebdfc4 u0 com.crush.mobile/.MainActivity} t7598}
+
+## dumpsys window windows (focus lines)
+  mCurrentFocus=Window{875db11 u0 com.crush.mobile/com.crush.mobile.MainActivity}
+  mFocusedApp=ActivityRecord{4ebdfc4 u0 com.crush.mobile/.MainActivity} t7598}
+
+## logcat -d (filtered)
+12-08 23:35:57.054 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 1
+12-08 23:35:59.910 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 0
+12-08 23:36:15.228 W/AppInitScheduler|Schedule(20903): Schedule 179:ForegroundServiceTracker, deps=null (51 pending tasks, PriorityHint=NORMAL, isCritical=false, schedulingHint=0)
+12-08 23:36:15.228 W/AppInitScheduler|Schedule(20903):   Executing 179:ForegroundServiceTracker
+12-08 23:36:15.250 W/AppInitScheduler|Run(20903): Running ForegroundServiceTracker, order=69, priorityHint=NORMAL, schedulingHint=0 
+12-08 23:36:15.250 W/AppInitScheduler|Run(20903):   Finished ForegroundServiceTracker in 0ms
+12-08 23:46:40.311 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 1
+12-08 23:51:24.371 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 0
+12-08 23:59:36.475 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 1
+12-09 00:05:09.396 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 0
+12-09 00:07:06.572 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 1
+12-09 00:12:23.301 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 0
+12-09 00:13:55.899 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 1
+12-09 00:19:19.555 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 0
+12-09 00:20:28.542 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 1
+12-09 00:20:28.643 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 2
+12-09 00:20:31.234 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 1
+12-09 00:25:46.062 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 0
+12-09 00:27:01.032 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 1
+12-09 00:28:10.519 I/ActivityManager( 1377): Killing 20502:com.crush.mobile/u0a315 (adj 0): stop com.crush.mobile due to from pid 11428
+12-09 00:28:10.528 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 0
+12-09 00:31:26.209 I/ActivityManager( 1377): Killing 11682:com.crush.mobile/u0a315 (adj 101): permissions revoked
+12-09 00:58:27.087 W/AppInitScheduler|Schedule(13002): Schedule 179:ForegroundServiceTracker, deps=null (50 pending tasks, PriorityHint=NORMAL, isCritical=false, schedulingHint=0)
+12-09 00:58:27.087 W/AppInitScheduler|Schedule(13002):   Executing 179:ForegroundServiceTracker
+12-09 00:58:27.093 W/AppInitScheduler|Run(13002): Running ForegroundServiceTracker, order=69, priorityHint=NORMAL, schedulingHint=0 
+12-09 00:58:27.093 W/AppInitScheduler|Run(13002):   Finished ForegroundServiceTracker in 0ms
+12-09 01:32:50.386 I/ForegroundServiceUtils( 2707): setNumberOfFgs, num : 1
+
+## files/app.log (last 80 lines)
+01:23:36.853 D/App: alive t=90032ms
+01:24:06.867 D/App: alive t=120046ms
+01:24:36.881 D/App: alive t=150060ms
+01:25:06.889 D/App: alive t=180068ms
+01:25:36.899 D/App: alive t=210078ms
+01:26:06.909 D/App: alive t=240088ms
+01:26:36.921 D/App: alive t=270100ms
+01:27:06.933 D/App: alive t=300112ms
+01:27:36.945 D/App: alive t=330124ms
+01:28:06.957 D/App: alive t=360136ms
+01:28:36.969 D/App: alive t=390148ms
+01:29:06.980 D/App: alive t=420159ms
+01:29:36.990 D/App: alive t=450169ms
+01:30:07.000 D/App: alive t=480179ms
+01:30:37.010 D/App: alive t=510189ms
+01:31:07.022 D/App: alive t=540200ms
+01:31:37.029 D/App: alive t=570208ms
+01:31:48.584 I/DeviceCredential: credential result ok=true
+01:31:48.599 I/LockOverlay: unlocked
+01:31:48.602 I/App: resume MainActivity@251971428
+01:31:48.603 I/Main: resume gate=OPEN coldStart=false away=0s ciphertext=true wasUnlocked=true verified=true freshUnlock=true
+01:31:48.662 I/ChatViewModel: lock released; resuming
+01:31:48.665 D/ChatViewModel: bootstrap instance=p5fed25fd workspacePath=/storage/emulated/0/crushtestproject
+01:31:48.722 I/ChatViewModel: permissionMode=ASK providerId=opencode-go
+01:31:48.723 D/ChatViewModel: state.providerId synced to the boot's provider: opencode-zen -> opencode-go
+01:31:48.724 D/ChatViewModel: bootstrap permission wire: instance=p5fed25fd engineVersion={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+ wire=MODE_ENUM
+01:31:48.725 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+01:31:48.873 D/EngineProxy: CONNECT api.github.com:443 ok
+01:31:49.035 I/ChatViewModel: catalogue prices loaded for 38 models
+01:31:49.719 W/ChatViewModel: hiding 8 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-embedding-2,iceman-contributor-free,jev-1.14,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+01:31:49.721 I/ChatViewModel: engine capabilities: 25/28 offered model(s) accept images
+01:31:50.968 I/ChatViewModel: probed 1 candidate(s), using deepseek-v4.1-flash (of 28 listed)
+01:31:51.023 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = deepseek-v4.1-flash; model[small] = deepseek-v4.1-flash; agent/init ok; is_ready=true is_busy=false
+01:31:51.040 I/ChatViewModel: resuming session [redacted] (22 msgs)
+01:31:51.043 I/ChatViewModel: event transport identity change -> <datadir>/com.crush.mobile/files/crush-p5fed25fd.sock; rebuilding connection
+01:31:51.045 I/ExecutionController: invalidated key=p5fed25fd source=adapter.close epoch=1
+01:31:51.047 I/ChatViewModel: long-lived event stream attached to [redacted]
+01:31:51.063 I/CrushConnection: connected to workspace [redacted]
+01:31:51.112 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=1
+01:31:51.112 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=1
+01:31:51.114 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[finished,id,input,name] name=bash
+01:31:51.144 I/ChatViewModel: current-session reported: 383c8024
+01:31:51.635 I/ChatViewModel: current-session reported: 383c8024
+01:31:51.649 W/ChatViewModel: picker: hiding 8 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-embedding-2,iceman-contributor-free,jev-1.14,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+01:32:07.040 D/App: alive t=600220ms
+01:32:20.224 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+01:32:20.529 W/CrushConnection: events: unknown engine event type "permission_mode_changed"; frame skipped, further frames of this type drop silently
+01:32:20.570 I/ChatViewModel: current-session reported: 383c8024
+01:32:37.060 D/App: alive t=630240ms
+01:32:50.336 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+01:32:50.388 I/App: pause MainActivity@251971428
+01:32:50.591 I/ExecutionEventAdapter: declare key=p5fed25fd run=[redacted] exec=[redacted] generation=1
+01:32:50.643 I/ChatViewModel: current-session reported: 383c8024
+01:32:50.658 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=1
+01:32:50.659 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=1
+01:32:50.749 D/EngineProxy: CONNECT opencode.ai:443 ok
+01:32:52.670 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=1
+01:32:52.749 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=1
+01:32:52.799 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[id,input,name] name=bash
+01:32:52.801 I/ChatViewModel: tool_call observed instance=p5fed25fd name=bash run=da4444b2
+01:32:52.806 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=1
+01:32:52.807 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=1
+01:32:53.318 I/ChatViewModel: permission requested: bash (id=2054250b); pendingPermission SET for run [redacted]
+01:32:53.322 W/ChatViewModel: prompt-wait: entering (run [redacted])
+01:32:53.325 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=1
+01:32:53.327 I/ExecutionEventAdapter: feed key=p5fed25fd type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=1
+01:32:53.328 I/ExecutionEventAdapter: feed key=p5fed25fd type=PERMISSION_REQUEST attribution=UNATTRIBUTED epoch=1
+01:33:06.722 I/Main: POST_NOTIFICATIONS granted=false
+01:33:06.724 I/App: resume MainActivity@251971428
+01:33:06.725 I/Main: resume gate=OPEN coldStart=false away=16s ciphertext=true wasUnlocked=true verified=true freshUnlock=false
+01:33:07.062 D/App: alive t=660242ms
+01:33:22.483 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+01:33:22.531 W/ChatViewModel: prompt-wait: frame received; loop resumes (run [redacted])
+01:33:22.532 W/ChatViewModel: prompt-wait: entering (run [redacted])
+01:33:22.533 I/ExecutionEventAdapter: feed key=p5fed25fd type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=1
+01:33:22.534 W/ChatViewModel: prompt CLOSED (grant ok; id=2054250b); pendingPermission cleared
+01:33:37.068 D/App: alive t=690248ms
+01:34:07.077 D/App: alive t=720256ms
+

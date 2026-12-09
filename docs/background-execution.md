@@ -255,3 +255,44 @@ snapshots and screenshots.
 The measured matrix is recorded above and in
 `docs/evidence/2026-12-08-r17/`; the pre-FGS baseline remains
 `docs/archive/v2/V2-16-BACKGROUND-MEASUREMENT.md`.
+
+## 8. Battery cost of a long run (measured 2026-12-09, API 29)
+
+Question: what does keeping a run alive actually cost when the screen is off?
+
+Method: `dumpsys batterystats --reset`, then a real `sleep 300` Code run on the
+Redmi (`bbf8ca69`, API 29), `KEYCODE_POWER` immediately after the bash grant, a
+300 s window with `mWakefulness=Asleep`, then the kernel's cumulative CPU per
+process (`/proc/<pid>/stat` utime+stime) sampled before and after. The device
+was USB-powered, so **net battery drain cannot be measured**; CPU time is exact.
+
+| process | CPU in the 300 s window | share of one core |
+|---|---|---|
+| app `com.crush.mobile` | 8.4 s | 2.8 % |
+| project engine `libcrush.so` | 14.3 s | 4.8 % |
+| legacy engine (idle) | 0.2 s | 0.07 % |
+| **total** | **22.7 s / 300 s** | **7.6 %** |
+
+The wake lock was held for the whole window: the 10-minute companion run logged
+`+longwake` at +1m29, `-longwake` at +9m29 and `+longwake` again at +10m28 -
+i.e. the 9-minute renewal cycle worked and the CPU stayed awake, as designed.
+
+Interpretation, with the assumptions stated: 7.6 % of one core is roughly
+11-19 mA average for a mid-range SoC (150-250 mA per active core), about
+**1-2 mAh per 5 minutes**, or **~12-24 mAh per hour** - roughly 0.3-0.6 % of a
+4000 mAh pack per hour. For scale, the platform's own estimate over an earlier
+stats window charged the **screen** 36.5 mAh, and the app's per-UID estimate
+never entered the top-20 consumers (smallest listed ≈0.15 mAh).
+
+Limits of this measurement:
+
+- The run was a local `sleep`, so there was **no provider streaming**: a real
+  turn adds radio and decode cost that this window does not include. What is
+  measured is the FGS + wake-lock + supervision overhead of an active run.
+- Net drain is unmeasurable while USB-powered. A percentage figure needs a
+  Wi-Fi `adb tcpip` session and an unplugged phone; that was not done.
+- The platform power section was empty because the reset clears its history;
+  the numbers above are kernel CPU, not the platform's model.
+
+
+

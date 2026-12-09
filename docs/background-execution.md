@@ -243,11 +243,14 @@ targetSdk 36).** This device closes the **API 34 enforcement** row:
 channel `crush_background_runs`. A missing type or permission would have thrown
 and posted nothing. The `POST_NOTIFICATIONS` prompt appeared on the first run and
 was granted. **screen-off PASSed** (app pid 32595 and engine pids 786/5155
-unchanged at T+120, FGS foreground throughout, `mWakefulness=Asleep`). The
-remaining survival cases are **NOT-PERFORMED on this device** because it has a
-secure keyguard that adb cannot dismiss, and each case needs the app resumed at
-T0. Full detail, including the first attempt that FAILed because the engine caps
-a foreground bash call at 60 s, is in
+unchanged at T+120, FGS foreground throughout, `mWakefulness=Asleep`).
+
+Home and doze also **PASSed** (same pids, FGS foreground). `am kill` is
+**INCONCLUSIVE**: the turn completed 22 s after the kill, so the FGS was absent
+at T+30 because the run ended - the app and both engine pids did survive the
+kill. force-stop is **NOT-PERFORMED** (the device locked before a fresh run could
+start). Full detail, including the 60 s foreground-bash cap that ended two runs
+early, is in
 `docs/evidence/2026-12-09-r17-api35/SUMMARY.md`.
 
 **2026-12-09, harness regression on API 29 (`bbf8ca69`).** The three Android 13

@@ -234,6 +234,12 @@ background-start rule allowed the start from a visible app
 to 200 (screen-off) or 50 (HOME, kill). API 34/35 rules and LMK are
 **NOT-PERFORMED**.
 
+**2026-12-09, harness regression on API 29 (`bbf8ca69`).** The three Android 13
+parsing fixes were re-validated on the original device against the same build:
+screen-off PASS (app pid 20354, engine 20432, FGS foreground). The fixes change
+what the harness can READ, not what it measures, so the API 29 baseline stands.
+Evidence: `docs/evidence/2026-12-09-r17-api29-regression/`.
+
 See `docs/evidence/2026-12-08-r17/SUMMARY.md` and each case's `MANIFEST.md` for
 snapshots and screenshots.
 

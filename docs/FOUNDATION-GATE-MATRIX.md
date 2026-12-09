@@ -82,7 +82,7 @@ package; `app/build.gradle.kts` was reverted after the run.
 | **C** Security | Secrets masked; no unsafe POST replay; key handling unchanged | **PASS (API 29)** | `FinalClosureRegressionTest` logcat redaction, POST `retryOnConnectionFailure=false`; `DiagnosticsRecorderRedactionTest`; secret scan PASS; device `SecureKeyStoreInstrumentedTest` 3/3 and lock-flow cipher round-trip | API 30+ Keystore/StrongBox path not exercised |
 | **D** Regression | Full gate green; mutation evidence; V2-15 suites intact | **PASS** | 132/1192 green twice (initial and post-restoration); 3 manual mutation probes (below); V2-15 suites included unchanged | Mutation probes are manual and cover 3 guards, not a mutation-testing framework |
 | **E** Android device validation | Matrix row by row on supported hardware | **PARTIAL — API 29 rows PASS** | API 29 device (`bbf8ca69`), 2026-12-05: 6 instrumented classes / **15 tests / 0 failures**; API 35 device (`EYA6CIDQORSSN7HQ`), 2026-12-09: the same 6 classes / **15 tests / 0 failures** (9 headless+smoke in one invocation, 6 lock-flow in another; logs under `evidence/2026-12-09-r17-api35/instrumented/`); six-cell recovery matrix C1–C6 attempted, all kills produced visible unknown/lost outcomes with no duplicate tool or answer; font 1.3×/2.0× and phone landscape PASS; `docs/archive/v2/device-evidence-2026-12-05/`; post-FGS R17 (2026-12-08): screen-off, HOME, Doze and `am kill` **PASS**, force-stop control died - `docs/evidence/2026-12-08-r17/` | tablet/spoken TalkBack NOT-PERFORMED (the API 30+ instrumented pass and the R17 API 30+ matrix are now measured); LMK NOT-PERFORMED; RTL ROM-blocked; C6's narrower POST-before-ack sub-case isolated 2026-12-08 (R37 question + permission cells, one `unknown` each); B0/B1 still blocked for unavailable rows |
-| **F** CI / release readiness | Engine-inclusive CI or accepted equivalent; branch run; Gate 7 authorized | **PARTIAL - CI run on main SUCCEEDED** | Engine-less workflow exists; branch `v2-16-planning-baseline` merged to `main` (fast-forward `adc26c0..81ce9c3`) and `android-ci` run 48296530998 completed: **SUCCESS** on main @ 81ce9c3 (2026-12-09); earlier main runs succeeded 2026-11-23; Gate 7 deferred by V2-A15 | Engine-inclusive CI (B-G4) not implemented; no signing/listing authorization |
+| **F** CI / release readiness | Engine-inclusive CI or accepted equivalent; branch run; Gate 7 authorized | **MET for CI - engine-inclusive and green; Gate 7 deferred** | The workflow fetches the pinned engine (v0.100.0; tarball verified against Charm's SIGNED checksums.txt, AArch64-PIE checked) and asserts the APK contains `lib/arm64-v8a/libcrush.so` with sha256 `326206a5...97b78e`. Run `48368598266` on `main` @ `638a25f8` SUCCEEDED with the fetch, the verify and the provenance (`engine_blob PRESENT`) all green (2026-12-09); earlier main runs 2026-11-23 were engine-less. Runtime behaviour remains the device gate: x86_64 runners cannot exec the arm64 engine | Gate 7 (signing/listing authorization) deferred by the owner; no other residue |
 | **G** Documentation integrity | Claims match evidence; no history rewritten | **PASS** | Dated addenda, traceability register, closure report, this matrix; all 132 XMLs archived | Historical reports preserved as written |
 
 ## 3. Mutation probes (Gate D)
@@ -149,9 +149,9 @@ foundation programme is **not accepted**: Gate E still lacks tablet hardware and
 spoken TalkBack; the **API 30+ instrumented pass and the R17 API 30+ matrix ARE
 now measured** (see section 4), RTL is ROM-blocked, Gate F is not met, and Gates A/B
 CI: the `android-ci` workflow ran on `main` @ `81ce9c3` and **SUCCEEDED** (run
-48296530998, 2026-12-09) - the "no branch workflow run" item is cleared.
-Engine-inclusive CI (B-G4) and Gate 7 remain open. API 34/35 rows ARE measured.
-fast-forward merge; engine-inclusive CI (B-G4) and Gate 7 remain open. API 34/35 rows
+48296530998, 2026-12-09) - the "no branch workflow run" item is cleared, and
+**engine-inclusive CI is implemented and green** (run `48368598266`, blob
+sha256 pinned and verified in the run). Gate 7 remains open. API 34/35 rows
 ARE measured.
 claim is made. The remaining device rows and exact commands are in
 `docs/archive/v2/DEVICE-VALIDATION-RUNBOOK.md`.

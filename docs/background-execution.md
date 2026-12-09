@@ -1,12 +1,14 @@
 # Background execution (R17)
 
 Status: **decision recorded 2026-12-08; post-implementation measurement complete
-on API 29 and API 33.** The design and both measured matrices are recorded here.
+on API 29, API 33 and API 35.** The design and the measured matrices are
+recorded here.
 
 Devices: Redmi Note 7 Pro, **API 29** (Android 10), serial `bbf8ca69`; Samsung
-SM-G770F (Galaxy S10 Lite), **API 33** (Android 13), serial `RF8N11X2BCH`.
-API 34 (Android 14) and API 35 (Android 15) remain **not verified** by this
-project - no such device is available.
+SM-G770F (Galaxy S10 Lite), **API 33** (Android 13), serial `RF8N11X2BCH`;
+Xiaomi 2508CPC2BI (HyperOS), **API 35** (Android 15), serial `EYA6CIDQORSSN7HQ`.
+API 34+ type enforcement is measured on the API 35 device; the API 35 `dataSync`
+cap does not apply to `specialUse`.
 
 ## 1. Decision
 
@@ -92,7 +94,7 @@ Identifiers fixed by the design:
 | Rule | Consequence for this design |
 |---|---|
 | **API 29 start deadline** | `startForeground()` must be called within **10 s** of the start request (30 s on API 34+). The channel must exist before the call, not after. |
-| **API 34 type enforcement** | Every FGS declares a type and holds `FOREGROUND_SERVICE_<TYPE>`. `specialUse` needs `FOREGROUND_SERVICE_SPECIAL_USE` plus the base `FOREGROUND_SERVICE`. |
+| **API 34 type enforcement** | Every FGS declares a type and holds `FOREGROUND_SERVICE_<TYPE>`. `specialUse` needs `FOREGROUND_SERVICE_SPECIAL_USE` plus the base `FOREGROUND_SERVICE`. **Measured 2026-12-09 on API 35 / targetSdk 36:** accepted, service record `types=0x40000000`, notification 4127 posted. A wrong declaration would have thrown and posted nothing. |
 | **`specialUse` manifest property** | The service declaration needs `<property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" ...>` with the subtype description. Play review reads the same use case. |
 | **API 33 notification permission** | `POST_NOTIFICATIONS` is a runtime permission. If denied, the notification is absent from the drawer even though the service can run. **Measured 2026-12-08 on API 33:** the prompt appears when a run becomes active while the activity is RESUMED; granted, the notification appears (id 4127); denied, the service still runs foreground and **no `NotificationRecord` exists** for the package. |
 | **First-run notification race (API 33)** | The service starts with the run and the permission prompt is triggered by the same event, so `startForeground()` can run first. Android 13 does **not** post the dropped notification when the user later taps Allow: measured, run 1 posted nothing and run 2 posted normally. The app now re-publishes the current count from the permission result (`BackgroundRunKeeper.onNotificationPermissionGranted`). |
@@ -174,7 +176,7 @@ snapshot, the action, T+30 and T+min(`WaitSeconds`, 180).
 | **kill** | `KEYCODE_HOME`, then `am kill` | same app pid and FGS survive while the app is backgrounded | FAIL if killed; NOT-PERFORMED if the app remained in the foreground. This is **FGS protection, not process-death recovery**; engine survival is reported separately |
 | **force-stop** | `am force-stop` | n/a | `CONTROL-DIED-AS-EXPECTED` is the expected result and not a survival pass; a surviving package is FAIL |
 | **LMK** | none | n/a | **NOT-PERFORMED**: no LMK mechanism; a trim request is not an LMK test |
-| **API 34/35 rules** | none | n/a | **NOT-PERFORMED**: this project has no Android 14/15 device. The API 31 background-start rule and the API 33 notification paths ARE measured (S10 Lite). |
+| **API 34/35 rules** | none | n/a | **API 34 enforcement PASS** (API 35 device: service `types=0x40000000`, notification posted). The API 35 `dataSync` cap does not apply to `specialUse`; API 36 is unmeasured. |
 
 HOME precedes `am kill` because `am kill` only targets background processes. A
 visible app would survive regardless of the FGS, so a kill case without
@@ -233,6 +235,20 @@ background-start rule allowed the start from a visible app
 (`code:PROC_STATE_TOP`). Both engine children stayed at adj 0 while the app moved
 to 200 (screen-off) or 50 (HOME, kill). API 34/35 rules and LMK are
 **NOT-PERFORMED**.
+
+**2026-12-09, API 35 (`EYA6CIDQORSSN7HQ`, Xiaomi 2508CPC2BI, Android 15,
+targetSdk 36).** This device closes the **API 34 enforcement** row:
+`startForeground` accepted the declared type and the service record shows
+`isForeground=true foregroundId=4127 types=0x40000000` with notification 4127 on
+channel `crush_background_runs`. A missing type or permission would have thrown
+and posted nothing. The `POST_NOTIFICATIONS` prompt appeared on the first run and
+was granted. **screen-off PASSed** (app pid 32595 and engine pids 786/5155
+unchanged at T+120, FGS foreground throughout, `mWakefulness=Asleep`). The
+remaining survival cases are **NOT-PERFORMED on this device** because it has a
+secure keyguard that adb cannot dismiss, and each case needs the app resumed at
+T0. Full detail, including the first attempt that FAILed because the engine caps
+a foreground bash call at 60 s, is in
+`docs/evidence/2026-12-09-r17-api35/SUMMARY.md`.
 
 **2026-12-09, harness regression on API 29 (`bbf8ca69`).** The three Android 13
 parsing fixes were re-validated on the original device against the same build:

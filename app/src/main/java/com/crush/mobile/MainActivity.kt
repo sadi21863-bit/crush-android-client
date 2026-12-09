@@ -354,15 +354,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                                     startDestination = startDestination,
                                     // The chat tree must know the gate is closed, not
                                     // just render behind the overlay.
-                                    isLocked = gateState.value == AppLockPolicy.Gate.PROMPT,
-                                    // B2 (2026-12-09): chat can ASK for the unlock;
-                                    // the gate stays owned here. Re-showing PROMPT is
-                                    // the same surface cold start uses, and its
-                                    // onUnlocked already calls notifyKeyAvailable(),
-                                    // which retries the blocked bootstrap.
-                                    onRequestUnlock = {
-                                        gateState.value = AppLockPolicy.Gate.PROMPT
-                                    }
+                                    isLocked = gateState.value == AppLockPolicy.Gate.PROMPT
                                 )
                             }
                         }

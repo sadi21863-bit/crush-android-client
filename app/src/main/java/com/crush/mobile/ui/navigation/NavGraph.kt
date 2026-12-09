@@ -48,12 +48,6 @@ fun NavGraph(
      * decrypts the key - so without this the lock was purely cosmetic.
      */
     isLocked: Boolean = false,
-    /**
-     * B2 (2026-12-09): the chat composer's Unlock action asks the host to raise
-     * its own gate. The gate state lives in MainActivity, so the graph only
-     * forwards the request.
-     */
-    onRequestUnlock: () -> Unit = {},
 ) {
     NavHost(
         navController = navController,
@@ -73,8 +67,7 @@ fun NavGraph(
             ChatScreen(
                 onOpenReview = { navController.navigate(Screen.Review.route) },
                 onOpenDiagnostics = { navController.navigate(Screen.Diagnostics.route) },
-                isLocked = isLocked,
-                onRequestUnlock = onRequestUnlock
+                isLocked = isLocked
             )
         }
 

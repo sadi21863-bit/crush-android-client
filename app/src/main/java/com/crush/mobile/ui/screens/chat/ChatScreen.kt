@@ -28,15 +28,7 @@ import com.crush.mobile.util.AppLog
 fun ChatScreen(
     onOpenReview: () -> Unit,
     onOpenDiagnostics: () -> Unit = {},
-    isLocked: Boolean = false,
-    /**
-     * B2 (2026-12-09): raise the app's unlock gate from the CHAT surface.
-     *
-     * The host owns the gate (MainActivity's [AppLockPolicy] state), so the chat
-     * can only ASK. A successful unlock calls container.notifyKeyAvailable(),
-     * which retries the bootstrap that stopped on a locked key.
-     */
-    onRequestUnlock: () -> Unit = {}
+    isLocked: Boolean = false
 ) {
     val context = LocalContext.current
     val container: AppContainer = (context.applicationContext as CrushMobileApp).container
@@ -52,8 +44,6 @@ fun ChatScreen(
     val engineState by container.engineStateForActiveInstance.collectAsStateWithLifecycle()
     val activeInstanceKey by container.activeInstanceKey.collectAsStateWithLifecycle()
     val keyAvailable by container.keyAvailable.collectAsStateWithLifecycle()
-    // B2: the chat surface can say "your key is locked" and offer Unlock.
-    val keyLocked by vm.keyLocked.collectAsStateWithLifecycle()
 
     // Tell the ViewModel the gate is closed. It cannot infer this: the lock state
     // lives in MainActivity, and composing this screen behind an overlay was
@@ -269,10 +259,6 @@ fun ChatScreen(
             pendingTrust = null
             trustOrigin = null
         },
-            // B2: only meaningful while a conversation is open, which is exactly
-            // where the locked-key dead end used to trap the user.
-            keyLocked = keyLocked,
-            onRequestUnlock = onRequestUnlock,
         )
     }
 }

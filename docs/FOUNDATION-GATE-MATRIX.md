@@ -52,6 +52,16 @@ suites / 1228 tests / 0 failures / 0 errors / 0 skipped**; both APKs; lint 0
 errors + the same pre-existing warning. Net +1 suite / +5 tests over the
 previous gate (3 notification-race tests + 2 onboarding provider pins). Raw log:
 `api33-device-fixes-gate.txt`; JUnit XMLs under `api33-device-fixes-2026-12-09/`.
+B2 chat-Unlock batch (2026-12-09): committed with `BUILD SUCCESSFUL in 33m 39s`;
+**139 suites / 1230 tests / 0 failures**, then **REVERTED** the same day
+(`44cd1bf` + `14c7872`) after the device investigation showed the state it fixed is
+unreachable - see `docs/evidence/2026-12-09-r17-api35/SUMMARY.md`. The reverted
+tree is byte-identical to the gated one.
+Route-diagnostic rerun (2026-12-09): `BUILD SUCCESSFUL in 43m 25s`; **139 suites /
+1228 tests / 0 failures / 0 errors / 0 skipped**; both APKs; lint 0 errors + the
+same pre-existing warning. Carries the launch-route diagnostic line (the
+Onboarding sighting on API 35 was a kill/restart transient, not a route bug) and
+all API 35 R17 + instrumented evidence. Raw log: `route-gate-2026-12-09/`.
 
 ### Device instrumented gate (2026-12-05)
 
@@ -72,7 +82,7 @@ package; `app/build.gradle.kts` was reverted after the run.
 | **C** Security | Secrets masked; no unsafe POST replay; key handling unchanged | **PASS (API 29)** | `FinalClosureRegressionTest` logcat redaction, POST `retryOnConnectionFailure=false`; `DiagnosticsRecorderRedactionTest`; secret scan PASS; device `SecureKeyStoreInstrumentedTest` 3/3 and lock-flow cipher round-trip | API 30+ Keystore/StrongBox path not exercised |
 | **D** Regression | Full gate green; mutation evidence; V2-15 suites intact | **PASS** | 132/1192 green twice (initial and post-restoration); 3 manual mutation probes (below); V2-15 suites included unchanged | Mutation probes are manual and cover 3 guards, not a mutation-testing framework |
 | **E** Android device validation | Matrix row by row on supported hardware | **PARTIAL — API 29 rows PASS** | API 29 device (`bbf8ca69`), 2026-12-05: 6 instrumented classes / **15 tests / 0 failures**; API 35 device (`EYA6CIDQORSSN7HQ`), 2026-12-09: the same 6 classes / **15 tests / 0 failures** (9 headless+smoke in one invocation, 6 lock-flow in another; logs under `evidence/2026-12-09-r17-api35/instrumented/`); six-cell recovery matrix C1–C6 attempted, all kills produced visible unknown/lost outcomes with no duplicate tool or answer; font 1.3×/2.0× and phone landscape PASS; `docs/archive/v2/device-evidence-2026-12-05/`; post-FGS R17 (2026-12-08): screen-off, HOME, Doze and `am kill` **PASS**, force-stop control died - `docs/evidence/2026-12-08-r17/` | tablet/spoken TalkBack NOT-PERFORMED (the API 30+ instrumented pass and the R17 API 30+ matrix are now measured); LMK NOT-PERFORMED; RTL ROM-blocked; C6's narrower POST-before-ack sub-case isolated 2026-12-08 (R37 question + permission cells, one `unknown` each); B0/B1 still blocked for unavailable rows |
-| **F** CI / release readiness | Engine-inclusive CI or accepted equivalent; branch run; Gate 7 authorized | **NOT MET** | Engine-less workflow exists; no branch workflow run; Gate 7 deferred by V2-A15 | Engine-inclusive CI (B-G4) not implemented; no signing/listing authorization |
+| **F** CI / release readiness | Engine-inclusive CI or accepted equivalent; branch run; Gate 7 authorized | **PARTIAL - CI run on main SUCCEEDED** | Engine-less workflow exists; branch `v2-16-planning-baseline` merged to `main` (fast-forward `adc26c0..81ce9c3`) and `android-ci` run 48296530998 completed: **SUCCESS** on main @ 81ce9c3 (2026-12-09); earlier main runs succeeded 2026-11-23; Gate 7 deferred by V2-A15 | Engine-inclusive CI (B-G4) not implemented; no signing/listing authorization |
 | **G** Documentation integrity | Claims match evidence; no history rewritten | **PASS** | Dated addenda, traceability register, closure report, this matrix; all 132 XMLs archived | Historical reports preserved as written |
 
 ## 3. Mutation probes (Gate D)
@@ -138,6 +148,10 @@ with visible unknown/lost outcomes and no duplicate tool or answer. The
 foundation programme is **not accepted**: Gate E still lacks tablet hardware and
 spoken TalkBack; the **API 30+ instrumented pass and the R17 API 30+ matrix ARE
 now measured** (see section 4), RTL is ROM-blocked, Gate F is not met, and Gates A/B
-still contain owner-decided items. No CI, engine-inclusive, API 34/35 or Gate 7
+CI: the `android-ci` workflow ran on `main` @ `81ce9c3` and **SUCCEEDED** (run
+48296530998, 2026-12-09) - the "no branch workflow run" item is cleared.
+Engine-inclusive CI (B-G4) and Gate 7 remain open. API 34/35 rows ARE measured.
+fast-forward merge; engine-inclusive CI (B-G4) and Gate 7 remain open. API 34/35 rows
+ARE measured.
 claim is made. The remaining device rows and exact commands are in
 `docs/archive/v2/DEVICE-VALIDATION-RUNBOOK.md`.

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.crush.mobile.ui.screens.chat.HandoffConsentOrderTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-09T05:44:05.879Z" hostname="LAPTOP-5US7QL1L" time="0.271">
-  <properties/>
-  <testcase name="consent records before the re-call" classname="com.crush.mobile.ui.screens.chat.HandoffConsentOrderTest" time="0.229"/>
-  <testcase name="a record failure never re-calls" classname="com.crush.mobile.ui.screens.chat.HandoffConsentOrderTest" time="0.04"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

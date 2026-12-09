@@ -29,7 +29,7 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > release is **deferred by the owner**; the AFA-first submission package and
 > the import-flow review hardening are prepared, not submitted.
 
-> **Current gate status (2026-12-09):** host gate **139 suites / 1230 tests / 0
+> **Current gate status (2026-12-09):** host gate **139 suites / 1228 tests / 0
 > failures / 0 errors / 0 skipped**; API 29 device **15/15 instrumented tests**
 > plus the six-cell recovery matrix (C1–C6, all visibly unknown/lost outcomes,
 > no duplicates). R37 debug fault injection is implemented, JVM-tested and

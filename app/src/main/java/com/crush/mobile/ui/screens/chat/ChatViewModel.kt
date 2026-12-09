@@ -1032,6 +1032,25 @@ class ChatViewModel(
     private var keyBlocked: Boolean = false
 
     /**
+     * The same fact as [keyBlocked], exposed for the CHAT surface (B2,
+     * 2026-12-09).
+     *
+     * The old behaviour told the user to "add a key in Settings" when the key
+     * was merely locked, and the chat surface had no way to raise the app's own
+     * unlock prompt. This flow lets the composer area show an Unlock action that
+     * asks the host to re-open the gate; a successful unlock calls
+     * [onKeyAvailable], which retries the bootstrap.
+     */
+    private val _keyLocked = MutableStateFlow(false)
+    val keyLocked: StateFlow<Boolean> = _keyLocked.asStateFlow()
+
+    /** Single writer for the pair, so the flag and its UI projection cannot drift. */
+    private fun setKeyBlocked(value: Boolean) {
+        keyBlocked = value
+        _keyLocked.value = value
+    }
+
+    /**
      * Which workspace [sessionId] belongs to.
      *
      * Sessions die with their workspace, so a cached session id is only usable
@@ -1288,7 +1307,7 @@ class ChatViewModel(
                 // and the engine can be mid-restart at any moment - which is
                 // routine, not exceptional.
                 AppLog.e(TAG, "bootstrap failed: ${t.javaClass.simpleName}: ${t.message}")
-                keyBlocked = false
+                setKeyBlocked(false)
                 _state.update {
                     it.copy(
                         phase = "Could not start the agent. Retrying...",
@@ -1468,7 +1487,7 @@ class ChatViewModel(
                 "bootstrap key empty: provider=$providerId storedCiphertext=$stored " +
                     "providersWithKeys=${secureKeys.providersWithKeys().joinToString(",")}"
             )
-            keyBlocked = stored
+            setKeyBlocked(stored)
             _state.update {
                 it.copy(
                     phase = if (stored) {
@@ -1481,7 +1500,7 @@ class ChatViewModel(
             }
             return
         }
-        keyBlocked = false
+        setKeyBlocked(false)
 
         // STEP 1 - claim the workspace immediately.
         //
@@ -4246,7 +4265,7 @@ class ChatViewModel(
                     workspaces = null
                     sessionId = null
                     existingSessionWorkspace = null
-                    keyBlocked = false
+                    setKeyBlocked(false)
                     bootstrap()
                 }
             }

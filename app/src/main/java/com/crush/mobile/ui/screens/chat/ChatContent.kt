@@ -80,6 +80,14 @@ fun ChatContent(
     pendingTrust: PendingTrustUi?,
     onTrustConfirm: () -> Unit,
     onTrustDismiss: () -> Unit,
+    /**
+     * B2 (2026-12-09): a saved key that exists but is locked. The surface used to
+     * say "add a key in Settings" - a dead end for a user who HAS one. This flag
+     * adds an Unlock action next to the composer; the host runs the credential
+     * prompt and the ViewModel retries the bootstrap on success.
+     */
+    keyLocked: Boolean = false,
+    onRequestUnlock: () -> Unit = {},
 ) {
     var showModels by remember { mutableStateOf(false) }
     var showSessions by remember { mutableStateOf(false) }
@@ -212,7 +220,11 @@ fun ChatContent(
             )
         },
         bottomBar = {
-            Composer(
+            Column {
+                if (keyLocked) {
+                    KeyLockedBanner(onUnlock = onRequestUnlock)
+                }
+                Composer(
                 value = state.composer.draft,
                 // With prewarm off the engine is cold on entry BY DESIGN, so the
                 // field must stay typeable - it is the only thing that starts the
@@ -238,7 +250,8 @@ fun ChatContent(
                 onChange = { text -> onAction(ChatAction.DraftChanged(text)) },
                 onSend = { onAction(ChatAction.Send) },
                 onStop = { onAction(ChatAction.Stop) }
-            )
+                )
+            }
         }
     ) { pad ->
         if (messages.isEmpty()) {
@@ -1817,6 +1830,35 @@ private fun ModelSheet(
                 }
             }
             Spacer(Modifier.height(CrushSpacing.xl))
+        }
+    }
+}
+
+/**
+ * B2 (2026-12-09): the composer-area notice for a saved key that exists but is
+ * locked.
+ *
+ * Deliberately a line plus one action, not a dialog: the user may simply be
+ * reading an old conversation, and blocking the screen with a prompt would be
+ * worse than the dead end it replaces. Unlock asks the HOST to re-open the app
+ * gate; the ViewModel retries the bootstrap when the unlock succeeds.
+ */
+@Composable
+private fun KeyLockedBanner(onUnlock: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = CrushSpacing.md, vertical = CrushSpacing.xs),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "Your saved key is locked.",
+            style = CrushType.secondary,
+            color = LocalCrushColors.current.ink,
+            modifier = Modifier.weight(1f)
+        )
+        TextButton(onClick = onUnlock) {
+            Text("Unlock", style = CrushType.control)
         }
     }
 }

@@ -35,6 +35,9 @@ class ChatContentTranscriptTest {
     private fun setContent(
         state: ChatViewState,
         actions: MutableList<ChatAction> = mutableListOf(),
+        // B2 (2026-12-09): the locked-key notice and its host request.
+        keyLocked: Boolean = false,
+        onRequestUnlock: () -> Unit = {},
     ) {
         compose.setContent {
             ChatContent(
@@ -43,8 +46,37 @@ class ChatContentTranscriptTest {
                 pendingTrust = null,
                 onTrustConfirm = {},
                 onTrustDismiss = {},
+                keyLocked = keyLocked,
+                onRequestUnlock = onRequestUnlock,
             )
         }
+    }
+
+    @Test
+    fun `a locked saved key offers Unlock and asks the host`() {
+        // B2 (2026-12-09): the surface used to say "add a key in Settings" for a
+        // key the user HAD, with no way to unlock from chat. Measured on a
+        // fresh API 33 install before the fix.
+        var asked = 0
+        setContent(
+            ChatFixtures.view(messages = emptyList()),
+            keyLocked = true,
+            onRequestUnlock = { asked++ },
+        )
+
+        compose.onNodeWithText("Your saved key is locked.").assertIsDisplayed()
+        compose.onNodeWithText("Unlock").performClick()
+        compose.waitForIdle()
+
+        assertEquals("Unlock must ask the HOST to raise its gate", 1, asked)
+    }
+
+    @Test
+    fun `no locked-key notice when the key is readable`() {
+        setContent(ChatFixtures.view(messages = emptyList()))
+
+        compose.onAllNodesWithText("Your saved key is locked.").assertCountEquals(0)
+        compose.onAllNodesWithText("Unlock").assertCountEquals(0)
     }
 
     @Test

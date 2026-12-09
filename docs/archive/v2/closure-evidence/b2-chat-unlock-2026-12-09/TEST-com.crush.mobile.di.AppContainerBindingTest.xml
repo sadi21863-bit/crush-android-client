@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.di.AppContainerBindingTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T05:37:36.399Z" hostname="LAPTOP-5US7QL1L" time="1.838">
+  <properties/>
+  <testcase name="a same-key project label update still moves the snapshot" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.768"/>
+  <testcase name="the initial snapshot is the legacy pair" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.128"/>
+  <testcase name="a colliding instance-key prefix is still a real project switch" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.436"/>
+  <testcase name="binding the chat pool moves the binding and key together" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.256"/>
+  <testcase name="every published snapshot pairs its binding with its own key" classname="com.crush.mobile.di.AppContainerBindingTest" time="0.218"/>
+  <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+I/Lifecycle: stopping project engine for instance 'p00000000' (no run in flight)
+I/EngineRegistry: stop requested but no instance runtime is registered for 'p00000000'; skip (instance switched away)
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+I/Lifecycle: stopping project engine for instance 'chat' (no run in flight)
+I/EngineRegistry: stop requested but no instance runtime is registered for 'chat'; skip (instance switched away)
+I/Lifecycle: stopping project engine for instance 'p54a669f5' (no run in flight)
+I/EngineRegistry: stop requested but no instance runtime is registered for 'p54a669f5'; skip (instance switched away)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

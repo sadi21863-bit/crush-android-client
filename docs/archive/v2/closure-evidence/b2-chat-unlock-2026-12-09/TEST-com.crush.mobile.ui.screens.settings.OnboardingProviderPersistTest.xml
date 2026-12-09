@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.ui.screens.settings.OnboardingProviderPersistTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-09T05:45:07.102Z" hostname="LAPTOP-5US7QL1L" time="3.696">
+  <properties/>
+  <testcase name="an awaited provider write is observable as soon as it returns" classname="com.crush.mobile.ui.screens.settings.OnboardingProviderPersistTest" time="2.843"/>
+  <testcase name="the default provider is written just as concretely" classname="com.crush.mobile.ui.screens.settings.OnboardingProviderPersistTest" time="0.838"/>
+  <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

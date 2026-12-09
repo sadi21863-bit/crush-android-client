@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.data.api.EngineVisibleModelIdsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-09T05:35:17.960Z" hostname="LAPTOP-5US7QL1L" time="0.374">
+  <properties/>
+  <testcase name="providerEntryWithoutModelsBlockMeansNoVisibleIds" classname="com.crush.mobile.data.api.EngineVisibleModelIdsTest" time="0.215"/>
+  <testcase name="missingProviderEntryMeansNoVisibleIds" classname="com.crush.mobile.data.api.EngineVisibleModelIdsTest" time="0.025"/>
+  <testcase name="idsOutsideTheEnginePayloadAreDropped" classname="com.crush.mobile.data.api.EngineVisibleModelIdsTest" time="0.072"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

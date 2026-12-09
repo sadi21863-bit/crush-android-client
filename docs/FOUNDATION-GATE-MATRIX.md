@@ -18,7 +18,7 @@ The repository gate is the same four-task command the CI workflow runs:
 
 | Item | Result | Evidence class |
 |---|---|---|
-| JVM/Robolectric suites | **139 suites / 1228 tests / 0 failures / 0 errors / 0 skipped** - first full gate 2026-11-29, re-proven 2026-11-30 after mutation probes, re-run 2026-12-06 after R37 + the test-gap batch (incl. H-03), the recovered-run placement batch, and the recovered-run dismissal batch, re-run 2026-12-08 after the model-verdict fix, re-run 2026-12-08 after the V2-16 background-run batch plus the Groq removal / Hyper offer, and re-run 2026-12-09 after the API-33 notification-race fix and the onboarding provider-race fix | JVM-TESTED / ROBOLECTRIC-TESTED |
+| JVM/Robolectric suites | **139 suites / 1230 tests / 0 failures / 0 errors / 0 skipped** - first full gate 2026-11-29, re-proven 2026-11-30 after mutation probes, re-run 2026-12-06 after R37 + the test-gap batch (incl. H-03), the recovered-run placement batch, and the recovered-run dismissal batch, re-run 2026-12-08 after the model-verdict fix, re-run 2026-12-08 after the V2-16 background-run batch plus the Groq removal / Hyper offer, and re-run 2026-12-09 after the API-33 notification-race fix and the onboarding provider-race fix, and again 2026-12-09 after the B2 chat Unlock action | JVM-TESTED / ROBOLECTRIC-TESTED |
 | `assembleDebug` | APK produced (`app-debug.apk`, 130,558,488 bytes) | BUILD-VERIFIED |
 | `assembleDebugAndroidTest` | APK produced (`app-debug-androidTest.apk`, 316,557 bytes) | BUILD-VERIFIED |
 | `lintRelease` | 0 errors, 1 pre-existing warning (`NotShrinkingResources`, `build.gradle.kts:107`) | TOOL-VERIFIED |
@@ -52,6 +52,11 @@ suites / 1228 tests / 0 failures / 0 errors / 0 skipped**; both APKs; lint 0
 errors + the same pre-existing warning. Net +1 suite / +5 tests over the
 previous gate (3 notification-race tests + 2 onboarding provider pins). Raw log:
 `api33-device-fixes-gate.txt`; JUnit XMLs under `api33-device-fixes-2026-12-09/`.
+B2 chat-Unlock rerun (2026-12-09): `BUILD SUCCESSFUL in 33m 39s`; **139 suites /
+1230 tests / 0 failures / 0 errors / 0 skipped**; both APKs; lint 0 errors + the
+same pre-existing warning. Net +2 tests (the locked-key notice and its absent
+case). Raw log: `b2-chat-unlock-gate.txt`; JUnit XMLs under
+`b2-chat-unlock-2026-12-09/`.
 
 ### Device instrumented gate (2026-12-05)
 

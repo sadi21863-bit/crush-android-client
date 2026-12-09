@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.data.crush.BootstrapOrderTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-09T05:35:22.019Z" hostname="LAPTOP-5US7QL1L" time="2.05">
+  <properties/>
+  <testcase name="reattach re-applies the SAME permission wire family (the live v0 100 404)" classname="com.crush.mobile.data.crush.BootstrapOrderTest" time="0.945"/>
+  <testcase name="retired model failure is surfaced in notes" classname="com.crush.mobile.data.crush.BootstrapOrderTest" time="0.233"/>
+  <testcase name="bootstrap sets key and model BEFORE the final agent init" classname="com.crush.mobile.data.crush.BootstrapOrderTest" time="0.166"/>
+  <testcase name="a failing init is recorded even when the agent reports ready" classname="com.crush.mobile.data.crush.BootstrapOrderTest" time="0.092"/>
+  <testcase name="NAME=value key is stripped before it hits the wire" classname="com.crush.mobile.data.crush.BootstrapOrderTest" time="0.106"/>
+  <testcase name="both large and small model slots are set" classname="com.crush.mobile.data.crush.BootstrapOrderTest" time="0.101"/>
+  <testcase name="reattach keeps the v0_99 skip family when opened with it" classname="com.crush.mobile.data.crush.BootstrapOrderTest" time="0.086"/>
+  <testcase name="provider key failure is reported but bootstrap still continues" classname="com.crush.mobile.data.crush.BootstrapOrderTest" time="0.146"/>
+  <testcase name="api key is sent as a quoted string never a byte array" classname="com.crush.mobile.data.crush.BootstrapOrderTest" time="0.172"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

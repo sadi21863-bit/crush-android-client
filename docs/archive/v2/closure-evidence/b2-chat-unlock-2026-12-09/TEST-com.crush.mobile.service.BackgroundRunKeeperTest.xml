@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.service.BackgroundRunKeeperTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-09T05:39:29.629Z" hostname="LAPTOP-5US7QL1L" time="1.739">
+  <properties/>
+  <testcase name="a notification refresh does nothing when no run is active" classname="com.crush.mobile.service.BackgroundRunKeeperTest" time="0.64"/>
+  <testcase name="requestStop asks the owner to stop every active run and stops the host" classname="com.crush.mobile.service.BackgroundRunKeeperTest" time="0.122"/>
+  <testcase name="the first active run starts the service exactly once" classname="com.crush.mobile.service.BackgroundRunKeeperTest" time="0.068"/>
+  <testcase name="service destruction only clears the running flag" classname="com.crush.mobile.service.BackgroundRunKeeperTest" time="0.057"/>
+  <testcase name="a later count change retries a failed start" classname="com.crush.mobile.service.BackgroundRunKeeperTest" time="0.031"/>
+  <testcase name="a notification refresh cannot resurrect a host that never started" classname="com.crush.mobile.service.BackgroundRunKeeperTest" time="0.031"/>
+  <testcase name="a granted notification permission re-posts the current run state" classname="com.crush.mobile.service.BackgroundRunKeeperTest" time="0.028"/>
+  <testcase name="no active run never starts the service" classname="com.crush.mobile.service.BackgroundRunKeeperTest" time="0.032"/>
+  <testcase name="a run starting again after a failure retries the service" classname="com.crush.mobile.service.BackgroundRunKeeperTest" time="0.041"/>
+  <testcase name="a failed start is reported, not thrown, and does not retry in place" classname="com.crush.mobile.service.BackgroundRunKeeperTest" time="0.028"/>
+  <testcase name="the last run ending stops the service and reports idle" classname="com.crush.mobile.service.BackgroundRunKeeperTest" time="0.642"/>
+  <testcase name="a second active run updates the notification without a second start" classname="com.crush.mobile.service.BackgroundRunKeeperTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

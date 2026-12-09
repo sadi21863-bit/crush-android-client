@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.engine.E5InvalidationBarrierTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:30:49.158Z" hostname="LAPTOP-5US7QL1L" time="0.232">
+  <properties/>
+  <testcase name="registryStopBetweenValidateAndCommit_commitRejectedAndRolledBack" classname="com.crush.mobile.engine.E5InvalidationBarrierTest" time="0.228"/>
+  <testcase name="probeForwardsEveryInvalidationSourceVocabulary" classname="com.crush.mobile.engine.E5InvalidationBarrierTest" time="0.001"/>
+  <testcase name="invalidationBeforeValidation_commitsAgainstNewEpochOnly" classname="com.crush.mobile.engine.E5InvalidationBarrierTest" time="0.002"/>
+  <testcase name="noInvalidation_commitSucceeds" classname="com.crush.mobile.engine.E5InvalidationBarrierTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

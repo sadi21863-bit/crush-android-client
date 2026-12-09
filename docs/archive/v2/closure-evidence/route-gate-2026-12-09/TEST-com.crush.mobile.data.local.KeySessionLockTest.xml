@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.data.local.KeySessionLockTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:27:32.073Z" hostname="LAPTOP-5US7QL1L" time="1.312">
+  <properties/>
+  <testcase name="a throwing store is contained" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.253"/>
+  <testcase name="require serves the key without unlocking" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.075"/>
+  <testcase name="an absent key yields empty, not null, and does not unlock" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.061"/>
+  <testcase name="only put unlocks" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.069"/>
+  <testcase name="require after clear re-reads but stays locked" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.073"/>
+  <testcase name="clear re-locks and drops the key from memory" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.17"/>
+  <testcase name="the gate and the key cannot disagree" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.117"/>
+  <testcase name="peek exposes the key only after put" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.128"/>
+  <testcase name="require does not cache, so it re-reads each time" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.097"/>
+  <testcase name="scoped clear drops only the named provider's cached key" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.106"/>
+  <testcase name="a blank key never unlocks" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.073"/>
+  <testcase name="peek exposes nothing while locked" classname="com.crush.mobile.data.local.KeySessionLockTest" time="0.052"/>
+  <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

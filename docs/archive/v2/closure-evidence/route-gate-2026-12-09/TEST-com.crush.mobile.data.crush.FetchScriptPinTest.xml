@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.data.crush.FetchScriptPinTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:13:05.832Z" hostname="LAPTOP-5US7QL1L" time="0.387">
+  <properties/>
+  <testcase name="the fetch default IS the pinned engine" classname="com.crush.mobile.data.crush.FetchScriptPinTest" time="0.359"/>
+  <testcase name="the pinned engine has a recorded release checksum" classname="com.crush.mobile.data.crush.FetchScriptPinTest" time="0.021"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

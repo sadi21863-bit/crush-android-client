@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.service.BackgroundRunPolicyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:32:16.541Z" hostname="LAPTOP-5US7QL1L" time="0.011">
+  <properties/>
+  <testcase name="shouldStop is true only when the service runs with no active work" classname="com.crush.mobile.service.BackgroundRunPolicyTest" time="0.006"/>
+  <testcase name="shouldStart is true only for active work with no service running" classname="com.crush.mobile.service.BackgroundRunPolicyTest" time="0.001"/>
+  <testcase name="a single run is described in the singular" classname="com.crush.mobile.service.BackgroundRunPolicyTest" time="0.0"/>
+  <testcase name="the predicates never ask for a start and a stop at the same time" classname="com.crush.mobile.service.BackgroundRunPolicyTest" time="0.001"/>
+  <testcase name="multiple runs state how many are active" classname="com.crush.mobile.service.BackgroundRunPolicyTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

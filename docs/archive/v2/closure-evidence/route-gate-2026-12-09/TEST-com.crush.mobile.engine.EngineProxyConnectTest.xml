@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.engine.EngineProxyConnectTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:30:55.188Z" hostname="LAPTOP-5US7QL1L" time="0.755">
+  <properties/>
+  <testcase name="restart after stop gets a fresh live accept loop" classname="com.crush.mobile.engine.EngineProxyConnectTest" time="0.484"/>
+  <testcase name="stop before start and repeated stop are safe" classname="com.crush.mobile.engine.EngineProxyConnectTest" time="0.012"/>
+  <testcase name="stop during CONNECT closes the pre-registered client socket" classname="com.crush.mobile.engine.EngineProxyConnectTest" time="0.023"/>
+  <testcase name="unresolvable target answers 502 and does not open a tunnel" classname="com.crush.mobile.engine.EngineProxyConnectTest" time="0.025"/>
+  <testcase name="connect handshake relays bytes both ways through the resolver seam" classname="com.crush.mobile.engine.EngineProxyConnectTest" time="0.21"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

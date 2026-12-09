@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.domain.file.LineDifferTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:27:57.054Z" hostname="LAPTOP-5US7QL1L" time="0.635">
+  <properties/>
+  <testcase name="two empty bodies are not a change" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.0"/>
+  <testcase name="adjacent edits share one hunk instead of shredding" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.003"/>
+  <testcase name="a trailing newline is not an edit" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.0"/>
+  <testcase name="distant edits produce separate hunks" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.006"/>
+  <testcase name="reordering lines is reported as removals and additions" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.0"/>
+  <testcase name="context lines are numbered and every line either side of a change is present" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.002"/>
+  <testcase name="a large file with a small edit still diffs properly" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.163"/>
+  <testcase name="a one-line change yields one hunk with context" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.004"/>
+  <testcase name="an identical body is unchanged" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.001"/>
+  <testcase name="an added line is ADDED and its text is the new one" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.004"/>
+  <testcase name="line counts are reported even when the file is unchanged" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.003"/>
+  <testcase name="a large changed region is labelled, not silently approximated" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.4"/>
+  <testcase name="an empty line is preserved rather than dropped" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.001"/>
+  <testcase name="a whole-file rewrite is not labelled too large when within the cap" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.008"/>
+  <testcase name="a brand new file is entirely added" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.001"/>
+  <testcase name="changed lines carry their own 1-based numbers" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.002"/>
+  <testcase name="the hunk header is the first line shown, context included" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.001"/>
+  <testcase name="the stat matches the hunk counts" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.004"/>
+  <testcase name="a deleted file is entirely removed" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.001"/>
+  <testcase name="duplicated lines still yield the minimal edit script" classname="com.crush.mobile.domain.file.LineDifferTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

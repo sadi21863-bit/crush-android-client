@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.data.repository.SettingsLastBindingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-09T11:27:46.183Z" hostname="LAPTOP-5US7QL1L" time="1.184">
+  <properties/>
+  <testcase name="re-saving overwrites rather than accumulating" classname="com.crush.mobile.data.repository.SettingsLastBindingTest" time="0.531"/>
+  <testcase name="an empty or absent token reads as the legacy default" classname="com.crush.mobile.data.repository.SettingsLastBindingTest" time="0.254"/>
+  <testcase name="the last binding token survives a new repository instance" classname="com.crush.mobile.data.repository.SettingsLastBindingTest" time="0.387"/>
+  <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,25 +1,24 @@
 # R17 snapshot - kill / T0
 
-- captured: 2026-12-09T15:21:47.3777958+05:30
+- captured: 2026-12-09T15:50:29.1019355+05:30
 - elapsed_s: 0 (T0: since case start; later: since action completion)
 - screenshot: kill-T0.png
 
 ## ps -A (app and libcrush.so)
-u0_a400        786 32595    1382592  11632 0                   0 S libcrush.so
-u0_a400       5155 32595    1382848  41300 0                   0 S libcrush.so
-u0_a400      32595   822   15945704 221880 0                   0 S com.crush.mobile
+u0_a400      13252   822   15843024 267752 0                   0 S com.crush.mobile
+u0_a400      13462 13252    1448968  68284 0                   0 S libcrush.so
 
 ## dumpsys activity services com.crush.mobile
 ACTIVITY MANAGER SERVICES (dumpsys activity services)
   User 0 active services:
-  * ServiceRecord{1d856cc u0 com.crush.mobile/.service.[redacted] c:com.crush.mobile}
+  * ServiceRecord{50a129f u0 com.crush.mobile/.service.[redacted] c:com.crush.mobile}
     intent={act=com.crush.mobile.action.BACKGROUND_RUN_START cmp=com.crush.mobile/.service.[redacted]}
     packageName=com.crush.mobile
     processName=com.crush.mobile
     targetSdkVersion=36
-    baseDir=/data/app/~~5m8Il59rn13vVNOQRh5pHQ==/com.crush.[redacted]==/base.apk
+    baseDir=/data/app/~~gRgRe-iGPGiLcSlhBoGu0g==/com.crush.[redacted]==/base.apk
     dataDir=/data/user/0/com.crush.mobile
-    app=ProcessRecord{7dc8a6a 32595:com.crush.mobile/u0a400}
+    app=ProcessRecord{ae95b34 13252:com.crush.mobile/u0a400}
     [redacted]()=true
     useNewWiuLogic_forStart()=true
     useNewBfslLogic()=true
@@ -42,41 +41,36 @@ ACTIVITY MANAGER SERVICES (dumpsys activity services)
     startForegroundCount=1
     infoAllowStartForeground=[callingPackage: com.crush.mobile; callingUid: 10400; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=com.crush.mobile.action.BACKGROUND_RUN_START cmp=com.crush.mobile/.service.[redacted] (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
     isForeground=true foregroundId=4127 types=0x40000000 foregroundNoti=Notification(channel=crush_background_runs shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE color=0x00000000 category=progress actions=1 vis=PRIVATE)
-    createTime=-4m4s361ms startingBgTimeout=--
-    lastActivity=-4m4s355ms restartTime=-4m4s355ms createdFromFg=true
+    createTime=-2m9s615ms startingBgTimeout=--
+    lastActivity=-2m9s615ms restartTime=-2m9s615ms createdFromFg=true
     startRequested=true delayedStop=false stopIfKilled=true callStart=true lastStartId=1
  startCommandResult=2
 
 
 ## dumpsys notification --noredact (lines mentioning com.crush.mobile)
-    NotificationRecord(0x063da095: pkg=com.crush.mobile user=UserHandle{0} id=4127 tag=null importance=2 key=0|com.crush.mobile|4127|null|10400 bbbc=0: Notification(channel=crush_background_runs shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE color=0x00000000 category=progress actions=1 vis=PRIVATE))
+    NotificationRecord(0x06948c17: pkg=com.crush.mobile user=UserHandle{0} id=4127 tag=null importance=2 key=0|com.crush.mobile|4127|null|10400 bbbc=0: Notification(channel=crush_background_runs shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=ONGOING_EVENT|ONLY_ALERT_ONCE|NO_CLEAR|FOREGROUND_SERVICE color=0x00000000 category=progress actions=1 vis=PRIVATE))
       opPkg=com.crush.mobile
       icon=Icon(typ=RESOURCE pkg=com.crush.mobile id=0x7f060007)
       key=0|com.crush.mobile|4127|null|10400
       groupKey=0|com.crush.mobile|4127|null|10400
-            contentIntent=PendingIntent{768f5aa: PendingIntentRecord{279dc5 com.crush.mobile startActivity (allowlist: ba2ef6b:+30s0ms/0/NOTIFICATION_SERVICE/[redacted])}}
-                [0] "Stop" -> PendingIntent{e06959b: PendingIntentRecord{e4e631a com.crush.mobile startService (allowlist: ba2ef6b:+30s0ms/0/NOTIFICATION_SERVICE/[redacted])}}
-                android.appInfo=ApplicationInfo (ApplicationInfo{b451d38 com.crush.mobile})
+            contentIntent=PendingIntent{b8d804: PendingIntentRecord{14cbed8 com.crush.mobile startActivity (allowlist: ba2ef6b:+30s0ms/0/NOTIFICATION_SERVICE/[redacted])}}
+                [0] "Stop" -> PendingIntent{79d61ed: PendingIntentRecord{d0739bb com.crush.mobile startService (allowlist: ba2ef6b:+30s0ms/0/NOTIFICATION_SERVICE/[redacted])}}
+                android.appInfo=ApplicationInfo (ApplicationInfo{c271822 com.crush.mobile})
       AppSettings: com.crush.mobile (10400) importance=DEFAULT userSet=true
       key='com.crush.mobile',
 
 ## dumpsys power (wake-lock/screen lines)
   mWakefulness=Awake
   mWakefulnessChanging=false
-Wake Locks: size=1
-  PARTIAL_WAKE_LOCK                 'crush:background-run' ACQ=-4m5s567ms LONG (uid=10400 pid=32595 pkg=com.crush.mobile)
-  12-09 15:08:44.927 - 1000 (com.android.keychain,...) - ACQ [redacted]:post:com.crush.mobile (partial)
-  12-09 15:08:44.929 - 10400 (com.crush.mobile) - ACQ crush:background-run (partial)
-  12-09 15:08:45.157 - 1000 (com.android.keychain,...) - REL [redacted]:post:com.crush.mobile
-  12-09 15:12:46.831 - 10400 (com.crush.mobile) - REL crush:background-run
-  12-09 15:17:46.620 - 1000 (com.android.keychain,...) - ACQ [redacted]:post:com.crush.mobile (partial)
-  12-09 15:17:46.621 - 10400 (com.crush.mobile) - ACQ crush:background-run (partial)
-  12-09 15:17:46.847 - 1000 (com.android.keychain,...) - REL [redacted]:post:com.crush.mobile
+Wake Locks: size=2
+  PARTIAL_WAKE_LOCK                 'crush:background-run' ACQ=-2m10s527ms LONG (uid=10400 pid=13252 pkg=com.crush.mobile)
+  12-09 15:48:22.969 - 1000 (com.android.keychain,...) - ACQ [redacted]:post:com.crush.mobile (partial)
+  12-09 15:48:22.970 - 10400 (com.crush.mobile) - ACQ crush:background-run (partial)
+  12-09 15:48:23.187 - 1000 (com.android.keychain,...) - REL [redacted]:post:com.crush.mobile
 
 ## /proc/<pid>/oom_score_adj
-app 32595 = 0
-engine 786 = 0
-engine 5155 = 0
+app 13252 = 0
+engine 13462 = 0
 
 ## dumpsys deviceidle
   Settings:
@@ -117,106 +111,106 @@ engine 5155 = 0
     use_window_alarms=true
     use_mode_manager=false
   Idling history:
-     deep-maint: -1d8h46m0s987ms
-      deep-idle: -1d8h45m30s901ms
-         normal: -1d8h28m35s992ms (alarm)
-     light-idle: -1d8h25m34s549ms
-         normal: -1d8h22m14s950ms (unlocked)
-     light-idle: -1d6h37m20s777ms
-      deep-idle: -1d6h35m5s656ms
-     deep-maint: -1d6h20m3s988ms
-      deep-idle: -1d6h19m33s876ms
-     deep-maint: -1d5h49m33s845ms
-      deep-idle: -1d5h49m3s502ms
-         normal: -1d5h9m34s44ms (unlocked)
-     light-idle: -1d4h31m33s769ms
-      deep-idle: -1d4h29m18s649ms
-     deep-maint: -1d4h14m18s14ms
-      deep-idle: -1d4h13m44s175ms
-     deep-maint: -1d3h43m43s3ms
-      deep-idle: -1d3h42m54s296ms
-         normal: -1d2h58m45s113ms (unlocked)
-     light-idle: -1d2h27m45s556ms
-      deep-idle: -1d2h25m28s854ms
-     deep-maint: -1d2h10m27s920ms
-      deep-idle: -1d2h9m57s595ms
-         normal: -1d1h46m24s377ms (unlocked)
-     light-idle: -1d0h24m1s352ms
-      deep-idle: -1d0h21m48s374ms
-     deep-maint: -1d0h6m46s978ms
-      deep-idle: -1d0h5m51s708ms
-         normal: -23h52m18s293ms (motion)
-     light-idle: -23h50m18s268ms
-    light-maint: -23h44m18s261ms
-     light-idle: -23h44m12s35ms
-      deep-idle: -23h39m3s187ms
-     deep-maint: -23h24m3s169ms
-      deep-idle: -23h23m33s81ms
-     deep-maint: -22h53m33s85ms
-      deep-idle: -22h52m53s450ms
-         normal: -22h35m50s452ms (unlocked)
-     light-idle: -21h46m28s588ms
-      deep-idle: -21h44m13s493ms
-     deep-maint: -21h29m13s486ms
-      deep-idle: -21h28m36s295ms
-         normal: -21h22m53s511ms (unlocked)
-     light-idle: -21h20m19s692ms
-      deep-idle: -21h18m4s616ms
-         normal: -21h10m56s712ms (unlocked)
-     light-idle: -21h7m13s878ms
-      deep-idle: -21h4m58s774ms
-     deep-maint: -20h49m58s740ms
-      deep-idle: -20h48m23s272ms
-         normal: -20h30m59s735ms (unlocked)
-     light-idle: -18h56m49s955ms
-         normal: -18h56m49s159ms (unlocked)
-     light-idle: -18h48m26s972ms
-      deep-idle: -18h46m16s637ms
-     deep-maint: -18h31m15s937ms
-      deep-idle: -18h30m1s562ms
-         normal: -18h28m23s472ms (unlocked)
-     light-idle: -16h15m4s304ms
-      deep-idle: -16h12m50s744ms
-     deep-maint: -15h57m50s743ms
-      deep-idle: -15h57m17s879ms
-         normal: -15h27m17s852ms (alarm)
-     light-idle: -15h26m16s584ms
-      deep-idle: -15h18m0s934ms
-     deep-maint: -15h3m0s18ms
-      deep-idle: -15h2m29s911ms
-     deep-maint: -14h32m29s15ms
-      deep-idle: -14h27m16s641ms
-     deep-maint: -13h27m14s872ms
-      deep-idle: -13h26m44s446ms
-     deep-maint: -11h26m42s813ms
-      deep-idle: -11h26m12s415ms
-         normal: -8h24m18s819ms (motion)
-     light-idle: -5h23m43s746ms
-      deep-idle: -5h21m28s668ms
-         normal: -5h18m45s714ms (notification interaction)
-     light-idle: -5h10m3s869ms
-      deep-idle: -5h7m50s554ms
-     deep-maint: -4h52m50s531ms
-      deep-idle: -4h52m20s424ms
-         normal: -4h39m28s389ms (unlocked)
-     light-idle: -4h34m9s8ms
-      deep-idle: -4h31m56s434ms
-     deep-maint: -4h16m56s430ms
-      deep-idle: -4h15m56s250ms
-     deep-maint: -3h45m55s23ms
-      deep-idle: -3h45m24s920ms
-         normal: -3h30m40s540ms (unlocked)
-     light-idle: -3h17m44s86ms
-         normal: -3h15m14s755ms (unlocked)
-     light-idle: -2h50m37s967ms
-      deep-idle: -2h48m22s895ms
-     deep-maint: -2h33m22s886ms
-      deep-idle: -2h32m52s617ms
-     deep-maint: -2h2m52s611ms
-      deep-idle: -2h2m18s611ms
-         normal: -1h44m8s105ms (unlocked)
-      deep-idle: -3m17s44ms
-         normal: -42s38ms (exit-force)
+     deep-maint: -1d9h14m39s579ms
+      deep-idle: -1d9h14m9s493ms
+         normal: -1d8h57m14s584ms (alarm)
+     light-idle: -1d8h54m13s141ms
+         normal: -1d8h50m53s542ms (unlocked)
+     light-idle: -1d7h5m59s369ms
+      deep-idle: -1d7h3m44s248ms
+     deep-maint: -1d6h48m42s580ms
+      deep-idle: -1d6h48m12s468ms
+     deep-maint: -1d6h18m12s437ms
+      deep-idle: -1d6h17m42s94ms
+         normal: -1d5h38m12s636ms (unlocked)
+     light-idle: -1d5h0m12s361ms
+      deep-idle: -1d4h57m57s241ms
+     deep-maint: -1d4h42m56s606ms
+      deep-idle: -1d4h42m22s767ms
+     deep-maint: -1d4h12m21s595ms
+      deep-idle: -1d4h11m32s888ms
+         normal: -1d3h27m23s705ms (unlocked)
+     light-idle: -1d2h56m24s148ms
+      deep-idle: -1d2h54m7s446ms
+     deep-maint: -1d2h39m6s512ms
+      deep-idle: -1d2h38m36s187ms
+         normal: -1d2h15m2s969ms (unlocked)
+     light-idle: -1d0h52m39s944ms
+      deep-idle: -1d0h50m26s966ms
+     deep-maint: -1d0h35m25s570ms
+      deep-idle: -1d0h34m30s300ms
+         normal: -1d0h20m56s885ms (motion)
+     light-idle: -1d0h18m56s860ms
+    light-maint: -1d0h12m56s853ms
+     light-idle: -1d0h12m50s627ms
+      deep-idle: -1d0h7m41s779ms
+     deep-maint: -23h52m41s761ms
+      deep-idle: -23h52m11s673ms
+     deep-maint: -23h22m11s677ms
+      deep-idle: -23h21m32s42ms
+         normal: -23h4m29s44ms (unlocked)
+     light-idle: -22h15m7s180ms
+      deep-idle: -22h12m52s85ms
+     deep-maint: -21h57m52s78ms
+      deep-idle: -21h57m14s887ms
+         normal: -21h51m32s103ms (unlocked)
+     light-idle: -21h48m58s284ms
+      deep-idle: -21h46m43s208ms
+         normal: -21h39m35s304ms (unlocked)
+     light-idle: -21h35m52s470ms
+      deep-idle: -21h33m37s366ms
+     deep-maint: -21h18m37s332ms
+      deep-idle: -21h17m1s864ms
+         normal: -20h59m38s327ms (unlocked)
+     light-idle: -19h25m28s547ms
+         normal: -19h25m27s751ms (unlocked)
+     light-idle: -19h17m5s564ms
+      deep-idle: -19h14m55s229ms
+     deep-maint: -18h59m54s529ms
+      deep-idle: -18h58m40s154ms
+         normal: -18h57m2s64ms (unlocked)
+     light-idle: -16h43m42s896ms
+      deep-idle: -16h41m29s336ms
+     deep-maint: -16h26m29s335ms
+      deep-idle: -16h25m56s471ms
+         normal: -15h55m56s444ms (alarm)
+     light-idle: -15h54m55s176ms
+      deep-idle: -15h46m39s526ms
+     deep-maint: -15h31m38s610ms
+      deep-idle: -15h31m8s503ms
+     deep-maint: -15h1m7s607ms
+      deep-idle: -14h55m55s233ms
+     deep-maint: -13h55m53s464ms
+      deep-idle: -13h55m23s38ms
+     deep-maint: -11h55m21s405ms
+      deep-idle: -11h54m51s7ms
+         normal: -8h52m57s411ms (motion)
+     light-idle: -5h52m22s338ms
+      deep-idle: -5h50m7s260ms
+         normal: -5h47m24s306ms (notification interaction)
+     light-idle: -5h38m42s461ms
+      deep-idle: -5h36m29s146ms
+     deep-maint: -5h21m29s123ms
+      deep-idle: -5h20m59s16ms
+         normal: -5h8m6s981ms (unlocked)
+     light-idle: -5h2m47s600ms
+      deep-idle: -5h0m35s26ms
+     deep-maint: -4h45m35s22ms
+      deep-idle: -4h44m34s842ms
+     deep-maint: -4h14m33s615ms
+      deep-idle: -4h14m3s512ms
+         normal: -3h59m19s132ms (unlocked)
+     light-idle: -3h46m22s678ms
+         normal: -3h43m53s347ms (unlocked)
+     light-idle: -3h19m16s559ms
+      deep-idle: -3h17m1s487ms
+     deep-maint: -3h2m1s478ms
+      deep-idle: -3h1m31s209ms
+     deep-maint: -2h31m31s203ms
+      deep-idle: -2h30m57s203ms
+         normal: -2h12m46s697ms (unlocked)
+      deep-idle: -31m55s636ms
+         normal: -29m20s630ms (exit-force)
   Whitelist (except idle) system apps:
     com.android.providers.calendar
     com.android.updater
@@ -353,10 +347,6 @@ engine 5155 = 0
     10279
     10280
     10293
-  Temp whitelist schedule:
-    UID=1000: +3s660ms - 661042b miui.intent.action.CYCLE_CHECK/u0
-  Temp whitelist app ids:
-    1000
   mLightEnabled=true  mDeepEnabled=true
   mForceIdle=false
   mUseMotionSensor=true mMotionSensor={Sensor name="significant", vendor="mtk", version=1, type=17, maxRange=1.0, resolution=1.0, power=0.001, minDelay=-1}
@@ -378,12 +368,12 @@ engine 5155 = 0
 
 
 ## dumpsys activity activities (resumed/focus lines)
-    topResumedActivity=ActivityRecord{b7ab789 u0 com.crush.mobile/.MainActivity t2187}
-  ResumedActivity: ActivityRecord{b7ab789 u0 com.crush.mobile/.MainActivity t2187}
+    topResumedActivity=ActivityRecord{4185170 u0 com.crush.mobile/.MainActivity t2191}
+  ResumedActivity: ActivityRecord{4185170 u0 com.crush.mobile/.MainActivity t2191}
 
 ## dumpsys window windows (focus lines)
-  mCurrentFocus=Window{203fa9f u0 com.crush.mobile/com.crush.mobile.MainActivity}
-  mFocusedApp=ActivityRecord{b7ab789 u0 com.crush.mobile/.MainActivity t2187}
+  mCurrentFocus=Window{31b346b u0 com.crush.mobile/com.crush.mobile.MainActivity}
+  mFocusedApp=ActivityRecord{4185170 u0 com.crush.mobile/.MainActivity t2191}
 
 ## logcat -d (filtered)
 11-21 12:33:27.491 E/AndroidRuntime(12810): FATAL EXCEPTION: main
@@ -427,99 +417,6 @@ engine 5155 = 0
 12-09 09:10:33.238 E/AndroidRuntime( 6245): 	at android.app.ActivityThread.[redacted](ActivityThread.java:2560)
 12-09 09:10:33.238 E/AndroidRuntime( 6245): 	at android.app.ContextImpl.startForegroundService(ContextImpl.java:1969)
 12-09 09:10:33.238 E/AndroidRuntime( 6245): 	at android.content.ContextWrapper.startForegroundService(ContextWrapper.java:869)
-12-09 14:12:55.792 W/[redacted]( 1598): Foreground service start for UID: 6110 does not have any types
-12-09 14:12:55.910 W/[redacted]( 1598): FGS stop call for: 6110 has no types!
-12-09 14:12:56.652 W/[redacted]( 1598): Foreground service start for UID: 10149 does not have any types
-12-09 14:12:56.898 W/[redacted]( 1598): FGS stop call for: 10149 has no types!
-12-09 14:13:00.428 W/[redacted]( 1598): Foreground service start for UID: 10165 does not have any types
-12-09 14:13:00.499 W/[redacted]( 1598): FGS stop call for: 10165 has no types!
-12-09 14:13:06.003 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.miui.securitycenter info=AS:92519
-12-09 14:13:06.003 I/ActivityManager( 1598): Killing 19701:com.miui.securitycenter/1000 (adj 925): OneKeyClean
-12-09 14:13:06.048 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.android.htmlviewer info=AS:70015
-12-09 14:13:06.048 I/ActivityManager( 1598): Killing 14674:com.android.htmlviewer/u0a97 (adj 700): OneKeyClean
-12-09 14:13:06.074 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.android.htmlviewer:remote info=AS:05
-12-09 14:13:06.074 I/ActivityManager( 1598): Killing 19388:com.android.htmlviewer:remote/u0a97 (adj 0): OneKeyClean
-12-09 14:13:06.075 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.projection.gearhead:car info=AS:91519
-12-09 14:13:06.075 I/ActivityManager( 1598): Killing 20395:com.google.android.projection.gearhead:car/u0a134 (adj 915): OneKeyClean
-12-09 14:13:06.076 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.apps.restore info=AS:011
-12-09 14:13:06.076 I/ActivityManager( 1598): Killing 20517:com.google.android.apps.restore/u0a139 (adj 0): OneKeyClean
-12-09 14:13:06.080 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.xiaomi.aicr:cognitionService info=AS:2004
-12-09 14:13:06.080 I/ActivityManager( 1598): Killing 13254:com.xiaomi.aicr:cognitionService/u0a144 (adj 200): OneKeyClean
-12-09 14:13:06.083 I/ProcessSceneCleaner( 1598): skip kill App: com.mi.android.globallauncher in OneKeyClean due to ForegroundApp
-12-09 14:13:06.083 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.as info=AS:1005
-12-09 14:13:06.083 I/ActivityManager( 1598): Killing 13299:com.google.android.as/u0a155 (adj 100): OneKeyClean
-12-09 14:13:06.084 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.mi.globalminusscreen info=AS:03
-12-09 14:13:06.084 I/ActivityManager( 1598): Killing 13894:com.mi.globalminusscreen/u0a161 (adj 0): OneKeyClean
-12-09 14:13:06.088 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.googlequicksearchbox:search info=AS:93519
-12-09 14:13:06.088 I/ActivityManager( 1598): Killing 12921:com.google.android.googlequicksearchbox:search/u0a168 (adj 935): OneKeyClean
-12-09 14:13:06.088 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.googlequicksearchbox:interactor info=AS:1005
-12-09 14:13:06.088 I/ActivityManager( 1598): Killing 12879:com.google.android.googlequicksearchbox:interactor/u0a168 (adj 100): OneKeyClean
-12-09 14:13:06.091 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.apps.messaging info=AS:011
-12-09 14:13:06.091 I/ActivityManager( 1598): Killing 20394:com.google.android.apps.messaging/u0a169 (adj 0): OneKeyClean
-12-09 14:13:06.092 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.apps.messaging:rcs info=AS:2005
-12-09 14:13:06.093 I/ActivityManager( 1598): Killing 14169:com.google.android.apps.messaging:rcs/u0a169 (adj 200): OneKeyClean
-12-09 14:13:06.096 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.miui.analytics info=AS:1003
-12-09 14:13:06.096 I/ActivityManager( 1598): Killing 12825:com.miui.analytics/u0a170 (adj 100): OneKeyClean
-12-09 14:13:06.106 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.gm info=AS:05
-12-09 14:13:06.106 I/ActivityManager( 1598): Killing 19999:com.google.android.gm/u0a185 (adj 0): OneKeyClean
-12-09 14:13:06.109 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.miui.msa.global info=AS:1008
-12-09 14:13:06.109 I/ActivityManager( 1598): Killing 13162:com.miui.msa.global/u0a188 (adj 100): OneKeyClean
-12-09 14:13:06.109 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.xiaomi.account info=AS:1006
-12-09 14:13:06.109 I/ActivityManager( 1598): Killing 17710:com.xiaomi.account/u0a189 (adj 100): OneKeyClean
-12-09 14:13:06.113 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.miui.misound info=AS:2004
-12-09 14:13:06.113 I/ActivityManager( 1598): Killing 13225:com.miui.misound/u0a191 (adj 200): OneKeyClean
-12-09 14:13:06.115 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.milink.service:audio info=AS:1006
-12-09 14:13:06.115 I/ActivityManager( 1598): Killing 12813:com.milink.service:audio/u0a194 (adj 100): OneKeyClean
-12-09 14:13:06.117 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.youtube info=AS:2004
-12-09 14:13:06.117 I/ActivityManager( 1598): Killing 14175:com.google.android.youtube/u0a213 (adj 200): OneKeyClean
-12-09 14:13:06.122 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.permissioncontroller info=AS:1006
-12-09 14:13:06.145 I/ActivityManager( 1598): Killing 13570:com.google.android.permissioncontroller/u0a254 (adj 100): OneKeyClean
-12-09 14:13:06.148 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.android.rkpdapp info=AS:1006
-12-09 14:13:06.148 I/ActivityManager( 1598): Killing 14149:com.android.rkpdapp/u0a266 (adj 100): OneKeyClean
-12-09 14:13:06.150 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.whatsapp info=AS:2006
-12-09 14:13:06.150 I/ActivityManager( 1598): Killing 18496:com.whatsapp/u0a318 (adj 200): OneKeyClean
-12-09 14:13:06.233 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.googlequicksearchbox:[redacted]:com.google.android.apps.gsa.hotword.hotworddetectionservice.[redacted]:hotword_detector_0 info=AS:1005
-12-09 14:13:06.233 I/ActivityManager( 1598): Killing 12997:com.google.android.googlequicksearchbox:[redacted]:com.google.android.apps.gsa.hotword.hotworddetectionservice.[redacted]:hotword_detector_0/u0a168i803 (adj 100): OneKeyClean
-12-09 14:13:06.234 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 info=AS:2503
-12-09 14:13:06.282 I/ActivityManager( 1598): Killing 15764:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a311i805 (adj 905): OneKeyClean
-12-09 14:13:06.282 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.spotify.music info=AS:010
-12-09 14:13:06.282 I/ActivityManager( 1598): Killing 15271:com.spotify.music/u0a311 (adj 0): OneKeyClean
-12-09 14:13:06.284 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.android.soundrecorder:remote info=AS:93519
-12-09 14:13:06.284 I/ActivityManager( 1598): Killing 19935:com.android.soundrecorder:remote/u0a288 (adj 935): OneKeyClean
-12-09 14:13:06.717 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.apps.maps info=AS:92519
-12-09 14:13:06.717 I/ActivityManager( 1598): Killing 20237:com.google.android.apps.maps/u0a195 (adj 925): OneKeyClean
-12-09 14:13:06.741 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.miui.cloudservice info=AS:91519
-12-09 14:13:06.741 I/ActivityManager( 1598): Killing 18703:com.miui.cloudservice/u0a179 (adj 915): OneKeyClean
-12-09 14:13:06.747 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.android.camera info=AS:60019
-12-09 14:13:06.747 I/ActivityManager( 1598): Killing 12972:com.android.camera/u0a153 (adj 600): OneKeyClean
-12-09 14:13:06.753 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.miui.cloudbackup info=AS:90519
-12-09 14:13:06.754 I/ActivityManager( 1598): Killing 20043:com.miui.cloudbackup/u0a146 (adj 905): OneKeyClean
-12-09 14:13:06.754 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.facebook.services info=AS:50010
-12-09 14:13:06.755 I/ActivityManager( 1598): Killing 14156:com.facebook.services/u0a106 (adj 500): OneKeyClean
-12-09 14:13:06.783 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.xiaomi.finddevice info=AS:70015
-12-09 14:13:06.789 I/ActivityManager( 1598): Killing 18001:com.xiaomi.finddevice/6110 (adj 700): OneKeyClean
-12-09 14:13:08.201 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.android.settings info=AS:90519
-12-09 14:13:08.201 I/ActivityManager( 1598): Killing 14303:com.android.settings/1000 (adj 905): OneKeyClean
-12-09 14:13:08.210 I/ProcessSceneCleaner( 1598): skip kill App: com.mi.android.globallauncher in OneKeyClean due to ForegroundApp
-12-09 14:13:08.210 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.mi.globalminusscreen info=AS:03
-12-09 14:13:08.210 I/ActivityManager( 1598): Killing 20630:com.mi.globalminusscreen/u0a161 (adj 0): OneKeyClean
-12-09 14:13:08.213 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.miui.analytics info=AS:1003
-12-09 14:13:08.213 I/ActivityManager( 1598): Killing 20656:com.miui.analytics/u0a170 (adj 100): OneKeyClean
-12-09 14:13:08.214 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.apps.tachyon info=AS:019
-12-09 14:13:08.215 I/ActivityManager( 1598): Killing 20918:com.google.android.apps.tachyon/u0a192 (adj 0): OneKeyClean
-12-09 14:13:08.218 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.apps.subscriptions.red info=AS:011
-12-09 14:13:08.218 I/ActivityManager( 1598): Killing 20713:com.google.android.apps.subscriptions.red/u0a217 (adj 0): OneKeyClean
-12-09 14:13:08.223 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.whatsapp info=AS:019
-12-09 14:13:08.223 I/ActivityManager( 1598): Killing 20698:com.whatsapp/u0a318 (adj 0): OneKeyClean
-12-09 14:13:08.246 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.apps.safetyhub info=AS:92519
-12-09 14:13:08.246 I/ActivityManager( 1598): Killing 20588:com.google.android.apps.safetyhub/u0a154 (adj 925): OneKeyClean
-12-09 14:13:08.261 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.projection.gearhead:car info=AS:90519
-12-09 14:13:08.261 I/ActivityManager( 1598): Killing 20684:com.google.android.projection.gearhead:car/u0a134 (adj 905): OneKeyClean
-12-09 14:13:08.262 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.google.android.projection.gearhead:provider info=AS:93519
-12-09 14:13:08.263 I/ActivityManager( 1598): Killing 19995:com.google.android.projection.gearhead:provider/u0a134 (adj 935): OneKeyClean
-12-09 14:13:08.264 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.android.htmlviewer info=AS:91519
-12-09 14:13:08.264 I/ActivityManager( 1598): Killing 20688:com.android.htmlviewer/u0a97 (adj 915): OneKeyClean
-12-09 14:15:38.951 W/[redacted]( 1598): Logger should be tracking FGS types correctly for UID 10160 in package com.android.incallui
 12-09 14:15:42.432 E/AndroidRuntime(25087): FATAL EXCEPTION: main
 12-09 14:16:32.053 E/AndroidRuntime(25532): FATAL EXCEPTION: main
 12-09 14:16:51.103 I/ProcessSceneCleaner( 1598): OneKeyClean: kill procName=com.android.settings info=AS:90519
@@ -620,114 +517,123 @@ engine 5155 = 0
 12-09 14:53:01.890 W/[redacted]( 1598): FGS stop call for: 10400 has no types!
 12-09 14:53:01.892 I/SmartPower: com.crush.mobile/10400(32595)( 1598): idle->background(431220ms) R(service destroy com.crush.mobile/.service.[redacted]) adj=200.
 12-09 14:53:04.896 I/SmartPower: com.crush.mobile/10400(32595)( 1598): background->idle(3004ms) R(service destroy com.crush.mobile/.service.[redacted]) adj=0.
-12-09 15:07:09.088 W/AppInitScheduler|Schedule(27005): Schedule 177:ForegroundServiceTracker, deps=null (52 pending tasks, PriorityHint=NORMAL, isCritical=false, schedulingHint=0)
-12-09 15:07:09.088 W/AppInitScheduler|Schedule(27005):   Executing 177:ForegroundServiceTracker
-12-09 15:07:09.100 W/AppInitScheduler|Run(27005): Running ForegroundServiceTracker, order=69, priorityHint=NORMAL, schedulingHint=0 
-12-09 15:07:09.100 W/AppInitScheduler|Run(27005):   Finished ForegroundServiceTracker in 0ms
 12-09 15:07:15.263 I/ActivityManager( 1598): Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10169; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.[redacted] (has extras) }; code:ACTIVITY_STARTER; tempAllowListReason:<,reasonCode:SYSTEM_ALLOW_LISTED,duration:9223372036854775807,callingUid:-1>; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:false]
-12-09 15:07:15.266 D/ProcessObserverV15( 5907): [redacted]:pid = 27973,uid=10169,serviceTypes=0
-12-09 15:07:15.266 D/[redacted]( 1598): [redacted]
 12-09 15:07:15.277 W/[redacted]( 1598): Foreground service start for UID: 10169 does not have any types
-12-09 15:07:15.278 D/[redacted]( 1598): [redacted]
-12-09 15:07:15.279 D/ProcessObserverV15( 5907): [redacted]:pid = 27973,uid=10169,serviceTypes=2048
 12-09 15:07:15.292 W/[redacted]( 1598): FGS stop call for: 10169 has no types!
-12-09 15:07:15.293 D/ProcessObserverV15( 5907): [redacted]:pid = 27973,uid=10169,serviceTypes=0
-12-09 15:07:15.293 D/[redacted]( 1598): [redacted]
 12-09 15:08:44.873 I/ActivityManager( 1598): Background started FGS: Allowed [callingPackage: com.crush.mobile; callingUid: 10400; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=com.crush.mobile.action.BACKGROUND_RUN_START cmp=com.crush.mobile/.service.[redacted] (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
-12-09 15:08:44.875 D/[redacted]( 1598): [redacted]
-12-09 15:08:44.875 D/ProcessObserverV15( 5907): [redacted]:pid = 32595,uid=10400,serviceTypes=0
 12-09 15:08:44.923 W/[redacted]( 1598): Foreground service start for UID: 10400 does not have any types
-12-09 15:08:44.925 D/[redacted]( 1598): [redacted]
-12-09 15:08:44.925 D/ProcessObserverV15( 5907): [redacted]:pid = 32595,uid=10400,serviceTypes=1073741824
 12-09 15:12:46.784 W/[redacted]( 1598): FGS stop call for: 10400 has no types!
-12-09 15:12:46.787 D/ProcessObserverV15( 5907): [redacted]:pid = 32595,uid=10400,serviceTypes=0
-12-09 15:12:46.786 D/[redacted]( 1598): [redacted]
 12-09 15:13:14.579 W/[redacted]( 1598): API event end called before start!
 12-09 15:17:46.557 I/ActivityManager( 1598): Background started FGS: Allowed [callingPackage: com.crush.mobile; callingUid: 10400; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=com.crush.mobile.action.BACKGROUND_RUN_START cmp=com.crush.mobile/.service.[redacted] (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
-12-09 15:17:46.564 D/[redacted]( 1598): [redacted]
-12-09 15:17:46.565 D/ProcessObserverV15( 5907): [redacted]:pid = 32595,uid=10400,serviceTypes=0
 12-09 15:17:46.614 W/[redacted]( 1598): Foreground service start for UID: 10400 does not have any types
-12-09 15:17:46.617 D/[redacted]( 1598): [redacted]
-12-09 15:17:46.617 D/ProcessObserverV15( 5907): [redacted]:pid = 32595,uid=10400,serviceTypes=1073741824
+12-09 15:22:57.319 W/[redacted]( 1598): FGS stop call for: 10400 has no types!
+12-09 15:24:57.156 W/[redacted]( 1598): Foreground service start for UID: 10222 does not have any types
+12-09 15:24:57.164 W/[redacted]( 1598): FGS stop call for: 10222 has no types!
+12-09 15:28:22.528 I/ActivityManager( 1598): Killing 32595:com.crush.mobile/u0a400 (adj 0): stop com.crush.mobile due to from process:9724
+12-09 15:39:49.350 D/ProcessObserverV15( 5907): [redacted]:pid = 10836,uid=10160,serviceTypes=4
+12-09 15:39:49.358 D/[redacted]( 1598): [redacted]
+12-09 15:40:08.705 W/[redacted]( 1598): Logger should be tracking FGS types correctly for UID 10160 in package com.android.incallui
+12-09 15:40:08.708 D/ProcessObserverV15( 5907): [redacted]:pid = 10836,uid=10160,serviceTypes=0
+12-09 15:40:08.708 D/[redacted]( 1598): [redacted]
+12-09 15:40:11.091 D/[redacted]( 1598): [redacted]
+12-09 15:40:11.091 D/ProcessObserverV15( 5907): [redacted]:pid = 8421,uid=10222,serviceTypes=0
+12-09 15:40:11.102 W/[redacted]( 1598): Foreground service start for UID: 10222 does not have any types
+12-09 15:40:11.104 D/[redacted]( 1598): [redacted]
+12-09 15:40:11.104 D/ProcessObserverV15( 5907): [redacted]:pid = 8421,uid=10222,serviceTypes=1
+12-09 15:40:11.108 W/[redacted]( 1598): FGS stop call for: 10222 has no types!
+12-09 15:40:11.109 D/[redacted]( 1598): [redacted]
+12-09 15:40:11.109 D/ProcessObserverV15( 5907): [redacted]:pid = 8421,uid=10222,serviceTypes=0
+12-09 15:45:27.700 I/ActivityManager( 1598): Killing 9754:com.crush.mobile/u0a400 (adj 0): stop com.crush.mobile due to installPackageLI
+12-09 15:45:48.282 W/AppInitScheduler|Schedule(13421): Schedule 177:ForegroundServiceTracker, deps=null (53 pending tasks, PriorityHint=NORMAL, isCritical=false, schedulingHint=0)
+12-09 15:45:48.282 W/AppInitScheduler|Schedule(13421):   Executing 177:ForegroundServiceTracker
+12-09 15:45:48.324 W/AppInitScheduler|Run(13421): Running ForegroundServiceTracker, order=69, priorityHint=NORMAL, schedulingHint=0 
+12-09 15:45:48.324 W/AppInitScheduler|Run(13421):   Finished ForegroundServiceTracker in 0ms
+12-09 15:47:37.576 E/msgr.InProcessUploadScheduler(13421): com.facebook.tigon.TigonErrorException: TigonError(error=FatalError, errorDomain=[redacted], domainErrorCode=0, tigonErrorClassname=FbHttpUploader)
+12-09 15:48:22.892 I/ActivityManager( 1598): Background started FGS: Allowed [callingPackage: com.crush.mobile; callingUid: 10400; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=com.crush.mobile.action.BACKGROUND_RUN_START cmp=com.crush.mobile/.service.[redacted] (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-09 15:48:22.893 D/ProcessObserverV15( 5907): [redacted]:pid = 13252,uid=10400,serviceTypes=0
+12-09 15:48:22.902 D/[redacted]( 1598): [redacted]
+12-09 15:48:22.966 W/[redacted]( 1598): Foreground service start for UID: 10400 does not have any types
+12-09 15:48:22.967 D/[redacted]( 1598): [redacted]
+12-09 15:48:22.967 D/ProcessObserverV15( 5907): [redacted]:pid = 13252,uid=10400,serviceTypes=1073741824
 
 ## files/app.log (last 80 lines)
-15:12:46.686 W/ChatViewModel: prompt-wait: frame received; loop resumes (run [redacted])
-15:12:46.693 I/ExecutionEventAdapter: feed key=pedf72886 type=CONFIG_CHANGED attribution=UNATTRIBUTED epoch=1
-15:12:46.696 I/ExecutionEventAdapter: feed key=pedf72886 type=CONFIG_CHANGED attribution=UNATTRIBUTED epoch=1
-15:12:46.698 I/ExecutionEventAdapter: feed key=pedf72886 type=CONFIG_CHANGED attribution=UNATTRIBUTED epoch=1
-15:12:46.700 I/ExecutionEventAdapter: feed key=pedf72886 type=CONFIG_CHANGED attribution=UNATTRIBUTED epoch=1
-15:12:46.712 I/ExecutionEventAdapter: feed key=pedf72886 type=CONFIG_CHANGED attribution=UNATTRIBUTED epoch=1
-15:12:46.713 I/ExecutionEventAdapter: feed key=pedf72886 type=CONFIG_CHANGED attribution=UNATTRIBUTED epoch=1
-15:12:46.734 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = deepseek-v4.1-flash; model[small] = deepseek-v4.1-flash; agent/init ok; is_ready=true is_busy=false
-15:12:46.766 I/ChatViewModel: resuming session [redacted] (14 msgs)
-15:12:46.769 I/ChatViewModel: event transport identity change -> <datadir>/com.crush.mobile/files/crush-pedf72886.sock; rebuilding connection
-15:12:46.770 I/ExecutionController: invalidated key=pedf72886 source=adapter.close epoch=2
-15:12:46.776 I/CrushConnection: connection stopped
-15:12:46.788 I/ChatViewModel: long-lived event stream attached to [redacted]
-15:12:46.806 I/CrushConnection: connected to workspace [redacted]
-15:12:46.835 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
-15:12:46.838 I/ChatViewModel: current-session reported: f03b03cb
-15:12:46.839 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=2
-15:12:46.839 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=2
-15:12:46.888 I/ChatViewModel: current-session reported: f03b03cb
-15:12:47.611 W/ChatViewModel: picker: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-embedding-2,iceman-contributor-free,jev-1.14,muse-ember-1.1-free,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
-15:12:48.858 D/App: alive t=3120886ms
-15:13:18.861 D/App: alive t=3150890ms
-15:13:48.868 D/App: alive t=3180896ms
-15:14:18.872 D/App: alive t=3210900ms
-15:14:48.879 D/App: alive t=3240907ms
-15:15:18.884 D/App: alive t=3270913ms
-15:15:48.889 D/App: alive t=3300918ms
-15:16:18.895 D/App: alive t=3330923ms
-15:16:48.900 D/App: alive t=3360928ms
-15:17:18.905 D/App: alive t=3390933ms
-15:17:27.502 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
-15:17:27.662 W/CrushConnection: events: unknown engine event type "permission_mode_changed"; frame skipped, further frames of this type drop silently
-15:17:27.698 I/ChatViewModel: current-session reported: f03b03cb
-15:17:46.566 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
-15:17:46.693 I/ExecutionEventAdapter: declare key=pedf72886 run=[redacted] exec=[redacted] generation=2
-15:17:46.710 I/ChatViewModel: current-session reported: f03b03cb
-15:17:46.770 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=2
-15:17:46.772 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=2
-15:17:46.860 D/EngineProxy: CONNECT opencode.ai:443 ok
-15:17:48.911 D/App: alive t=3420939ms
-15:17:49.202 I/ChatViewModel: tool_call observed instance=pedf72886 name=bash run=3bbb39ab
-15:17:49.211 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=2
-15:17:49.787 I/ChatViewModel: permission requested: bash (id=07dfb2a3); pendingPermission SET for run [redacted]
-15:17:49.788 W/ChatViewModel: prompt-wait: entering (run [redacted])
-15:17:49.789 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=2
-15:17:49.790 I/ExecutionEventAdapter: feed key=pedf72886 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=2
-15:17:49.791 I/ExecutionEventAdapter: feed key=pedf72886 type=PERMISSION_REQUEST attribution=UNATTRIBUTED epoch=2
-15:17:56.238 W/ChatViewModel: prompt-wait: frame received; loop resumes (run [redacted])
-15:17:56.239 W/ChatViewModel: prompt-wait: entering (run [redacted])
-15:17:56.240 I/ExecutionEventAdapter: feed key=pedf72886 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=2
-15:17:56.241 W/ChatViewModel: prompt CLOSED (grant ok; id=07dfb2a3); pendingPermission cleared
-15:18:18.915 D/App: alive t=3450944ms
-15:18:48.919 D/App: alive t=3480948ms
-15:18:54.645 W/ChatViewModel: prompt-wait: frame received; loop resumes (run [redacted])
-15:18:54.661 I/ChatViewModel: tool_call observed instance=pedf72886 name=bash run=3bbb39ab
-15:18:54.667 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=2
-15:18:54.668 I/ExecutionEventAdapter: feed key=pedf72886 type=SESSION attribution=UNATTRIBUTED epoch=2
-15:18:54.669 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=2
-15:18:54.670 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=2
-15:18:54.852 D/EngineProxy: CONNECT opencode.ai:443 ok
-15:18:56.863 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=2
-15:18:56.909 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=2
-15:18:57.100 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=2
-15:18:57.145 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=2
-15:18:57.181 I/ExecutionEventAdapter: feed key=pedf72886 type=SESSION attribution=UNATTRIBUTED epoch=2
-15:18:57.187 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=2
-15:18:57.191 I/ExecutionEventAdapter: feed key=pedf72886 type=AGENT_EVENT attribution=UNATTRIBUTED epoch=2
-15:18:57.192 I/ExecutionEventAdapter: feed key=pedf72886 type=RUN_COMPLETE attribution=CONFIRMED epoch=2
-15:18:57.209 W/A2: replay Stale for run=[redacted]; evidence invalidated
-15:19:18.924 D/App: alive t=3510953ms
-15:19:48.929 D/App: alive t=3540958ms
-15:19:57.207 W/ChatViewModel: stream idle > 60s for run [redacted]; engine reports busy - extending (1/3)
-15:20:18.933 D/App: alive t=3570961ms
-15:20:48.941 D/App: alive t=3600970ms
-15:20:57.241 W/ChatViewModel: stream idle > 60s for run [redacted]; engine reports busy - extending (2/3)
-15:21:18.943 D/App: alive t=3630971ms
-15:21:48.945 D/App: alive t=3660974ms
-15:21:57.274 W/ChatViewModel: stream idle > 60s for run [redacted]; engine reports busy - extending (3/3)
-15:22:18.950 D/App: alive t=3690979ms
+15:45:46.622 I/A2: reconcile rows=1 unsent=0 ambiguous=0 unknown=1 lost=0 completed=0 failed=0 deferred=0
+15:45:46.647 I/Main: launch route probe: provider=opencode-go hasCt=true
+15:45:46.648 I/Main: launch route: startWithChat=true
+15:45:47.199 I/Lifecycle: restoring last binding: project 'Crushtestfolder'
+15:45:47.257 I/ChatViewModel: lock engaged; refusing to bootstrap
+15:45:47.258 D/ChatViewModel: bindEngine state=Stopped instance=
+15:45:47.388 I/App: pause MainActivity@215174588
+15:45:47.429 I/Main: launch route: startWithChat=true
+15:45:47.623 D/ChatViewModel: bindEngine state=Stopped instance=pedf72886
+15:45:47.624 I/Chat: starting supervisor for instance 'pedf72886' (prewarm on)
+15:45:47.625 I/EngineSupervisor: [pedf72886] start() activeJob=null
+15:45:47.626 I/EngineSupervisor: [pedf72886] supervise loop start
+15:45:47.627 D/EngineSupervisor: [pedf72886] starting attempt 1
+15:45:47.642 D/EngineProxy: bridge up on 127.0.0.1:41887
+15:45:47.684 D/ChatViewModel: bindEngine state=Starting(attempt=1) instance=pedf72886
+15:45:48.850 D/EngineProxy: CONNECT catwalk.charm.land:443 ok
+15:45:48.888 D/EngineProxy: CONNECT hyper.charm.land:443 ok
+15:45:51.118 I/EngineSupervisor: [pedf72886] engine Running after 3491ms
+15:45:51.153 D/ChatViewModel: bindEngine state=Running(pid=13462, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+, bootMs=3470) instance=pedf72886
+15:45:51.153 I/ChatViewModel: bootstrap refused: locked
+15:45:58.723 I/DeviceCredential: credential result ok=true
+15:45:58.765 I/LockOverlay: unlocked
+15:45:58.779 I/App: resume MainActivity@215174588
+15:45:58.795 I/Main: resume gate=OPEN coldStart=false away=0s ciphertext=true wasUnlocked=true verified=true freshUnlock=true
+15:45:58.819 I/Main: launch route: startWithChat=true
+15:45:58.852 I/ChatViewModel: lock released; resuming
+15:45:58.858 D/ChatViewModel: bootstrap instance=pedf72886 workspacePath=/storage/emulated/0/Crushtestfolder
+15:45:58.871 I/ChatViewModel: permissionMode=ASK providerId=opencode-go
+15:45:58.872 D/ChatViewModel: state.providerId synced to the boot's provider: opencode-zen -> opencode-go
+15:45:58.875 D/ChatViewModel: bootstrap permission wire: instance=pedf72886 engineVersion={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+ wire=MODE_ENUM
+15:45:58.876 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:45:59.054 D/EngineProxy: CONNECT api.github.com:443 ok
+15:45:59.285 I/ChatViewModel: catalogue prices loaded for 38 models
+15:45:59.907 W/ChatViewModel: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-embedding-2,iceman-contributor-free,jev-1.14,muse-ember-1.1-free,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+15:45:59.908 I/ChatViewModel: engine capabilities: 25/28 offered model(s) accept images
+15:46:01.094 I/ChatViewModel: probed 1 candidate(s), using deepseek-v4.1-flash (of 28 listed)
+15:46:01.168 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = deepseek-v4.1-flash; model[small] = deepseek-v4.1-flash; agent/init ok; is_ready=true is_busy=false
+15:46:01.189 I/ChatViewModel: resuming session [redacted] (20 msgs)
+15:46:01.196 I/ChatViewModel: event transport identity change -> <datadir>/com.crush.mobile/files/crush-pedf72886.sock; rebuilding connection
+15:46:01.198 I/ExecutionController: invalidated key=pedf72886 source=adapter.close epoch=1
+15:46:01.200 I/ChatViewModel: long-lived event stream attached to [redacted]
+15:46:01.218 I/CrushConnection: connected to workspace [redacted]
+15:46:01.307 I/ChatViewModel: current-session reported: f03b03cb
+15:46:01.309 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[finished,id,input,name] name=bash
+15:46:01.364 I/ChatViewModel: current-session reported: f03b03cb
+15:46:01.748 W/ChatViewModel: picker: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-embedding-2,iceman-contributor-free,jev-1.14,muse-ember-1.1-free,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+15:46:16.044 D/App: alive t=30006ms
+15:46:46.051 D/App: alive t=60012ms
+15:47:16.061 D/App: alive t=90022ms
+15:47:46.070 D/App: alive t=120031ms
+15:48:00.853 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:48:01.294 W/CrushConnection: events: unknown engine event type "permission_mode_changed"; frame skipped, further frames of this type drop silently
+15:48:01.362 I/ChatViewModel: current-session reported: f03b03cb
+15:48:16.073 D/App: alive t=150035ms
+15:48:22.898 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:48:23.031 I/ChatViewModel: current-session reported: f03b03cb
+15:48:23.073 I/ExecutionEventAdapter: declare key=pedf72886 run=[redacted] exec=[redacted] generation=1
+15:48:23.197 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:48:23.198 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:48:23.292 D/EngineProxy: CONNECT opencode.ai:443 ok
+15:48:25.235 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[id,input,name] name=bash
+15:48:25.237 I/ChatViewModel: tool_call observed instance=pedf72886 name=bash run=a758bfcf
+15:48:25.241 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:48:25.638 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:48:25.639 I/ExecutionEventAdapter: feed key=pedf72886 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=1
+15:48:25.643 I/ChatViewModel: permission requested: bash (id=dbfed330); pendingPermission SET for run [redacted]
+15:48:25.644 W/ChatViewModel: prompt-wait: entering (run [redacted])
+15:48:25.645 I/ExecutionEventAdapter: feed key=pedf72886 type=PERMISSION_REQUEST attribution=UNATTRIBUTED epoch=1
+15:48:32.650 W/ChatViewModel: prompt-wait: frame received; loop resumes (run [redacted])
+15:48:32.650 W/ChatViewModel: prompt-wait: entering (run [redacted])
+15:48:32.652 I/ExecutionEventAdapter: feed key=pedf72886 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=1
+15:48:32.653 W/ChatViewModel: prompt CLOSED (grant ok; id=dbfed330); pendingPermission cleared
+15:48:46.080 D/App: alive t=180041ms
+15:49:16.090 D/App: alive t=210052ms
+15:49:46.093 D/App: alive t=240055ms
+15:50:16.095 D/App: alive t=270057ms
+15:50:46.100 D/App: alive t=300062ms
 

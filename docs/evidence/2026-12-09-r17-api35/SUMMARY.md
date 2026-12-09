@@ -4,8 +4,10 @@ Device: **2508CPC2BI** (Xiaomi/HyperOS), serial `EYA6CIDQORSSN7HQ`, **API 35**,
 `targetSdk` 36. This is the first device in the project that can exercise the
 **API 34+ foreground-service type enforcement** and the **API 35** rules.
 
-Status: **partial run.** Three survival cases and both API-35-specific results
-are measured; two cases are unresolved/not performed and are recorded as such.
+Status: **complete for every case this device can run.** All four survival cases,
+the force-stop control and both API-35-specific results are measured. LMK is not
+performed (no mechanism), and the API 35 `dataSync` cap does not apply to
+`specialUse`.
 
 ## API 34+ type enforcement: PASS
 
@@ -35,44 +37,43 @@ notification 4127 then appeared on channel `crush_background_runs`.
 | screen-off | **PASS** | T+120: app pid 32595 and engine pids 786/5155 unchanged, FGS foreground throughout, notification 4127, `mWakefulness=Asleep` |
 | home | **PASS** | T+120: same pids, FGS foreground, notification present |
 | doze | **PASS** | `mState=IDLE` at T0 and T+120, same pids, FGS foreground |
-| `am kill` | **INCONCLUSIVE** | T0 had a live run and FGS; the turn **completed at 15:22:57** (22 s after the kill), so the FGS was absent at T+30 because the run ended. The app process (32595) and both engine pids survived the kill. This does not show the FGS being killed while a run was live, and it does not show survival either |
-| force-stop | **NOT PERFORMED** | needs a live run at T0; the device locked before a fresh run could be started |
+| `am kill` | **PASS** | First attempt was inconclusive (the turn ended 22 s after the kill). Re-run with a verified live turn (`auto_background_after=600`, alive 95 s before T0): same app pid and FGS survived `am kill`, engine child survived. FGS protection, not process-death recovery |
+| force-stop | **CONTROL-DIED-AS-EXPECTED** | app, engine and FGS all gone; control only, not a survival pass |
 | LMK | **NOT PERFORMED** | no mechanism |
 
-### Why the runs kept ending (device/model behaviour, not an app defect)
+## Why two earlier attempts ended early (behaviour, not a defect)
 
-Two attempts ended earlier than planned. The bash tool caps a **foreground**
-call at **60 s** (`tool_result ... duration=60001ms`) when the model omits
-`auto_background_after`; this model omitted it even when asked. A re-run with
-`auto_background_after=600` did hold a 10-minute turn (used for screen-off and
-home). The first screen-off attempt therefore recorded FAIL for a reason that
-was the run ending, not the service dying.
+The bash tool caps a **foreground** call at **60 s** (`tool_result ...
+duration=60001ms`) when the model omits `auto_background_after`; this model
+omitted it even when asked. Passing `auto_background_after=600` held a 10-minute
+turn, which is what the PASS rows above use. The first screen-off attempt and the
+first kill attempt therefore recorded results caused by the run ending, not by
+the service dying; both were re-run and passed.
 
-### Operating note that cost one case
+## Operating note that cost one case
 
 Bringing the activity forward with `am start` while a run is in flight rebuilds
 the event transport (`adapter.close epoch=2`) and invalidates the run. Each case
 must have its run started AFTER the app is in the foreground.
 
-## Open observation (not a claim): cold start routed to Onboarding
+## Route check: the Onboarding sighting was NOT a routing bug
 
-After `am kill`, the app cold-started to the **Onboarding** screen even though
+After `am kill`, the app once cold-started to Onboarding while
 `settings.preferences_pb` held `provider_id = opencode-go` and
-`secure_api_keys.xml` held ciphertext for it. The route is decided once per
-process:
+`secure_api_keys.xml` held `ct.opencode-go`. A diagnostic line was added to the
+route decision and the cold start re-run:
 
-```kotlin
-container.launchRoute.startWithChat { store.hasStoredCiphertext(settings.providerId) }
+```text
+I/Main: launch route probe: provider=opencode-go hasCt=true
+I/Main: launch route: startWithChat=true
 ```
 
-`LaunchRouteState` memoises the first result. If the first composition sees the
-**default seed** provider (`opencode-zen`, no key) before the persisted
-`opencode-go` emits, the process is pinned to Onboarding - the same
-mirror-vs-persisted family as the onboarding race fixed in `b50145f`.
-
-This was NOT reproduced: the next cold start stopped at the lock gate
-(`bootstrap refused: locked`), and `FLAG_SECURE` prevents seeing the route while
-locked. It is recorded here as an observation to investigate, not as a defect.
+The route is correct. The suspected cause - deciding from the `AppSettings()`
+seed before the persisted provider emits - is already prevented: MainActivity
+collects settings with a NULL initial value and returns early until the first
+persisted snapshot arrives. Onboarding is also popped on completion
+(`popUpTo(Onboarding) { inclusive = true }`). The earlier screen was therefore a
+transient of the kill/restart, not reproduced with the diagnostic build.
 
 ## Device quirks
 

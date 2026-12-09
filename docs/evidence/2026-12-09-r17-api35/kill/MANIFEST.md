@@ -3,8 +3,8 @@
 - Device: EYA6CIDQORSSN7HQ (API 35)
 - Case: kill
 - Action: input keyevent KEYCODE_HOME; am kill com.crush.mobile
-- Case start: 2026-12-09T15:21:47.3527897+05:30
-- Action issued: 2026-12-09T15:22:34.5349860+05:30
+- Case start: 2026-12-09T15:50:29.0699267+05:30
+- Action issued: 2026-12-09T15:50:59.4508316+05:30
 - Action exit code: 0
 - Wait target: T+30 s and T+120 s
 - Precondition: foreground service isForeground=true
@@ -14,9 +14,9 @@
 
 | snapshot | at | elapsed s | app pids | engine pids | FGS | app foreground | notification | wake lock (crush) | wake tag | wakefulness | deviceidle |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| T0 | 15:21:47 | 0 | 32595 | 786, 5155 | isForeground=true | yes | present (lines=10, id4127=yes, channel=yes) | present | yes | Awake | ACTIVE |
-| T30 | 15:23:08 | 30 | 32595 | 786, 5155 | absent | no | none observed | present | yes | Awake | ACTIVE |
-| T120 | 15:24:38 | 120 | 32595 | 786, 5155 | absent | no | none observed | present | yes | Awake | ACTIVE |
+| T0 | 15:50:29 | 0 | 13252 | 13462 | isForeground=true | yes | present (lines=10, id4127=yes, channel=yes) | present | yes | Awake | ACTIVE |
+| T30 | 15:51:33 | 30 | 13252 | 13462 | isForeground=true | no | present (lines=10, id4127=yes, channel=yes) | present | yes | Awake | ACTIVE |
+| T120 | 15:53:04 | 120 | 13252 | 13462 | isForeground=true | no | present (lines=10, id4127=yes, channel=yes) | present | yes | Awake | ACTIVE |
 
 Elapsed is 0 at T0; later rows are seconds after the action completed.
 
@@ -25,25 +25,22 @@ Elapsed is 0 at T0; later rows are seconds after the action completed.
 ### T0
 
 ```
-app 32595 = 0
-engine 786 = 0
-engine 5155 = 0
+app 13252 = 0
+engine 13462 = 0
 ```
 
 ### T30
 
 ```
-app 32595 = 700
-engine 786 = 0
-engine 5155 = 0
+app 13252 = 50
+engine 13462 = 0
 ```
 
 ### T120
 
 ```
-app 32595 = 700
-engine 786 = 0
-engine 5155 = 0
+app 13252 = 50
+engine 13462 = 0
 ```
 
 ## Action output
@@ -61,9 +58,9 @@ kill:
 
 ## Verdict
 
-**FAIL**
+**PASS**
 
-Reason: am kill removed the app process or the foreground service (app_alive=True, fgs_foreground=False)
+Reason: the same app pid and the foreground service survived am kill (engine child also survived); this is FGS protection, not process-death recovery
 
 ## Case semantics
 

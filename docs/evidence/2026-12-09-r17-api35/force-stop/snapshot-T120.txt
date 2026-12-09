@@ -1,0 +1,526 @@
+# R17 snapshot - force-stop / T120
+
+- captured: 2026-12-09T15:57:40.8079488+05:30
+- elapsed_s: 120 (T0: since case start; later: since action completion)
+- screenshot: force-stop-T120.png
+
+## ps -A (app and libcrush.so)
+
+
+## dumpsys activity services com.crush.mobile
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  (nothing)
+
+
+## dumpsys notification --noredact (lines mentioning com.crush.mobile)
+      AppSettings: com.crush.mobile (10400) importance=DEFAULT userSet=true
+      key='com.crush.mobile',
+
+## dumpsys power (wake-lock/screen lines)
+  mWakefulness=Awake
+  mWakefulnessChanging=false
+Wake Locks: size=2
+  12-09 15:48:22.970 - 10400 (com.crush.mobile) - ACQ crush:background-run (partial)
+  12-09 15:55:42.974 - 10400 (com.crush.mobile) - REL crush:background-run
+
+## /proc/<pid>/oom_score_adj
+no app or engine pid
+
+## dumpsys deviceidle
+  Settings:
+    flex_time_short=+1m0s0ms
+    light_after_inactive_to=+1m0s0ms
+    light_idle_to=+5m0s0ms
+    [redacted]=+1m0s0ms
+    light_max_idle_to_flex=+15m0s0ms
+    light_idle_factor=2.0
+    [redacted]=true
+    [redacted]=300000
+    [redacted]=60000
+    light_max_idle_to=+30m0s0ms
+    [redacted]=+1m0s0ms
+    [redacted]=+5m0s0ms
+    [redacted]=+5s0ms
+    [redacted]=+30s0ms
+    inactive_to=+1m0s0ms
+    sensing_to=+30s0ms
+    locating_to=+5s0ms
+    location_accuracy=20.0m
+    motion_inactive_to=+10m0s0ms
+    motion_inactive_to_flex=+1m0s0ms
+    idle_after_inactive_to=+1m0s0ms
+    idle_pending_to=+5m0s0ms
+    max_idle_pending_to=+10m0s0ms
+    idle_pending_factor=2.0
+    quick_doze_delay_to=+1m0s0ms
+    idle_to=+15m0s0ms
+    max_idle_to=+6h0m0s0ms
+    idle_factor=2.0
+    min_time_to_alarm=+10m0s0ms
+    [redacted]=+3m0s0ms
+    [redacted]=+1m0s0ms
+    [redacted]=+20s0ms
+    [redacted]=+30s0ms
+    wait_for_unlock=true
+    use_window_alarms=true
+    use_mode_manager=false
+  Idling history:
+     deep-maint: -1d9h21m51s247ms
+      deep-idle: -1d9h21m21s161ms
+         normal: -1d9h4m26s252ms (alarm)
+     light-idle: -1d9h1m24s809ms
+         normal: -1d8h58m5s210ms (unlocked)
+     light-idle: -1d7h13m11s37ms
+      deep-idle: -1d7h10m55s916ms
+     deep-maint: -1d6h55m54s248ms
+      deep-idle: -1d6h55m24s136ms
+     deep-maint: -1d6h25m24s105ms
+      deep-idle: -1d6h24m53s762ms
+         normal: -1d5h45m24s304ms (unlocked)
+     light-idle: -1d5h7m24s29ms
+      deep-idle: -1d5h5m8s909ms
+     deep-maint: -1d4h50m8s274ms
+      deep-idle: -1d4h49m34s435ms
+     deep-maint: -1d4h19m33s263ms
+      deep-idle: -1d4h18m44s556ms
+         normal: -1d3h34m35s373ms (unlocked)
+     light-idle: -1d3h3m35s816ms
+      deep-idle: -1d3h1m19s114ms
+     deep-maint: -1d2h46m18s180ms
+      deep-idle: -1d2h45m47s855ms
+         normal: -1d2h22m14s637ms (unlocked)
+     light-idle: -1d0h59m51s612ms
+      deep-idle: -1d0h57m38s634ms
+     deep-maint: -1d0h42m37s238ms
+      deep-idle: -1d0h41m41s968ms
+         normal: -1d0h28m8s553ms (motion)
+     light-idle: -1d0h26m8s528ms
+    light-maint: -1d0h20m8s521ms
+     light-idle: -1d0h20m2s295ms
+      deep-idle: -1d0h14m53s447ms
+     deep-maint: -23h59m53s429ms
+      deep-idle: -23h59m23s341ms
+     deep-maint: -23h29m23s345ms
+      deep-idle: -23h28m43s710ms
+         normal: -23h11m40s712ms (unlocked)
+     light-idle: -22h22m18s848ms
+      deep-idle: -22h20m3s753ms
+     deep-maint: -22h5m3s746ms
+      deep-idle: -22h4m26s555ms
+         normal: -21h58m43s771ms (unlocked)
+     light-idle: -21h56m9s952ms
+      deep-idle: -21h53m54s876ms
+         normal: -21h46m46s972ms (unlocked)
+     light-idle: -21h43m4s138ms
+      deep-idle: -21h40m49s34ms
+     deep-maint: -21h25m49s0ms
+      deep-idle: -21h24m13s532ms
+         normal: -21h6m49s995ms (unlocked)
+     light-idle: -19h32m40s215ms
+         normal: -19h32m39s419ms (unlocked)
+     light-idle: -19h24m17s232ms
+      deep-idle: -19h22m6s897ms
+     deep-maint: -19h7m6s197ms
+      deep-idle: -19h5m51s822ms
+         normal: -19h4m13s732ms (unlocked)
+     light-idle: -16h50m54s564ms
+      deep-idle: -16h48m41s4ms
+     deep-maint: -16h33m41s3ms
+      deep-idle: -16h33m8s139ms
+         normal: -16h3m8s112ms (alarm)
+     light-idle: -16h2m6s844ms
+      deep-idle: -15h53m51s194ms
+     deep-maint: -15h38m50s278ms
+      deep-idle: -15h38m20s171ms
+     deep-maint: -15h8m19s275ms
+      deep-idle: -15h3m6s901ms
+     deep-maint: -14h3m5s132ms
+      deep-idle: -14h2m34s706ms
+     deep-maint: -12h2m33s73ms
+      deep-idle: -12h2m2s675ms
+         normal: -9h0m9s79ms (motion)
+     light-idle: -5h59m34s6ms
+      deep-idle: -5h57m18s928ms
+         normal: -5h54m35s974ms (notification interaction)
+     light-idle: -5h45m54s129ms
+      deep-idle: -5h43m40s814ms
+     deep-maint: -5h28m40s791ms
+      deep-idle: -5h28m10s684ms
+         normal: -5h15m18s649ms (unlocked)
+     light-idle: -5h9m59s268ms
+      deep-idle: -5h7m46s694ms
+     deep-maint: -4h52m46s690ms
+      deep-idle: -4h51m46s510ms
+     deep-maint: -4h21m45s283ms
+      deep-idle: -4h21m15s180ms
+         normal: -4h6m30s800ms (unlocked)
+     light-idle: -3h53m34s346ms
+         normal: -3h51m5s15ms (unlocked)
+     light-idle: -3h26m28s227ms
+      deep-idle: -3h24m13s155ms
+     deep-maint: -3h9m13s146ms
+      deep-idle: -3h8m42s877ms
+     deep-maint: -2h38m42s871ms
+      deep-idle: -2h38m8s871ms
+         normal: -2h19m58s365ms (unlocked)
+      deep-idle: -39m7s304ms
+         normal: -36m32s298ms (exit-force)
+  Whitelist (except idle) system apps:
+    com.android.providers.calendar
+    com.android.updater
+    com.android.providers.downloads
+    com.google.android.apps.messaging
+    com.google.android.apps.safetyhub
+    com.android.vending
+    com.android.mms
+    com.facebook.services
+    com.android.rkpdapp
+    com.google.android.devicelockcontroller
+    com.google.ambient.streaming
+    com.android.cellbroadcastreceiver
+    com.google.android.gms
+    com.android.proxyhandler
+    com.android.imsserviceentitlement
+    com.android.shell
+    com.android.emergency
+    com.facebook.appmanager
+    com.google.android.cellbroadcastreceiver
+    com.android.providers.contacts
+    com.miui.core
+  Whitelist system apps:
+    com.android.providers.calendar
+    com.android.updater
+    com.android.providers.downloads
+    com.google.android.apps.messaging
+    com.google.android.apps.safetyhub
+    com.android.mms
+    com.facebook.services
+    com.android.rkpdapp
+    com.google.android.devicelockcontroller
+    com.google.ambient.streaming
+    com.android.cellbroadcastreceiver
+    com.google.android.gms
+    com.android.shell
+    com.android.emergency
+    com.google.android.cellbroadcastreceiver
+    com.miui.core
+  Whitelist user apps:
+    com.hmdm.launcher
+    com.milink.service
+    com.xiaomi.account
+    com.miui.msa.global
+    com.miui.player
+    com.xiaomi.aicr
+    com.xiaomi.xmsf
+    com.xiaomi.mipicks
+    com.miui.analytics
+    com.miui.weather2
+    com.android.phone
+    com.android.deskclock
+    com.xiaomi.discover
+    com.lbe.security.miui
+  Whitelist (except idle) all app ids:
+    1001
+    2000
+    6102
+    10085
+    10087
+    10089
+    10091
+    10100
+    10106
+    10122
+    10140
+    10144
+    10147
+    10148
+    10154
+    10158
+    10159
+    10165
+    10169
+    10170
+    10187
+    10188
+    10189
+    10194
+    10204
+    10206
+    10222
+    10228
+    10229
+    10252
+    10266
+    10275
+    10279
+    10280
+    10293
+  Whitelist user app ids:
+    1001
+    10144
+    10147
+    10170
+    10187
+    10188
+    10189
+    10194
+    10204
+    10222
+    10228
+    10279
+    10280
+    10293
+  Whitelist all app ids:
+    1001
+    2000
+    6102
+    10087
+    10089
+    10091
+    10106
+    10144
+    10147
+    10148
+    10154
+    10158
+    10165
+    10169
+    10170
+    10187
+    10188
+    10189
+    10194
+    10204
+    10206
+    10222
+    10228
+    10229
+    10252
+    10266
+    10275
+    10279
+    10280
+    10293
+  mLightEnabled=true  mDeepEnabled=true
+  mForceIdle=false
+  mUseMotionSensor=true mMotionSensor={Sensor name="significant", vendor="mtk", version=1, type=17, maxRange=1.0, resolution=1.0, power=0.001, minDelay=-1}
+  mScreenOn=true
+  mScreenLocked=false
+  mNetworkConnected=true
+  mCharging=true
+  activeEmergencyCall=false
+  mMotionActive=false
+  mNotMoving=false
+  mMotionListener.activatedTimeElapsed=1852584798
+  mLastMotionEventElapsed=1822523054
+  0 stationary listeners registered
+  mLocating=false mHasGps=true mHasFused=true mLocated=false
+  mState=ACTIVE mLightState=ACTIVE
+  mInactiveTimeout=+1m0s0ms
+  mNextLightIdleDelay=+5m0s0ms (flex=+1m0s0ms)
+  mCurLightIdleBudget=+1m0s0ms
+
+
+## dumpsys activity activities (resumed/focus lines)
+      topResumedActivity=ActivityRecord{bc5b5dd u0 com.mi.android.globallauncher/com.miui.home.launcher.Launcher t2}
+  ResumedActivity: ActivityRecord{bc5b5dd u0 com.mi.android.globallauncher/com.miui.home.launcher.Launcher t2}
+
+## dumpsys window windows (focus lines)
+  mCurrentFocus=Window{4097c06 u0 com.mi.android.globallauncher/com.miui.home.launcher.Launcher}
+  mFocusedApp=ActivityRecord{bc5b5dd u0 com.mi.android.globallauncher/com.miui.home.launcher.Launcher t2}
+
+## logcat -d (filtered)
+11-21 12:33:27.491 E/AndroidRuntime(12810): FATAL EXCEPTION: main
+11-30 16:59:32.716 E/AndroidRuntime(13494): FATAL EXCEPTION: main
+11-30 16:59:32.716 E/AndroidRuntime(13494): android.app.RemoteServiceException$[redacted]: A foreground service of type dataSync did not stop within its timeout: ComponentInfo{com.google.android.youtube/com.google.android.libraries.youtube.upload.service.UploadService}
+11-30 16:59:32.716 E/AndroidRuntime(13494): 	at android.app.ActivityThread.[redacted](ActivityThread.java:2560)
+11-30 17:00:04.575 E/AndroidRuntime( 7544): FATAL EXCEPTION: main
+11-30 17:00:04.575 E/AndroidRuntime( 7544): android.app.RemoteServiceException$[redacted]: A foreground service of type dataSync did not stop within its timeout: ComponentInfo{com.google.android.youtube/com.google.android.libraries.youtube.upload.service.UploadService}
+11-30 17:00:04.575 E/AndroidRuntime( 7544): 	at android.app.ActivityThread.[redacted](ActivityThread.java:2560)
+12-01 09:43:25.533 E/AndroidRuntime( 7700): FATAL EXCEPTION: main
+12-01 09:43:25.533 E/AndroidRuntime( 7700): android.app.RemoteServiceException$[redacted]: A foreground service of type dataSync did not stop within its timeout: ComponentInfo{com.google.android.youtube/com.google.android.libraries.youtube.upload.service.UploadService}
+12-01 09:43:25.533 E/AndroidRuntime( 7700): 	at android.app.ActivityThread.[redacted](ActivityThread.java:2560)
+12-03 19:09:16.466 E/AndroidRuntime(30276): FATAL EXCEPTION: main
+12-03 19:09:16.466 E/AndroidRuntime(30276): android.app.RemoteServiceException$[redacted]: A foreground service of type dataSync did not stop within its timeout: ComponentInfo{com.google.android.youtube/com.google.android.libraries.youtube.upload.service.UploadService}
+12-03 19:09:16.466 E/AndroidRuntime(30276): 	at android.app.ActivityThread.[redacted](ActivityThread.java:2560)
+12-03 19:09:32.988 E/AndroidRuntime(16296): FATAL EXCEPTION: main
+12-03 19:09:32.988 E/AndroidRuntime(16296): android.app.RemoteServiceException$[redacted]: A foreground service of type dataSync did not stop within its timeout: ComponentInfo{com.google.android.youtube/com.google.android.libraries.youtube.upload.service.UploadService}
+12-03 19:09:32.988 E/AndroidRuntime(16296): 	at android.app.ActivityThread.[redacted](ActivityThread.java:2560)
+12-03 19:09:32.988 E/AndroidRuntime(16296): 	at android.app.ContextImpl.startForegroundService(ContextImpl.java:1969)
+12-03 19:09:32.988 E/AndroidRuntime(16296): 	at android.content.ContextWrapper.startForegroundService(ContextWrapper.java:869)
+12-05 07:30:45.572 E/AndroidRuntime(29815): FATAL EXCEPTION: main
+12-05 07:30:45.572 E/AndroidRuntime(29815): android.app.RemoteServiceException$[redacted]: A foreground service of type dataSync did not stop within its timeout: ComponentInfo{com.google.android.youtube/com.google.android.libraries.youtube.upload.service.UploadService}
+12-05 07:30:45.572 E/AndroidRuntime(29815): 	at android.app.ActivityThread.[redacted](ActivityThread.java:2560)
+12-05 07:30:45.572 E/AndroidRuntime(29815): 	at android.app.ContextImpl.startForegroundService(ContextImpl.java:1969)
+12-05 07:30:45.572 E/AndroidRuntime(29815): 	at android.content.ContextWrapper.startForegroundService(ContextWrapper.java:869)
+12-06 12:57:02.681 E/AndroidRuntime( 4980): FATAL EXCEPTION: main
+12-06 12:57:02.681 E/AndroidRuntime( 4980): android.app.RemoteServiceException$[redacted]: A foreground service of type dataSync did not stop within its timeout: ComponentInfo{com.google.android.youtube/com.google.android.libraries.youtube.upload.service.UploadService}
+12-06 12:57:02.681 E/AndroidRuntime( 4980): 	at android.app.ActivityThread.[redacted](ActivityThread.java:2560)
+12-06 12:57:02.681 E/AndroidRuntime( 4980): 	at android.app.ContextImpl.startForegroundService(ContextImpl.java:1969)
+12-06 12:57:02.681 E/AndroidRuntime( 4980): 	at android.content.ContextWrapper.startForegroundService(ContextWrapper.java:869)
+12-06 12:57:16.786 E/AndroidRuntime( 6070): FATAL EXCEPTION: main
+12-06 12:57:16.786 E/AndroidRuntime( 6070): android.app.RemoteServiceException$[redacted]: A foreground service of type dataSync did not stop within its timeout: ComponentInfo{com.google.android.youtube/com.google.android.libraries.youtube.upload.service.UploadService}
+12-06 12:57:16.786 E/AndroidRuntime( 6070): 	at android.app.ActivityThread.[redacted](ActivityThread.java:2560)
+12-06 12:57:16.786 E/AndroidRuntime( 6070): 	at android.app.ContextImpl.startForegroundService(ContextImpl.java:1969)
+12-06 12:57:16.786 E/AndroidRuntime( 6070): 	at android.content.ContextWrapper.startForegroundService(ContextWrapper.java:869)
+12-08 22:35:07.725 E/AndroidRuntime( 8234): FATAL EXCEPTION: main
+12-08 22:35:07.725 E/AndroidRuntime( 8234): android.app.RemoteServiceException$[redacted]: Context.startForegroundService() did not then call Service.startForeground(): ServiceRecord{902c6f2 u0 com.android.vending/com.google.android.finsky.downloadservice.DownloadService c:com.android.vending}
+12-08 22:35:07.725 E/AndroidRuntime( 8234): 	at android.app.ActivityThread.[redacted](ActivityThread.java:2551)
+12-09 09:10:33.238 E/AndroidRuntime( 6245): FATAL EXCEPTION: main
+12-09 09:10:33.238 E/AndroidRuntime( 6245): android.app.RemoteServiceException$[redacted]: A foreground service of type dataSync did not stop within its timeout: ComponentInfo{com.google.android.youtube/com.google.android.libraries.youtube.upload.service.UploadService}
+12-09 09:10:33.238 E/AndroidRuntime( 6245): 	at android.app.ActivityThread.[redacted](ActivityThread.java:2560)
+12-09 09:10:33.238 E/AndroidRuntime( 6245): 	at android.app.ContextImpl.startForegroundService(ContextImpl.java:1969)
+12-09 09:10:33.238 E/AndroidRuntime( 6245): 	at android.content.ContextWrapper.startForegroundService(ContextWrapper.java:869)
+12-09 14:15:42.432 E/AndroidRuntime(25087): FATAL EXCEPTION: main
+12-09 14:16:32.053 E/AndroidRuntime(25532): FATAL EXCEPTION: main
+12-09 14:20:28.522 W/ContextImpl( 6931): Calling a method in the system process without a qualified user: android.app.ContextImpl.startForegroundService:1968 android.content.ContextWrapper.startForegroundService:869 androidx.core.content.g.a:0 n3.k.d:76 q2.j.w:116 
+12-09 14:20:30.506 W/[redacted]( 1598): Foreground service start for UID: 10145 does not have any types
+12-09 14:20:30.546 W/[redacted]( 1598): FGS stop call for: 10145 has no types!
+12-09 14:20:35.889 W/[redacted]( 1598): Foreground service start for UID: 10222 does not have any types
+12-09 14:20:35.895 W/[redacted]( 1598): FGS stop call for: 10222 has no types!
+12-09 14:20:46.876 W/[redacted]( 1598): Foreground service start for UID: 10222 does not have any types
+12-09 14:20:48.143 W/[redacted]( 1598): FGS stop call for: 10222 has no types!
+12-09 14:31:19.593 W/[redacted]( 1598): Foreground service start for UID: 10222 does not have any types
+12-09 14:31:19.621 W/[redacted]( 1598): FGS stop call for: 10222 has no types!
+12-09 14:31:56.547 I/ActivityManager( 1598): Background started FGS: Allowed [callingPackage: com.crush.mobile; callingUid: 10400; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=com.crush.mobile.action.BACKGROUND_RUN_START cmp=com.crush.mobile/.service.[redacted] (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-09 14:31:56.838 W/[redacted]( 1598): Foreground service start for UID: 10400 does not have any types
+12-09 14:34:27.180 W/[redacted]( 1598): FGS stop call for: 10400 has no types!
+12-09 14:35:50.935 I/ActivityManager( 1598): Background started FGS: Allowed [callingPackage: com.crush.mobile; callingUid: 10400; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=com.crush.mobile.action.BACKGROUND_RUN_START cmp=com.crush.mobile/.service.[redacted] (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-09 14:35:50.985 W/[redacted]( 1598): Foreground service start for UID: 10400 does not have any types
+12-09 14:37:14.097 W/[redacted]( 1598): FGS stop call for: 10400 has no types!
+12-09 14:40:35.913 I/ActivityManager( 1598): Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10169; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.[redacted] (has extras) }; code:PROC_STATE_BFGS; tempAllowListReason:<,reasonCode:SYSTEM_ALLOW_LISTED,duration:9223372036854775807,callingUid:-1>; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-09 14:40:35.931 W/ActivityManager( 1598): Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.[redacted]
+12-09 14:40:35.933 W/[redacted]( 1598): Foreground service start for UID: 10169 does not have any types
+12-09 14:40:36.312 W/[redacted]( 1598): FGS stop call for: 10169 has no types!
+12-09 14:40:36.350 I/ActivityManager( 1598): Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10169; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.[redacted] (has extras) }; code:PROC_STATE_BFGS; tempAllowListReason:<,reasonCode:SYSTEM_ALLOW_LISTED,duration:9223372036854775807,callingUid:-1>; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-09 14:40:36.359 W/ActivityManager( 1598): Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.[redacted]
+12-09 14:40:36.361 W/[redacted]( 1598): Foreground service start for UID: 10169 does not have any types
+12-09 14:40:37.910 W/[redacted]( 1598): FGS stop call for: 10169 has no types!
+12-09 14:42:35.912 I/ActivityManager( 1598): Background started FGS: Allowed [callingPackage: com.crush.mobile; callingUid: 10400; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=com.crush.mobile.action.BACKGROUND_RUN_START cmp=com.crush.mobile/.service.[redacted] (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-09 14:42:35.962 W/[redacted]( 1598): Foreground service start for UID: 10400 does not have any types
+12-09 14:45:49.282 D/[redacted]( 2231): [redacted] [redacted]=[redacted] [authority=com.miui.android.fashiongallery.[redacted], key=null, wallpaperUri=content://com.miui.android.fashiongallery.file/scaled_images/glance_sdk/glance_assets/[redacted], title=Four more die of Nipah Virus in Telangana, content=Six deaths linked to Nipah virus infection have been reported in Telangana, two of which have been confirmed as Nipah-related fatalities., packageName=null, landingPageUrl=https://trends.glance.com/story/articles/news/IN/en/news18/[redacted]?utm_source=g&utm_medium=x&sr=Glance&gpid=[redacted]&sdkv=93304&gl_imp_id=gl_$IMP_ID:[redacted]:YaJY7ftq:$IMP_TS:x:IN&experiment=[redacted]&variant=[redacted]&laten_exp=true&adcohort=cs_2eb26d20&db_web=false, ex={"favorable":false,"shareable":false,"applicable":false,"provider":"Glance","source":"Today in News","more_button_text":"Read More","title_click_uri":"fashiongallery:\/\/home?source=finger_title&id=YaJY7ftq"}]
+12-09 14:53:01.890 W/[redacted]( 1598): FGS stop call for: 10400 has no types!
+12-09 14:53:01.892 I/SmartPower: com.crush.mobile/10400(32595)( 1598): idle->background(431220ms) R(service destroy com.crush.mobile/.service.[redacted]) adj=200.
+12-09 14:53:04.896 I/SmartPower: com.crush.mobile/10400(32595)( 1598): background->idle(3004ms) R(service destroy com.crush.mobile/.service.[redacted]) adj=0.
+12-09 15:07:15.263 I/ActivityManager( 1598): Background started FGS: Allowed [callingPackage: com.google.android.apps.messaging; callingUid: 10169; uidState: BFGS; uidBFSL: [BFSL]; intent: Intent { cmp=com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.[redacted] (has extras) }; code:ACTIVITY_STARTER; tempAllowListReason:<,reasonCode:SYSTEM_ALLOW_LISTED,duration:9223372036854775807,callingUid:-1>; targetSdkVersion:37; callerTargetSdkVersion:37; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-09 15:07:15.277 W/[redacted]( 1598): Foreground service start for UID: 10169 does not have any types
+12-09 15:07:15.292 W/[redacted]( 1598): FGS stop call for: 10169 has no types!
+12-09 15:08:44.873 I/ActivityManager( 1598): Background started FGS: Allowed [callingPackage: com.crush.mobile; callingUid: 10400; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=com.crush.mobile.action.BACKGROUND_RUN_START cmp=com.crush.mobile/.service.[redacted] (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-09 15:08:44.923 W/[redacted]( 1598): Foreground service start for UID: 10400 does not have any types
+12-09 15:12:46.784 W/[redacted]( 1598): FGS stop call for: 10400 has no types!
+12-09 15:13:14.579 W/[redacted]( 1598): API event end called before start!
+12-09 15:17:46.557 I/ActivityManager( 1598): Background started FGS: Allowed [callingPackage: com.crush.mobile; callingUid: 10400; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=com.crush.mobile.action.BACKGROUND_RUN_START cmp=com.crush.mobile/.service.[redacted] (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-09 15:17:46.614 W/[redacted]( 1598): Foreground service start for UID: 10400 does not have any types
+12-09 15:22:57.319 W/[redacted]( 1598): FGS stop call for: 10400 has no types!
+12-09 15:24:57.156 W/[redacted]( 1598): Foreground service start for UID: 10222 does not have any types
+12-09 15:24:57.164 W/[redacted]( 1598): FGS stop call for: 10222 has no types!
+12-09 15:28:22.528 I/ActivityManager( 1598): Killing 32595:com.crush.mobile/u0a400 (adj 0): stop com.crush.mobile due to from process:9724
+12-09 15:39:49.350 D/ProcessObserverV15( 5907): [redacted]:pid = 10836,uid=10160,serviceTypes=4
+12-09 15:39:49.358 D/[redacted]( 1598): [redacted]
+12-09 15:40:08.705 W/[redacted]( 1598): Logger should be tracking FGS types correctly for UID 10160 in package com.android.incallui
+12-09 15:40:08.708 D/ProcessObserverV15( 5907): [redacted]:pid = 10836,uid=10160,serviceTypes=0
+12-09 15:40:08.708 D/[redacted]( 1598): [redacted]
+12-09 15:40:11.091 D/[redacted]( 1598): [redacted]
+12-09 15:40:11.091 D/ProcessObserverV15( 5907): [redacted]:pid = 8421,uid=10222,serviceTypes=0
+12-09 15:40:11.102 W/[redacted]( 1598): Foreground service start for UID: 10222 does not have any types
+12-09 15:40:11.104 D/[redacted]( 1598): [redacted]
+12-09 15:40:11.104 D/ProcessObserverV15( 5907): [redacted]:pid = 8421,uid=10222,serviceTypes=1
+12-09 15:40:11.108 W/[redacted]( 1598): FGS stop call for: 10222 has no types!
+12-09 15:40:11.109 D/[redacted]( 1598): [redacted]
+12-09 15:40:11.109 D/ProcessObserverV15( 5907): [redacted]:pid = 8421,uid=10222,serviceTypes=0
+12-09 15:45:27.700 I/ActivityManager( 1598): Killing 9754:com.crush.mobile/u0a400 (adj 0): stop com.crush.mobile due to installPackageLI
+12-09 15:45:48.282 W/AppInitScheduler|Schedule(13421): Schedule 177:ForegroundServiceTracker, deps=null (53 pending tasks, PriorityHint=NORMAL, isCritical=false, schedulingHint=0)
+12-09 15:45:48.282 W/AppInitScheduler|Schedule(13421):   Executing 177:ForegroundServiceTracker
+12-09 15:45:48.324 W/AppInitScheduler|Run(13421): Running ForegroundServiceTracker, order=69, priorityHint=NORMAL, schedulingHint=0 
+12-09 15:45:48.324 W/AppInitScheduler|Run(13421):   Finished ForegroundServiceTracker in 0ms
+12-09 15:47:37.576 E/msgr.InProcessUploadScheduler(13421): com.facebook.tigon.TigonErrorException: TigonError(error=FatalError, errorDomain=[redacted], domainErrorCode=0, tigonErrorClassname=FbHttpUploader)
+12-09 15:48:22.892 I/ActivityManager( 1598): Background started FGS: Allowed [callingPackage: com.crush.mobile; callingUid: 10400; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=com.crush.mobile.action.BACKGROUND_RUN_START cmp=com.crush.mobile/.service.[redacted] (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-09 15:48:22.893 D/ProcessObserverV15( 5907): [redacted]:pid = 13252,uid=10400,serviceTypes=0
+12-09 15:48:22.902 D/[redacted]( 1598): [redacted]
+12-09 15:48:22.966 W/[redacted]( 1598): Foreground service start for UID: 10400 does not have any types
+12-09 15:48:22.967 D/[redacted]( 1598): [redacted]
+12-09 15:48:22.967 D/ProcessObserverV15( 5907): [redacted]:pid = 13252,uid=10400,serviceTypes=1073741824
+12-09 15:55:42.896 I/ActivityManager( 1598): Killing 13252:com.crush.mobile/u0a400 (adj 0): stop com.crush.mobile due to from process:19488
+12-09 15:55:42.902 W/[redacted]( 1598): FGS stop call for: 10400 has no types!
+
+## files/app.log (last 80 lines)
+15:45:48.850 D/EngineProxy: CONNECT catwalk.charm.land:443 ok
+15:45:48.888 D/EngineProxy: CONNECT hyper.charm.land:443 ok
+15:45:51.118 I/EngineSupervisor: [pedf72886] engine Running after 3491ms
+15:45:51.153 D/ChatViewModel: bindEngine state=Running(pid=13462, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+, bootMs=3470) instance=pedf72886
+15:45:51.153 I/ChatViewModel: bootstrap refused: locked
+15:45:58.723 I/DeviceCredential: credential result ok=true
+15:45:58.765 I/LockOverlay: unlocked
+15:45:58.779 I/App: resume MainActivity@215174588
+15:45:58.795 I/Main: resume gate=OPEN coldStart=false away=0s ciphertext=true wasUnlocked=true verified=true freshUnlock=true
+15:45:58.819 I/Main: launch route: startWithChat=true
+15:45:58.852 I/ChatViewModel: lock released; resuming
+15:45:58.858 D/ChatViewModel: bootstrap instance=pedf72886 workspacePath=/storage/emulated/0/Crushtestfolder
+15:45:58.871 I/ChatViewModel: permissionMode=ASK providerId=opencode-go
+15:45:58.872 D/ChatViewModel: state.providerId synced to the boot's provider: opencode-zen -> opencode-go
+15:45:58.875 D/ChatViewModel: bootstrap permission wire: instance=pedf72886 engineVersion={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+ wire=MODE_ENUM
+15:45:58.876 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:45:59.054 D/EngineProxy: CONNECT api.github.com:443 ok
+15:45:59.285 I/ChatViewModel: catalogue prices loaded for 38 models
+15:45:59.907 W/ChatViewModel: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-embedding-2,iceman-contributor-free,jev-1.14,muse-ember-1.1-free,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+15:45:59.908 I/ChatViewModel: engine capabilities: 25/28 offered model(s) accept images
+15:46:01.094 I/ChatViewModel: probed 1 candidate(s), using deepseek-v4.1-flash (of 28 listed)
+15:46:01.168 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = deepseek-v4.1-flash; model[small] = deepseek-v4.1-flash; agent/init ok; is_ready=true is_busy=false
+15:46:01.189 I/ChatViewModel: resuming session [redacted] (20 msgs)
+15:46:01.196 I/ChatViewModel: event transport identity change -> <datadir>/com.crush.mobile/files/crush-pedf72886.sock; rebuilding connection
+15:46:01.198 I/ExecutionController: invalidated key=pedf72886 source=adapter.close epoch=1
+15:46:01.200 I/ChatViewModel: long-lived event stream attached to [redacted]
+15:46:01.218 I/CrushConnection: connected to workspace [redacted]
+15:46:01.307 I/ChatViewModel: current-session reported: f03b03cb
+15:46:01.309 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[finished,id,input,name] name=bash
+15:46:01.364 I/ChatViewModel: current-session reported: f03b03cb
+15:46:01.748 W/ChatViewModel: picker: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-embedding-2,iceman-contributor-free,jev-1.14,muse-ember-1.1-free,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+15:46:16.044 D/App: alive t=30006ms
+15:46:46.051 D/App: alive t=60012ms
+15:47:16.061 D/App: alive t=90022ms
+15:47:46.070 D/App: alive t=120031ms
+15:48:00.853 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:48:01.294 W/CrushConnection: events: unknown engine event type "permission_mode_changed"; frame skipped, further frames of this type drop silently
+15:48:01.362 I/ChatViewModel: current-session reported: f03b03cb
+15:48:16.073 D/App: alive t=150035ms
+15:48:22.898 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:48:23.031 I/ChatViewModel: current-session reported: f03b03cb
+15:48:23.073 I/ExecutionEventAdapter: declare key=pedf72886 run=[redacted] exec=[redacted] generation=1
+15:48:23.197 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:48:23.198 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:48:23.292 D/EngineProxy: CONNECT opencode.ai:443 ok
+15:48:25.235 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[id,input,name] name=bash
+15:48:25.237 I/ChatViewModel: tool_call observed instance=pedf72886 name=bash run=a758bfcf
+15:48:25.241 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:48:25.638 I/ExecutionEventAdapter: feed key=pedf72886 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:48:25.639 I/ExecutionEventAdapter: feed key=pedf72886 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=1
+15:48:25.643 I/ChatViewModel: permission requested: bash (id=dbfed330); pendingPermission SET for run [redacted]
+15:48:25.644 W/ChatViewModel: prompt-wait: entering (run [redacted])
+15:48:25.645 I/ExecutionEventAdapter: feed key=pedf72886 type=PERMISSION_REQUEST attribution=UNATTRIBUTED epoch=1
+15:48:32.650 W/ChatViewModel: prompt-wait: frame received; loop resumes (run [redacted])
+15:48:32.650 W/ChatViewModel: prompt-wait: entering (run [redacted])
+15:48:32.652 I/ExecutionEventAdapter: feed key=pedf72886 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=1
+15:48:32.653 W/ChatViewModel: prompt CLOSED (grant ok; id=dbfed330); pendingPermission cleared
+15:48:46.080 D/App: alive t=180041ms
+15:49:16.090 D/App: alive t=210052ms
+15:49:46.093 D/App: alive t=240055ms
+15:50:16.095 D/App: alive t=270057ms
+15:50:46.100 D/App: alive t=300062ms
+15:51:02.306 I/App: pause MainActivity@215174588
+15:51:03.180 I/App: stop MainActivity@215174588
+15:51:03.183 I/App: saveState MainActivity@215174588
+15:51:16.106 D/App: alive t=330068ms
+15:51:46.114 D/App: alive t=360075ms
+15:52:16.121 D/App: alive t=390082ms
+15:52:46.129 D/App: alive t=420090ms
+15:53:16.138 D/App: alive t=450099ms
+15:53:46.144 D/App: alive t=480105ms
+15:54:04.460 I/App: start MainActivity@215174588
+15:54:04.466 I/App: resume MainActivity@215174588
+15:54:04.473 I/Main: resume gate=OPEN coldStart=false away=182s ciphertext=true wasUnlocked=true verified=true freshUnlock=false
+15:54:16.151 D/App: alive t=510113ms
+15:54:46.153 D/App: alive t=540115ms
+15:55:16.155 D/App: alive t=570117ms
+

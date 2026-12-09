@@ -306,8 +306,22 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     // NavHost and discarded the Settings stack. A settings write
                     // may change the NEXT launch; it may not re-route this one.
                     val startWithChat = container.launchRoute.startWithChat {
-                        store.hasStoredCiphertext(settings.providerId)
+                        val has = store.hasStoredCiphertext(settings.providerId)
+                        // 2026-12-09 (API 35 device): a cold start once landed on
+                        // Onboarding while provider_id=opencode-go and ct.opencode-go
+                        // both existed. This line is the only way to tell a route
+                        // decision from a restored back stack, so it logs the exact
+                        // inputs ONCE per process (the probe is memoised).
+                        com.crush.mobile.util.AppLog.i(
+                            "Main",
+                            "launch route probe: provider=${settings.providerId} hasCt=$has"
+                        )
+                        has
                     }
+                    com.crush.mobile.util.AppLog.i(
+                        "Main",
+                        "launch route: startWithChat=$startWithChat"
+                    )
                     val startDestination =
                         if (startWithChat) Screen.Chat.route else Screen.Onboarding.route
 

@@ -402,8 +402,15 @@ class CrushEngine(
                             // fallback. NO_PROXY keeps loopback targets out of the
                             // bridge so nothing can loop into itself. The bridge only
                             // relays: TLS stays end-to-end engine<->provider.
-                            if (egressBridge.port > 0) {
-                                val proxyUrl = "http://127.0.0.1:${egressBridge.port}"
+                            // The URL carries the per-generation token: Go's
+                            // httpproxy turns the userinfo into a
+                            // Proxy-Authorization header, which the bridge
+                            // verifies. A listener left behind by a dead
+                            // generation therefore cannot be used by anything
+                            // that never received that generation's URL.
+                            // NEVER log this string - it holds the token.
+                            val proxyUrl = egressBridge.authorityUrlFor()
+                            if (proxyUrl != null) {
                                 with(environment()) {
                                     this["HTTPS_PROXY"] = proxyUrl
                                     this["https_proxy"] = proxyUrl

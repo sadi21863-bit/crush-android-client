@@ -1,5 +1,7 @@
 package com.crush.mobile.execution
 
+import com.crush.mobile.util.AppLog
+
 /**
  * V2-16 A2 remediation: the approved evidence vocabulary made explicit.
  *
@@ -36,3 +38,160 @@ object UnavailableEngineEvidence : ExecutionEvidencePort {
         detail = "engine history unavailable at startup",
     )
 }
+
+// ---------------------------------------------------------------------------
+// Production adapter (2026-12-10, P2). Research on the v0.100.0 surface:
+//
+// The engine exposes NO run/execution object. The evidence-bearing shapes are
+// /workspaces/{id}/sessions/{sid} (is_busy, message_count, updated_at,
+// attached_clients), /workspaces/{id}/sessions/{sid}/messages, and
+// /current-session. "Run identity" is therefore an APP-SIDE concept; the port
+// can only ever report what the SESSION proves. Three consequences are baked
+// in below instead of being fabricated away:
+//
+//  - CONFIRMED_NOT_STARTED cannot come from the engine (absence of a session
+//    is equally consistent with "never started" and "lost"), so the adapter
+//    never returns it; that outcome belongs to the reconciler's own ack state.
+//  - CONFIRMED_CANCELLED cannot be proven either: a user-driven cancel is not
+//    recorded as a distinct engine fact, so it is reported AMBIGUOUS.
+//  - CONFIRMED_FAILED is returned ONLY on a finish part with reason "error";
+//    everything else a busy-free session can show is COMPLETED (provable
+//    assistant reply) or AMBIGUOUS (prompt without a provable terminal reply).
+//
+// The reconciler maps CONFIRMED + terminal RUNNING to UNKNOWN ("live but not
+// attachable without the §7 atomic wrapper") and CONFIRMED + null terminal to
+// LOST - so this adapter MUST never return CONFIRMED with a null terminal.
+// Every "session exists but the outcome cannot be proven" shape is INCOMPLETE or
+// PLAUSIBLE_BUT_UNPROVEN, never CONFIRMED-with-null-terminal.
+// ---------------------------------------------------------------------------
+
+/** What the engine says about one session at query time. */
+data class EngineSessionSnapshot(
+    val id: String,
+    val isBusy: Boolean,
+    val messageCount: Int,
+)
+
+/** One message, reduced to the fields evidence needs. */
+data class EngineMessageView(
+    val role: String,
+    /** reason of the terminal `finish` part, or null when the message has none. */
+    val finishReason: String? = null,
+)
+
+/**
+ * The query seam. Implementations throw when the engine is unreachable or the
+ * transport cannot be resolved, and return null when the session id is unknown.
+ */
+interface EngineSessionQuery {
+    suspend fun session(
+        engineKeyToken: String,
+        workspacePath: String,
+        sessionId: String,
+    ): EngineSessionSnapshot?
+
+    /** The last [limit] messages, ordered oldest-first (as served). */
+    suspend fun messages(
+        engineKeyToken: String,
+        workspacePath: String,
+        sessionId: String,
+        limit: Int = 8,
+    ): List<EngineMessageView>
+}
+
+/**
+ * Evidence from the REAL engine session API, through an injected query seam.
+ *
+ * Workspace identity is deliberately NOT resolved here: a workspace id is
+ * minted per engine process (P1-11) and dies with it, so an id from an older
+ * generation cannot be used to answer anything. The seam implementation is the
+ * one that knows how to resolve a CURRENT id for this engine key; when it
+ * cannot, it throws and this port reports UNAVAILABLE - the engine can say
+ * nothing about a run whose process is gone.
+ */
+class EngineSessionEvidence(
+    private val query: EngineSessionQuery,
+    private val log: (String) -> Unit = { AppLog.i("EngineEvidence", it) },
+) : ExecutionEvidencePort {
+
+    override suspend fun probe(
+        engineKeyToken: String,
+        workspacePath: String,
+        sessionId: String,
+        generation: Long?,
+    ): EngineEvidence {
+        if (sessionId.isBlank()) {
+            // The run never opened a session. This is NOT "not started": an
+            // engine accept that crashed before creating a session looks the
+            // same. AMBIGUOUS is the honest answer, and the reconciler's own
+            // ack state is what distinguishes UNSENT from send_ambiguous.
+            return EngineEvidence(
+                result = ReconciliationResult.INCOMPLETE,
+                detail = "engine: no session was ever opened for this run",
+            )
+        }
+        val snap = try {
+            query.session(engineKeyToken, workspacePath, sessionId)
+        } catch (t: Throwable) {
+            return EngineEvidence(
+                result = ReconciliationResult.UNAVAILABLE,
+                detail = "engine query failed (${t.javaClass.simpleName})",
+            )
+        }
+        if (snap == null) {
+            return EngineEvidence(
+                result = ReconciliationResult.NO_EVIDENCE,
+                detail = "engine: session absent at query time (cannot separate " +
+                    "never-started from deleted)",
+            )
+        }
+        if (snap.isBusy) {
+            return EngineEvidence(
+                result = ReconciliationResult.CONFIRMED,
+                terminalLifecycle = ExecutionLifecycle.RUNNING,
+                detail = "engine session busy (${snap.messageCount} messages)",
+            )
+        }
+        val msgs = try {
+            query.messages(engineKeyToken, workspacePath, sessionId)
+        } catch (t: Throwable) {
+            return EngineEvidence(
+                result = ReconciliationResult.INCOMPLETE,
+                detail = "engine session present, history unreadable (${t.javaClass.simpleName})",
+            )
+        }
+        val last = msgs.lastOrNull()
+        if (last == null) {
+            return EngineEvidence(
+                result = ReconciliationResult.NO_EVIDENCE,
+                detail = "engine session present with no recorded messages",
+            )
+        }
+        if (last.role != "assistant") {
+            // The user prompt is the newest message: the engine recorded the
+            // prompt but no assistant reply. Accept-then-crash mid-turn is
+            // exactly this shape, and resending it blindly is forbidden.
+            return EngineEvidence(
+                result = ReconciliationResult.INCOMPLETE,
+                detail = "engine: prompt present without an assistant reply",
+            )
+        }
+        return when (val reason = last.finishReason) {
+            null -> EngineEvidence(
+                result = ReconciliationResult.PLAUSIBLE_BUT_UNPROVEN,
+                detail = "engine: assistant message without a terminal finish",
+            )
+            "error" -> EngineEvidence(
+                result = ReconciliationResult.CONFIRMED,
+                terminalLifecycle = ExecutionLifecycle.FAILED,
+                detail = "engine finish reason: error",
+            )
+            else -> EngineEvidence(
+                result = ReconciliationResult.CONFIRMED,
+                terminalLifecycle = ExecutionLifecycle.COMPLETED,
+                detail = "engine finish reason: $reason",
+            )
+        }
+    }
+}
+

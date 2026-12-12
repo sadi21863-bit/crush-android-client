@@ -1024,6 +1024,17 @@ class ChatViewModel(
     private var port: Int? = null
 
     /**
+     * The engine GENERATION this ViewModel's [port]/[wsId]/[sessionId]
+     * belonged to (P4 recovery, 2026-12-12).
+     *
+     * Every Crush run reports the sentinel port 1, so a supervisor restart is
+     * invisible to the port check in [bindEngine]. This field, compared against
+     * [WorkspaceManager.currentEngineGeneration], is what tells a restart
+     * apart from the same run and forces a re-bootstrap on the new process.
+     */
+    private var bindGeneration: Long = WorkspaceManager.currentEngineGeneration()
+
+    /**
      * True when bootstrap stopped because the key exists but is locked. Kept
      * because bootstrap() only runs when engine state CHANGES, so without an
      * explicit retry unlocking the app was not enough to recover - the user had
@@ -1168,7 +1179,18 @@ class ChatViewModel(
         }
         // A port change means the engine was replaced: workspace id is dead and
         // must be rebuilt. This is the single most important piece of state.
-        if (p != port) {
+        //
+        // P4 recovery (2026-12-12): the port check ALONE is blind here. Every
+        // Crush run reports the sentinel port 1, so a supervisor restart
+        // produces a Running state identical to the dead one and this branch
+        // never fired - the app kept addressing a workspace the new process had
+        // not created (measured 2/2 after engine kills: HTTP 409 "client not
+        // attached" and a UI wedged on "Starting the agent..." until a cold
+        // restart). The engine GENERATION, bumped on every successful start,
+        // distinguishes the runs; EngineRebind keeps the decision pure/testable.
+        val generation = WorkspaceManager.currentEngineGeneration()
+        if (EngineRebind.needsReset(port, p, bindGeneration, generation)) {
+            bindGeneration = generation
             port = p
             wsId = null
             sessionId = null
@@ -1214,6 +1236,10 @@ class ChatViewModel(
         wsId = null
         sessionId = null
         workspaces = null
+        // This switch resets everything engine-derived anyway; record the
+        // generation running NOW so the next bindEngine does not treat it as a
+        // restart and re-bootstrap a second time.
+        bindGeneration = WorkspaceManager.currentEngineGeneration()
         // Run-in-flight reporting moved WITH the stop to the container
         // (reportRunInFlight + setActiveProject, 2026-11-04): the ViewModel
         // is scoped to the nav back-stack entry, so its knowledge of the
@@ -1969,12 +1995,14 @@ class ChatViewModel(
             // before current-session, and on a FRESH engine the attach
             // registration lands slower than this POST - measured 22:18
             // (test-project's first ever boot: HTTP 409 "client not attached"
-            // on the very first call, repeated on the next boot). The fix is a
-            // tiny bounded retry, firing-and-forgetting as before (the caller
-            // was never blocked), and only for THAT race: a genuinely
-            // different failure (missing route on old engines) fails fast the
-            // way it always has.
-            val attempts = 4
+            // on the very first call, repeated on the next boot). After an
+            // engine RESTART the reconnect ladder can take several seconds
+            // (cap 10s), and the original 4x500ms window (2s) expired first.
+            // Keep firing-and-forgetting, but give the attach a realistic
+            // window: 4 quick attempts, then 8 slower ones (~12s total). Only
+            // THAT race is retried; a genuinely different failure (missing
+            // route on old engines) still fails fast.
+            val attempts = 12
             var lastFailure: String? = null
             for (n in 1..attempts) {
                 val outcome = runCatchingNonCancellation { crushApi(p).currentSession(ws, mgr.clientId, sid.orEmpty()) }
@@ -1984,7 +2012,7 @@ class ChatViewModel(
                 }
                 lastFailure = outcome.exceptionOrNull()?.message
                 if (lastFailure?.contains("client not attached") != true) break
-                if (n < attempts) delay(500)
+                if (n < attempts) delay(if (n < 4) 500 else 1500)
             }
             AppLog.w(
                 TAG,

@@ -307,7 +307,7 @@ The interrupted turn was **not** reported as completed. The session list then
 showed "4 recovered runs need your decision", i.e. the interrupted run was
 recorded for review rather than silently discarded or claimed done.
 
-## Recovery defect found (OPEN, not fixed)
+## Recovery defect found and FIXED (2026-12-12)
 
 After the kill, **every** new session on the restarted engine wedged on
 "Starting the agent..." with:
@@ -317,14 +317,45 @@ ChatViewModel: current-session report failed after 4 attempts: HTTP 409
 on /v1/workspaces/<id>/current-session?client_id=...: {"message":"client not attached"}
 ```
 
-Reproduced **2/2** after engine kills (14:12 and 14:34). The cold-start path
-(force-stop + relaunch) recovers cleanly, which is how the resume below was
-performed. The API spec explains the condition: the workspace EVENTS stream is
-what attaches a client to a workspace, and bootstrap queries `current-session`
-before (or without) the stream re-attaching. With the path-derived deterministic
-workspace id, the re-POST is a no-op "already exists" create, so the new client
-id is never attached. Recorded as an open recovery gap - the P2 evidence layer
-is not at fault: the run itself was correctly marked interrupted.
+Reproduced **2/2** after engine kills (14:12 and 14:34); a cold restart
+recovered. Root cause (measured, not guessed): every Crush run reports the
+SENTINEL port 1, so a supervisor restart produced
+`Running(port = 1)` indistinguishable from the dead instance and
+`bindEngine`'s `p != port` rebind check never fired. The workspace id is minted
+per engine PROCESS (the path is the durable identity), so the app kept
+addressing a workspace the new process had not created; the client attach that
+`current-session` needs never existed. The events-stream retry window (4 x
+500 ms = 2 s) was also shorter than the SSE reconnect ladder (cap 10 s).
+
+Fix:
+
+- `EngineRebind.needsReset(boundPort, reportedPort, boundGeneration,
+  currentGeneration)` - a pure decision (4 JVM pins) that treats a GENERATION
+  change (bumped on every successful engine start) as a rebind even when the
+  port is the same sentinel `1`.
+- `ChatViewModel.bindEngine` uses it: generation change -> drop the dead
+  workspace/session/port handles and re-bootstrap on the new process.
+- `reportCurrentSession` keeps the attach race retry but widens it to
+  4 quick + 8 slower attempts (~12 s), still fire-and-forget.
+
+Measured after the fix (same process, no cold restart, idle engine kill at
+18:25:34):
+
+```text
+18:25:42 W/EngineSupervisor: engine unhealthy; restarting
+18:25:46 I/EngineSupervisor: engine Running after 2400ms
+18:25:46 D/ChatViewModel: bindEngine state=Running(pid=-1, port=1, ...)
+18:25:46 D/WorkspaceManager: open: permissionWire=normal ... yolo=false
+18:25:46 I/CrushSession: ensureAgentReady: ... agent/init ok; is_ready=true
+18:25:48 I/ChatViewModel: current-session reported: 31e01b28
+```
+
+The UI returned to `fromscratch - ready` on its own, and a real turn sent
+afterwards completed with the reply `OK` (screenshot m4). This closes the
+workload-4 recovery gap; the earlier cold-restart resume below is kept as the
+historic record.
+
+The resume section below was performed BEFORE the fix, via a cold restart.
 
 ## Resume (measured)
 

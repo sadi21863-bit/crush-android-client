@@ -53,6 +53,14 @@ Code sessions list. The intermediate project-home sheet ("Open Code chat" /
 "Review changes") is deleted. Review remains reachable from the Code session
 list's top bar, so no capability was lost.
 
+## "Use this plan in Code" is Chat-only
+
+The message actions row under a completed assistant reply offers Copy, Save as
+Markdown and (Crush Chat only) "Use this plan in Code". A chat hands a plan INTO
+Code; inside Crush Code the chip would hand a plan to the surface already in
+use, so it is hidden there while Copy/Save stay. Pinned by two transcript tests
+(chip present in Chat, absent in Code).
+
 Pinned by tests:
 
 - 5 JVM tests for `ToolActivity.detailLine`;

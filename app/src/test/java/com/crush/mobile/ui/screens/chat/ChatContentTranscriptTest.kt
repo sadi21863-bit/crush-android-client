@@ -374,6 +374,46 @@ class ChatContentTranscriptTest {
     }
 
     @Test
+    fun `the plan handoff chip appears in Crush Chat`() {
+        setContent(
+            ChatFixtures.view(
+                messages = listOf(
+                    ChatMessage(
+                        id = "a1",
+                        role = "assistant",
+                        text = "Plan: do the thing.",
+                    )
+                )
+            )
+        )
+
+        compose.onNodeWithText("Copy message").assertIsDisplayed()
+        compose.onNodeWithText("Use this plan in Code").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the plan handoff chip is hidden in Crush Code`() {
+        setContent(
+            ChatFixtures.view(
+                bindingKind = BindingKind.Project,
+                projectLabel = "logscan",
+                messages = listOf(
+                    ChatMessage(
+                        id = "a1",
+                        role = "assistant",
+                        text = "Plan: do the thing.",
+                    )
+                )
+            )
+        )
+
+        // 2026-12-12 (owner): a chat hands a plan INTO Code; inside Code the
+        // chip would hand a plan to the surface already in use. Copy/Save stay.
+        compose.onNodeWithText("Copy message").assertIsDisplayed()
+        compose.onNodeWithText("Use this plan in Code").assertDoesNotExist()
+    }
+
+    @Test
     fun `unknown parts render a visible fallback`() {
         setContent(
             ChatFixtures.view(

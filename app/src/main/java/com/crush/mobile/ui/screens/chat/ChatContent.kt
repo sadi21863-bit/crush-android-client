@@ -958,7 +958,15 @@ private fun Bubble(
                 // provably rides the Copy/Save gate's conjunction rather than
                 // a lookalike.
                 if (handoffEntryVisible(m)) {
-                    MessageActionsRow(m.text, onUsePlanInCode = onUsePlan)
+                    // 2026-12-12 (owner): "Use this plan in Code" belongs to
+                    // Crush Chat - a conversation handing a plan INTO Code.
+                    // Inside Crush Code it would offer to hand a plan to the
+                    // surface the user is already in, so it is hidden there.
+                    // Copy/Save remain useful in both modes.
+                    MessageActionsRow(
+                        m.text,
+                        onUsePlanInCode = if (dense) null else onUsePlan,
+                    )
                 }
             }
         }

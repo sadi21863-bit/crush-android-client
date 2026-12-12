@@ -62,7 +62,7 @@ class ChatListContentTest {
         )
 
         compose.onNodeWithText("Crush Chat").assertIsDisplayed()
-        compose.onNodeWithText("Chats").assertIsDisplayed()
+        compose.onNodeWithText("Conversations \u00b7 no tool access").assertIsDisplayed()
         compose.onNodeWithText("Plan the week").assertIsDisplayed()
         compose.onNodeWithText("Earlier chat").assertIsDisplayed()
         compose.onNodeWithText("Current").assertExists()
@@ -91,7 +91,7 @@ class ChatListContentTest {
         )
 
         compose.onNodeWithText("notes-app").assertIsDisplayed()
-        compose.onNodeWithText("Code sessions").assertIsDisplayed()
+        compose.onNodeWithText("Agent sessions \u00b7 files and commands").assertIsDisplayed()
         compose.onNodeWithText("Fix the parser").assertIsDisplayed()
         compose.onNodeWithText("New session").assertExists()
 

@@ -74,7 +74,6 @@ class ProjectsContentTest {
         pendingTrust: PendingProjectTrust? = null,
         onImport: () -> Unit = {},
         onOpen: (ProjectRef) -> Unit = {},
-        onReviewProject: (ProjectRef) -> Unit = {},
         onRemove: (ProjectRef) -> Unit = {},
         onTrustConfirm: () -> Unit = {},
         onTrustDismiss: () -> Unit = {},
@@ -88,7 +87,6 @@ class ProjectsContentTest {
                 pendingTrust = pendingTrust,
                 onImport = onImport,
                 onOpen = onOpen,
-                onReviewProject = onReviewProject,
                 onRemove = onRemove,
                 onTrustConfirm = onTrustConfirm,
                 onTrustDismiss = onTrustDismiss,
@@ -206,41 +204,26 @@ class ProjectsContentTest {
     }
 
     @Test
-    fun `a project row opens a home with identity and both Code actions`() {
+    fun `a project row opens the Code sessions directly`() {
         val target = project("Notes", importedPath, trusted = true)
         val opened = mutableListOf<ProjectRef>()
-        val reviewed = mutableListOf<ProjectRef>()
         setContent(
             state = ProjectsUiState(loading = false, projects = listOf(target)),
             onOpen = { opened += it },
-            onReviewProject = { reviewed += it },
         )
 
-        // The row is a home entry, not a chat launch.
+        // 2026-12-12 (owner): the row IS the action. No intermediate home
+        // sheet, no "Open Code chat" second tap.
         compose.onNodeWithText("Notes").performClick()
-        compose.waitForIdle()
-
-        compose.onNodeWithText("Open Code chat").assertIsDisplayed()
-        compose.onNodeWithText("Review changes").assertIsDisplayed()
-        compose.onAllNodesWithText("Configuration approved").assertCountEquals(2)
-        compose.onAllNodesWithText("No changes measured in this app run", substring = true)
-            .assertCountEquals(2)
-
-        compose.onNodeWithText("Review changes").performClick()
-        compose.waitForIdle()
-        assertEquals(listOf(target), reviewed)
-        assertTrue("the home must not open chat by itself", opened.isEmpty())
-
-        compose.onNodeWithText("Notes").performClick()
-        compose.waitForIdle()
-        compose.onNodeWithText("Open Code chat").performClick()
         compose.waitForIdle()
 
         assertEquals(listOf(target), opened)
+        compose.onAllNodesWithText("Open Code chat").assertCountEquals(0)
+        compose.onAllNodesWithText("Review changes").assertCountEquals(0)
     }
 
     @Test
-    fun `the latest measured turn is shown in the row and home`() {
+    fun `the latest measured turn is shown in the row`() {
         val target = project("Notes", importedPath)
         setContent(
             state = ProjectsUiState(
@@ -260,10 +243,6 @@ class ProjectsContentTest {
 
         compose.onAllNodesWithText("Latest turn: 2 file(s) +5 -1", substring = true)
             .assertCountEquals(1)
-        compose.onNodeWithText("Notes").performClick()
-        compose.waitForIdle()
-        compose.onAllNodesWithText("Latest turn: 2 file(s) +5 -1", substring = true)
-            .assertCountEquals(2)
     }
 
     @Test

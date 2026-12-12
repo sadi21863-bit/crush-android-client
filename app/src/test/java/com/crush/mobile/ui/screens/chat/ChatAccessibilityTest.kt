@@ -121,6 +121,40 @@ class ChatAccessibilityTest {
             "Expanded",
         )
 
+        compose.onNodeWithText("Reasoning").assert(collapsed)
+        compose.onNodeWithText("hidden thought").assertDoesNotExist()
+
+        compose.onNodeWithText("Reasoning").performClick()
+
+        compose.onNodeWithText("Reasoning").assert(expanded)
+        compose.onNodeWithText("hidden thought").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the Code thinking row announces collapsed and expanded`() {
+        setContent(
+            ChatFixtures.view(
+                bindingKind = BindingKind.Project,
+                messages = listOf(
+                    ChatMessage(
+                        id = "a1",
+                        role = "assistant",
+                        text = "Answer ready.",
+                        thinking = "hidden thought",
+                    )
+                )
+            )
+        )
+
+        val collapsed = SemanticsMatcher.expectValue(
+            SemanticsProperties.StateDescription,
+            "Collapsed",
+        )
+        val expanded = SemanticsMatcher.expectValue(
+            SemanticsProperties.StateDescription,
+            "Expanded",
+        )
+
         compose.onNodeWithText("Thinking").assert(collapsed)
         compose.onNodeWithText("hidden thought").assertDoesNotExist()
 

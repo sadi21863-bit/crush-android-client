@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -72,8 +74,16 @@ fun ChatListContent(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                        // 2026-12-12 (owner): the two lists must state their
+                        // different purposes, not just their names. A chat is
+                        // conversation-only; a Code session drives an agent
+                        // with file and command access inside the project.
                         Text(
-                            if (isCode) "Code sessions" else "Chats",
+                            if (isCode) {
+                                "Agent sessions \u00b7 files and commands"
+                            } else {
+                                "Conversations \u00b7 no tool access"
+                            },
                             style = CrushType.metadata,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -222,6 +232,7 @@ fun ChatListContent(
                         SessionRow(
                             session = session,
                             nowMs = now,
+                            isCode = isCode,
                             onClick = { onAction(ChatAction.SelectSession(session.id)) },
                         )
                     }
@@ -235,6 +246,7 @@ fun ChatListContent(
 private fun SessionRow(
     session: SessionItem,
     nowMs: Long,
+    isCode: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = LocalCrushColors.current
@@ -244,6 +256,17 @@ private fun SessionRow(
             .clickable(role = Role.Button, onClick = onClick)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            // 2026-12-12 (owner): a chat row and a Code-session row must be
+            // distinguishable at a glance. The bottom-nav metaphors are reused
+            // deliberately: a conversation (Forum) vs a project session
+            // (Folder), with the Code one in the accent colour.
+            Icon(
+                imageVector = if (isCode) Icons.Filled.Folder else Icons.Filled.Forum,
+                contentDescription = null,
+                tint = if (isCode) colors.accent else colors.muted,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(CrushSpacing.sm))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(

@@ -43,12 +43,9 @@ import com.crush.mobile.data.project.PendingProjectTrust
 import com.crush.mobile.project.ProjectRef
 import com.crush.mobile.ui.CrushrcTrustDialog
 import com.crush.mobile.ui.components.CrushBanner
-import com.crush.mobile.ui.components.CrushButton
-import com.crush.mobile.ui.components.CrushButtonVariant
 import com.crush.mobile.ui.components.CrushCard
 import com.crush.mobile.ui.components.CrushEmptyState
 import com.crush.mobile.ui.components.CrushLoadingRow
-import com.crush.mobile.ui.components.CrushSheet
 import com.crush.mobile.ui.components.CrushStatusLabel
 import com.crush.mobile.ui.components.CrushTone
 import com.crush.mobile.ui.crushrcTrustNote
@@ -81,7 +78,6 @@ fun ProjectsContent(
     pendingTrust: PendingProjectTrust?,
     onImport: () -> Unit,
     onOpen: (ProjectRef) -> Unit,
-    onReviewProject: (ProjectRef) -> Unit,
     onRemove: (ProjectRef) -> Unit,
     onTrustConfirm: () -> Unit,
     onTrustDismiss: () -> Unit,
@@ -91,8 +87,6 @@ fun ProjectsContent(
     // confirmation. Local to the content, exactly as the sheet/dialog state
     // stayed local in 2b.1.
     var pendingRemove by remember { mutableStateOf<ProjectRef?>(null) }
-    // V2-5 D10: a row opens a home, not a chat.
-    var pendingHome by remember { mutableStateOf<ProjectRef?>(null) }
 
     Scaffold(
         topBar = {
@@ -163,8 +157,10 @@ fun ProjectsContent(
                     modifier = Modifier.weight(1f)
                 ) {
                     items(codeProjects, key = { it.id }) { project ->
-                        // V2-5 D10: a row opens the project home; the home's
-                        // action performs the trust-gated bind, not this layer.
+                        // 2026-12-12 (owner): a row opens the project's Code
+                        // sessions DIRECTLY. The old project-home sheet made
+                        // the user tap twice ("Open Code chat" was a confusing
+                        // phrase) for an action the row already implies.
                         val current = project.id == state.activeProjectId
                         val identity = if (
                             project.repoDir.absolutePath.startsWith(internalRoot)
@@ -178,37 +174,13 @@ fun ProjectsContent(
                             current = current,
                             identityLabel = identity,
                             activity = state.activityByPath[project.repoDir.absolutePath],
-                            onOpen = { pendingHome = project },
+                            onOpen = { onOpen(project) },
                             onRemove = { pendingRemove = project }
                         )
                     }
                 }
             }
         }
-    }
-
-    // V2-5 D10: the project home. It is read-only about the project: the two
-    // actions perform the trust-gated bind/destination choice in the host.
-    pendingHome?.let { project ->
-        val identity = if (project.repoDir.absolutePath.startsWith(internalRoot)) {
-            "App-managed workspace"
-        } else {
-            "Imported folder"
-        }
-        ProjectHomeSheet(
-            project = project,
-            identityLabel = identity,
-            activity = state.activityByPath[project.repoDir.absolutePath],
-            onOpenChat = {
-                pendingHome = null
-                onOpen(project)
-            },
-            onReview = {
-                pendingHome = null
-                onReviewProject(project)
-            },
-            onDismiss = { pendingHome = null },
-        )
     }
 
     // Removal confirmation (2026-11-04): the wording is type-honest so the
@@ -348,54 +320,6 @@ private fun ProjectRow(
         CrushStatusLabel(
             text = trustText(project),
             tone = trustTone(project),
-        )
-    }
-}
-
-@Composable
-private fun ProjectHomeSheet(
-    project: ProjectRef,
-    identityLabel: String,
-    activity: ProjectActivity?,
-    onOpenChat: () -> Unit,
-    onReview: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    CrushSheet(title = project.label, onDismiss = onDismiss) {
-        Text(
-            project.repoDir.absolutePath,
-            style = CrushType.code,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(CrushSpacing.xs))
-        Text(
-            identityLabel,
-            style = CrushType.metadata,
-            color = LocalCrushColors.current.muted
-        )
-        Spacer(Modifier.height(CrushSpacing.xs))
-        CrushStatusLabel(text = trustText(project), tone = trustTone(project))
-        Spacer(Modifier.height(CrushSpacing.md))
-        Text("Latest measured turn", style = CrushType.section)
-        Spacer(Modifier.height(CrushSpacing.xs))
-        Text(
-            activityLabel(activity),
-            style = CrushType.secondary,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(CrushSpacing.lg))
-        CrushButton(
-            text = "Open Code chat",
-            onClick = onOpenChat,
-            modifier = Modifier.fillMaxWidth(),
-            variant = CrushButtonVariant.Primary,
-        )
-        Spacer(Modifier.height(CrushSpacing.sm))
-        CrushButton(
-            text = "Review changes",
-            onClick = onReview,
-            modifier = Modifier.fillMaxWidth(),
-            variant = CrushButtonVariant.Secondary,
         )
     }
 }

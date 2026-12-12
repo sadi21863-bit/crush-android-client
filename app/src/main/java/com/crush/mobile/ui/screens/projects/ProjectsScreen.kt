@@ -43,7 +43,6 @@ import java.io.File
 @Composable
 fun ProjectsScreen(
     onOpenProject: () -> Unit,
-    onOpenReview: () -> Unit,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val container = (context.applicationContext as CrushMobileApp).container
@@ -86,7 +85,6 @@ fun ProjectsScreen(
     // lives on the container (`pendingProjectTrust`) but in the same dialog,
     // so the wording can never fork between the two surfaces.
     var pendingCrushrcTrust by remember { mutableStateOf<PendingProjectTrust?>(null) }
-    var trustTargetIsReview by remember { mutableStateOf(false) }
 
     // "Import folder as project" (user feature, 2026-11-04) - three launchers,
     // composed: the SAF folder picker, the storage-permission request that
@@ -230,10 +228,11 @@ fun ProjectsScreen(
     val legacyPath = File(context.filesDir, "workspace").absolutePath
     val internalRoot = File(context.filesDir, "projects").absolutePath + File.separator
 
-    // One gate for both home actions. The home itself never binds; the
-    // chosen action decides where the successful, consented open lands.
-    fun openProject(project: ProjectRef, review: Boolean) {
-        trustTargetIsReview = review
+    // 2026-12-12 (owner): a project row opens its Code sessions DIRECTLY.
+    // The old intermediate "home" sheet (Open Code chat / Review changes) is
+    // gone; the row itself is the action, and it still goes through the same
+    // central trust gate before anything binds.
+    fun openProject(project: ProjectRef) {
         if (project.repoDir.absolutePath == legacyPath) {
             // Defensive only: the legacy row is filtered out of the Code list.
             container.setActiveProject(null)
@@ -244,7 +243,7 @@ fun ProjectsScreen(
         // binds. Allow binds + opens; Required parks the decision here.
         vm.requestOpenProject(
             ref = project,
-            onAllowed = { if (review) onOpenReview() else onOpenProject() },
+            onAllowed = { onOpenProject() },
             onTrustRequired = { pending -> pendingCrushrcTrust = pending },
         )
     }
@@ -259,16 +258,13 @@ fun ProjectsScreen(
         importError = importError,
         pendingTrust = pendingCrushrcTrust,
         onImport = importClick,
-        onOpen = { project -> openProject(project, review = false) },
-        onReviewProject = { project -> openProject(project, review = true) },
+        onOpen = { project -> openProject(project) },
         onRemove = vm::removeProject,
         onTrustConfirm = {
             val target = pendingCrushrcTrust
             pendingCrushrcTrust = null
             if (target != null) {
-                vm.grantTrustAndOpen(target.ref, onOpen = {
-                    if (trustTargetIsReview) onOpenReview() else onOpenProject()
-                })
+                vm.grantTrustAndOpen(target.ref, onOpen = onOpenProject)
             }
         },
         onTrustDismiss = { pendingCrushrcTrust = null },

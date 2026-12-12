@@ -313,10 +313,10 @@ class ChatContentTranscriptTest {
             )
         )
 
-        compose.onNodeWithText("Thinking").assertIsDisplayed()
+        compose.onNodeWithText("Reasoning").assertIsDisplayed()
         compose.onNodeWithText("step one then step two").assertDoesNotExist()
 
-        compose.onNodeWithText("Thinking").performClick()
+        compose.onNodeWithText("Reasoning").performClick()
         compose.waitForIdle()
 
         compose.onNodeWithText("step one then step two").assertIsDisplayed()
@@ -338,9 +338,39 @@ class ChatContentTranscriptTest {
             )
         )
 
-        compose.onNodeWithText("Thinking").assertDoesNotExist()
+        compose.onNodeWithText("Reasoning").assertDoesNotExist()
         compose.onNodeWithText("hidden thought").assertDoesNotExist()
         compose.onNodeWithText("Answer ready.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a Code session reasoning uses the compact Thinking row`() {
+        setContent(
+            ChatFixtures.view(
+                bindingKind = BindingKind.Project,
+                projectLabel = "logscan",
+                messages = listOf(
+                    ChatMessage(
+                        id = "a1",
+                        role = "assistant",
+                        text = "Answer ready.",
+                        thinking = "step one then step two",
+                    )
+                )
+            )
+        )
+
+        // Crush Code and Crush Chat deliberately differ (owner, 2026-12-12):
+        // the working transcript gets the one-line opencode-style row, the
+        // conversation keeps the labelled card.
+        compose.onNodeWithText("Thinking").assertIsDisplayed()
+        compose.onNodeWithText("Reasoning").assertDoesNotExist()
+        compose.onNodeWithText("step one then step two").assertDoesNotExist()
+
+        compose.onNodeWithText("Thinking").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText("step one then step two").assertIsDisplayed()
     }
 
     @Test

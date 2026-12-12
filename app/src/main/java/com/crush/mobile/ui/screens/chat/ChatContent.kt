@@ -611,60 +611,123 @@ private val AssistantBubbleShape = RoundedCornerShape(
  * model-authored heading or link cannot impersonate host chrome. Expanded text
  * is bounded for the same reason code blocks are: a runaway chain of thought
  * must not turn one bubble into thousands of layout nodes.
+ *
+ * 2026-12-12 (owner): the two surfaces DISPLAY reasoning differently on
+ * purpose. Crush Code is a working transcript, so it gets a one-line
+ * opencode-style "Thinking" row with no surface at all. Crush Chat is a
+ * conversation, so it keeps the labelled "Reasoning" card. The compact flag is
+ * the binding's Project case, not a global style.
  */
 private const val REASONING_MAX_CHARS = 8000
 
 @Composable
-private fun ReasoningBlock(messageId: String, thinking: String) {
+private fun ReasoningBlock(
+    messageId: String,
+    thinking: String,
+    compact: Boolean = false,
+) {
     var expanded by rememberSaveable(messageId) { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
-    // 2026-12-12 (owner): opencode-style compact disclosure. The old tinted
-    // card spent a full rounded surface on one word; a plain row keeps the
-    // chain of thought available without turning every turn into a panel.
-    Column(Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(role = Role.Button) { expanded = !expanded }
-                .semantics {
-                    stateDescription = if (expanded) "Expanded" else "Collapsed"
-                }
-                .padding(vertical = 3.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = if (expanded) {
-                    Icons.Filled.ExpandLess
-                } else {
-                    Icons.Filled.ExpandMore
-                },
-                contentDescription = null,
-                tint = colors.onSurfaceVariant,
-                modifier = Modifier.size(14.dp)
-            )
-            Spacer(Modifier.width(4.dp))
-            Text(
-                "Thinking",
-                style = CrushType.metadata,
-                color = colors.onSurfaceVariant
-            )
-        }
-        if (expanded) {
-            val scroll = rememberScrollState()
-            Text(
-                text = if (thinking.length <= REASONING_MAX_CHARS) {
-                    thinking
-                } else {
-                    thinking.take(REASONING_MAX_CHARS) + "\n\n[reasoning truncated]"
-                },
-                style = CrushType.secondary,
-                color = colors.onSurfaceVariant,
+    val body = if (thinking.length <= REASONING_MAX_CHARS) {
+        thinking
+    } else {
+        thinking.take(REASONING_MAX_CHARS) + "\n\n[reasoning truncated]"
+    }
+    if (compact) {
+        // Crush Code: one plain row. The old tinted card spent a full rounded
+        // surface on one word; opencode-style keeps the chain of thought
+        // available without turning every turn into a panel.
+        Column(Modifier.fillMaxWidth()) {
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 240.dp)
-                    .verticalScroll(scroll)
-                    .padding(start = 18.dp, end = 4.dp, bottom = 6.dp)
-            )
+                    .clickable(role = Role.Button) { expanded = !expanded }
+                    .semantics {
+                        stateDescription = if (expanded) "Expanded" else "Collapsed"
+                    }
+                    .padding(vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = if (expanded) {
+                        Icons.Filled.ExpandLess
+                    } else {
+                        Icons.Filled.ExpandMore
+                    },
+                    contentDescription = null,
+                    tint = colors.onSurfaceVariant,
+                    modifier = Modifier.size(14.dp)
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    "Thinking",
+                    style = CrushType.metadata,
+                    color = colors.onSurfaceVariant
+                )
+            }
+            if (expanded) {
+                val scroll = rememberScrollState()
+                Text(
+                    text = body,
+                    style = CrushType.secondary,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 240.dp)
+                        .verticalScroll(scroll)
+                        .padding(start = 18.dp, end = 4.dp, bottom = 6.dp)
+                )
+            }
+        }
+    } else {
+        // Crush Chat: the labelled disclosure card (original V2-7 look). The
+        // expanded body keeps the new 240dp bound so a runaway chain of thought
+        // still cannot own the transcript.
+        Column(
+            modifier = Modifier
+                .widthIn(max = 640.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(colors.surfaceVariant.copy(alpha = 0.55f))
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button) { expanded = !expanded }
+                    .semantics {
+                        stateDescription = if (expanded) "Expanded" else "Collapsed"
+                    }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Reasoning",
+                    style = CrushType.metadata,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = if (expanded) {
+                        Icons.Filled.ExpandLess
+                    } else {
+                        Icons.Filled.ExpandMore
+                    },
+                    contentDescription = null,
+                    tint = colors.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            if (expanded) {
+                val scroll = rememberScrollState()
+                Text(
+                    text = body,
+                    style = CrushType.secondary,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier
+                        .heightIn(max = 240.dp)
+                        .verticalScroll(scroll)
+                        .padding(start = 12.dp, end = 12.dp, bottom = 10.dp)
+                )
+            }
         }
     }
 }
@@ -790,7 +853,13 @@ private fun Bubble(
             if (!isUser && reasoningDisplay == ReasoningDisplay.COLLAPSED &&
                 m.thinking.isNotBlank()
             ) {
-                ReasoningBlock(messageId = m.id, thinking = m.thinking)
+                ReasoningBlock(
+                    messageId = m.id,
+                    thinking = m.thinking,
+                    // Crush Code (Project) gets the compact row; Crush Chat
+                    // keeps its labelled card (owner, 2026-12-12).
+                    compact = dense,
+                )
                 Spacer(Modifier.height(if (dense) 2.dp else 6.dp))
             }
             // V2-7 / acceptance-kit row 6: a part type this build does not

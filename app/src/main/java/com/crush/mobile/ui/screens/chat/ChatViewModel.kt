@@ -1224,7 +1224,22 @@ class ChatViewModel(
         _state.update {
             it.copy(
                 phase = phaseText,
-                engineReady = false
+                engineReady = false,
+                // 2026-12-12 (owner): switching between Crush Chat and Crush
+                // Code must never keep showing the OTHER engine's sessions or
+                // transcript. The list is re-loaded for this binding; until
+                // then it must read as loading, not as history that belongs
+                // to the mode the user just left (this is what made the two
+                // modes look identical after a project was open).
+                sessions = emptyList(),
+                sessionsLoading = true,
+                sessionsUnavailable = false,
+                activeSessionId = null,
+                messages = emptyList(),
+                fileChanges = null,
+                pendingPermission = null,
+                pendingQuestion = null,
+                isStreaming = false,
             )
         }
         // Re-drive the target instance immediately: if it is already Running

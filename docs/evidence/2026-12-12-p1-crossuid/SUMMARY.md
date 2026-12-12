@@ -60,3 +60,28 @@ destination - including loopback, RFC1918 and link-local. That is the state the
   is exercised by the real engine on every turn; the token is intentionally not
   printed anywhere, so it cannot be replayed from the shell.
 - API 29 only for this run.
+## End-to-end verification after the hardening (same session)
+
+A real provider turn was run on the same build, and the log shows BOTH paths
+side by side:
+
+```text
+12:18:16  D/EngineProxy: rejecting CONNECT: missing or wrong proxy credentials
+12:18:16  D/EngineProxy: rejecting CONNECT: missing or wrong proxy credentials
+12:22:23  D/EngineProxy: CONNECT opencode.ai:443 ok
+12:22:23  D/EngineProxy: CONNECT opencode.ai:443 ok
+12:22:27  ExecutionController: ... type=RUN_COMPLETE
+```
+
+- The two `rejecting` lines are the shell-UID probes above (no credential).
+- `CONNECT ... ok` is the GO ENGINE, which means Go's `httpproxy` parsed the
+  userinfo from `HTTPS_PROXY` and sent `Proxy-Authorization: Basic ...` - the
+  assumption the whole design rests on, now measured rather than assumed.
+- `RUN_COMPLETE` plus a rendered `OK` reply prove egress and the turn path are
+  intact: the hardening did not break the product.
+
+## Verdict
+
+**P1 verified on hardware**: authenticated engine egress works, cross-UID use is
+refused at the proxy (407) after the socket accepted the connection, and the
+token never appears in the log.

@@ -7,9 +7,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -42,6 +44,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.crush.mobile.domain.file.DiffLine
 import com.crush.mobile.domain.file.FileChangeSet
 import com.crush.mobile.domain.file.FileDiff
@@ -86,13 +89,24 @@ fun ChatContent(
     val listState = rememberLazyListState()
     val messages = state.transcript.messages
 
-    // Autoscroll, but only when already near the bottom so reading history is
-    // not yanked away by an incoming token. (Moved with the transcript in
-    // 2b.1; the rule is unchanged.)
-    LaunchedEffect(messages.size, messages.lastOrNull()?.text) {
-        val last = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-        if (last >= listState.layoutInfo.totalItemsCount - 3) {
-            listState.animateScrollToItem(messages.size.coerceAtLeast(0))
+    // 2026-12-12 (owner): opening a session must land on the newest message.
+    // The old near-bottom-only rule evaluated layout info that already
+    // described the freshly loaded history, so the first frame counted as "not
+    // near the bottom" and the transcript stayed on the oldest row. The first
+    // non-empty transcript of each session now jumps once; later streaming
+    // keeps the near-bottom rule so reading history is not yanked away.
+    var jumpedForSession by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(state.session.id, messages.size, messages.lastOrNull()?.text) {
+        if (messages.isEmpty()) return@LaunchedEffect
+        if (jumpedForSession != state.session.id) {
+            jumpedForSession = state.session.id
+            listState.scrollToItem(messages.lastIndex)
+            return@LaunchedEffect
+        }
+        val info = listState.layoutInfo
+        val last = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+        if (last >= info.totalItemsCount - 3) {
+            listState.animateScrollToItem(messages.lastIndex)
         }
     }
 
@@ -256,6 +270,9 @@ fun ChatContent(
                 CrushEmptyState(title = copy.title, body = copy.body)
             }
         } else {
+            // 2026-12-12 (owner): Code sessions are a working transcript, not a
+            // chat log; tighter gaps keep a tool-heavy turn on one screen.
+            val dense = state.binding.kind == BindingKind.Project
             LazyColumn(
                 state = listState,
                 modifier = Modifier
@@ -263,9 +280,11 @@ fun ChatContent(
                     .padding(pad),
                 contentPadding = PaddingValues(
                     horizontal = CrushDimens.gutter,
-                    vertical = CrushSpacing.lg
+                    vertical = if (dense) CrushSpacing.sm else CrushSpacing.lg
                 ),
-                verticalArrangement = Arrangement.spacedBy(CrushSpacing.md)
+                verticalArrangement = Arrangement.spacedBy(
+                    if (dense) CrushSpacing.xs else CrushSpacing.md
+                )
             ) {
                 // The replay-surviving resume affordance (the D+F drive's UX
                 // enhancement): a table-driven bar PINNED at the transcript's
@@ -303,6 +322,7 @@ fun ChatContent(
                     }
                     Bubble(
                         m = m,
+                        dense = dense,
                         reasoningDisplay = state.reasoningDisplay,
                         retryText = retryText,
                         retryEnabled = state.run.engineReady && !state.run.streaming,
@@ -598,12 +618,10 @@ private const val REASONING_MAX_CHARS = 8000
 private fun ReasoningBlock(messageId: String, thinking: String) {
     var expanded by rememberSaveable(messageId) { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
-    Column(
-        modifier = Modifier
-            .widthIn(max = 640.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(colors.surfaceVariant.copy(alpha = 0.55f))
-    ) {
+    // 2026-12-12 (owner): opencode-style compact disclosure. The old tinted
+    // card spent a full rounded surface on one word; a plain row keeps the
+    // chain of thought available without turning every turn into a panel.
+    Column(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -611,15 +629,9 @@ private fun ReasoningBlock(messageId: String, thinking: String) {
                 .semantics {
                     stateDescription = if (expanded) "Expanded" else "Collapsed"
                 }
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(vertical = 3.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                "Reasoning",
-                style = CrushType.metadata,
-                color = colors.onSurfaceVariant,
-                modifier = Modifier.weight(1f)
-            )
             Icon(
                 imageVector = if (expanded) {
                     Icons.Filled.ExpandLess
@@ -628,10 +640,17 @@ private fun ReasoningBlock(messageId: String, thinking: String) {
                 },
                 contentDescription = null,
                 tint = colors.onSurfaceVariant,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(14.dp)
+            )
+            Spacer(Modifier.width(4.dp))
+            Text(
+                "Thinking",
+                style = CrushType.metadata,
+                color = colors.onSurfaceVariant
             )
         }
         if (expanded) {
+            val scroll = rememberScrollState()
             Text(
                 text = if (thinking.length <= REASONING_MAX_CHARS) {
                     thinking
@@ -640,9 +659,11 @@ private fun ReasoningBlock(messageId: String, thinking: String) {
                 },
                 style = CrushType.secondary,
                 color = colors.onSurfaceVariant,
-                modifier = Modifier.padding(
-                    start = 12.dp, end = 12.dp, bottom = 10.dp
-                )
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 240.dp)
+                    .verticalScroll(scroll)
+                    .padding(start = 18.dp, end = 4.dp, bottom = 6.dp)
             )
         }
     }
@@ -679,6 +700,12 @@ private fun UnsupportedContentBlock(text: String) {
 @Composable
 private fun Bubble(
     m: ChatMessage,
+    /**
+     * Code sessions render as a working transcript (owner, 2026-12-12): tighter
+     * padding and gaps, so a turn with many tool calls stays readable on a
+     * phone. Crush Chat keeps the roomier bubble rhythm.
+     */
+    dense: Boolean = false,
     // V2-7 (owner, 2026-11-22): host-resolved display mode. Only COLLAPSED
     // draws the block; OFF keeps it out of the transcript entirely.
     reasoningDisplay: ReasoningDisplay = ReasoningDisplay.COLLAPSED,
@@ -754,7 +781,7 @@ private fun Bubble(
             // was invisible.
             if (!isUser && m.tools.isNotEmpty()) {
                 ToolActivityList(m.tools)
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(if (dense) 2.dp else 6.dp))
             }
             // V2-7: reasoning sits between the work and the answer. Collapsed
             // by default, so a long chain of thought never pushes the reply
@@ -764,7 +791,7 @@ private fun Bubble(
                 m.thinking.isNotBlank()
             ) {
                 ReasoningBlock(messageId = m.id, thinking = m.thinking)
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(if (dense) 2.dp else 6.dp))
             }
             // V2-7 / acceptance-kit row 6: a part type this build does not
             // know must be visible as text, not silently swallowed. The text is
@@ -802,10 +829,28 @@ private fun Bubble(
                             )
                         )
                         .background(
-                            if (isUser) MaterialTheme.colorScheme.primaryContainer
-                            else MaterialTheme.colorScheme.surfaceVariant
+                            when {
+                                isUser -> MaterialTheme.colorScheme.primaryContainer
+                                // Code sessions: the agent's prose is a
+                                // transcript, not a chat bubble (opencode-style,
+                                // owner 2026-12-12). Flat text reads better and
+                                // spends no width on padding.
+                                dense -> Color.Transparent
+                                else -> MaterialTheme.colorScheme.surfaceVariant
+                            }
                         )
-                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .padding(
+                            horizontal = when {
+                                isUser -> if (dense) 12.dp else 14.dp
+                                dense -> 0.dp
+                                else -> 14.dp
+                            },
+                            vertical = when {
+                                isUser -> if (dense) 8.dp else 10.dp
+                                dense -> 2.dp
+                                else -> 10.dp
+                            }
+                        )
                 ) {
                     Column {
                         if (m.text.isEmpty() && m.isStreaming && m.error == null) {
@@ -1014,7 +1059,10 @@ private fun FailedBubbleCard(
 private fun ToolActivityList(tools: List<ToolActivity>) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(3.dp)
+        // 2026-12-12 (owner): no gap between tool rows; each row is a single
+        // compact line now, so a run of calls reads as a list, not a stack of
+        // cards.
+        verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
         tools.forEach { tool ->
             ToolRow(tool)
@@ -1219,9 +1267,15 @@ private fun formatToolDuration(ms: Long): String = when {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ToolRow(tool: ToolActivity) {
-    // Expand automatically only while the tool is mid-flight, so live progress
-    // is visible without the user hunting. A finished tool collapses again.
-    var expanded by remember(tool.id) { mutableStateOf(tool.isRunning) }
+    // 2026-12-12 (owner): a tool call is ONE compact line, opencode-style. The
+    // old row auto-expanded while a call was running and never collapsed it
+    // afterwards, so a long bash command's pretty-printed JSON owned the whole
+    // screen. Nothing auto-expands now, and a hand-opened row collapses again
+    // when the call settles.
+    var expanded by remember(tool.id) { mutableStateOf(false) }
+    LaunchedEffect(tool.id, tool.isRunning) {
+        if (!tool.isRunning) expanded = false
+    }
 
     val tint = when (tool.state) {
         ToolState.FAILED -> LocalCrushColors.current.toolFailed
@@ -1231,109 +1285,128 @@ private fun ToolRow(tool: ToolActivity) {
         ToolState.UNKNOWN -> MaterialTheme.colorScheme.onSurfaceVariant
     }
 
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(10.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.padding(vertical = 2.dp)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    // Role.Button + spoken state (analysis §4 P2): same rule as
-                    // the diff rows - tap targets must not read as flat text.
-                    .clickable(role = Role.Button) { expanded = !expanded }
-                    .semantics {
-                        stateDescription = if (expanded) "expanded" else "collapsed"
-                    }
-                    .padding(horizontal = 10.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = when (tool.state) {
-                        ToolState.FAILED -> Icons.Default.Warning
-                        ToolState.COMPLETED -> Icons.Default.CheckCircle
-                        ToolState.RUNNING -> Icons.Default.Refresh
-                        else -> Icons.Default.Info
-                    },
-                    // A human phrase, not implementation vocabulary (analysis
-                    // §4 P2): an enum name like "COMPLETED" is read aloud
-                    // letter-caps and describes the class, not the status.
-                    contentDescription = when (tool.state) {
-                        ToolState.FAILED -> "failed"
-                        ToolState.COMPLETED -> "completed"
-                        ToolState.RUNNING -> "running"
-                        ToolState.PENDING -> "pending"
-                        ToolState.UNKNOWN -> "status unknown"
-                    },
-                    tint = tint,
-                    modifier = Modifier.size(15.dp)
-                )
-                Spacer(Modifier.width(7.dp))
-                Text(
-                    tool.name,
-                    style = CrushType.code,
-                    color = tint
-                )
-                Spacer(Modifier.width(7.dp))
-                if (tool.isRunning) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(11.dp),
-                        strokeWidth = 1.5.dp
-                    )
-                    Spacer(Modifier.width(7.dp))
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                // Role.Button + spoken state (analysis §4 P2): same rule as
+                // the diff rows - tap targets must not read as flat text.
+                .clickable(role = Role.Button) { expanded = !expanded }
+                .semantics {
+                    stateDescription = if (expanded) "expanded" else "collapsed"
                 }
+                .padding(vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = when (tool.state) {
+                    ToolState.FAILED -> Icons.Default.Warning
+                    ToolState.COMPLETED -> Icons.Default.CheckCircle
+                    ToolState.RUNNING -> Icons.Default.Refresh
+                    else -> Icons.Default.Info
+                },
+                // A human phrase, not implementation vocabulary (analysis
+                // §4 P2): an enum name like "COMPLETED" is read aloud
+                // letter-caps and describes the class, not the status.
+                contentDescription = when (tool.state) {
+                    ToolState.FAILED -> "failed"
+                    ToolState.COMPLETED -> "completed"
+                    ToolState.RUNNING -> "running"
+                    ToolState.PENDING -> "pending"
+                    ToolState.UNKNOWN -> "status unknown"
+                },
+                tint = tint,
+                modifier = Modifier.size(14.dp)
+            )
+            Spacer(Modifier.width(5.dp))
+            Text(
+                tool.name,
+                style = CrushType.code.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                color = tint
+            )
+            if (tool.isRunning) {
+                Spacer(Modifier.width(5.dp))
+                CircularProgressIndicator(
+                    modifier = Modifier.size(10.dp),
+                    strokeWidth = 1.4.dp
+                )
+            }
+            val detail = tool.detailLine()
+            if (detail.isNotEmpty()) {
+                Spacer(Modifier.width(6.dp))
                 Text(
-                    tool.args.take(70).replace('\n', ' '),
+                    detail,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
+                    modifier = Modifier.weight(1f)
                 )
-                // ENGINE-reported execution time, when the call's tool_result
-                // carried start/end metadata. The wire's `finished` flag is
-                // part-final, so the old first-frame-to-finish chip measured
-                // frame latency, not execution (device finding 2026-11-14:
-                // 274 ms displayed for a call gated 2m20s). No result -> no
-                // chip; never invent one.
-                val elapsedMs = tool.durationMs
-                if (elapsedMs > 0L) {
-                    Spacer(Modifier.width(6.dp))
+            } else {
+                Spacer(Modifier.weight(1f))
+            }
+            // ENGINE-reported execution time, when the call's tool_result
+            // carried start/end metadata. The wire's `finished` flag is
+            // part-final, so the old first-frame-to-finish chip measured
+            // frame latency, not execution (device finding 2026-11-14:
+            // 274 ms displayed for a call gated 2m20s). No result -> no
+            // chip; never invent one.
+            val elapsedMs = tool.durationMs
+            if (elapsedMs > 0L) {
+                Spacer(Modifier.width(5.dp))
+                Text(
+                    formatToolDuration(elapsedMs),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Spacer(Modifier.width(2.dp))
+            Icon(
+                imageVector = if (expanded) {
+                    Icons.Filled.ExpandLess
+                } else {
+                    Icons.Filled.ExpandMore
+                },
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(14.dp)
+            )
+        }
+
+        if (expanded && (tool.args.isNotBlank() || tool.output.isNotBlank() || tool.error != null)) {
+            // Bounded and scrollable: a long command or a verbose tool result
+            // must not push the rest of the transcript off-screen.
+            val scroll = rememberScrollState()
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 240.dp)
+                    .verticalScroll(scroll)
+                    .padding(start = 19.dp, end = 4.dp, bottom = 6.dp)
+            ) {
+                if (tool.args.isNotBlank()) {
                     Text(
-                        formatToolDuration(elapsedMs),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        tool.args,
+                        style = CrushType.code,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    if (tool.output.isNotBlank() || tool.error != null) {
+                        Spacer(Modifier.height(6.dp))
+                    }
+                }
+                tool.error?.let {
+                    Text(
+                        it,
+                        style = CrushType.code,
+                        color = MaterialTheme.colorScheme.error
                     )
                 }
-            }
-
-            if (expanded && (tool.args.isNotBlank() || tool.output.isNotBlank() || tool.error != null)) {
-                Column(Modifier.padding(start = 32.dp, end = 10.dp, bottom = 6.dp)) {
-                    if (tool.args.isNotBlank()) {
-                        Text(
-                            tool.args,
-                            style = CrushType.code,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        if (tool.output.isNotBlank() || tool.error != null) {
-                            Spacer(Modifier.height(6.dp))
-                        }
-                    }
-                    tool.error?.let {
-                        Text(
-                            it,
-                            style = CrushType.code,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                    if (tool.output.isNotBlank()) {
-                        Text(
-                            tool.output,
-                            style = CrushType.code,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                if (tool.output.isNotBlank()) {
+                    Text(
+                        tool.output,
+                        style = CrushType.code,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }

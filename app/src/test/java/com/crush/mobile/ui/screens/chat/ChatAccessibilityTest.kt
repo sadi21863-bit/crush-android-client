@@ -121,12 +121,12 @@ class ChatAccessibilityTest {
             "Expanded",
         )
 
-        compose.onNodeWithText("Reasoning").assert(collapsed)
+        compose.onNodeWithText("Thinking").assert(collapsed)
         compose.onNodeWithText("hidden thought").assertDoesNotExist()
 
-        compose.onNodeWithText("Reasoning").performClick()
+        compose.onNodeWithText("Thinking").performClick()
 
-        compose.onNodeWithText("Reasoning").assert(expanded)
+        compose.onNodeWithText("Thinking").assert(expanded)
         compose.onNodeWithText("hidden thought").assertIsDisplayed()
     }
 }

@@ -313,10 +313,10 @@ class ChatContentTranscriptTest {
             )
         )
 
-        compose.onNodeWithText("Reasoning").assertIsDisplayed()
+        compose.onNodeWithText("Thinking").assertIsDisplayed()
         compose.onNodeWithText("step one then step two").assertDoesNotExist()
 
-        compose.onNodeWithText("Reasoning").performClick()
+        compose.onNodeWithText("Thinking").performClick()
         compose.waitForIdle()
 
         compose.onNodeWithText("step one then step two").assertIsDisplayed()
@@ -338,7 +338,7 @@ class ChatContentTranscriptTest {
             )
         )
 
-        compose.onNodeWithText("Reasoning").assertDoesNotExist()
+        compose.onNodeWithText("Thinking").assertDoesNotExist()
         compose.onNodeWithText("hidden thought").assertDoesNotExist()
         compose.onNodeWithText("Answer ready.").assertIsDisplayed()
     }

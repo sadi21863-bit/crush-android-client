@@ -130,6 +130,58 @@ data class ToolActivity(
             ToolState.PENDING -> "$who pending"
         }
     }
+
+    /**
+     * One-line, mobile-sized summary of WHAT the call touched, with no JSON
+     * punctuation. The transcript needs a scannable line per call; pretty
+     * arguments (`{ "command": … }`) wrapped over ten lines on a phone and
+     * buried the conversation (owner feedback 2026-12-12). The full arguments
+     * remain one tap away in the row's expanded detail.
+     *
+     * Order: the touched path, else the command/pattern the call ran, else the
+     * engine's description. Never the tool name - the row already shows it.
+     */
+    fun detailLine(max: Int = 96): String {
+        val source = path?.takeIf { it.isNotBlank() }
+            ?: firstArgValue()
+            ?: description?.takeIf { it.isNotBlank() }
+            ?: args
+        if (source.isBlank()) return ""
+        val line = source.lineSequence()
+            .map { it.trim() }
+            .firstOrNull { it.isNotEmpty() }
+            .orEmpty()
+            .replace(Regex("\\s+"), " ")
+        return if (line.length <= max) line else line.take(max - 1).trimEnd() + "…"
+    }
+
+    /**
+     * The most human-relevant string inside the pretty-printed argument JSON,
+     * for [detailLine]. A `command` is the substance of a bash call; for other
+     * tools the first string field is better than showing raw braces. Parsing
+     * model-authored JSON must never throw, so every step is guarded.
+     */
+    private fun firstArgValue(): String? {
+        if (args.isBlank()) return null
+        val el = runCatching { JsonParser.parseString(args) }.getOrNull() ?: return null
+        if (el.isJsonPrimitive) {
+            return runCatching { el.asString }.getOrNull()?.takeIf { it.isNotBlank() }
+        }
+        if (!el.isJsonObject) return null
+        val obj = el.asJsonObject
+        for (key in listOf("command", "cmd", "pattern", "query", "url", "description")) {
+            val v = obj.get(key) ?: continue
+            if (!v.isJsonPrimitive) continue
+            val s = runCatching { v.asString }.getOrNull()
+            if (!s.isNullOrBlank()) return s
+        }
+        for ((_, v) in obj.entrySet()) {
+            if (!v.isJsonPrimitive) continue
+            val s = runCatching { v.asString }.getOrNull()
+            if (!s.isNullOrBlank()) return s
+        }
+        return null
+    }
 }
 
 enum class ToolState { PENDING, RUNNING, COMPLETED, FAILED, UNKNOWN }

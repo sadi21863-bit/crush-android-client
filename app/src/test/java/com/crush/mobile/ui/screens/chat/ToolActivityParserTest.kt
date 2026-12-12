@@ -294,4 +294,51 @@ class ToolActivityParserTest {
         assertNotNull(t)
         assertEquals("read", t!!.summary())
     }
+
+    // ---- compact mobile detail line (2026-12-12) ---------------------------
+
+    @Test
+    fun `detail line of a bash call shows the command, not the JSON`() {
+        val t = parse(
+            """{"type":"tool_call","data":{"tool_name":"bash","input":"{\"command\":\"cd logscan && sh tests/run.sh\",\"description\":\"Run the suite\"}"}}"""
+        )
+        assertEquals("cd logscan && sh tests/run.sh", t!!.detailLine())
+    }
+
+    @Test
+    fun `detail line prefers the path for file tools`() {
+        val t = parse(
+            """{"type":"tool_call","data":{"tool_name":"write","input":"{\"file_path\":\"/tmp/a.txt\",\"content\":\"x\"}"}}"""
+        )
+        assertEquals("/tmp/a.txt", t!!.detailLine())
+    }
+
+    @Test
+    fun `detail line of a multi-line command is ONE line`() {
+        val t = parse(
+            """{"type":"tool_call","data":{"tool_name":"bash","input":"{\"command\":\"line one\\nline two\"}"}}"""
+        )
+        assertEquals("line one", t!!.detailLine())
+    }
+
+    @Test
+    fun `detail line is bounded with an ellipsis`() {
+        val long = "x".repeat(400)
+        val t = parse(
+            """{"type":"tool_call","data":{"tool_name":"bash","input":"{\"command\":\"$long\"}"}}"""
+        )
+        val line = t!!.detailLine(max = 40)
+        assertTrue("length=${line.length}", line.length <= 40)
+        assertTrue(line.endsWith("…"))
+    }
+
+    @Test
+    fun `detail line survives malformed arguments`() {
+        val t = parse("""{"type":"tool_call","data":{"tool_name":"bash","input":"not json at all"}}""")
+        // Falls back to the description/first string, never throws, never
+        // shows JSON punctuation as the primary target.
+        val line = t!!.detailLine()
+        assertFalse(line.contains("{"))
+        assertTrue(line.isNotEmpty())
+    }
 }

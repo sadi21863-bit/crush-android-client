@@ -68,3 +68,70 @@ Cosmetic, recorded for completeness rather than scored.
   scenarios separately.
 - Event-buffer high-water and CPU/battery were not instrumented, so they are
   listed as NOT MEASURED rather than estimated.
+---
+
+# P4 workload 2 - multi-file feature in a real project (2026-12-12)
+
+Project: `logscan` (POSIX sh + awk log-analysis CLI), created inside the app's
+bound workspace at `crush-device-test/logscan`. Baseline was prepared outside
+the app and verified green (3 tests) before the agent ran, so every change below
+is the agent's.
+
+Task: add a `--json` flag that prints the `--count` tally as one JSON line per
+level (fields `level`, `count`), add tests, write `README.md`, keep the existing
+tests passing.
+
+## Result
+
+| measurement | value |
+|---|---|
+| duration | **7 min 7 s** (12:50:04 -> 12:57:11) |
+| tool calls | `ls` 1, `bash` 12 |
+| permission prompts | 11 (one per tool call; `Always` does not persist) |
+| user interventions | 10 approvals + 1 prompt |
+| files changed | **4** (`+163 -3`, engine-reported) |
+| duplicate tool executions | 0 |
+| final state | `RUN_COMPLETE / CONFIRMED` (`run=8d0479f8`) |
+
+## Independent verification (device, not the agent's report)
+
+```text
+$ sh tests/run.sh
+PASS level-filter
+PASS count-error
+PASS count-warn
+PASS level-filter-all
+PASS json-error
+PASS json-warn
+PASS json-info
+PASS json-one-line-per-level
+PASS json-shape
+PASS json-sorted-set
+PASS json-escapes-quote
+PASS json-escapes-backslash
+PASS json-with-level-ignores-level
+PASS json-unknown-file
+ALL PASS
+```
+
+```text
+$ sh ./logscan --count --json tests/fixture.log
+{"level":"INFO","count":2}
+{"level":"WARN","count":1}
+{"level":"ERROR","count":2}
+```
+
+The agent expanded the suite from 3 to **14** tests, including JSON escaping
+(quote and backslash), a sorted-set assertion, and the `--json` + `--level`
+interaction. `README.md` documents the log format and usage.
+
+## Note on the approval loop (honesty)
+
+The first approval loop reported 22 "approvals" that were **phantom**: it
+matched a stale `pendingPermission SET` line in the log tail and tapped
+coordinates that belonged to an earlier, shorter dialog. The run had in fact
+been blocked on its FIRST prompt for five minutes. Corrected by (a) finding the
+real button position for the taller dialog, and (b) tracking the permission
+**id** so each new prompt is approved exactly once. This is recorded because it
+is the same failure class the project warns about - a harness that reports
+activity while measuring nothing.

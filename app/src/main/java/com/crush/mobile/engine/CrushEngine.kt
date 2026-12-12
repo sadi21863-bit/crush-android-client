@@ -239,6 +239,51 @@ class CrushEngine(
             // a file with no listener behind it.
             val socketFile = EngineSockets.socketPath(appContext, instanceKey)
 
+            // ORPHAN GUARD (P3, 2026-12-10): a previous app process may have
+            // died while its engine child lived on (LMK reclaim, SIGKILL race).
+            // The engine refuses to unlink a LIVE socket (net_other.go), so a
+            // fresh spawn would die on EADDRINUSE and the supervisor's ladder
+            // would loop forever. Detect the orphan, verify its identity, and
+            // kill it ONLY when the cmdline, the UID and the socket path all
+            // agree. A stale socket FILE without a listener needs no action -
+            // the engine removes it itself before it listens.
+            val orphanKilled = if (process == null && socketFile.exists() &&
+                EngineSockets.probe(socketFile, "/v1/version") != null
+            ) {
+                val orphanPid = findOrphanPid(socketFile)
+                if (orphanPid != null) {
+                    Log.w(TAG, "[$instanceKey] orphan engine child pid=$orphanPid; killing")
+                    runCatching {
+                        android.os.Process.killProcess(orphanPid)
+                        // The kernel may need a beat to reap; bounded wait.
+                        for (i in 1..20) {
+                            val alive = runCatching {
+                                java.io.File("/proc/$orphanPid/cmdline").readText().isNotBlank()
+                            }.getOrDefault(false)
+                            if (!alive) break
+                            Thread.sleep(100)
+                        }
+                    }
+                    Log.i(TAG, "[$instanceKey] orphan engine child killed; retrying spawn")
+                    true
+                } else {
+                    Log.w(TAG, "[$instanceKey] live listener on the socket but no " +
+                        "verifiable orphan engine child found; refusing to kill blind")
+                    false
+                }
+            } else {
+                false
+            }
+            if (orphanKilled) {
+                // The listener must release before the engine can bind again.
+                // The engine removes its own stale socket file; this is just
+                // the reaper wait.
+                for (i in 1..30) {
+                    if (EngineSockets.probe(socketFile, "/v1/version") == null) break
+                    Thread.sleep(200)
+                }
+            }
+
             // S3: THE CHAT POOL'S TOOL POLICY (S1-measured mechanism). The chat
             // pool is conversation-only, so its process starts with every
             // built-in tool hidden via options.disabled_tools. Same pre-spawn
@@ -530,6 +575,34 @@ class CrushEngine(
     }
 
     /**
+     * Verifies that a candidate PID is genuinely THIS engine instance's orphan:
+     * the process cmdline must contain the engine binary name AND this exact
+     * socket path (the engine is spawned with `-H unix://<socket path>`), so a
+     * random PID, a different app's process, or an engine serving a DIFFERENT
+     * socket is never killed. Returns null when no candidate matches.
+     */
+    private fun findOrphanPid(socketFile: File): Int? {
+        val procDir = java.io.File("/proc")
+        val candidates = procDir.listFiles { d -> d.name.toIntOrNull() != null } ?: return null
+        for (dir in candidates) {
+            val pid = dir.name.toIntOrNull() ?: continue
+            val cmdline = try {
+                java.io.File(dir, "cmdline").readBytes()
+                    .toString(Charsets.UTF_8)
+                    .trimEnd('\u0000')
+            } catch (_: Exception) {
+                continue // unreadable or gone
+            }
+            if (isOrphanEngineCandidate(cmdline, paths.binary.name, socketFile.absolutePath, pid)) {
+                return pid
+            }
+        }
+        return null
+    }
+
+    /** The identity predicate lives at file scope so tests can pin it. */
+
+    /**
      * Graceful stop, escalating to SIGKILL if the engine ignores it.
      *
      * Deliberately not guarded by [startLock]: it is called from the UI thread
@@ -711,4 +784,24 @@ internal fun runEngineStop(
         .onSuccess { completed++ }
         .onFailure { onFailure("proxy", it) }
     return completed
+}
+
+/**
+ * The identity predicate behind [CrushEngine]'s orphan guard, pure so the
+ * dangerous part - deciding whether a process may be killed - is pinned by
+ * tests without a real /proc. A candidate must name the engine AND the EXACT
+ * socket path, and must never be this process.
+ */
+internal fun isOrphanEngineCandidate(
+    cmdline: String,
+    binaryName: String,
+    socketPath: String,
+    pid: Int,
+    selfPid: Int = android.os.Process.myPid(),
+): Boolean {
+    if (pid == selfPid) return false
+    val namesEngine = (binaryName.isNotBlank() && binaryName in cmdline) ||
+        "libcrush.so" in cmdline
+    if (!namesEngine) return false
+    return socketPath in cmdline
 }

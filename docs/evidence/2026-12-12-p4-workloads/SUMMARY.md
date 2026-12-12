@@ -226,3 +226,146 @@ complete after the owner typed "continue", whereupon the agent wrote the suite
 and ran it. One write was also denied by an accidental tap and had to be
 retried. Both facts are recorded because "completed" from an agent is a claim,
 not evidence: the verdict rests on the verifier's own run of the suite.
+---
+
+# P4 workload 3 - extended refactor in a real project (2026-12-12)
+
+Project: `logscan` (POSIX sh + awk), in `crush-device-test/logscan`. Permissions
+were temporarily set to AUTO-APPROVE for the refactor, then reverted to ASK
+(the session list shows the setting description; the revert was verified).
+
+Task: refactor so filter and count share one parser, add `--exclude LEVEL` in
+both modes, keep all tests passing, add tests for the new flag alone and in
+combination with `--level` and `--json`, update README.
+
+## Result
+
+| measurement | value |
+|---|---|
+| duration | **1 min 50 s** (send 13:51:28 -> RUN_COMPLETE 13:53:18) |
+| files changed | **6** (`+150 -41`, engine-reported) |
+| tool calls | not captured - the app log rotated when the app was later restarted; exact per-call count is therefore NOT MEASURED |
+| permission prompts | 0 (AUTO-APPROVE) |
+| final state | `RUN_COMPLETE / CONFIRMED` (`run=e535d237`) |
+
+## Independent verification (device)
+
+The agent's own suite grew from 14 to **30** assertions for this feature set
+(the `--top` and date work below added more), all `PASS`:
+
+```text
+PASS exclude-line-count
+PASS exclude-drops-level
+PASS exclude-keeps-other-levels
+PASS exclude-unknown-level-is-noop
+...
+PASS json-exclude-total
+ALL PASS
+```
+
+The refactor is real, not a flag bolted on:
+
+- `lib/filter.awk` and `lib/count.awk` were replaced by ONE `lib/scan.awk`
+  (mode/level/exclude/json passed with `-v`);
+- `logscan` dispatches both modes through it (`-f "$lib/scan.awk"`).
+
+Behaviour checks against the fixture (verifier-run):
+
+```text
+$ sh ./logscan --count --exclude WARN tests/fixture.log
+INFO 2
+ERROR 2
+$ sh ./logscan --level ERROR --exclude ERROR tests/fixture.log | wc -l
+0
+$ sh ./logscan --count --json --exclude WARN tests/fixture.log
+{"level":"INFO","count":2}
+{"level":"ERROR","count":2}
+```
+
+---
+
+# P4 workload 4 - interrupted and resumed (2026-12-12)
+
+This workload used the same project and a bigger feature (`--since` / `--until`
+date filters, validation, tests, README). The engine was killed **mid-run** via
+the debug fault bridge, then the app and the agent were resumed.
+
+## Interruption (measured)
+
+| time | event |
+|---|---|
+| 14:30:14 | prompt sent |
+| 14:30:36 .. 14:31:39 | **7 tool calls**: write, write, bash, edit, bash, view, multiedit |
+| 14:31:40 | `kill_engine` fired (debug bridge) |
+| 14:31:42 | `ExecutionController: invalidated key=p2f254b81 source=debug.kill_engine epoch=2` |
+| 14:31:47 | `EngineSupervisor: engine unhealthy; restarting` |
+| 14:31:48 | `starting attempt 1` |
+| 14:31:51 | `engine Running after 2886ms` |
+| (never) | **no RUN_COMPLETE for run 399720bd** |
+
+The interrupted turn was **not** reported as completed. The session list then
+showed "4 recovered runs need your decision", i.e. the interrupted run was
+recorded for review rather than silently discarded or claimed done.
+
+## Recovery defect found (OPEN, not fixed)
+
+After the kill, **every** new session on the restarted engine wedged on
+"Starting the agent..." with:
+
+```text
+ChatViewModel: current-session report failed after 4 attempts: HTTP 409
+on /v1/workspaces/<id>/current-session?client_id=...: {"message":"client not attached"}
+```
+
+Reproduced **2/2** after engine kills (14:12 and 14:34). The cold-start path
+(force-stop + relaunch) recovers cleanly, which is how the resume below was
+performed. The API spec explains the condition: the workspace EVENTS stream is
+what attaches a client to a workspace, and bootstrap queries `current-session`
+before (or without) the stream re-attaching. With the path-derived deterministic
+workspace id, the re-POST is a no-op "already exists" create, so the new client
+id is never attached. Recorded as an open recovery gap - the P2 evidence layer
+is not at fault: the run itself was correctly marked interrupted.
+
+## Resume (measured)
+
+After a cold restart (fingerprint unlock) the same session reopened and the
+agent was asked to run the suite and finish anything missing:
+
+| time | event |
+|---|---|
+| 14:46:21 | resume prompt sent |
+| 14:46:26 .. 14:46:53 | view, multiedit, bash x3 (one 6.8 s) |
+| 14:46:58 | **RUN_COMPLETE / CONFIRMED** (`run=673837f1`) |
+| 14:46:59 | file changes `+59 -11` across 1 file (2 unreadable) |
+
+The resumed run also added the full validation suite. Independent verification:
+
+```text
+$ sh tests/run.sh
+...
+PASS since-after-every-line
+PASS until-before-every-line
+PASS count-with-since
+PASS count-with-until-drops
+PASS json-with-since
+PASS top-with-since
+PASS bad-since-feb-29-non-leap
+PASS good-since-feb-29-leap
+ALL PASS
+```
+
+```text
+$ sh ./logscan --since 2026-12-12 tests/fixture.log | wc -l     -> 5
+$ sh ./logscan --since 2026-12-13 tests/fixture.log | wc -l     -> 0
+$ sh ./logscan --until 2026-12-11 tests/fixture.log | wc -l     -> 0
+$ sh ./logscan --count --since 2026-12-12 tests/fixture.log
+INFO 2 / WARN 1 / ERROR 2
+$ sh ./logscan --since 2026-13-99 tests/fixture.log
+logscan: bad date: 2026-13-99 (want YYYY-MM-DD)   (exit 2, pinned by the suite)
+```
+
+Note: the interrupted `multiedit` had already landed the feature and the suite
+passed even before the resume; the resume's work was verification plus a real
+`+59 -11` addition (README/tests/robustness). A resumed turn is a NEW turn, and
+its completion claim was checked independently - not inferred from the process
+having restarted.

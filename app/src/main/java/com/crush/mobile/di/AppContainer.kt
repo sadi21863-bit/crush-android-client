@@ -32,11 +32,21 @@ import com.crush.mobile.service.BackgroundRunKeeper
 import com.crush.mobile.data.crush.CrushConnection
 import com.crush.mobile.data.crush.runCatchingNonCancellation
 import com.crush.mobile.data.crush.CrushEventRouter
+import com.crush.mobile.data.crush.CrushApi
+import com.crush.mobile.data.crush.StreamMessage
+import com.crush.mobile.data.crush.optString
 import com.google.gson.Gson
 import com.crush.mobile.engine.EnginePaths
+import com.crush.mobile.engine.EngineSockets
 import com.crush.mobile.engine.EngineState
 import com.crush.mobile.engine.EngineSupervisor
+import com.crush.mobile.engine.UDS_PORT_SENTINEL
 import com.crush.mobile.data.crush.ConnectionRegistry
+import com.crush.mobile.execution.EngineMessageView
+import com.crush.mobile.execution.EngineSessionEvidence
+import com.crush.mobile.execution.EngineSessionSnapshot
+import com.crush.mobile.execution.ExecutionEvidencePort
+import com.crush.mobile.execution.RuntimeEngineSessionQuery
 import com.crush.mobile.ui.LaunchRouteState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -352,8 +362,85 @@ class AppContainer(context: Context) {
 
     /** Startup reconciler for C1–C3; intentionally fail-closed (§7/§17.1). */
     val executionReconciler: ExecutionReconciler by lazy {
-        ExecutionReconciler(projectStore.executionDao())
+        ExecutionReconciler(projectStore.executionDao(), productionEngineEvidence)
     }
+
+    /**
+     * P2 production wiring (2026-12-12): engine-derived evidence for recovered
+     * runs, through the LIVE instance that owns the run.
+     *
+     * Fail-closed by construction - every unprovable condition (malformed
+     * token, older generation, engine not running, workspace not opened in
+     * this process) THROWS and becomes UNAVAILABLE upstream, never a session
+     * observation the reconciler could turn into LOST. At cold start there is
+     * no engine yet, so the truthful outcome is "engine can say nothing",
+     * exactly as before - this seam is what lets a later reconcile (once the
+     * instance runs) prove COMPLETED/FAILED from the real session history.
+     */
+    private val productionEngineEvidence: ExecutionEvidencePort by lazy {
+        EngineSessionEvidence(
+            RuntimeEngineSessionQuery(
+                instanceKeyForToken = { token ->
+                    val key = instanceKeyForToken(token)
+                    if (key.isEmpty() && token.isNotEmpty() && token != TOKEN_LEGACY) {
+                        // A project token that failed to parse must not read
+                        // as legacy: that would query the wrong engine.
+                        throw IllegalStateException("binding token has no engine instance")
+                    }
+                    key
+                },
+                engineAliveFor = { key -> existingRuntimeOrNull(key)?.engine?.isAlive() == true },
+                currentGeneration = { WorkspaceManager.currentEngineGeneration() },
+                workspaceIdForPath = RuntimeEngineSessionQuery::workspaceIdForPath,
+                loadSessions = { key, workspaceId ->
+                    crushApiForInstance(key).listSessions(workspaceId).map { s ->
+                        EngineSessionSnapshot(
+                            id = s.id,
+                            isBusy = s.isBusy,
+                            messageCount = s.messageCount,
+                        )
+                    }
+                },
+                loadMessages = { key, workspaceId, sessionId ->
+                    crushApiForInstance(key).messages(workspaceId, sessionId).map { m ->
+                        EngineMessageView(role = m.role, finishReason = finishReasonOf(m))
+                    }
+                },
+            )
+        )
+    }
+
+    /**
+     * Lookup-ONLY runtime peek for the evidence probe: unlike [runtimeFor],
+     * this must never CONSTRUCT an engine (or the legacy supervisor) just to
+     * ask a recovered row a question. An unbuilt instance simply has nothing
+     * to say yet, so null is the honest answer.
+     */
+    private fun existingRuntimeOrNull(instanceKey: String): EngineRuntime? {
+        if (instanceKey.isBlank()) {
+            val supervisor = supervisorInstance ?: return null
+            return EngineRuntime("", crushEngine, supervisor)
+        }
+        return engineRegistry.inspect().firstOrNull { it.key == instanceKey }?.runtime
+    }
+
+    private fun crushApiForInstance(instanceKey: String): CrushApi =
+        CrushApi(
+            UDS_PORT_SENTINEL,
+            socketPath = EngineSockets.socketPath(appContext, instanceKey),
+        )
+
+    /**
+     * The `finish` part's reason, read with the same null-safe rules as
+     * [StreamMessage.finishError] (the `data` member may be JSON null).
+     */
+    private fun finishReasonOf(m: StreamMessage): String? =
+        m.parts.firstOrNull { it.optString("type") == "finish" }
+            ?.get("data")
+            ?.takeIf { it.isJsonObject }
+            ?.asJsonObject
+            ?.optString("reason")
+            ?.takeIf { it.isNotBlank() }
 
     /**
      * S-02 (2026-11-05): THE pre-bind consent gate for project engine

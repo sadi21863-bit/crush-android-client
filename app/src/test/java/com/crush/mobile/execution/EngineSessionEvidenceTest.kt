@@ -38,6 +38,7 @@ class EngineSessionEvidenceTest {
             engineKeyToken: String,
             workspacePath: String,
             sessionId: String,
+            generation: Long?,
         ): EngineSessionSnapshot? {
             sessionCalled++
             sessionThrows?.let { throw it }
@@ -48,6 +49,7 @@ class EngineSessionEvidenceTest {
             engineKeyToken: String,
             workspacePath: String,
             sessionId: String,
+            generation: Long?,
             limit: Int,
         ): List<EngineMessageView> {
             messagesThrows?.let { throw it }

@@ -82,12 +82,19 @@ data class EngineMessageView(
 /**
  * The query seam. Implementations throw when the engine is unreachable or the
  * transport cannot be resolved, and return null when the session id is unknown.
+ *
+ * [generation] is the engine generation the RUN was minted in (stored with the
+ * execution row). A session id only means something inside the process that
+ * minted it, so implementations MUST fail closed - throw - when it does not
+ * match the generation now running. Cold-start reconciliation has no live
+ * engine at all and throws for that reason too.
  */
 interface EngineSessionQuery {
     suspend fun session(
         engineKeyToken: String,
         workspacePath: String,
         sessionId: String,
+        generation: Long?,
     ): EngineSessionSnapshot?
 
     /** The last [limit] messages, ordered oldest-first (as served). */
@@ -95,6 +102,7 @@ interface EngineSessionQuery {
         engineKeyToken: String,
         workspacePath: String,
         sessionId: String,
+        generation: Long?,
         limit: Int = 8,
     ): List<EngineMessageView>
 }
@@ -131,7 +139,7 @@ class EngineSessionEvidence(
             )
         }
         val snap = try {
-            query.session(engineKeyToken, workspacePath, sessionId)
+            query.session(engineKeyToken, workspacePath, sessionId, generation)
         } catch (t: Throwable) {
             return EngineEvidence(
                 result = ReconciliationResult.UNAVAILABLE,
@@ -153,7 +161,7 @@ class EngineSessionEvidence(
             )
         }
         val msgs = try {
-            query.messages(engineKeyToken, workspacePath, sessionId)
+            query.messages(engineKeyToken, workspacePath, sessionId, generation = generation)
         } catch (t: Throwable) {
             return EngineEvidence(
                 result = ReconciliationResult.INCOMPLETE,

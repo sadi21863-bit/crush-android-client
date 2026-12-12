@@ -49,7 +49,6 @@ import com.crush.mobile.domain.file.DiffLine
 import com.crush.mobile.domain.file.FileChangeSet
 import com.crush.mobile.domain.file.FileDiff
 import com.crush.mobile.domain.model.ReasoningDisplay
-import com.crush.mobile.ui.CrushrcTrustDialog
 import com.crush.mobile.ui.components.CrushBanner
 import com.crush.mobile.ui.components.CrushButton
 import com.crush.mobile.ui.components.CrushButtonVariant
@@ -71,18 +70,13 @@ import com.crush.mobile.ui.theme.LocalDiffColors
  *
  * This composable may not read a Context, a ViewModel, the container, an
  * Activity, or a nav controller. Everything crossing the seam is a value or a
- * callback. Sheet visibility and the handoff summary/destination edits stay
- * `remember`-scoped HERE, keyed exactly as before; the host keeps only the
- * domain trust request.
+ * callback. Sheet visibility stays `remember`-scoped HERE.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChatContent(
     state: ChatViewState,
     onAction: (ChatAction) -> Unit,
-    pendingTrust: PendingTrustUi?,
-    onTrustConfirm: () -> Unit,
-    onTrustDismiss: () -> Unit,
 ) {
     var showModels by remember { mutableStateOf(false) }
     var showSessions by remember { mutableStateOf(false) }
@@ -122,12 +116,6 @@ fun ChatContent(
     }
     LaunchedEffect(state.run.stopNotice) {
         state.run.stopNotice?.let { snackbarHostState.showSnackbar(it) }
-    }
-    // The handoff flow's honest one-liners (P6 Batch C): consent refusals,
-    // dispatch failures that leave the row APPROVED and resumable, and the
-    // same failure surface a delete or a stop uses.
-    LaunchedEffect(state.handoff.notice) {
-        state.handoff.notice?.let { snackbarHostState.showSnackbar(it) }
     }
 
     Scaffold(
@@ -286,27 +274,6 @@ fun ChatContent(
                     if (dense) CrushSpacing.xs else CrushSpacing.md
                 )
             ) {
-                // The replay-surviving resume affordance (the D+F drive's UX
-                // enhancement): a table-driven bar PINNED at the transcript's
-                // top, shown when this chat's newest handoff row is
-                // DISPATCHED and the view is not already the target session.
-                // It survives every replay because it is built FROM the row,
-                // never from the ephemeral dispatch note.
-                state.handoff.resume
-                    ?.takeIf { it.targetSessionId != state.session.id }
-                    ?.let { hint ->
-                        stickyHeader(key = "handoff-resume-${hint.handoffId}") {
-                            // The bar's F04 host: its trust decision is nearest
-                            // the affordance. The pending request itself is
-                            // host-owned (2b.1); the dialog is rendered at the
-                            // content root so disposing this sticky row cannot
-                            // drop a consent prompt.
-                            HandoffResumeBar(
-                                label = hint.targetLabel,
-                                onContinue = { onAction(ChatAction.OpenHandoffInCode) }
-                            )
-                        }
-                    }
                 itemsIndexed(messages, key = { _, m -> m.id }) { idx, m ->
                     // D13 RETRY WIRING. The retry prompt is derived at render
                     // time, not stored on the model: the nearest preceding user
@@ -337,11 +304,7 @@ fun ChatContent(
                                 // back this call up.
                                 onAction(ChatAction.Retry(t))
                             }
-                        },
-                        // P6 Batch C entry chip: the tapped bubble's index drives
-                        // the sheet's prefill prefix (handoffSheetFor), keeping
-                        // Batch B's prefill the only summary wording source.
-                        onUsePlan = { onAction(ChatAction.UsePlanInCode(idx)) }
+                        }
                     )
                 }
 
@@ -539,65 +502,6 @@ fun ChatContent(
             onDismiss = { showModels = false }
         )
     }
-
-    // P6 Batch C + Batch D: the Chat->Code handoff consent sheet. The
-    // selection and the edited summary are hoisted HERE (the chip/tap
-    // lifecycle is view state), keyed on the sheet instance so every fresh
-    // open starts from its own prefill and its own no-project default -
-    // except RESUME, whose preselect IS the approved destination (the
-    // same-target Confirm dispatches on the existing approval). Confirm
-    // carries both back as parameters - the ViewModel can only express a
-    // Confirm as a fresh decision, which is the composable-contract face
-    // of the no-alias rule (plan :416).
-    state.handoff.sheet?.let { sheet ->
-        var selectedDestination by remember(sheet) {
-            mutableStateOf(sheet.approvedRow?.targetProjectId)
-        }
-        var summaryDraft by remember(sheet) { mutableStateOf(sheet.initialSummary) }
-        // The F04 consent decision for the sheet's paths (Batch D rewire):
-        // screen-local exactly like the Projects row-tap's dialog - the
-        // container's root-level pending flow stays the restore's. Allow
-        // RE-CALLS the same entry; the second gate finds Allow (consent was
-        // just recorded) and the same code path runs on. Dismiss keeps the
-        // sheet exactly as it was.
-        //
-        // 2b.1: the pending request itself is now HOST state (a domain
-        // PendingProjectTrust cannot cross this seam); this composable only
-        // reports that a consent prompt was raised, through the action that
-        // produced it.
-        HandoffConsentSheet(
-            sheet = sheet,
-            projects = state.handoff.destinations,
-            selectedDestination = selectedDestination,
-            summary = summaryDraft,
-            onSummary = { summaryDraft = it },
-            onSelect = { selectedDestination = it },
-            onConfirm = {
-                onAction(ChatAction.ConfirmHandoff(selectedDestination, summaryDraft))
-            },
-            onDismiss = { onAction(ChatAction.CloseHandoffSheet) },
-            onDiscard = { onAction(ChatAction.DiscardHandoff) },
-            onOpenInCode = { onAction(ChatAction.OpenHandoffInCode) },
-            // The Batch F drive's UX fix: a refused Confirm (the redaction
-            // net's verdict, an in-flight turn) renders INSIDE the sheet -
-            // the snackbars fired behind the sheet's scrim, and eleven
-            // taps that "did nothing" taught the owner eleven invisible
-            // refusals.
-            notice = state.handoff.notice,
-        )
-    }
-
-    // The F04 trust prompt. It is rendered at the content root because its
-    // request is host-owned: a second gate can re-raise it after Allow, and
-    // closing the sheet or scrolling the resume bar must not drop consent.
-    pendingTrust?.let { trust ->
-        CrushrcTrustDialog(
-            folderLabel = trust.folderLabel,
-            reasonNote = trust.reason,
-            onConfirm = onTrustConfirm,
-            onDismiss = onTrustDismiss,
-        )
-    }
 }
 
 /** Assistant-bubble silhouette, shared by the reply path and the error card. */
@@ -777,11 +681,6 @@ private fun Bubble(
     retryText: String? = null,
     retryEnabled: Boolean = false,
     onRetry: () -> Unit = {},
-    // P6 Batch C: non-null turns on the "Use this plan in Code" chip in the
-    // completed-assistant actions row. The sheet's prefill re-selects THIS
-    // bubble's text through Batch B's prefill contract (the tapped index
-    // prefixes the transcript), so the chip's gate and Copy's stay one gate.
-    onUsePlan: (() -> Unit)? = null
 ) {
     // S-4 transfer note (decisions-open §10 P5): the app's own honest hint
     // that the capability the turn attempted belongs to a project (Code
@@ -947,26 +846,16 @@ private fun Bubble(
                     }
                 }
                 // Completed assistant text gets an always-visible actions row -
-                // copy the whole message, save it as a .md via the SAF picker,
-                // or hand the plan into a Code project (P6 Batch C). App-side
-                // only (see ChatExport.kt): no tool fires, the engine never
-                // sees this, S-01's deny-all chat policy is untouched.
+                // copy the whole message or save it as a .md via the SAF picker.
+                // App-side only (see ChatExport.kt): no tool fires, the engine
+                // never sees this, S-01's deny-all chat policy is untouched.
                 // Hidden while streaming (a save mid-draw is a partial artifact)
                 // and on failed rows (that card's affordance is Retry, not
-                // save). The gate is ONE expression - handoffEntryVisible,
-                // extracted verbatim from this line - so the handoff chip
-                // provably rides the Copy/Save gate's conjunction rather than
-                // a lookalike.
-                if (handoffEntryVisible(m)) {
-                    // 2026-12-12 (owner): "Use this plan in Code" belongs to
-                    // Crush Chat - a conversation handing a plan INTO Code.
-                    // Inside Crush Code it would offer to hand a plan to the
-                    // surface the user is already in, so it is hidden there.
-                    // Copy/Save remain useful in both modes.
-                    MessageActionsRow(
-                        m.text,
-                        onUsePlanInCode = if (dense) null else onUsePlan,
-                    )
+                // save).
+                if (m.role != "user" && !m.isStreaming && m.error == null &&
+                    m.text.isNotEmpty()
+                ) {
+                    MessageActionsRow(m.text)
                 }
             }
         }

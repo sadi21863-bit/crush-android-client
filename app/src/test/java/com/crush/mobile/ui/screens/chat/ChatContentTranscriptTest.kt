@@ -40,9 +40,6 @@ class ChatContentTranscriptTest {
             ChatContent(
                 state = state,
                 onAction = { actions += it },
-                pendingTrust = null,
-                onTrustConfirm = {},
-                onTrustDismiss = {},
             )
         }
     }
@@ -253,52 +250,6 @@ class ChatContentTranscriptTest {
     }
 
     @Test
-    fun `the resume bar shows only when the target is not the active session`() {
-        val hint = HandoffResumeHint(
-            handoffId = "h1",
-            targetSessionId = "code-1",
-            targetLabel = "notes-app",
-        )
-        setContent(
-            ChatFixtures.view(
-                sessionId = "chat-1",
-                messages = listOf(ChatMessage(id = "a1", role = "assistant", text = "Plan done.")),
-                handoff = HandoffView(
-                    sheet = null,
-                    destinations = emptyList(),
-                    notice = null,
-                    resume = hint,
-                ),
-            )
-        )
-
-        compose.onNodeWithText("Continue in Code").assertIsDisplayed()
-    }
-
-    @Test
-    fun `the resume bar is hidden when the active session is the target`() {
-        val hint = HandoffResumeHint(
-            handoffId = "h1",
-            targetSessionId = "chat-1",
-            targetLabel = "notes-app",
-        )
-        setContent(
-            ChatFixtures.view(
-                sessionId = "chat-1",
-                messages = listOf(ChatMessage(id = "a1", role = "assistant", text = "Plan done.")),
-                handoff = HandoffView(
-                    sheet = null,
-                    destinations = emptyList(),
-                    notice = null,
-                    resume = hint,
-                ),
-            )
-        )
-
-        compose.onAllNodesWithText("Continue in Code").assertCountEquals(0)
-    }
-
-    @Test
     fun `reasoning renders collapsed and expands on tap`() {
         setContent(
             ChatFixtures.view(
@@ -374,46 +325,6 @@ class ChatContentTranscriptTest {
     }
 
     @Test
-    fun `the plan handoff chip appears in Crush Chat`() {
-        setContent(
-            ChatFixtures.view(
-                messages = listOf(
-                    ChatMessage(
-                        id = "a1",
-                        role = "assistant",
-                        text = "Plan: do the thing.",
-                    )
-                )
-            )
-        )
-
-        compose.onNodeWithText("Copy message").assertIsDisplayed()
-        compose.onNodeWithText("Use this plan in Code").assertIsDisplayed()
-    }
-
-    @Test
-    fun `the plan handoff chip is hidden in Crush Code`() {
-        setContent(
-            ChatFixtures.view(
-                bindingKind = BindingKind.Project,
-                projectLabel = "logscan",
-                messages = listOf(
-                    ChatMessage(
-                        id = "a1",
-                        role = "assistant",
-                        text = "Plan: do the thing.",
-                    )
-                )
-            )
-        )
-
-        // 2026-12-12 (owner): a chat hands a plan INTO Code; inside Code the
-        // chip would hand a plan to the surface already in use. Copy/Save stay.
-        compose.onNodeWithText("Copy message").assertIsDisplayed()
-        compose.onNodeWithText("Use this plan in Code").assertDoesNotExist()
-    }
-
-    @Test
     fun `unknown parts render a visible fallback`() {
         setContent(
             ChatFixtures.view(
@@ -463,7 +374,6 @@ internal object ChatFixtures {
         modelsLoading: Boolean = false,
         permission: PermissionRequest? = null,
         question: QuestionView? = null,
-        handoff: HandoffView = HandoffView(null, emptyList(), null, null),
         sessions: List<SessionItem> = emptyList(),
         sessionsLoading: Boolean = false,
         sessionsUnavailable: Boolean = false,
@@ -519,7 +429,6 @@ internal object ChatFixtures {
             prewarm = prewarm,
         ),
         gate = GateView(permission = permission, question = question),
-        handoff = handoff,
         notice = NoticeView(deleteError = deleteError, recovered = recovered),
         reasoningDisplay = reasoningDisplay,
     )

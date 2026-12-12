@@ -8,7 +8,6 @@ import com.crush.mobile.engine.EngineState
 import com.crush.mobile.execution.ExecutionLifecycle
 import com.crush.mobile.execution.ExecutionView
 import com.crush.mobile.execution.ObservationState
-import com.crush.mobile.project.ProjectRef
 
 /**
  * Phase 2a (V2 plan §5.2): the Chat surface as one immutable, renderable
@@ -27,7 +26,6 @@ data class ChatViewState(
     val transcript: TranscriptView,
     val composer: ComposerView,
     val gate: GateView,
-    val handoff: HandoffView,
     val notice: NoticeView,
     /**
      * V2-7 (owner, 2026-11-22): how the reasoning block is displayed. Defaulted
@@ -277,13 +275,6 @@ data class QuestionView(
     val operation: QuestionOperation? = null,
 )
 
-data class HandoffView(
-    val sheet: HandoffSheetState?,
-    val destinations: List<ProjectRef>,
-    val notice: String?,
-    val resume: HandoffResumeHint?,
-)
-
 data class NoticeView(
     val deleteError: String?,
     /** V2-16 A2 remediation: run-side startup outcomes only, display-only. */
@@ -446,12 +437,6 @@ fun ChatUiState.toViewState(inputs: ChatHostInputs): ChatViewState {
                 )
             },
             questionError = questionError,
-        ),
-        handoff = HandoffView(
-            sheet = handoffSheet,
-            destinations = handoffProjects,
-            notice = handoffNotice,
-            resume = handoffResumeHint,
         ),
         notice = NoticeView(
             deleteError = deleteError,

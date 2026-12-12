@@ -7,8 +7,8 @@ import androidx.room.Query
 
 /**
  * Guarded transitions only. Every state move is a targeted UPDATE with an
- * expected-phase predicate and an Int affected-row count, in the HandoffDao
- * style: never an @Upsert, so a stale writer cannot clobber a newer phase.
+ * expected-phase predicate and an Int affected-row count: never an @Upsert,
+ * so a stale writer cannot clobber a newer phase.
  *
  * Slice 1 writes no prompt reference and no transient text.
  */

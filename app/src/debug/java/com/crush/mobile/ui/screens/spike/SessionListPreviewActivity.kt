@@ -10,7 +10,6 @@ import com.crush.mobile.ui.screens.chat.ChatViewState
 import com.crush.mobile.ui.screens.chat.ComposerView
 import com.crush.mobile.ui.screens.chat.EngineReadiness
 import com.crush.mobile.ui.screens.chat.GateView
-import com.crush.mobile.ui.screens.chat.HandoffView
 import com.crush.mobile.ui.screens.chat.ModelCatalogueView
 import com.crush.mobile.ui.screens.chat.ModelView
 import com.crush.mobile.ui.screens.chat.NoticeView
@@ -110,12 +109,6 @@ class SessionListPreviewActivity : ComponentActivity() {
             prewarm = false,
         ),
         gate = GateView(permission = null, question = null),
-        handoff = HandoffView(
-            sheet = null,
-            destinations = emptyList(),
-            notice = null,
-            resume = null,
-        ),
         notice = NoticeView(deleteError = null),
     )
 }

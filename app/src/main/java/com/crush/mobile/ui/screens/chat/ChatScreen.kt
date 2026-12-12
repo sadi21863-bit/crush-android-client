@@ -7,18 +7,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crush.mobile.CrushMobileApp
-import com.crush.mobile.data.project.PendingProjectTrust
 import com.crush.mobile.di.AppContainer
-import com.crush.mobile.ui.crushrcTrustNote
 import com.crush.mobile.util.AppLog
 
 /**
  * The Chat HOST (V2 plan §5.6).
  *
  * This function owns everything the content layer may not: the Context, the
- * container, the ViewModel, navigation, the engine's lifecycle effects, and the
- * domain [PendingProjectTrust] behind the trust dialog. It hands the content one
- * immutable [ChatViewState], one action sink, and the trust prompt as a value.
+ * container, the ViewModel, navigation, and the engine's lifecycle effects. It
+ * hands the content one immutable [ChatViewState] and one action sink.
  *
  * The host body is otherwise preserved from the pre-2b.1 screen: the same
  * LaunchedEffects, in the same order, with the same comments. Only the subtree
@@ -122,29 +119,6 @@ fun ChatScreen(
     // streaming, leave Back alone rather than hiding a prompt behind it.
     BackHandler(enabled = !showList && !view.run.streaming) { showList = true }
 
-    // The F04 trust request stays a DOMAIN object here; content only ever sees
-    // [PendingTrustUi]. The origin remembers which entry raised the gate so an
-    // Allow can re-call it, mode and arguments included.
-    var pendingTrust by remember { mutableStateOf<PendingProjectTrust?>(null) }
-    var trustOrigin by remember { mutableStateOf<TrustOrigin?>(null) }
-
-    fun retryTrust(origin: TrustOrigin) {
-        val onTrustRequired: (PendingProjectTrust) -> Unit = { request ->
-            pendingTrust = request
-            trustOrigin = origin
-        }
-        when (origin) {
-            TrustOrigin.Resume, TrustOrigin.OpenInCode ->
-                vm.openHandoffInCode(onTrustRequired)
-            is TrustOrigin.Confirm ->
-                if (origin.mode == HandoffSheetMode.DISPATCHED) {
-                    vm.openHandoffInCode(onTrustRequired)
-                } else {
-                    vm.confirmHandoff(origin.summary, origin.destinationId, onTrustRequired)
-                }
-        }
-    }
-
     // §5.4.2: the composer's onChange crosses the seam as DraftChanged, and the
     // host's wrapper applies the gate. `rememberDraftCallback` reads canType and
     // prewarm through rememberUpdatedState, so the lambda content captured in an
@@ -170,45 +144,6 @@ fun ChatScreen(
                     HostDestination.Review -> onOpenReview()
                     HostDestination.Diagnostics -> onOpenDiagnostics()
                 }
-
-                is ChatHostEffect.ConfirmHandoff -> {
-                    // The sheet exists at this point (the action came from it).
-                    // The mode is captured WITH the request: an Allow must
-                    // re-call exactly the entry that was refused.
-                    val mode = vm.state.value.handoffSheet
-                        ?.let(::handoffSheetMode)
-                        ?: HandoffSheetMode.DRAFT
-                    val origin = TrustOrigin.Confirm(
-                        summary = effect.summary,
-                        destinationId = effect.destinationId,
-                        mode = mode,
-                    )
-                    vm.confirmHandoff(effect.summary, effect.destinationId) { request ->
-                        pendingTrust = request
-                        trustOrigin = origin
-                    }
-                }
-
-                ChatHostEffect.OpenHandoffInCode -> {
-                    // Two content paths share this action: the resume bar (no
-                    // sheet) and the sheet's jump. The flow name follows the
-                    // sheet's presence; the retry is the same entry either way.
-                    val origin = if (vm.state.value.handoffSheet != null) {
-                        TrustOrigin.OpenInCode
-                    } else {
-                        TrustOrigin.Resume
-                    }
-                    vm.openHandoffInCode { request ->
-                        pendingTrust = request
-                        trustOrigin = origin
-                    }
-                }
-
-                is ChatHostEffect.GrantTrust ->
-                    // No content path currently dispatches this: the dialog's
-                    // Allow is executed above, with its retry continuation.
-                    // Kept explicit so the effect table has no silent branch.
-                    vm.grantHandoffTrust(effect.ref) {}
             }
         }
     }
@@ -219,46 +154,6 @@ fun ChatScreen(
         ChatContent(
             state = view,
             onAction = onAction,
-            pendingTrust = pendingTrust?.let { request ->
-                PendingTrustUi(
-                    folderLabel = request.ref.label,
-                    reason = crushrcTrustNote(request.kind),
-                    flow = if (host.chat.handoffSheet != null) TrustFlow.Handoff else TrustFlow.Resume,
-                )
-            },
-        onTrustConfirm = {
-            val request = pendingTrust
-            val origin = trustOrigin
-            if (request != null && origin != null) {
-                pendingTrust = null
-                if (origin == TrustOrigin.Resume) {
-                    // PARITY (pre-existing defect, deliberately pinned): the
-                    // pre-2b.1 resume-bar dialog re-called openHandoffInCode
-                    // WITHOUT recording consent on the chat side, so a crushrc
-                    // that changed after dispatch re-opened it forever. 2b.1 is
-                    // an extraction, not a defect-fix batch (the same rule that
-                    // pins flow 13's unconfirmed delete), so this path keeps
-                    // today's exact sequence. Recorded in the ledger.
-                    retryTrust(origin)
-                } else {
-                    // The sheet and jump paths (and the old pendingHandoffTrust
-                    // block): record consent for the request's CURRENT bytes
-                    // first (the service re-hashes at record time), then
-                    // re-call - the second gate finds Allow and the flow
-                    // continues. Whatever moved AGAIN inside the re-call's gate
-                    // re-opens the dialog.
-                    vm.grantHandoffTrust(request.ref) {
-                        retryTrust(origin)
-                    }
-                }
-            } else {
-                pendingTrust = null
-            }
-        },
-        onTrustDismiss = {
-            pendingTrust = null
-            trustOrigin = null
-        },
         )
     }
 }
@@ -295,16 +190,3 @@ internal fun rememberDraftCallback(
     }
 }
 
-/**
- * Which host entry raised the trust gate. `Confirm` carries the mode and the
- * exact arguments so Allow re-calls the same decision, not a lookalike.
- */
-private sealed interface TrustOrigin {
-    data object Resume : TrustOrigin
-    data object OpenInCode : TrustOrigin
-    data class Confirm(
-        val summary: String,
-        val destinationId: String?,
-        val mode: HandoffSheetMode,
-    ) : TrustOrigin
-}

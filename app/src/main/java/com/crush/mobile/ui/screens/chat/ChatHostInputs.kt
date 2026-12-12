@@ -31,16 +31,6 @@ enum class EnterSendMode { Send, Newline }
  */
 enum class FreeMarker { Shown, Hidden }
 
-/** Host-owned trust dialog content; the host keeps the domain request. */
-enum class TrustFlow { Resume, Handoff }
-
-data class PendingTrustUi(
-    val folderLabel: String,
-    /** Null means the plain first-consent shape: no extra paragraph. */
-    val reason: String?,
-    val flow: TrustFlow,
-)
-
 /**
  * The inputs a host produces for one coherent projection pass.
  *

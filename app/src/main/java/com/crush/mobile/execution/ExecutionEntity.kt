@@ -13,9 +13,9 @@ import androidx.room.PrimaryKey
  * NEVER writes it. The row exists so a process death after submission has a
  * defined, observable outcome instead of a silently lost execution.
  *
- * Deliberately NO @ForeignKey/cascade to projects: like HandoffEntity, the
- * trace must survive project removal. Column names are the design §5 names
- * verbatim; the hand-written MIGRATION_3_4 DDL must match them exactly.
+ * Deliberately NO @ForeignKey/cascade to projects: the trace must survive
+ * project removal. Column names are the design §5 names verbatim; the
+ * hand-written MIGRATION_3_4 DDL must match them exactly.
  */
 @Entity(
     tableName = "executions",

@@ -1,8 +1,5 @@
 package com.crush.mobile.ui.screens.chat
 
-import com.crush.mobile.project.ProjectRef
-import java.io.File
-import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -109,34 +106,13 @@ class ChatDispatchTest {
     }
 
     @Test
-    fun `handoff and trust actions return explicit host effects`() {
-        assertEquals(
-            ChatHostEffect.ConfirmHandoff(summary = "the plan", destinationId = "dest"),
-            ChatDispatch.hostEffect(ChatAction.ConfirmHandoff(destinationId = "dest", summary = "the plan")),
-        )
-        assertEquals(
-            ChatHostEffect.OpenHandoffInCode,
-            ChatDispatch.hostEffect(ChatAction.OpenHandoffInCode),
-        )
-
-        val ref = ProjectRef(
-            id = UUID.randomUUID(),
-            label = "Project",
-            repoDir = File("build/test-tmp/project"),
-        )
-        assertEquals(
-            ChatHostEffect.GrantTrust(ref),
-            ChatDispatch.hostEffect(ChatAction.GrantHandoffTrust(ref)),
-        )
-    }
-
-    @Test
     fun `ViewModel-owned actions have no host effect and no permission decision`() {
         val viewModelOwned = listOf(
             ChatAction.DraftChanged("x"),
             ChatAction.Send,
             ChatAction.Stop,
             ChatAction.NewChat,
+            ChatAction.StartEngine,
             ChatAction.OpenSessions,
             ChatAction.OpenModels,
             ChatAction.SelectModel("m"),
@@ -145,9 +121,6 @@ class ChatDispatchTest {
             ChatAction.DeleteSession("s"),
             ChatAction.ReleaseQuestion,
             ChatAction.Retry("x"),
-            ChatAction.UsePlanInCode(1),
-            ChatAction.DiscardHandoff,
-            ChatAction.CloseHandoffSheet,
         )
 
         viewModelOwned.forEach { action ->
@@ -156,7 +129,7 @@ class ChatDispatchTest {
         }
     }
 
-    private enum class Owner { Content, Dispatch, ContentDispatch, Host, DraftGate, HostOnly }
+    private enum class Owner { Content, Dispatch, ContentDispatch, DraftGate }
 
     private data class LedgerRow(
         val n: Int,
@@ -166,12 +139,7 @@ class ChatDispatchTest {
     )
 
     @Test
-    fun `the 35-row interaction ledger is complete and every row is owned`() {
-        val ref = ProjectRef(
-            id = UUID.randomUUID(),
-            label = "Project",
-            repoDir = File("build/test-tmp/project"),
-        )
+    fun `the 23-row interaction ledger is complete and every row is owned`() {
         val rows = listOf(
             LedgerRow(1, "Top bar leading", Owner.ContentDispatch, listOf(ChatAction.OpenSessions)),
             LedgerRow(2, "New chat", Owner.Dispatch, listOf(ChatAction.NewChat)),
@@ -184,47 +152,30 @@ class ChatDispatchTest {
                 Owner.ContentDispatch,
                 listOf(ChatAction.OpenModels, ChatAction.ReloadModels),
             ),
-            LedgerRow(4, "Resume Continue", Owner.ContentDispatch, listOf(ChatAction.OpenHandoffInCode)),
-            LedgerRow(5, "Resume trust Confirm", Owner.HostOnly),
-            LedgerRow(6, "Resume trust Dismiss", Owner.HostOnly),
-            LedgerRow(7, "Retry", Owner.Dispatch, listOf(ChatAction.Retry("prior"))),
-            LedgerRow(8, "Use this plan in Code", Owner.Dispatch, listOf(ChatAction.UsePlanInCode(2))),
-            LedgerRow(9, "File changes panel", Owner.Dispatch, listOf(ChatAction.OpenReview)),
-            LedgerRow(10, "Permission dismiss", Owner.Dispatch, listOf(ChatAction.DenyPermission("p1"))),
-            LedgerRow(11, "Allow once", Owner.Dispatch, listOf(ChatAction.AllowOnce("p1"))),
-            LedgerRow(12, "Always", Owner.Dispatch, listOf(ChatAction.AllowForSession("p1"))),
-            LedgerRow(13, "Deny", Owner.Dispatch, listOf(ChatAction.DenyPermission("p1"))),
-            LedgerRow(14, "Question dismiss", Owner.Dispatch, listOf(ChatAction.ReleaseQuestion)),
-            LedgerRow(15, "Question Deny", Owner.Dispatch, listOf(ChatAction.ReleaseQuestion)),
-            LedgerRow(16, "Question Dismiss", Owner.Dispatch, listOf(ChatAction.ReleaseQuestion)),
-            LedgerRow(17, "Draft change", Owner.DraftGate, listOf(ChatAction.DraftChanged("x"))),
-            LedgerRow(18, "Send", Owner.Dispatch, listOf(ChatAction.Send)),
-            LedgerRow(19, "Stop", Owner.Dispatch, listOf(ChatAction.Stop)),
-            LedgerRow(20, "IME send", Owner.Dispatch, listOf(ChatAction.Send)),
-            LedgerRow(21, "Session pick", Owner.ContentDispatch, listOf(ChatAction.SelectSession("s"))),
-            LedgerRow(22, "Session delete", Owner.Dispatch, listOf(ChatAction.DeleteSession("s"))),
-            LedgerRow(23, "Sheet New chat", Owner.ContentDispatch, listOf(ChatAction.NewChat)),
-            LedgerRow(24, "Sheet Review", Owner.Dispatch, listOf(ChatAction.OpenReview)),
-            LedgerRow(25, "Sheet dismiss", Owner.Content),
-            LedgerRow(26, "Model pick", Owner.ContentDispatch, listOf(ChatAction.SelectModel("m"))),
-            LedgerRow(27, "Model sheet dismiss", Owner.Content),
-            LedgerRow(28, "Summary edit", Owner.Content),
-            LedgerRow(29, "Destination select", Owner.Content),
-            LedgerRow(
-                30,
-                "Handoff Confirm",
-                Owner.ContentDispatch,
-                listOf(ChatAction.ConfirmHandoff(destinationId = "dest", summary = "plan")),
-            ),
-            LedgerRow(31, "Sheet dismiss", Owner.Dispatch, listOf(ChatAction.CloseHandoffSheet)),
-            LedgerRow(32, "Discard", Owner.Dispatch, listOf(ChatAction.DiscardHandoff)),
-            LedgerRow(33, "Open in Code", Owner.ContentDispatch, listOf(ChatAction.OpenHandoffInCode)),
-            LedgerRow(34, "Trust Confirm", Owner.HostOnly, listOf(ChatAction.GrantHandoffTrust(ref))),
-            LedgerRow(35, "Trust Dismiss", Owner.HostOnly),
+            LedgerRow(4, "Retry", Owner.Dispatch, listOf(ChatAction.Retry("prior"))),
+            LedgerRow(5, "File changes panel", Owner.Dispatch, listOf(ChatAction.OpenReview)),
+            LedgerRow(6, "Permission dismiss", Owner.Dispatch, listOf(ChatAction.DenyPermission("p1"))),
+            LedgerRow(7, "Allow once", Owner.Dispatch, listOf(ChatAction.AllowOnce("p1"))),
+            LedgerRow(8, "Always", Owner.Dispatch, listOf(ChatAction.AllowForSession("p1"))),
+            LedgerRow(9, "Deny", Owner.Dispatch, listOf(ChatAction.DenyPermission("p1"))),
+            LedgerRow(10, "Question dismiss", Owner.Dispatch, listOf(ChatAction.ReleaseQuestion)),
+            LedgerRow(11, "Question Deny", Owner.Dispatch, listOf(ChatAction.ReleaseQuestion)),
+            LedgerRow(12, "Question Dismiss", Owner.Dispatch, listOf(ChatAction.ReleaseQuestion)),
+            LedgerRow(13, "Draft change", Owner.DraftGate, listOf(ChatAction.DraftChanged("x"))),
+            LedgerRow(14, "Send", Owner.Dispatch, listOf(ChatAction.Send)),
+            LedgerRow(15, "Stop", Owner.Dispatch, listOf(ChatAction.Stop)),
+            LedgerRow(16, "IME send", Owner.Dispatch, listOf(ChatAction.Send)),
+            LedgerRow(17, "Session pick", Owner.ContentDispatch, listOf(ChatAction.SelectSession("s"))),
+            LedgerRow(18, "Session delete", Owner.Dispatch, listOf(ChatAction.DeleteSession("s"))),
+            LedgerRow(19, "Sheet New chat", Owner.ContentDispatch, listOf(ChatAction.NewChat)),
+            LedgerRow(20, "Sheet Review", Owner.Dispatch, listOf(ChatAction.OpenReview)),
+            LedgerRow(21, "Sheet dismiss", Owner.Content),
+            LedgerRow(22, "Model pick", Owner.ContentDispatch, listOf(ChatAction.SelectModel("m"))),
+            LedgerRow(23, "Model sheet dismiss", Owner.Content),
         )
 
-        assertEquals(35, rows.size)
-        assertEquals((1..35).toList(), rows.map { it.n })
+        assertEquals(23, rows.size)
+        assertEquals((1..23).toList(), rows.map { it.n })
         assertEquals(
             "interaction ledger elements must stay in document order",
             rows.map { it.element },
@@ -232,15 +183,15 @@ class ChatDispatchTest {
         )
 
         val ledgerActions = rows.flatMap { it.actions }
-        // One representative per ChatAction subtype: all 22 appear. The two
-        // former sheet actions (Settings, Projects) are gone: V2-3 moved those
-        // transitions to the shell, so they are no longer chat interactions.
-        assertEquals(22, ledgerActions.distinct().size)
+        // One representative per distinct chat action in the ledger: 16. The
+        // retired handoff sheet/bar actions are gone with that subsystem; the
+        // two former shell sheet actions (Settings, Projects) moved in V2-3.
+        assertEquals(16, ledgerActions.distinct().size)
 
         rows.filter { it.actions.isEmpty() }.forEach { row ->
             assertTrue(
-                "row ${row.n} (${row.element}) has no action but is not content/host-only",
-                row.owner == Owner.Content || row.owner == Owner.HostOnly,
+                "row ${row.n} (${row.element}) has no action but is not content-only",
+                row.owner == Owner.Content,
             )
         }
 
@@ -249,6 +200,7 @@ class ChatDispatchTest {
             ChatAction.Send,
             ChatAction.Stop,
             ChatAction.NewChat,
+            ChatAction.StartEngine,
             ChatAction.OpenSessions,
             ChatAction.OpenModels,
             ChatAction.SelectModel("m"),
@@ -257,9 +209,6 @@ class ChatDispatchTest {
             ChatAction.DeleteSession("s"),
             ChatAction.ReleaseQuestion,
             ChatAction.Retry("x"),
-            ChatAction.UsePlanInCode(1),
-            ChatAction.DiscardHandoff,
-            ChatAction.CloseHandoffSheet,
         )
 
         ledgerActions.forEach { action ->
@@ -275,14 +224,15 @@ class ChatDispatchTest {
             }
         }
 
-        // Appendix C.3 effect table: four host continuations, three permission
-        // decisions, fifteen ViewModel commands. ConfirmHandoff is an explicit
-        // host continuation because its trust callback must survive the seam.
+        // Appendix C.3 effect table: one host continuation in the ledger,
+        // three permission decisions, twelve ViewModel commands. Diagnostics is
+        // a host continuation with its own dedicated reference test above; no
+        // ledger row names it.
         val distinct = ledgerActions.distinct()
-        assertEquals(4, distinct.count { ChatDispatch.hostEffect(it) != null })
+        assertEquals(1, distinct.count { ChatDispatch.hostEffect(it) != null })
         assertEquals(3, distinct.count { ChatDispatch.permissionDecision(it) != null })
         assertEquals(
-            15,
+            12,
             distinct.count {
                 ChatDispatch.hostEffect(it) == null &&
                     ChatDispatch.permissionDecision(it) == null

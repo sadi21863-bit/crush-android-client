@@ -17,9 +17,11 @@ import org.robolectric.RuntimeEnvironment
 /**
  * V2-16 A2 slice 1: the additive v3->v4 migration and the guarded store.
  *
- * Same discipline as HandoffRoomRoundtripTest: own database file, hand-built
- * v3 DDL, real migration chain, field-by-field preservation, then a restart
- * read through a NEW store. No engine, no network, no prompt text.
+ * Own database file, hand-built v3 DDL, real migration chain, field-by-field
+ * preservation, then a restart read through a NEW store. The chain now ends at
+ * v6: the retired Chat to Code handoff table (created at v3) is dropped, and
+ * the projects/executions rows must survive that drop untouched. No engine, no
+ * network, no prompt text.
  */
 @RunWith(RobolectricTestRunner::class)
 class ExecutionRoomRoundtripTest {
@@ -70,8 +72,9 @@ class ExecutionRoomRoundtripTest {
                 "updated_at) VALUES (?, ?, ?, ?, ?, ?)",
             arrayOf<Any>(id.toString(), label, path, "L0_EMBEDDED", 111L, 222L)
         )
-        // G1: real handoff rows must exist BEFORE the v3→v4 migration so the
-        // test can prove they survive it, not just that the table exists.
+        // Real handoff rows must exist BEFORE the v3→v4 migration so the test
+        // can prove the v5→v6 DROP removes a populated table rather than a
+        // definition that was never used.
         db.execSQL(
             "INSERT INTO handoffs (handoffId, sourceChatId, targetProjectId, " +
                 "targetCodeSessionId, summaryMarkdown, userApprovedAt, selectedReferences, " +
@@ -115,7 +118,7 @@ class ExecutionRoomRoundtripTest {
     private val testEngineKeyToken = "proj:11111111-1111-1111-1111-111111111111"
 
     @Test(timeout = 120_000)
-    fun `migration chain preserves project and handoff rows and creates executions`() =
+    fun `migration chain preserves project rows, drops handoffs, and creates executions`() =
         runBlocking {
             val id = UUID.randomUUID()
             val path = File(context.filesDir, "exec-migrated/repo").absolutePath
@@ -123,7 +126,7 @@ class ExecutionRoomRoundtripTest {
             createV3Database("Migrated project", path, id)
 
             // Opening at the current version through the REAL registered chain
-            // runs 3→4 and 4→5. With exportSchema=false this open IS the
+            // runs 3→4, 4→5 and 5→6. With exportSchema=false this open IS the
             // schema validation.
             val store = RoomProjectStore(context, dbName)
             val preserved = store.byId(id)
@@ -132,26 +135,12 @@ class ExecutionRoomRoundtripTest {
             assertEquals("L0_EMBEDDED", preserved?.environmentLevel?.name)
             assertNull(store.trustRecordOf(id)?.fingerprint)
 
-            val full = store.handoffDao().getById("h-full")!!
-            assertEquals("chat-1", full.sourceChatId)
-            assertEquals(id.toString(), full.targetProjectId)
-            assertEquals("sess-9", full.targetCodeSessionId)
-            assertEquals("summary", full.summaryMarkdown)
-            assertEquals(333L, full.userApprovedAt)
-            assertEquals("[]", full.selectedReferences)
-            assertEquals("digest-1", full.projectTreeFingerprintAtHandoff)
-            assertEquals("none", full.expiryPolicy)
-            assertEquals("openrouter", full.sourceProvider)
-            assertEquals("DISPATCHED", full.status)
-
-            val draft = store.handoffDao().getById("h-null")!!
-            assertEquals("draft", draft.summaryMarkdown)
-            assertNull(draft.targetCodeSessionId)
-            assertNull(draft.userApprovedAt)
-            assertNull(draft.projectTreeFingerprintAtHandoff)
-            assertEquals("DRAFT", draft.status)
-
             val raw = context.openOrCreateDatabase(dbName, Context.MODE_PRIVATE, null)
+            // v5→v6 removed the retired subsystem: a populated table must be
+            // gone, not merely unreferenced.
+            raw.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'handoffs'", null).use { c ->
+                assertTrue("handoffs table must be dropped", !c.moveToFirst())
+            }
             raw.rawQuery("SELECT sql FROM sqlite_master WHERE name = 'executions'", null).use { c ->
                 assertTrue("executions table must exist after migration", c.moveToFirst())
                 val ddl = c.getString(0)

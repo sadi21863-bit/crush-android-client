@@ -50,9 +50,6 @@ class ChatAccessibilityTest {
             ChatContent(
                 state = state,
                 onAction = {},
-                pendingTrust = null,
-                onTrustConfirm = {},
-                onTrustDismiss = {},
             )
         }
     }

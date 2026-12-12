@@ -11,10 +11,8 @@ import com.crush.mobile.execution.ExecutionTarget
 import com.crush.mobile.execution.ExecutionView
 import com.crush.mobile.execution.InteractionState
 import com.crush.mobile.execution.ObservationState
-import com.crush.mobile.project.ProjectRef
 import com.google.gson.JsonParser
 import java.io.File
-import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -78,7 +76,6 @@ class ChatViewStateTest {
                 sessions = emptyList(),
             ),
             ChatUiState(fileChanges = null, pendingPermission = null, pendingQuestion = null),
-            ChatUiState(handoffSheet = null, handoffProjects = emptyList(), handoffResumeHint = null),
         )
         val hosts = listOf(
             ChatHostInputs(),
@@ -236,30 +233,6 @@ class ChatViewStateTest {
         assertEquals(batch, view.gate.question!!.batch)
         assertEquals("Which file?", view.gate.question.title)
         assertEquals("Ready?", view.gate.question.batch!!.confirmTitle)
-    }
-
-    @Test
-    fun `handoff resume state and destinations survive projection`() {
-        val hint = HandoffResumeHint(
-            handoffId = "h1",
-            targetSessionId = "s2",
-            targetLabel = "Project B",
-        )
-        val destination = ProjectRef(
-            id = UUID.randomUUID(),
-            label = "Project B",
-            repoDir = File("build/test-tmp/project-b"),
-        )
-        val view = ChatUiState(
-            handoffProjects = listOf(destination),
-            handoffNotice = "not dispatched",
-            handoffResumeHint = hint,
-        ).toViewState(ChatHostInputs())
-
-        assertNull(view.handoff.sheet)
-        assertEquals(listOf(destination), view.handoff.destinations)
-        assertEquals("not dispatched", view.handoff.notice)
-        assertEquals(hint, view.handoff.resume)
     }
 
     @Test

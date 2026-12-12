@@ -32,20 +32,10 @@ object ChatDispatch {
         return true
     }
 
-    /**
-     * Actions the host must execute.
-     *
-     * Null means the action is ViewModel-owned. The host-owned set includes
-     * ConfirmHandoff because its trust callback can only be owned by the host;
-     * returning null there would silently discard the consent prompt.
-     */
+    /** Actions the host must execute; null means ViewModel-owned. */
     fun hostEffect(action: ChatAction): ChatHostEffect? = when (action) {
         ChatAction.OpenReview -> ChatHostEffect.Navigate(HostDestination.Review)
         ChatAction.OpenDiagnostics -> ChatHostEffect.Navigate(HostDestination.Diagnostics)
-        is ChatAction.ConfirmHandoff ->
-            ChatHostEffect.ConfirmHandoff(action.summary, action.destinationId)
-        ChatAction.OpenHandoffInCode -> ChatHostEffect.OpenHandoffInCode
-        is ChatAction.GrantHandoffTrust -> ChatHostEffect.GrantTrust(action.ref)
         else -> null
     }
 

@@ -61,9 +61,6 @@ class ChatContentGateTest {
             ChatContent(
                 state = state,
                 onAction = { actions += it },
-                pendingTrust = null,
-                onTrustConfirm = {},
-                onTrustDismiss = {},
             )
         }
     }
@@ -177,9 +174,6 @@ class ChatContentGateTest {
             ChatContent(
                 state = state,
                 onAction = {},
-                pendingTrust = null,
-                onTrustConfirm = {},
-                onTrustDismiss = {},
             )
         }
 

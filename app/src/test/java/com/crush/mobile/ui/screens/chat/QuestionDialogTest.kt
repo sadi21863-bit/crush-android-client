@@ -39,9 +39,6 @@ class QuestionDialogTest {
             ChatContent(
                 state = ChatFixtures.view(question = question),
                 onAction = { actions += it },
-                pendingTrust = null,
-                onTrustConfirm = {},
-                onTrustDismiss = {},
             )
         }
     }
@@ -172,9 +169,6 @@ class QuestionDialogTest {
             ChatContent(
                 state = ChatFixtures.view(question = question),
                 onAction = { actions += it },
-                pendingTrust = null,
-                onTrustConfirm = {},
-                onTrustDismiss = {},
             )
         }
 
@@ -218,9 +212,6 @@ class QuestionDialogTest {
             ChatContent(
                 state = ChatFixtures.view(question = question),
                 onAction = { actions += it },
-                pendingTrust = null,
-                onTrustConfirm = {},
-                onTrustDismiss = {},
             )
         }
 
@@ -258,9 +249,6 @@ class QuestionDialogTest {
             ChatContent(
                 state = ChatFixtures.view(question = question),
                 onAction = { actions += it },
-                pendingTrust = null,
-                onTrustConfirm = {},
-                onTrustDismiss = {},
             )
         }
 

@@ -1,12 +1,10 @@
 package com.crush.mobile.ui.screens.chat
 
-import com.crush.mobile.project.ProjectRef
-
 /**
  * Phase 2a (V2 plan §5.4): every Chat interaction that crosses the
  * content/host seam.
  *
- * Content-local state (sheet visibility, handoff summary/destination edits)
+ * Content-local state (sheet visibility, the session and model sheets)
  * deliberately does not appear here; it stays `remember`-scoped in the
  * content layer. Permission decisions carry a request id because the engine
  * can replace the pending request between the tap and the dispatch.
@@ -45,13 +43,6 @@ sealed interface ChatAction {
     data class SubmitQuestion(val answers: List<AskAnswerDraft>) : ChatAction
 
     data class Retry(val text: String) : ChatAction
-    data class UsePlanInCode(val messageIndex: Int) : ChatAction
-
-    data class ConfirmHandoff(val destinationId: String?, val summary: String) : ChatAction
-    data object DiscardHandoff : ChatAction
-    data object CloseHandoffSheet : ChatAction
-    data object OpenHandoffInCode : ChatAction
-    data class GrantHandoffTrust(val ref: ProjectRef) : ChatAction
 }
 
 /** Navigation targets the host owns; the Chat ViewModel never navigates. */
@@ -61,15 +52,9 @@ enum class HostDestination { Review, Diagnostics }
  * An explicit host continuation.
  *
  * `dispatch` never returns `Unit`: every action either mutates ViewModel state
- * (explicit [None]) or asks the host to do something it alone can do. The
- * handoff continuations are host-owned because their `onTrustRequired`
- * callback must open the host's trust dialog; dropping them would be a silent
- * loss of consent.
+ * (explicit [None]) or asks the host to do something it alone can do.
  */
 sealed interface ChatHostEffect {
     data object None : ChatHostEffect
     data class Navigate(val destination: HostDestination) : ChatHostEffect
-    data class ConfirmHandoff(val summary: String, val destinationId: String?) : ChatHostEffect
-    data object OpenHandoffInCode : ChatHostEffect
-    data class GrantTrust(val ref: ProjectRef) : ChatHostEffect
 }

@@ -6,9 +6,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,9 +14,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.crush.mobile.project.ProjectRef
-import java.io.File
-import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -27,8 +22,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * T2B1-03 (V2 plan §6.3): the four sheets/dialogs `ChatContent` owns,
- * rendered from fabricated state only.
+ * T2B1-03 (V2 plan §6.3): the two sheets `ChatContent` owns (sessions and
+ * models), rendered from fabricated state only.
  *
  * V2-4 changed the recorded gap on the active session: it now carries a check,
  * the word "Current" and `stateDescription = "Current chat"`. Delete is still
@@ -47,17 +42,11 @@ class ChatContentSheetsTest {
     private fun setContent(
         state: ChatViewState,
         actions: MutableList<ChatAction> = mutableListOf(),
-        pendingTrust: PendingTrustUi? = null,
-        onTrustConfirm: () -> Unit = {},
-        onTrustDismiss: () -> Unit = {},
     ) {
         compose.setContent {
             ChatContent(
                 state = state,
                 onAction = { actions += it },
-                pendingTrust = pendingTrust,
-                onTrustConfirm = onTrustConfirm,
-                onTrustDismiss = onTrustDismiss,
             )
         }
     }
@@ -349,137 +338,5 @@ class ChatContentSheetsTest {
         compose.waitForIdle()
 
         assertEquals(listOf(ChatAction.ReloadModels), actions)
-    }
-
-    // -------------------------------------------------------------- handoff
-
-    @Test
-    fun `the handoff sheet prefills, selects a destination, and confirms with both`() {
-        val messages = listOf(
-            ChatMessage(id = "u1", role = "user", text = "Build the deck"),
-            ChatMessage(id = "a1", role = "assistant", text = "Plan\n\n1. Read it\n2. Edit it"),
-        )
-        val sheet = handoffSheetFor(
-            messages = messages,
-            tappedIndex = 1,
-            sourceChatId = "s1",
-            sourceSessionTitle = "Deck chat",
-        )
-        val projectId = UUID.randomUUID()
-        val project = ProjectRef(id = projectId, label = "notes-app", repoDir = File("/tmp/notes-app"))
-        val actions = mutableListOf<ChatAction>()
-
-        setContent(
-            ChatFixtures.view(
-                messages = messages,
-                handoff = HandoffView(
-                    sheet = sheet,
-                    destinations = listOf(project),
-                    notice = null,
-                    resume = null,
-                ),
-            ),
-            actions,
-        )
-
-        // Prefill: the sheet opens with Batch B's summary text.
-        compose.onNodeWithText(sheet.initialSummary).assertExists()
-        compose.onNodeWithText("No project selected").assertExists()
-        compose.onNodeWithText("Confirm").assertIsNotEnabled()
-
-        compose.onNodeWithText("notes-app").performScrollTo().performClick()
-        compose.waitForIdle()
-
-        compose.onNodeWithContentDescription("Selected").assertExists()
-        compose.onNodeWithText("Confirm").assertIsEnabled().performScrollTo().performClick()
-
-        assertEquals(
-            listOf(ChatAction.ConfirmHandoff(projectId.toString(), sheet.initialSummary)),
-            actions,
-        )
-    }
-
-    @Test
-    fun `a refused confirm notice is rendered inside the handoff sheet`() {
-        val messages = listOf(
-            ChatMessage(id = "a1", role = "assistant", text = "Plan\n\n1. Read it"),
-        )
-        val sheet = handoffSheetFor(
-            messages = messages,
-            tappedIndex = 0,
-            sourceChatId = "s1",
-            sourceSessionTitle = "Deck chat",
-        )
-        setContent(
-            ChatFixtures.view(
-                messages = messages,
-                handoff = HandoffView(
-                    sheet = sheet,
-                    destinations = listOf(
-                        ProjectRef(UUID.randomUUID(), "notes-app", File("/tmp/notes-app"))
-                    ),
-                    notice = "Refused: the summary still carries a blocked path.",
-                    resume = null,
-                ),
-            )
-        )
-
-        // The same notice also rides the screen's snackbar (pre-existing host
-        // behaviour kept by 2b.1), so scope the assertion to the sheet's own
-        // dialog rather than accepting any node with that text.
-        compose.onNode(
-            hasText("Refused: the summary still carries a blocked path.") and
-                hasAnyAncestor(isDialog())
-        ).assertIsDisplayed()
-    }
-
-    // ---------------------------------------------------------------- trust
-
-    @Test
-    fun `the trust dialog renders host copy and fires confirm exactly once`() {
-        var confirms = 0
-        var dismisses = 0
-        setContent(
-            ChatFixtures.view(),
-            pendingTrust = PendingTrustUi(
-                folderLabel = "notes-app",
-                reason = "The crushrc CHANGED since your last approval.",
-                flow = TrustFlow.Handoff,
-            ),
-            onTrustConfirm = { confirms += 1 },
-            onTrustDismiss = { dismisses += 1 },
-        )
-
-        compose.onNodeWithText("This folder carries a crushrc").assertIsDisplayed()
-        compose.onNodeWithText("notes-app", substring = true).assertExists()
-        compose.onNodeWithText("The crushrc CHANGED since your last approval", substring = true)
-            .assertExists()
-
-        compose.onNodeWithText("Run it and open").performClick()
-        compose.waitForIdle()
-
-        assertEquals(1, confirms)
-        assertEquals(0, dismisses)
-    }
-
-    @Test
-    fun `cancelling the trust dialog fires only dismiss`() {
-        var confirms = 0
-        var dismisses = 0
-        setContent(
-            ChatFixtures.view(),
-            pendingTrust = PendingTrustUi(
-                folderLabel = "notes-app",
-                reason = null,
-                flow = TrustFlow.Resume,
-            ),
-            onTrustConfirm = { confirms += 1 },
-            onTrustDismiss = { dismisses += 1 },
-        )
-
-        compose.onNodeWithText("Cancel").performClick()
-
-        assertEquals(0, confirms)
-        assertEquals(1, dismisses)
     }
 }

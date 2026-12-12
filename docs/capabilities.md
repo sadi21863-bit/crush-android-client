@@ -26,7 +26,7 @@ surfaced on a phone.
 | Real price loading | `catalogue prices loaded for 87 models` |
 | Permission mode persistence | `permissionMode=ASK` survives restarts |
 | Engine lifecycle | Crash/restart, health probing, dynamic thermal tuning. **Per-project stop-on-switch verified 2026-11-04** (`28328b5`): two `libcrush.so` children with a project chat open → ONE child + `I/Lifecycle: stopping project engine for instance 'p8a3825d0' (no run in flight)` on returning to the legacy row (run-in-flight guarded — a mid-run switch leaves the run riding its own engine) |
-| Chat→Code handoff dispatch (P6 Batch C) | E2E on device 2026-11-09: entry chip → consent sheet → `DISPATCHED` row (S-02 ordering proven) → verify-first first turn ran real bash; full record below |
+| Chat→Code handoff (P6) | **REMOVED 2026-12-12 by owner decision.** The consent sheet, dispatch route, resume bar, cold-boot resume, tests and Room trace table were deleted; `ProjectDatabase` v6 (`MIGRATION_5_6`) drops `handoffs`. The P6 capability records below are historical evidence of the retired build. |
 | Permission modes (ASK / AUTO-APPROVE) | ASK: card + grant proven. AUTO-APPROVE on v0.100.0 (2026-11-13): `permissionWire=yolo`, a read-only `ls` turn ran one completed bash call with **zero permission requests**; restored to ASK (`permissionWire=normal`) |
 | In-app diagnostics | Screen + Copy + Share device-walked 2026-11-13: status block, 95-line log tail, copy verified by pasting the report, share opened the system chooser |
 | Engine v0.100.0 + version-aware permission adapter | Device-proven 2026-11-12 (`6800c0e`): v0.100.0 bound and streamed; the wire family follows the bound engine (`MODE_ENUM`/`permission_mode` on 0.100+, `SKIP_FLAG`/`yolo` on 0.99); chat-pool deny readback **35 ids**; rollback drill: v0.99.0 opened the v0.100 engine state DB unchanged (no one-way door). T3 evidence in [engine-acceptance-kit.md](engine-acceptance-kit.md) §5 |
@@ -42,7 +42,6 @@ surfaced on a phone.
 | In-app diagnostics | Device/ABI/engine status, archived crash, log tail, copy/share report |
 | Settings | Key replace/delete, permission mode, diagnostics entry point |
 | Prewarm | Eager engine start when enabled; lazy on first keystroke otherwise |
-| Handoff resume path (P6 Batch D) | RESUME sheet surface for an approved-but-undispatched row dispatches on the existing approval; explicit discard writes ABANDONED (DISPATCHED traces refuse it); no-alias replace; Open in Code jump; F04 dialog rewired in; gate green (`20e8347`); device-proven in the P5 drive (`b8cb2f12` resume dispatch — no insert, stamp unchanged) and the same-destination dispatch re-checked on v0.100.0 (2026-11-12) |
 | Import-folder AFA hardening (store-review prep, 2026-11-14, `af178f8`) | The All-Files-Access request is just-in-time behind an "All files access, explained" dialog on Android 11+ — never at launch; "Not now" exits without a request. The importer refuses the volume root (`primary:` alone) as a project (`FolderUriDecoder.primaryProjectPathFromTreeDocumentId`, unit-pinned), so the workspace is a folder the user chose, not all of shared storage. Compile/unit-level only: the test device is API 29, so the API 30+ dialog path cannot be exercised there. These are app-level boundaries and data-minimization, not an OS sandbox |
 
 ## Not implemented

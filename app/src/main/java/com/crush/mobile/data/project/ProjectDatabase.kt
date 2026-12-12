@@ -4,17 +4,15 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.crush.mobile.data.handoff.HandoffDao
-import com.crush.mobile.data.handoff.HandoffEntity
 import com.crush.mobile.execution.ExecutionDao
 import com.crush.mobile.execution.ExecutionEntity
 
 /**
  * Version 2 of the projects registry (ADR-0001 P2, extended by S-02);
- * version 3 adds the Chat to Code handoff trace table (P6, 2026-11-08,
- * MIGRATION_2_3 below) as a plain additive CREATE TABLE beside it - no
- * existing row changes shape. Version 4 adds the V2-16 A2 executions run trace
- * (MIGRATION_3_4), also additive.
+ * version 3 added the retired Chat to Code handoff trace table (P6,
+ * 2026-11-08), removed again in version 6 (MIGRATION_5_6); version 4 adds
+ * the V2-16 A2 executions run trace (MIGRATION_3_4), also additive; version 5
+ * aligns the executions lease column.
  *
  * exportSchema=false was deliberately explicit for version 1 - "there is
  * nothing a schema JSON would protect". The S-02 trust columns are version
@@ -23,15 +21,12 @@ import com.crush.mobile.execution.ExecutionEntity
  * worth its tooling, per this file's original accounting.
  */
 @Database(
-    entities = [ProjectEntity::class, HandoffEntity::class, ExecutionEntity::class],
-    version = 5,
+    entities = [ProjectEntity::class, ExecutionEntity::class],
+    version = 6,
     exportSchema = false,
 )
 abstract class ProjectDatabase : RoomDatabase() {
     abstract fun projectDao(): ProjectDao
-
-    /** The P6 handoff trace surface (see [HandoffDao]). */
-    abstract fun handoffDao(): HandoffDao
 
     /** V2-16 A2 slice 1: the additive executions table (see [ExecutionDao]). */
     abstract fun executionDao(): ExecutionDao
@@ -55,18 +50,12 @@ abstract class ProjectDatabase : RoomDatabase() {
 
         /**
          * v2 -> v3 (P6 Chat to Code handoff, 2026-11-08): the `handoffs`
-         * trace table. Additive CREATE TABLE only - every existing projects
-         * row (and the S-02 trust columns it carries) survives byte-exact;
-         * no existing row is rewritten or touched. Column names are the
-         * plan §9 fields verbatim (this file's only camelCase table - the
-         * projects table's snake_case is local convention).
-         *
-         * The `status` CHECK lives HERE and nowhere else: Room carries no
-         * CHECK support in @Entity, and this is the only hand-authored DDL
-         * the handoffs table ever gets through the migration path. The
-         * HandoffDao's guarded transitions are the enforcement that covers
-         * every install, including fresh installs whose Room-generated DDL
-         * has no CHECK clause (see HandoffEntity's KDoc).
+         * trace table. HISTORICAL: the P6 subsystem was removed 2026-12-12 and
+         * MIGRATION_5_6 drops this table again. The step stays in the chain
+         * verbatim so every already-shipped database still has a valid path
+         * from the versions it was created at. Additive CREATE TABLE only -
+         * every existing projects row (and the S-02 trust columns it carries)
+         * survives byte-exact; no existing row is rewritten or touched.
          */
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -90,10 +79,10 @@ abstract class ProjectDatabase : RoomDatabase() {
 
         /**
          * v3 -> v4 (V2-16 A2 slice 1): the additive `executions` run trace.
-         * Plain CREATE TABLE + indexes only - neither `projects` nor `handoffs`
-         * rows change shape. No ForeignKey/cascade: the trace survives project
-         * removal. The column names are the design §5 names verbatim and must
-         * stay identical to ExecutionEntity's @ColumnInfo values.
+         * Plain CREATE TABLE + indexes only - no existing row changes shape.
+         * No ForeignKey/cascade: the trace survives project removal. The
+         * column names are the design §5 names verbatim and must stay
+         * identical to ExecutionEntity's @ColumnInfo values.
          *
          * NOTE: the design draft's leading `ALTER TABLE executions ...` is a
          * typo - the table does not exist in v3. Only CREATE TABLE is valid,
@@ -144,6 +133,20 @@ abstract class ProjectDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE executions ADD COLUMN lease_epoch_ms INTEGER")
                 db.execSQL("UPDATE executions SET lease_epoch_ms = lease_at_ms")
+            }
+        }
+
+        /**
+         * v5 -> v6 (2026-12-12): the Chat to Code handoff subsystem was
+         * removed from the product, so its trace table is dropped. The table
+         * held no user-facing state that survives the feature: every row
+         * described a flow that no longer exists, and projects/executions are
+         * untouched. Plain DROP TABLE - the migration chain that created it
+         * (MIGRATION_2_3) stays registered so shipped databases still open.
+         */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE IF EXISTS handoffs")
             }
         }
     }

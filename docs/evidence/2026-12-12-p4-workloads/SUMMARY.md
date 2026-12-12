@@ -135,3 +135,94 @@ real button position for the taller dialog, and (b) tracking the permission
 **id** so each new prompt is approved exactly once. This is recorded because it
 is the same failure class the project warns about - a harness that reports
 activity while measuring nothing.
+---
+
+# P4 from-scratch project - blank folder authored entirely by the agent (2026-12-12)
+
+Device: Redmi Note 7 Pro, API 29, serial `bbf8ca69`. Repo `650e4f1`+.
+Provider/model: `opencode-go` / `deepseek-v4.1-flash`.
+Project: `/storage/emulated/0/Download/fromscratch` - created empty by the
+verifier (`mkdir` only), imported through the app's own folder picker, then
+opened as a Code session. No file in the tree existed before the agent ran.
+
+## Task
+
+Build from scratch a POSIX `sh` CLI `wordfreq.sh`:
+
+- `sh wordfreq.sh FILE [N]` prints the N most frequent words as `count word`
+- case-insensitive, punctuation ignored, default N = 3
+- `tests/run.sh` with a fixture and assertions
+- `README.md`
+- the project must pass `sh tests/run.sh`
+
+## Timeline (device log)
+
+| time | event |
+|---|---|
+| 13:19:58 | prompt sent |
+| 13:20:40 | bash |
+| 13:20:43-51 | write wordfreq.sh, fixture, more writes |
+| 13:21:01 | write README.md requested |
+| 13:21:06 | that write failed (permission answered by an outside tap) |
+| 13:21:39 | retried write succeeded (user selected Always) |
+| 13:21:40 | **RUN_COMPLETE** - but `tests/run.sh` did NOT exist |
+| 13:22 | verifier found the suite missing; tool itself tested manually |
+| 13:23:0x | **user sent "continue"** |
+| 13:23:20 | edit tests/run.sh |
+| 13:23:22 | bash: run the suite (1.9 s, failed=false) |
+| 13:23:31 | **RUN_COMPLETE** (+90 -0 across 2 files) |
+
+## Independent verification (device, not the agent's report)
+
+```text
+$ cd /sdcard/Download/fromscratch && sh tests/run.sh
+ok   - default N is 3
+ok   - explicit N=5
+ok   - N beyond vocabulary prints every word
+ok   - case and punctuation are folded together
+ok   - ties break alphabetically
+ok   - tied top words keep alphabetical order
+ok   - punctuation-only file yields no words
+ok   - empty file yields no words
+ok   - N=0 prints nothing
+ok   - short words sharing letters stay separate
+ok   - no arguments exits 2
+ok   - too many arguments exits 2
+ok   - non-numeric N exits 2
+ok   - negative N exits 2
+ok   - missing file exits 1
+ok   - directory argument exits 1
+
+16 passed, 0 failed
+```
+
+The tool was also exercised against a verifier-authored fixture
+(`tests/check.txt`, added after the run):
+
+```text
+$ sh wordfreq.sh tests/check.txt
+3 apple
+2 banana
+1 cherry
+$ sh wordfreq.sh tests/check.txt 2
+3 apple
+2 banana
+$ sh wordfreq.sh nope.txt
+wordfreq.sh: not a regular file: nope.txt
+```
+
+## What the verdict is, and is not
+
+**It is**: an empty folder became a working, tested, documented CLI, written
+entirely by the agent through the app's tools. Every file was created by the
+agent; nothing was seeded. The final suite is real (16 assertions over default
+N, explicit N, case/punctuation folding, tie ordering, empty input, argument
+validation, missing file and directory).
+
+**It is not** a clean one-turn success. On the FIRST turn the agent ended with
+RUN_COMPLETE having created `wordfreq.sh`, the fixture and `README.md` but NOT
+the requested `tests/run.sh` - a premature completion claim. The run only became
+complete after the owner typed "continue", whereupon the agent wrote the suite
+and ran it. One write was also denied by an accidental tap and had to be
+retried. Both facts are recorded because "completed" from an agent is a claim,
+not evidence: the verdict rests on the verifier's own run of the suite.

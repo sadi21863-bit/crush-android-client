@@ -1,11 +1,13 @@
 package com.crush.mobile.debug
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.Process
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import com.crush.mobile.CrushMobileApp
+import com.crush.mobile.service.ExecutionForegroundService
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -54,6 +56,17 @@ class FaultBridgeActivity : ComponentActivity() {
                 Log.i(TAG, "crash_app requested")
                 finish()
                 Process.killProcess(Process.myPid())
+            }
+            FaultHooks.STOP_FGS -> {
+                // V2-16 P4 failure matrix: the foreground service is a liveness
+                // host, not an execution owner. Stopping it from inside the app
+                // (the shell cannot reach the non-exported service on API 29)
+                // must leave the in-flight run untouched.
+                val stopped = stopService(
+                    Intent(this, ExecutionForegroundService::class.java),
+                )
+                Log.i(TAG, "stop_fgs requested stopped=$stopped")
+                finish()
             }
             FaultHooks.ARM_QUESTION_ANSWER_CRASH -> {
                 FaultHooks.armQuestionAnswerCrash()

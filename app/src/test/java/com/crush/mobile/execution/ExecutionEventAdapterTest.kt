@@ -175,6 +175,45 @@ class ExecutionEventAdapterTest {
     }
 
     @Test
+    fun staleReaderIsNotCurrentAndReattachRestoresDelivery() = runTest {
+        var epoch = 1L
+        val ports = mutableListOf<FakePort>()
+        val adapter = ExecutionEventAdapter(
+            epochOf = { epoch },
+            newConnection = { _, _, _, _ -> FakePort().also { ports += it } },
+            scope = this,
+        )
+        fun attach() = adapter.attach(
+            key = "pA", workspaceId = "ws", clientId = "cid", port = 1,
+            socketFile = java.io.File("crush-pA.sock"), ownerEpoch = 1L,
+            runInFlightOnKey = { false }, clientSource = { null },
+        )
+        attach()
+        assertTrue(adapter.isConnectionCurrent("pA"))
+
+        // Measured 2026-12-13: an engine restart bumps the epoch, but the
+        // socket path is unchanged. The old reader must not be reused.
+        epoch = 2L
+        assertFalse(adapter.isConnectionCurrent("pA"))
+
+        attach()
+        assertEquals(2, ports.size)
+        assertTrue(ports[0].stopped)
+        assertTrue(adapter.isConnectionCurrent("pA"))
+
+        adapter.declare("pA", "run-1", 2L, "e-1")
+        val stream = adapter.register("pA", "run-1")
+        val body = JsonObject().apply { addProperty("run_id", "run-1") }
+        adapter.router("pA")!!.dispatch(
+            CrushEvent(CrushEvent.PayloadType.RUN_COMPLETE, CrushEvent.ChangeType.UPDATED, body)
+        )
+        val received = kotlinx.coroutines.withTimeout(1_000L) { stream.receive() }
+        assertEquals(Attribution.CONFIRMED, received.attribution)
+        assertEquals(ExecutionEvent.Type.RUN_COMPLETE, received.type)
+        adapter.close("pA")
+    }
+
+    @Test
     fun concurrentAttachCreatesExactlyOneReader() = runTest {
         val creations = AtomicInteger()
         val adapter = ExecutionEventAdapter(

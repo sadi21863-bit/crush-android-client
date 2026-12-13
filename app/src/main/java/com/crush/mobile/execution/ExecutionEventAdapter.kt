@@ -271,7 +271,15 @@ class ExecutionEventAdapter(
         synchronized(connections) {
             val identity = socketFile.absolutePath
             val existing = connections[key]
-            if (existing != null && existing.identity == identity) {
+            // A reader created before an invalidation must not be reused even
+            // though the socket path is unchanged: its frames are rejected at
+            // the feed gate, so keeping it silently starves every later run of
+            // terminal evidence (measured 2026-12-13: engine restart bumped the
+            // epoch, the next run rendered "DONE" while its execution row stayed
+            // SUBMISSION_ACKNOWLEDGED). Rebuild with the current epoch instead.
+            if (existing != null && existing.identity == identity &&
+                existing.epoch == epochOf(key)
+            ) {
                 existing.conn?.ensureAttached(workspaceId, clientId)
                 return
             }
@@ -294,6 +302,16 @@ class ExecutionEventAdapter(
 
     fun ensureAttached(key: String, workspaceId: String, clientId: String) {
         connections[key]?.conn?.ensureAttached(workspaceId, clientId)
+    }
+
+    /**
+     * True when the live reader for [key] was created in the current
+     * invalidation epoch. A false value means every frame it receives is
+     * dropped by [feed]; callers must rebuild via [attach], not reuse it.
+     */
+    fun isConnectionCurrent(key: String): Boolean {
+        val entry = connections[key] ?: return false
+        return entry.epoch == epochOf(key)
     }
 
     fun router(key: String): CrushEventRouter? = connections[key]?.router

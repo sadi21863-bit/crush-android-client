@@ -17,6 +17,7 @@ object FaultHooks {
 
     const val KILL_ENGINE = "kill_engine"
     const val CRASH_APP = "crash_app"
+    const val STOP_FGS = "stop_fgs"
     const val ARM_QUESTION_ANSWER_CRASH = "arm_question_answer_crash"
     const val ARM_PERMISSION_ANSWER_CRASH = "arm_permission_answer_crash"
 
@@ -24,6 +25,7 @@ object FaultHooks {
     val ALLOWED_COMMANDS: Set<String> = setOf(
         KILL_ENGINE,
         CRASH_APP,
+        STOP_FGS,
         ARM_QUESTION_ANSWER_CRASH,
         ARM_PERMISSION_ANSWER_CRASH,
     )

@@ -1861,8 +1861,15 @@ class ChatViewModel(
         // whenever the CURRENTLY BOUND instance's socket file differs.
         val socketFile = EngineSockets.socketPath(context, instanceKey)
         val identity = socketFile.absolutePath
+        // Same identity is not enough: an invalidation (engine restart, model
+        // switch via stop()) bumps the adapter epoch, and a reader from the old
+        // epoch has every frame silently rejected. Reusing it would keep the UI
+        // live through per-run channels while the durable execution never gets
+        // terminal evidence. Rebuild whenever the reader is not current.
         val current = eventConnection
-        if (current != null && identity == connectionIdentity) {
+        if (current != null && identity == connectionIdentity &&
+            container.executionEventAdapter.isConnectionCurrent(instanceKey)
+        ) {
             container.executionEventAdapter.ensureAttached(instanceKey, ws, clientId)
             return
         }

@@ -182,7 +182,9 @@ The P0/P1/P2 sections above are preserved as design rationale (per the
   model "FREE" chip is now a labelled non-interactive Text (`fb5e6dc`).
 - New since that pass, recorded 2026-11-08: the chat output save surface
   shipped (`fe9e7e8`) — completed assistant bubbles carry Copy message +
-  Save as Markdown (`ChatScreen.kt:567–568`, `ui/screens/chat/ChatExport.kt`)
+  Share (the second was Save as Markdown until 2026-12-13, when the owner
+  replaced it: on a phone it duplicated Copy; Share uses the platform
+  chooser) (`ui/screens/chat/ChatExport.kt`)
   and every code block renders a header row of language label + Copy +
   "Save as file" chips (`MarkdownText.kt:157–190`, full-block save, never
   the display trim). This is outside this spec's P0–P2 list (an

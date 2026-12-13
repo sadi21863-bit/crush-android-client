@@ -1,6 +1,7 @@
 package com.crush.mobile.ui.screens.chat
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -22,31 +23,32 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Chat-side save/copy surface (owner-directed follow-up to the Gate-2 export
- * proof, which closed the CODE side: Review -> Export a copy, byte-exact on
- * device). The user asked for the Claude/ChatGPT shape - the model's
- * generated content is directly copyable and saveable from the chat.
+ * Chat-side copy/share/save surface (owner-directed follow-up to the Gate-2
+ * export proof, which closed the CODE side: Review -> Export a copy, byte-exact
+ * on device).
  *
  * In Chat mode the engine cannot create files at all (deny-ALL tool policy,
  * S-01, in the capabilities ledger), so there is no generated FILE to
  * download - what the model generates is TEXT in the transcript: fenced code
- * blocks and whole markdown messages. These helpers turn that text into a
- * file only where THE USER says: a SAF CreateDocument picker, the same
- * launcher pattern the Review screen device-proved (bf5019a).
+ * blocks and whole markdown messages. Copy is the clipboard. A whole message
+ * can also go to another app through the platform share sheet. Only a code
+ * block can be turned into a file - where THE USER says, via a SAF
+ * CreateDocument picker, the same launcher pattern the Review screen
+ * device-proved (bf5019a). The earlier "Save as Markdown" for whole messages
+ * was removed (owner, 2026-12-13): on a phone it duplicated Copy.
  *
  * BOUNDARY, stated precisely: this is app-side only. The engine never sees
- * these chips, S-01's fail-closed chat policy is untouched, no tool fires,
+ * these actions, S-01's fail-closed chat policy is untouched, no tool fires,
  * nothing lands in any workspace, and no Review card is created. The bytes
- * written are exactly the text the model emitted, so a save is byte-exact by
- * construction - the same semantics the Review export holds for disk files.
+ * written or shared are exactly the text the model emitted, so a save is
+ * byte-exact by construction - the same semantics the Review export holds for
+ * disk files.
  */
 
 /**
@@ -99,17 +101,6 @@ internal fun codeSaveName(lang: String?): String {
     }
     return "code.$ext"
 }
-
-/**
- * Suggested display name for a whole assistant message saved as Markdown.
- * Timestamped (clock format HHmmss) so successive saves from one
- * conversation do not silently overwrite each other. The name is a
- * suggestion only - the picker stays editable.
- */
-internal fun messageSaveName(): String =
-    "message-" +
-        LocalTime.now().format(DateTimeFormatter.ofPattern("HHmmss", Locale.US)) +
-        ".md"
 
 /** One save waiting between the launch call and the picker's reply. */
 private data class PendingChatSave(val content: String, val successToast: String)
@@ -173,12 +164,41 @@ internal fun copyToClipboard(
 }
 
 /**
+ * Hand the whole message to another app through the platform share sheet.
+ *
+ * Owner, 2026-12-13: "Save as Markdown" was doing the same job as Copy for a
+ * chat reply, so the row now offers the action a phone actually needs - send
+ * the text to another app. The bytes shared are the message's emitted text,
+ * never a display-trimmed copy, and nothing leaves the device until the user
+ * picks a target in the chooser.
+ *
+ * A chooser can fail only when the ROM has nothing able to accept text; that
+ * is a real failure and gets one precise sentence, never a silent no-op.
+ */
+internal fun shareText(context: Context, text: String) {
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, text)
+    }
+    val opened = try {
+        context.startActivity(Intent.createChooser(send, "Share message"))
+        true
+    } catch (e: Exception) {
+        // No activity/app able to take the intent, or a non-activity context.
+        false
+    }
+    if (!opened) {
+        Toast.makeText(context, "No app available to share to.", Toast.LENGTH_SHORT).show()
+    }
+}
+
+/**
  * The whole-message row under a completed assistant bubble: "Copy message"
- * and "Save as Markdown". Buttons, not gestures: long-press surfaces hide
- * from new users on a phone, and the Review screen's TextButton grammar is
- * what the app already reads. Rendered only for completed assistant text - a
- * streaming bubble saves half-drawn content and a failed turn's recovery
- * affordance is Retry, not save.
+ * and "Share". Buttons, not gestures: long-press surfaces hide from new users
+ * on a phone, and the Review screen's TextButton grammar is what the app
+ * already reads. Rendered only for completed assistant text - a streaming
+ * bubble shares half-drawn content and a failed turn's recovery affordance is
+ * Retry, not share.
  */
 @Composable
 internal fun MessageActionsRow(
@@ -186,7 +206,6 @@ internal fun MessageActionsRow(
 ) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
-    val saver = rememberChatTextSaver()
     Row(modifier = Modifier.padding(top = 2.dp, start = 2.dp)) {
         TextButton(
             onClick = {
@@ -197,10 +216,10 @@ internal fun MessageActionsRow(
             Text("Copy message", style = MaterialTheme.typography.labelSmall)
         }
         TextButton(
-            onClick = { saver(messageSaveName(), text) },
+            onClick = { shareText(context, text) },
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
         ) {
-            Text("Save as Markdown", style = MaterialTheme.typography.labelSmall)
+            Text("Share", style = MaterialTheme.typography.labelSmall)
         }
     }
 }

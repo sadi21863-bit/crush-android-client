@@ -96,11 +96,4 @@ class ChatExportTest {
         assertTrue(!name.contains("\\"))
         assertTrue(!name.contains(".."))
     }
-
-    // ---- message save name: timestamped, never silently overwriting ------
-
-    @Test
-    fun `message save name is message-HHmmss-md`() {
-        assertTrue(messageSaveName().matches(Regex("message-\\d{6}\\.md")))
-    }
 }

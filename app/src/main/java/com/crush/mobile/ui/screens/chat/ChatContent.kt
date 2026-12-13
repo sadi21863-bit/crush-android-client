@@ -846,12 +846,13 @@ private fun Bubble(
                     }
                 }
                 // Completed assistant text gets an always-visible actions row -
-                // copy the whole message or save it as a .md via the SAF picker.
+                // copy the whole message or share it to another app (owner,
+                // 2026-12-13: "Save as Markdown" duplicated Copy on a phone).
                 // App-side only (see ChatExport.kt): no tool fires, the engine
                 // never sees this, S-01's deny-all chat policy is untouched.
-                // Hidden while streaming (a save mid-draw is a partial artifact)
-                // and on failed rows (that card's affordance is Retry, not
-                // save).
+                // Hidden while streaming (sharing mid-draw is a partial
+                // artifact) and on failed rows (that card's affordance is
+                // Retry, not share).
                 if (m.role != "user" && !m.isStreaming && m.error == null &&
                     m.text.isNotEmpty()
                 ) {
@@ -1048,41 +1049,71 @@ private fun ToolActivityList(tools: List<ToolActivity>) {
  * point of this panel is that the user can see what the agent did; a silently
  * dropped file is the same lie as a delete that reported success.
  */
+// 2026-12-13 (owner): a ten-file turn made this card taller than the reply it
+// annotates. The panel now shows the first few files and sends the rest to
+// Review, which already lists every turn and every file.
+private const val MAX_VISIBLE_FILE_ROWS = 5
+
 @Composable
 private fun FileChangesPanel(changes: FileChangeSet, onOpenReview: (() -> Unit)? = null) {
     CrushCard(modifier = Modifier.fillMaxWidth()) {
-        Text("This turn's changes", style = CrushType.section)
-        Spacer(Modifier.height(CrushSpacing.xs))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "This turn's changes",
+                style = CrushType.section,
+                modifier = Modifier.weight(1f)
+            )
+            if (!changes.snapshotUnavailable) {
+                Spacer(Modifier.width(CrushSpacing.sm))
+                Text(
+                    "${changes.fileCount} file${if (changes.fileCount == 1) "" else "s"} changed " +
+                        "+${changes.totalAdded} -${changes.totalRemoved}",
+                    style = CrushType.metadata,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.End,
+                    maxLines = 2,
+                )
+            }
+        }
         if (changes.snapshotUnavailable) {
+            Spacer(Modifier.height(2.dp))
             CrushStatusLabel(
                 text = "Changes were not measured for this turn",
                 tone = CrushTone.Warning,
             )
-        } else {
-            Text(
-                "${changes.fileCount} file${if (changes.fileCount == 1) "" else "s"} changed " +
-                    "+${changes.totalAdded} -${changes.totalRemoved}",
-                style = CrushType.secondary,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
 
         if (changes.unreadable.isNotEmpty()) {
-            Spacer(Modifier.height(CrushSpacing.xs))
+            Spacer(Modifier.height(2.dp))
             Text(
                 "${changes.unreadable.size} file(s) not shown (unreadable, binary, or too large): " +
                     changes.unreadable.take(4).joinToString(", ") +
                     if (changes.unreadable.size > 4) ", ..." else "",
                 style = CrushType.metadata,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
 
-        if (changes.diffs.any { it.hasChanges }) {
-            Spacer(Modifier.height(CrushSpacing.sm))
+        val shown = changes.diffs.filter { it.hasChanges }
+        if (shown.isNotEmpty()) {
+            Spacer(Modifier.height(CrushSpacing.xs))
         }
-        changes.diffs.filter { it.hasChanges }.forEach { diff ->
+        shown.take(MAX_VISIBLE_FILE_ROWS).forEachIndexed { index, diff ->
+            if (index > 0) {
+                HorizontalDivider()
+            }
             FileDiffRow(diff)
+        }
+        val hidden = shown.size - MAX_VISIBLE_FILE_ROWS
+        if (hidden > 0) {
+            Text(
+                "+$hidden more file${if (hidden == 1) "" else "s"} - Review has every change",
+                style = CrushType.metadata,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp),
+            )
         }
 
         // P4 (2026-11-07): the rail is the latest turn's summary; the Review
@@ -1094,7 +1125,7 @@ private fun FileChangesPanel(changes: FileChangeSet, onOpenReview: (() -> Unit)?
             onOpenReview != null &&
             (changes.fileCount > 0 || changes.unreadable.isNotEmpty() || changes.snapshotUnavailable)
         ) {
-            Spacer(Modifier.height(CrushSpacing.xs))
+            Spacer(Modifier.height(2.dp))
             CrushButton(
                 text = "Review all turns",
                 onClick = onOpenReview,
@@ -1111,109 +1142,102 @@ private fun FileChangesPanel(changes: FileChangeSet, onOpenReview: (() -> Unit)?
 internal fun FileDiffRow(diff: FileDiff) {
     var expanded by remember(diff.path) { mutableStateOf(false) }
 
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(10.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column {
-            Row(
-                modifier = Modifier
-                    // Role.Button + a spoken state (analysis §4 P2): a tap-only
-                    // row otherwise reads as plain text to TalkBack, with no
-                    // affordance and no hint that tapping reveals the diff.
-                    .clickable(role = Role.Button) { expanded = !expanded }
-                    .semantics {
-                        stateDescription = if (expanded) "expanded" else "collapsed"
-                    }
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Path first, stat second: WHAT changed is more useful than how much.
-                Text(
-                    diff.path,
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                val tint = when {
-                    diff.deleted -> MaterialTheme.colorScheme.error
-                    diff.created -> LocalCrushColors.current.success
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                // Role.Button + a spoken state (analysis §4 P2): a tap-only
+                // row otherwise reads as plain text to TalkBack, with no
+                // affordance and no hint that tapping reveals the diff.
+                .clickable(role = Role.Button) { expanded = !expanded }
+                .semantics {
+                    stateDescription = if (expanded) "expanded" else "collapsed"
                 }
-                Text(
-                    when {
-                        diff.created -> "new"
-                        diff.deleted -> "deleted"
-                        diff.tooLarge -> "${diff.stat()} (large)"
-                        else -> diff.stat()
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = tint
-                )
+                .padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Path first, stat second: WHAT changed is more useful than how much.
+            Text(
+                diff.path,
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            val tint = when {
+                diff.deleted -> MaterialTheme.colorScheme.error
+                diff.created -> LocalCrushColors.current.success
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
             }
+            Text(
+                when {
+                    diff.created -> "new"
+                    diff.deleted -> "deleted"
+                    diff.tooLarge -> "${diff.stat()} (large)"
+                    else -> diff.stat()
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = tint
+            )
+        }
 
-            if (expanded) {
-                Column(
-                    Modifier
-                        .padding(horizontal = 10.dp)
-                        .padding(bottom = 8.dp)
-                ) {
-                    if (diff.hunks.isEmpty()) {
+        if (expanded) {
+            Column(
+                Modifier
+                    .padding(bottom = 6.dp)
+            ) {
+                if (diff.hunks.isEmpty()) {
+                    Text(
+                        if (diff.tooLarge) "Too large to diff line by line."
+                        else "No line-level change.",
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                } else {
+                    diff.hunks.forEach { hunk ->
+                        val beforeCount = hunk.lines.count {
+                            it.kind != DiffLine.Kind.ADDED
+                        }
+                        val afterCount = hunk.lines.count {
+                            it.kind != DiffLine.Kind.REMOVED
+                        }
                         Text(
-                            if (diff.tooLarge) "Too large to diff line by line."
-                            else "No line-level change.",
-                            style = MaterialTheme.typography.labelSmall
+                            "@@ -${hunk.beforeStart},$beforeCount " +
+                                "+${hunk.afterStart},$afterCount @@",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                    } else {
-                        diff.hunks.forEach { hunk ->
-                            val beforeCount = hunk.lines.count {
-                                it.kind != DiffLine.Kind.ADDED
+                        // Monospace, and each line keeps its own number. A diff
+                        // without line numbers is decoration.
+                        hunk.lines.forEach { line ->
+                            val rowBg = when (line.kind) {
+                                DiffLine.Kind.ADDED -> LocalDiffColors.current.addedBg
+                                DiffLine.Kind.REMOVED -> LocalDiffColors.current.removedBg
+                                DiffLine.Kind.CONTEXT -> Color.Transparent
                             }
-                            val afterCount = hunk.lines.count {
-                                it.kind != DiffLine.Kind.REMOVED
-                            }
-                            Text(
-                                "@@ -${hunk.beforeStart},$beforeCount " +
-                                    "+${hunk.afterStart},$afterCount @@",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            // Monospace, and each line keeps its own number. A diff
-                            // without line numbers is decoration.
-                            hunk.lines.forEach { line ->
-                                val rowBg = when (line.kind) {
-                                    DiffLine.Kind.ADDED -> LocalDiffColors.current.addedBg
-                                    DiffLine.Kind.REMOVED -> LocalDiffColors.current.removedBg
-                                    DiffLine.Kind.CONTEXT -> Color.Transparent
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .background(rowBg)
+                            ) {
+                                Text(
+                                    (line.beforeLine ?: line.afterLine)?.toString() ?: "",
+                                    style = CrushType.code,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.width(40.dp)
+                                )
+                                val lineTint = when (line.kind) {
+                                    DiffLine.Kind.ADDED -> LocalDiffColors.current.added
+                                    DiffLine.Kind.REMOVED -> LocalDiffColors.current.removed
+                                    DiffLine.Kind.CONTEXT -> MaterialTheme.colorScheme.onSurface
                                 }
-                                Row(
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .background(rowBg)
-                                ) {
-                                    Text(
-                                        (line.beforeLine ?: line.afterLine)?.toString() ?: "",
-                                        style = CrushType.code,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.width(40.dp)
-                                    )
-                                    val lineTint = when (line.kind) {
-                                        DiffLine.Kind.ADDED -> LocalDiffColors.current.added
-                                        DiffLine.Kind.REMOVED -> LocalDiffColors.current.removed
-                                        DiffLine.Kind.CONTEXT -> MaterialTheme.colorScheme.onSurface
-                                    }
-                                    Text(
-                                        when (line.kind) {
-                                            DiffLine.Kind.ADDED -> "+ ${line.text}"
-                                            DiffLine.Kind.REMOVED -> "- ${line.text}"
-                                            DiffLine.Kind.CONTEXT -> "  ${line.text}"
-                                        },
-                                        style = CrushType.code,
-                                        color = lineTint
-                                    )
-                                }
+                                Text(
+                                    when (line.kind) {
+                                        DiffLine.Kind.ADDED -> "+ ${line.text}"
+                                        DiffLine.Kind.REMOVED -> "- ${line.text}"
+                                        DiffLine.Kind.CONTEXT -> "  ${line.text}"
+                                    },
+                                    style = CrushType.code,
+                                    color = lineTint
+                                )
                             }
                         }
                     }

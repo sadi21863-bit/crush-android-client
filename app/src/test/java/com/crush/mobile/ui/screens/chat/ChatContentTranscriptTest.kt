@@ -9,6 +9,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.crush.mobile.data.crush.PermissionRequest
+import com.crush.mobile.domain.file.FileChangeSet
+import com.crush.mobile.domain.file.FileDiff
 import com.crush.mobile.domain.model.ReasoningDisplay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -123,9 +125,13 @@ class ChatContentTranscriptTest {
         compose.onAllNodesWithText("Crush").assertCountEquals(1)
 
         // The assistant-only actions row still proves the affordance is on the
-        // completed assistant row and nowhere else.
+        // completed assistant row and nowhere else. Owner, 2026-12-13: Save as
+        // Markdown duplicated Copy, so the second action is Share.
         compose.onAllNodesWithText("Copy message").assertCountEquals(1)
         compose.onNodeWithText("Copy message").assertIsDisplayed()
+        compose.onAllNodesWithText("Share").assertCountEquals(1)
+        compose.onNodeWithText("Share").assertIsDisplayed()
+        compose.onAllNodesWithText("Save as Markdown").assertCountEquals(0)
     }
 
     @Test
@@ -325,6 +331,50 @@ class ChatContentTranscriptTest {
     }
 
     @Test
+    fun `a wide turn lists a handful of files and sends the rest to Review`() {
+        // Owner, 2026-12-13: an eight-file turn made the card taller than the
+        // reply. The rail stays honest: it shows the first rows and states how
+        // many are not listed here, while Review keeps every file.
+        val diffs = (1..8).map { index ->
+            FileDiff(
+                path = "src/File$index.kt",
+                hunks = emptyList(),
+                added = 1,
+                removed = 0,
+                beforeLineCount = 1,
+                afterLineCount = 2,
+                created = false,
+                deleted = false,
+            )
+        }
+        setContent(
+            ChatFixtures.view(
+                // A real turn, not an empty transcript: the rail renders below
+                // the reply, so the empty-state placeholder must not push it
+                // off the viewport and make a layout assertion meaningless.
+                messages = listOf(
+                    ChatMessage(id = "u1", role = "user", text = "Touch eight files."),
+                    ChatMessage(id = "a1", role = "assistant", text = "Done."),
+                ),
+                fileChanges = FileChangeSet(
+                    sessionId = "s1",
+                    diffs = diffs,
+                    unreadable = emptyList(),
+                    snapshotUnavailable = false,
+                    capturedAtMs = 0L,
+                )
+            )
+        )
+
+        compose.onNodeWithText("This turn's changes").assertIsDisplayed()
+        compose.onNodeWithText("8 files changed +8 -0").assertIsDisplayed()
+        compose.onNodeWithText("src/File1.kt").assertIsDisplayed()
+        compose.onNodeWithText("src/File5.kt").assertIsDisplayed()
+        compose.onAllNodesWithText("src/File6.kt").assertCountEquals(0)
+        compose.onNodeWithText("+3 more files - Review has every change").assertIsDisplayed()
+    }
+
+    @Test
     fun `unknown parts render a visible fallback`() {
         setContent(
             ChatFixtures.view(
@@ -380,6 +430,7 @@ internal object ChatFixtures {
         deleteError: String? = null,
         recovered: List<RecoveredOutcomeView> = emptyList(),
         reasoningDisplay: ReasoningDisplay = ReasoningDisplay.COLLAPSED,
+        fileChanges: FileChangeSet? = null,
     ): ChatViewState = ChatViewState(
         session = SessionView(
             id = sessionId,
@@ -416,7 +467,7 @@ internal object ChatFixtures {
             messages = messages,
             toolsByCallId = messages.flatMap { it.tools }.associateBy { it.id },
             reports = messages.flatMap { it.reports },
-            fileChanges = null,
+            fileChanges = fileChanges,
             fileChangesLabel = null,
         ),
         composer = ComposerView(

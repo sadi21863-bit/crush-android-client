@@ -40,7 +40,6 @@ import com.crush.mobile.data.crush.Session
 import com.crush.mobile.domain.file.FileChangeCollector
 import com.crush.mobile.domain.provider.Provider
 import com.crush.mobile.domain.provider.Providers
-import com.crush.mobile.domain.file.FileChangeSet
 import com.crush.mobile.domain.file.WorkspaceSnapshotter
 import com.crush.mobile.data.crush.SetModelRequest
 import com.crush.mobile.data.crush.StreamMessage
@@ -493,6 +492,17 @@ class ChatViewModel(
     private var workspaceSnapshot: WorkspaceSnapshotter.Snapshot? = null
 
     private val collector: FileChangeCollector by lazy { FileChangeCollector() }
+
+    /** Phase 2 split: owns the diff, the Review card and the fail-closed rule. */
+    private val fileChangeProjector: FileChangeProjector by lazy {
+        FileChangeProjector(
+            collector = collector,
+            reviewHistory = container.reviewHistory,
+        ) { ws, sid, port ->
+            val p = port ?: throw IllegalStateException("no engine port for file-change lookup")
+            crushApi(p).trackedFiles(ws, sid)
+        }
+    }
 
     /**
      * Long-lived workspace event connection, plus the router that feeds it.
@@ -2690,15 +2700,13 @@ class ChatViewModel(
         // before-image and after-image alike - belongs to the directory the
         // run's engine was bound to at start, not to whatever the Projects
         // surface has active when the turn ENDS.
-        val frozenRoot = workspaceRoot()
-        runFileRoot = frozenRoot
+        val capture = RunCapture(workspaceRoot(), System.currentTimeMillis())
         // Review history (P4 v1): mark THIS scope's fly flag and retire its
         // older cards NOW, so the Review surface can refuse mid-run file
         // surgery and only ever offers that scope's latest completed turn.
         // The flag falls in this turn's finally, after collectFileChanges saw
         // the workspace settled. Other projects' cards are untouched (V2-5 D1).
-        turnStartedAtMs = System.currentTimeMillis()
-        container.reviewHistory.beginTurn(frozenRoot.absolutePath)
+        container.reviewHistory.beginTurn(capture.root.absolutePath)
         // Fresh id per turn, owned by the handle. ChatScreen keys its
         // LazyColumn by message id, and a constant sentinel produced
         // `IllegalArgumentException: Key "streaming" was already used` once
@@ -2933,8 +2941,8 @@ class ChatViewModel(
                     // and every touched file would render as "+N -0", telling the user
                     // the agent rewrote a file when it changed one line. Clearing any
                     // stale rows first means a failed turn leaves no phantom diff.
-                    workspaceSnapshot = collector.captureBefore(
-                        runFileRoot ?: workspaceRoot(),
+                    workspaceSnapshot = fileChangeProjector.captureBefore(
+                        capture,
                         workspaceSnapshot
                     )
                     _state.update { it.copy(fileChanges = null) }
@@ -3165,15 +3173,12 @@ class ChatViewModel(
             // new session starts empty rather than inheriting a stale diff.
             // runSettled is in a finally so a failure while recording the card
             // cannot leave the scope's fly flag up forever (V2-5 D1).
-            val reviewRoot = runFileRoot ?: workspaceRoot()
+            val reviewRoot = capture.root
             try {
-                collectFileChanges(runIdentity)
+                collectFileChanges(capture, runIdentity)
             } finally {
                 container.reviewHistory.runSettled(reviewRoot.absolutePath)
             }
-            // The capture root belongs to THIS run alone; drop it so the next
-            // send re-freezes against the instance it starts on.
-            runFileRoot = null
 
             // A provider switch that waited for this turn (P1-07) applies now:
             // the turn's events are done being consumed, so rebuilding the
@@ -3212,108 +3217,33 @@ class ChatViewModel(
         container.activeProjectRef?.repoDir ?: EnginePaths(context).workspace
 
     /**
-     * Run-frozen capture root (S0/F02 acceptance): resolved ONCE at
-     * [streamSend] entry. captureBefore and collectFileChanges must measure
-     * THE SAME root even if the user navigates between projects while a turn
-     * is in flight - the engine's tracked-file list belongs to the cwd the
-     * run started on. Cleared in the turn's finally.
-     */
-    @Volatile
-    private var runFileRoot: File? = null
-
-    /**
-     * When the CURRENT turn's prompt was sent - the Review card's label and
-     * the name of the window its revert covers. Owned by the same lifecycle
-     * as [runFileRoot]: set at streamSend entry, read at collect time.
-     */
-    @Volatile
-    private var turnStartedAtMs: Long = 0L
-
-    /**
-     * Reads the engine's tracked-file list and diffs it against the pre-turn
-     * snapshot.
+     * Applies the projector's outcome to the rail.
      *
-     * Every failure path leaves [ChatUiState.fileChanges] NULL rather than
-     * fabricating a diff, because a one-sided read would claim the agent wrote
-     * whole files. It also means the UI cannot distinguish "no changes" from "not
-     * measured" - which is why the UI says "not collected" instead of "no files
-     * changed" whenever this is null.
+     * Null keeps "not measured"; an empty set is "measured, nothing diffable".
+     * The projector owns the diff and the Review card, and never fabricates a
+     * one-sided change. Capture facts are per-run values, so a project switch
+     * mid-turn cannot retarget the measurement.
      */
-    private suspend fun collectFileChanges(runIdentity: RunIdentity? = null) {
-        val snap = workspaceSnapshot ?: run {
-            AppLog.w(TAG, "no pre-turn snapshot; file changes not measured")
-            _state.update { it.copy(fileChanges = null) }
-            recordUnmeasuredTurn(runIdentity?.sessionId ?: sessionId)
-            return
+    private suspend fun collectFileChanges(capture: RunCapture, runIdentity: RunIdentity?) {
+        when (val outcome = fileChangeProjector.collect(
+            capture = capture,
+            snapshot = workspaceSnapshot,
+            identity = runIdentity,
+            fallbackWorkspace = wsId,
+            fallbackSession = sessionId,
+            fallbackPort = port,
+        )) {
+            is FileChangeOutcome.Measured -> {
+                _state.update { it.copy(fileChanges = outcome.changes) }
+                AppLog.i(
+                    TAG,
+                    "file changes: ${outcome.changes.stat()}, " +
+                        "${outcome.changes.unreadable.size} unreadable",
+                )
+            }
+            FileChangeOutcome.Unmeasured, FileChangeOutcome.Unavailable ->
+                _state.update { it.copy(fileChanges = null) }
         }
-        // P3: once a run identity is frozen it is the ONLY source for this
-        // lookup. The mutable fields may already point at another workspace or
-        // session (project switch / openSession during the turn), and asking
-        // them would measure files this run never touched.
-        val ws = runIdentity?.workspaceId ?: wsId ?: run {
-            _state.update { it.copy(fileChanges = null) }
-            return
-        }
-        val sid = runIdentity?.sessionId ?: sessionId ?: run {
-            _state.update { it.copy(fileChanges = null) }
-            return
-        }
-        val callPort = runIdentity?.port ?: port
-
-        val result = runCatchingNonCancellation {
-            val api = crushApi(callPort ?: return@runCatchingNonCancellation null)
-            val tracked = api.trackedFiles(ws, sid)
-            collector.collectFull(runFileRoot ?: workspaceRoot(), tracked, snap)
-        }.getOrNull()
-
-        // The rail keeps its semantics: null is "not measured", an empty set
-        // is "measured, nothing diffable".
-        val set = result?.changes?.copy(sessionId = sid)
-        _state.update { it.copy(fileChanges = set) }
-        if (set == null) {
-            AppLog.w(TAG, "file-change collection failed; not reporting changes")
-        } else {
-            AppLog.i(TAG, "file changes: ${set.stat()}, ${set.unreadable.size} unreadable")
-        }
-
-        // Retain the turn for the Review surface (P4 v1). BEFORE re-reading
-        // would give the card images a second, later instant; both maps are
-        // keyed per rendered diff path and the card copies them now, ahead of
-        // the NEXT capture that replaces the workspaceSnapshot slot.
-        if (result != null && set != null) {
-            val root = runFileRoot ?: workspaceRoot()
-            container.reviewHistory.recordTurn(
-                sessionId = sid,
-                startedAtMs = turnStartedAtMs,
-                rootPath = root.absolutePath,
-                changes = set,
-                beforeTexts = result.changes.diffs.associate { it.path to snap.before(it.path) },
-                afterTexts = result.afterTexts
-            )
-        }
-    }
-
-    /**
-     * V2-5 D2: a turn with no pre-turn snapshot is "not measured", not "no
-     * changes". The card is retained so Review can say which it is; there is
-     * nothing to revert, so the maps stay empty.
-     */
-    private fun recordUnmeasuredTurn(sessionId: String?) {
-        val root = runFileRoot ?: workspaceRoot()
-        container.reviewHistory.recordTurn(
-            sessionId = sessionId,
-            startedAtMs = turnStartedAtMs,
-            rootPath = root.absolutePath,
-            changes = FileChangeSet(
-                sessionId = sessionId,
-                diffs = emptyList(),
-                unreadable = emptyList(),
-                snapshotUnavailable = true,
-                capturedAtMs = System.currentTimeMillis(),
-            ),
-            beforeTexts = emptyMap(),
-            afterTexts = emptyMap(),
-        )
     }
 
     /**

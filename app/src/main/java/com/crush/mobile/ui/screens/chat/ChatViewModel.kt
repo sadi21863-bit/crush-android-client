@@ -81,437 +81,6 @@ import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 
 /**
- * Converts one persisted engine message into its history-replay row, or null.
- *
- * The standalone-day audit (2026-10-25) exposed the cost of dropping rows too
- * eagerly: provider-failure turns persist as an assistant message whose only
- * part is a `finish` with reason "error" (real example: `dial tcp: lookup
- * openrouter.ai ... connection refused` after a DNS outage). The live bubble
- * showed the failure, but the replay dropped the row, so every failed turn
- * rendered as NOTHING after a reopen - the user's "the app sometimes doesn't
- * work". Failed turns must stay visible: rows carrying a finish-error are kept
- * with the error text even when they have no other content.
- *
- * Assistant messages with NO parts at all stay dropped. Wire truth: those are
- * mid-stream snapshots that an abrupt stop/loss persisted (`"parts":[]`, from
- * the same audit); they carry no error and no content to attribute. The live
- * path already surfaces "no reply received" for such turns, and fabricating a
- * row from an empty message would invent history. Tool activity is replayed
- * too: a reopened chat that showed the answer but hid the fact the agent read
- * six files would misrepresent what happened.
- */
-internal fun replayRow(m: StreamMessage, keepReasoning: Boolean = true): ChatMessage? {
-    val text = m.text
-    val tools = m.toolCalls.mapNotNull(ToolActivityParser::from)
-    val reports = m.subAgentReports
-    val error = m.finishError
-    return when {
-        // A v0.100.0 sub-agent report is a USER message with no text part at
-        // all. Dropping it because `text.isBlank()` is what made completed
-        // detached agents invisible after a reopen (the live frame was
-        // ignored for the same reason until both halves were fixed).
-        m.role == "user" && (text.isNotBlank() || reports.isNotEmpty()) ->
-            ChatMessage(
-                id = "h-u-${m.id}",
-                role = "user",
-                text = text,
-                reports = reports
-            )
-        m.role == "assistant" &&
-            (text.isNotBlank() || tools.isNotEmpty() || reports.isNotEmpty() || error != null) ->
-            ChatMessage(
-                id = "h-a-${m.id}",
-                role = "assistant",
-                text = text,
-                thinking = if (keepReasoning) m.thinking else "",
-                tools = tools,
-                error = error,
-                reports = reports,
-                unknownText = m.unknownText
-            )
-        else -> null
-    }
-}
-
-/**
- * Merges a freshly fetched transcript with any live turn rows a concurrent
- * send has already appended (analysis R1).
- *
- * This is a race SEAM, not a cosmetic dedupe: [openSession] fetches history
- * over the network, and between that fetch landing and its state write the
- * user can finish sending a turn - send() claims `isStreaming` synchronously,
- * so the window is real. The merge keeps replayed order first (it defines the
- * transcript), and appends any live rows the replay does not contain: the
- * user row, the streaming bubble, and - when the auto-deny (S4/P5) already
- * fired mid-turn - the turn's transfer-note system row, which the engine
- * replay can never contain because it is render-only view state.
- * Pure so the shape stays pinned by a test.
- */
-internal fun mergeReplay(
-    replayed: List<ChatMessage>,
-    live: List<ChatMessage>
-): List<ChatMessage> {
-    val replayedIds = replayed.map { it.id }.toSet()
-    return replayed + live.filter { it.id !in replayedIds }
-}
-
-/**
- * Decides which of the on-screen rows may ride along when a session's
- * transcript is (re)opened.
- *
- * Pure and pinned because 2026-11-02 the call site fed the PREVIOUS session's
- * whole transcript into [mergeReplay] on every switch, which is the reported
- * "the other session's chats get transferred to the chat I am currently in".
- * The only legitimate carry-over is a live turn's rows in the R1
- * reopen-during-run case: the target session was already on screen AND a run
- * is still in flight in it. Everything else keeps a clean transcript; a
- * completed turn reappears through the engine's own history replay.
- */
-internal fun liveRowsForOpenSession(
-    currentlyViewedSession: String?,
-    targetSession: String,
-    runInFlight: Boolean,
-    onScreen: List<ChatMessage>
-): List<ChatMessage> =
-    if (currentlyViewedSession == targetSession && runInFlight) onScreen else emptyList()
-
-/**
- * Whether a post-turn history fetch should replace the on-screen transcript.
- *
- * Detached sub-agent reports are persisted AFTER the dispatching turn's run
- * closed (measured on device 2026-11-14), so the live screen stays on
- * "waiting for its report" until the session is reopened. The bounded refresh
- * reads the session a few times; this decides whether what came back is worth
- * writing:
- *
- *  - a transcript with NO report must never be replaced - a normal turn that
- *    happens to poll (it should not, but the guard is cheap) keeps its own
- *    live rows;
- *  - an identical replay is a no-op. Equality covers the continuing wake
- *    reply too: the engine persists the parent's post-report answer (DONE) as
- *    a new assistant row, so a later poll differing only by that row (or by
- *    its streamed text) refreshes and the final poll goes quiet.
- */
-internal fun lateReportRefreshDue(
-    current: List<ChatMessage>,
-    replayed: List<ChatMessage>
-): Boolean = replayed.any { it.reports.isNotEmpty() } && replayed != current
-
-/**
- * Engine tool ids that create or feed a detached sub-agent run (v0.100.0).
- * `agent_status` / `agent_stop` observe or end one but never produce the
- * report this refresh exists for.
- */
-private val DELEGATION_TOOLS = setOf("agent_dispatch", "agent_send")
-
-/**
- * The S-4 "smart transfer" denial note (decisions-open §10 P5).
- *
- * When a Chat (conversation-only, S-4 auto-deny) turn visibly attempts a
- * capability the chat pool denies, ONE small honest hint is attached to the
- * turn: a `role = "system"` row the transcript renders as a centered
- * bodySmall line - NOT the formerly-fabricated assistant paragraph (which
- * read as model speech and even picked up the copy/save affordances), NOT an
- * error card, and never a scroll trigger beyond the transcript's own
- * near-bottom-only autoscroll.
- *
- * PERSISTENCE - RENDER-ONLY, ephemeral per-session view state. The note is
- * appended to the view model's message list only; the engine transcript never
- * holds it (the engine already records the denied permission itself), so
- * [replayRow] - which rebuilds a reopened session from engine records - can
- * never emit one, and a note recorded today disappears when the session's
- * history is re-fetched (its only survival path is [liveRowsForOpenSession]
- * carrying it within an in-flight run, where [mergeReplay]'s id dedupe keeps
- * it there exactly once).
- *
- * DEDUPE PER TURN: the note id is derived from the RUNNING TURN's id, so a
- * second deny inside the same turn (the model retrying another tool after
- * the first was denied) collapses onto the row already on screen - one hint
- * per turn, not one per attempt. Idempotent re-render comes free from the
- * same id, on screen and through [mergeReplay].
- *
- * ENGINE-SIDE REJECTED TOOLS - NOT WIRED, and why: a tool call the ENGINE
- * itself rejects (rather than merely failing) has no clean typed signal on
- * this app's stream. CrushEvent tool_call parts carry only the `finished`
- * boolean plus non-typed `state`/`error` strings (ToolActivity.kt, wire
- * evidence pinned there); they map to ToolState.FAILED, which
- * indistinguishably covers every runtime failure (a bash exit code, a
- * missing file), so keying the hint on it would mislabel healthy failed
- * calls as "take this to Code". Parsing the model's own English for
- * "not available" was ruled out for this batch (dishonest guesswork) - a v2
- * idea only if a typed unavailable/denied signal ever appears on the wire.
- *
- * Wording variants considered (§10 asks for polish plus honesty; 1 picked):
- *  1. "write" - enclosed in straight quotes in the line - is off in Chat; a
- *     project (Code mode) session can run this. (names the attempted
- *     capability; the fallback is the generic form when the request name is
- *     blank)
- *  2. "Crush tools stay off in Chat - this capability lives in a project
- *     (Code mode) session." (generic; ignores WHICH tool was attempted)
- *  3. "Chat can't run tools - a project (Code mode) session can do this."
- *     (bluntest; "can't" understates that the pool is off by design)
- */
-internal fun turnDenialNote(turnId: String, toolName: String): ChatMessage =
-    ChatMessage(
-        id = "s4-deny-$turnId",
-        role = "system",
-        text = denialNoteText(toolName)
-    )
-
-/** The note's one-line text; sees the tool name only when it is known. */
-internal fun denialNoteText(toolName: String): String =
-    if (toolName.isBlank()) {
-        "Crush tools are off in Chat - a project (Code mode) session can run this."
-    } else {
-        "\"$toolName\" is off in Chat - a project (Code mode) session can run this."
-    }
-
-/**
- * Appends [note] unless a note for the same turn is already in [messages],
- * or the turn raised no denial at all ([note] null): a list is returned
- * unchanged in both cases, so the caller never re-prints and a quiet turn
- * stays quiet.
- */
-internal fun appendDenialNote(messages: List<ChatMessage>, note: ChatMessage?): List<ChatMessage> =
-    if (note == null || messages.any { it.id == note.id }) messages else messages + note
-
-/**
- * [Immutable] is an ASSERTION, not a derivation (analysis §4 P0-1): without it
- * Compose sees a data class carrying a List and treats every row as
- * possible-mutating, so a role/stability meta cannot mark bubble rows skippable
- * and each streaming frame recomposes every visible cell. Text and tool lists
- * are replaced wholesale here - never mutated in place - so the claim is
- * sound.
- */
-@Immutable
-data class ChatMessage(
-    val id: String,
-    val role: String,
-    val text: String,
-    val thinking: String = "",
-    val isStreaming: Boolean = false,
-    val error: String? = null,
-    /**
-     * Tool invocations made by the agent, in the order it made them.
-     *
-     * Populated from the engine's `tool_call` parts. The engine already emitted
-     * these and the client already parsed them into `StreamMessage.toolCalls`;
-     * they were then dropped on the floor, so the agent read files and ran
-     * commands with nothing on screen to show for it.
-     *
-     * The engine republishes WHOLE messages, so this is replaced wholesale on
-     * every frame rather than appended to - appending would duplicate rows
-     * every time a tool's state advanced. The per-turn accumulation in
-     * [RunHandle.mergeTools] is what keeps rows from an earlier LLM step from
-     * disappearing when the next step starts a fresh assistant message.
-     */
-    val tools: List<ToolActivity> = emptyList(),
-    /**
-     * Detached sub-agent results (engine v0.100.0+).
-     *
-     * Reports arrive as user-role messages with a `sub_agent_report` part and
-     * no text. They are rendered as their own card and retained on replay;
-     * before this field existed the row was silently dropped both live and
-     * after a reopen.
-     */
-    val reports: List<SubAgentReport> = emptyList(),
-    /**
-     * V2-7: bounded plain text for message parts this build does not render.
-     * Defaulted so every existing construction and test fixture compiles.
-     */
-    val unknownText: String = ""
-)
-
-/**
- * One question batch raised by `question_batch_request` (analysis §4 P0-3).
- *
- * The wire shape per the engine is `{"id","session_id","tool_call_id",
- * "questions":[...]}` (the ids that CrushApi.answerQuestions wants back are a
- * top-level batch id and per-question request ids). Only the batch id is
- * extracted; the RAW payload is kept verbatim so a real answer-choosing UI -
- * which needs the option lists of every question - is built later without
- * having ever thrown that information away mid-stream.
- */
-@Immutable
-data class PendingQuestion(
-    /** Engine batch id (top-level `id`); empty when the engine sent none. */
-    val id: String,
-    /** The whole batch object as the engine published it. */
-    val raw: JsonElement,
-    /** A12: sanitized prompts/choices; null when the payload is unparseable. */
-    val batch: AskBatch? = null,
-)
-
-/** Where a human-readable ask MOST LIKELY lives, ordered by confidence. */
-private val QUESTION_TEXT_KEYS =
-    listOf("question", "title", "text", "message", "prompt", "label", "description")
-
-/** Candidate names for the question batch id, per the engine's known wire shape. */
-private val QUESTION_ID_KEYS = listOf("id", "request_id", "batch_id")
-
-/** First present, non-blank STRING member among [keys], else null. */
-private fun JsonObject.firstText(keys: List<String>): String? =
-    keys.firstNotNullOfOrNull { k ->
-        val e = get(k) ?: return@firstNotNullOfOrNull null
-        val v = (e as? com.google.gson.JsonPrimitive)?.takeIf { it.isString }?.asString
-        v?.takeIf { it.isNotBlank() }
-    }
-
-/**
- * The question text the dialog gets as its title.
- *
- * Tries the top-level object first, then the first element of `questions[]`.
- * The option field names are engine-versioned, so this reads defensively: any
- * miss degrades to an empty string and the dialog falls back to a generic
- * title rather than crashing on a shape it did not anticipate.
- */
-internal fun PendingQuestion.displayTitle(): String {
-    val obj = raw as? JsonObject ?: return ""
-    val top = obj.firstText(QUESTION_TEXT_KEYS)
-    if (!top.isNullOrBlank()) return top.take(240)
-    val questions = obj.get("questions") as? JsonArray ?: return ""
-    val first = questions.firstOrNull() as? JsonObject ?: return ""
-    val text = first.firstText(QUESTION_TEXT_KEYS)?.take(240) ?: ""
-    return if (questions.size() > 1) "$text (+${questions.size() - 1} more)" else text
-}
-
-data class ChatUiState(
-    val phase: String = "starting engine",
-    val engineReady: Boolean = false,
-    /**
-     * V2-16: the named reason a contextual engine start was refused. Null once
-     * a later start is attempted, so the list can never replay a stale refusal
-     * after the engine has since come up and gone down again.
-     */
-    val engineStartError: String? = null,
-    /**
-     * A SETTLED bootstrap failure the send-preflight can recover from.
-     *
-     * 2026-11-03 wedge (user-measured): the beam-free catalog-drift incident
-     * left the phase reading "agent not ready: ..." while the engine itself
-     * stayed Running - and with prewarm on, the composer was HARD-DISABLED
-     * whenever !engineReady, so the designed recovery path (send → preflight
-     * re-config → ensureAgentReady with a healthy model) was unreachable and
-     * the screen wedged until a provider switch. Recoverable=true is set
-     * exactly at that settle point; it enables TYPING and the send button so
-     * the preflight can re-drive the handshake. Transient states (starting,
-     * the auto-retry loop) stay false: pressing send mid-retry would be a
-     * silent no-op, which is the exact anti-pattern the sendEnabled guard
-     * exists to prevent.
-     */
-    val recoverable: Boolean = false,
-    val isStreaming: Boolean = false,
-    val messages: List<ChatMessage> = emptyList(),
-    val models: List<LiveZenModel> = emptyList(),
-    val modelsError: String? = null,
-    /**
-     * V2-4 F-B: true while a picker-triggered catalogue fetch is in flight.
-     * The sheet needs to tell "still fetching" from "provider returned no
-     * models"; both used to render as an empty list.
-     */
-    val modelsLoading: Boolean = false,
-    /**
-     * Non-null when a stop was requested but the server did not confirm the run
-     * ended. Null means either nothing was stopped, or the stop was confirmed.
-     *
-     * Distinguishing these matters: the agent can keep generating and running
-     * tools after the UI stops listening, and saying "stopped" when it did not
-     * is a false claim about work still happening.
-     */
-    val stopNotice: String? = null,
-    /**
-     * Non-null when a delete could not be confirmed. The session may still
-     * exist, and the chat is deliberately left bound rather than optimistically
-     * removed - telling a user a conversation is gone when it is not is worse
-     * than showing them the failure.
-     */
-    val deleteError: String? = null,
-    /**
- * No default model id.
- *
- * It used to be "space-bunny-free", hardcoded in two places and written to both
- * the large and small slots before agent/init. Crush validates the id against
- * the provider's per-credential catalogue and rejects the entire handshake when
- * it is not there:
- *
- *   HTTP 500 /agent/init {"message":"large model not found in provider"}
- *
- * which is what a friend saw on a fresh install whose key could not see that
- * model. A hardcoded id is a guess, and this engine treats a guess as fatal.
- * The model now comes from a live catalogue fetch - see ModelChoice.
- */
-val selectedModel: String = "",
-    val input: String = "",
-    /** A tool call awaiting the user's decision. See PermissionMode.ASK. */
-    val pendingPermission: PermissionRequest? = null,
-    /**
-     * A question batch the agent is blocked on (analysis §4 P0-3).
-     *
-     * `question_batch_request` is the permission-ask's sibling for multiple
-     * questions. A12 parses the batch into sanitized prompts/choices and
-     * answers it through `answerQuestions`; an unparseable payload keeps the
-     * cancel-only path. Whole-object replace, never mutated in place.
-     */
-    val pendingQuestion: PendingQuestion? = null,
-    /** A12: a failed answer POST, shown in the still-open question dialog. */
-    val questionError: String? = null,
-    /** Phase E remediation: the in-flight Submit/Cancel for the current batch. */
-    val questionOperation: QuestionOperation? = null,
-    /** Sessions in the current workspace, newest first. See SessionList. */
-    val sessions: List<Session> = emptyList(),
-    val sessionsLoading: Boolean = false,
-    /**
-     * True when the last sheet refresh could not ask the engine for its
-     * session list (no live port, or the workspace pool is not built yet).
-     *
-     * Finding 11: this exists so an UNQUERIED list is never rendered as the
-     * explanatory "No chats yet" state. The sheet says the list is
-     * unavailable instead, and the flag clears on the next live query.
-     * It is ignored when [sessions] is non-empty - a cached list stays
-     * visible rather than being hidden by a stopped engine.
-     */
-    val sessionsUnavailable: Boolean = false,
-    /** The session this chat is bound to. Survives re-attach via the session map. */
-    val activeSessionId: String? = null,
-    /**
-     * Files this session changed.
-     *
-     * Null means "not collected", which is NOT the same as "nothing changed". The
-     * UI must not render an empty list as proof the agent edited nothing: a missing
-     * pre-turn snapshot, or a file we could not read, leaves this null or reports
-     * the path in [FileChangeSet.unreadable].
-     */
-    val fileChanges: FileChangeSet? = null,
-    /**
-     * Crush provider id for this chat.
-     *
-     * Resolved through [Provider] rather than a literal at each call site. The
-     * id is the engine's vocabulary - `opencode` does not exist and 500s - so it
-     * is never assembled from a provider's public name.
-     */
-    val providerId: String = Providers.DEFAULT.id,
-
-    /**
-     * V2-7: mirrors the persisted reasoning display mode for the turn loop.
-     *
-     * `OFF` drops reasoning as it arrives; `COLLAPSED` keeps it in
-     * [ChatMessage]. Defaulted so every existing construction compiles; the
-     * observer updates it from settings.
-     */
-    val reasoningDisplay: ReasoningDisplay = ReasoningDisplay.COLLAPSED,
-) {
-    val fileChangesLabel: String? get() {
-        val s = fileChanges ?: return null
-        if (s.isEmpty) return null
-        return buildString {
-            append("${s.fileCount} file(s) +${s.totalAdded} -${s.totalRemoved}")
-            if (s.unreadable.isNotEmpty()) append(", ${s.unreadable.size} unreadable")
-            if (s.snapshotUnavailable) append(" (no before-image)")
-        }
-    }
-}
-
-/**
  * Phase 4 chat: real sessions, real streaming, a live model picker.
  *
  * The backend contract this relies on was all proven by the Phase 3 end-to-end
@@ -576,7 +145,7 @@ class ChatViewModel(
      */
     fun startEngine() {
         _state.update { it.copy(engineStartError = null) }
-        // Gate-7 §1 liveness budget (2026-11-05): at most TWO non-legacy
+        // Gate-7 Â§1 liveness budget (2026-11-05): at most TWO non-legacy
         // instances with live children - two non-legacy projects; chat runs on
         // the legacy key, which is outside this budget. The refusal is
         // fail-closed with a named reason; surface it EXACTLY in the shape
@@ -685,7 +254,7 @@ class ChatViewModel(
     )
 
     /**
-     * Phase 2a (V2 plan §5.2.1): one coherent host snapshot for the future
+     * Phase 2a (V2 plan Â§5.2.1): one coherent host snapshot for the future
      * `ChatContent` seam.
      *
      * The binding/key pair rides [AppContainer.bindingSnapshot], and the
@@ -948,7 +517,7 @@ class ChatViewModel(
     private var connectionIdentity: String? = null
 
     /**
-     * Process-unique observer epoch of THIS VM (Gate-7 §3, 2026-11-05).
+     * Process-unique observer epoch of THIS VM (Gate-7 Â§3, 2026-11-05).
      * Handed out ONCE from the container's connection registry. Unlike the
      * per-view epochs above ([sessionViewEpoch], [modelSelection]) it must be
      * unique ACROSS ViewModels, because the registry compares it against
@@ -971,7 +540,7 @@ class ChatViewModel(
 
     /**
      * Set once when the registry says this VM's connection was superseded for
-     * its key (Gate-7 §3 reclaim). A stale VM logs ONE line and gives up
+     * its key (Gate-7 Â§3 reclaim). A stale VM logs ONE line and gives up
      * observing permanently - its back-stack entry is gone and it must never
      * disturb (or resurrect a ladder against) the live reader.
      */
@@ -1129,7 +698,7 @@ class ChatViewModel(
         )
         val p = (engineState as? EngineState.Running)?.port
         if (p == null) {
-            // Flow.update, not read-modify-write (analysis §4 P2 on races):
+            // Flow.update, not read-modify-write (analysis Â§4 P2 on races):
             // every `_state.value = _state.value.copy(...)` re-reads the state
             // in between and two writers can interleave, silently dropping one
             // side's fields. _state.update is a single atomic CAS loop.
@@ -1420,7 +989,7 @@ class ChatViewModel(
             }
         }
 
-        // The bound engine's OWN version — EngineProtocol keys the permission
+        // The bound engine's OWN version â€” EngineProtocol keys the permission
         // wire family from it (v0.99.0: yolo bool + /permissions/skip;
         // v0.100.0+: permission_mode enum + /permissions/mode).
         val boundEngineVersion =
@@ -1809,7 +1378,7 @@ class ChatViewModel(
 
         // Bootstrap also retires any prompt from the session it left behind:
         // a permission or question addressed to a pre-restart run can never be
-        // validly answered after the workspace was rebuilt (analysis §4 P1-7).
+        // validly answered after the workspace was rebuilt (analysis Â§4 P1-7).
         _state.update {
             it.copy(
                 phase = "ready",
@@ -1851,7 +1420,7 @@ class ChatViewModel(
      * id differs.
      */
     private fun attachEventStream(ws: String?, clientId: String) {
-        // Gate-7 §3 reclaim (2026-11-05): the stale-VM check FIRST, before
+        // Gate-7 Â§3 reclaim (2026-11-05): the stale-VM check FIRST, before
         // anything else this method would do. If this VM's registration has
         // lost its key (round trips through the Projects surface create
         // overlapping chat entries), this reader must NOT re-enter the
@@ -2171,7 +1740,7 @@ class ChatViewModel(
         Providers.resolve(currentPersistedProvider()).id
 
     /**
-     * (retired 2026-11-01, 0.99.0 promotion) — replaced by provider-aware
+     * (retired 2026-11-01, 0.99.0 promotion) â€” replaced by provider-aware
      * construction of [ZenModelsApi] at its three call sites: the
      * OpenCode/Console family needs list-vs-chat split bases
      * ([Provider.modelsListBase], [Provider.chatBases]) which a single-base
@@ -2470,7 +2039,7 @@ class ChatViewModel(
             // Switching chats also retires a prompt the OLD session raised:
             // an unanswered permission or question belongs to the run stream
             // that was being watched, and answering it from a different chat
-            // forwards the wrong session's context (analysis §4 P1-7).
+            // forwards the wrong session's context (analysis Â§4 P1-7).
             // STATEFLOW RACE R1 (analysis 2026-10-31): between the history
             // fetch above and this write, the user can finish sending a turn -
             // send() claims isStreaming synchronously, so the window is real on
@@ -2711,7 +2280,7 @@ class ChatViewModel(
      * The whole request object is echoed back, not just its id - Crush matches on
      * tool_call_id, so sending only the id silently leaves the agent blocked.
      *
-     * LIFECYCLE (analysis §4 P1-7): the dialog previously closed BEFORE the
+     * LIFECYCLE (analysis Â§4 P1-7): the dialog previously closed BEFORE the
      * grant POST, on failure paths re-attach/window included - so a grant that
      * never landed closed the dialog AND left the run blocked, invisible. It
      * now stays open until the grant POST itself resolves; only a successful
@@ -2770,7 +2339,7 @@ class ChatViewModel(
     val awaitingPermission: Boolean get() = _state.value.pendingPermission != null
 
     /**
-     * Cancels an agent blocked on a question batch (analysis §4 P0-3).
+     * Cancels an agent blocked on a question batch (analysis Â§4 P0-3).
      *
      * A12 adds the answering path in [submitQuestion]; this function remains
      * the explicit release: the user declines to answer, the batch is
@@ -2933,7 +2502,7 @@ class ChatViewModel(
         // turn no longer belongs to the chat on screen - it is dropped BEFORE
         // any prompt is posted, the same policy the app already applies to a
         // permission prompt raised by the chat that was switched away from
-        // (analysis §4 P1-7).
+        // (analysis Â§4 P1-7).
         val sendEpoch = sessionViewEpoch
         // Claim the send IMMEDIATELY. isStreaming was previously only set inside
         // streamSend, which runs after re-attach and newSession - two network
@@ -3342,7 +2911,7 @@ class ChatViewModel(
                 // coroutine, so an exception thrown by api.send() escapes the
                 // surrounding try/catch and kills the process. That is exactly
                 // how a 404 closed the app with no visible error.
-                // A2 slice 1, boundary 1→2: record the send attempt before the
+                // A2 slice 1, boundary 1â†’2: record the send attempt before the
                 // POST. If the marker cannot be written the POST is not made.
                 val marked = runCatchingNonCancellation { container.executionStore.markSent(execution.executionId) }
                 if (!ExecutionPersistenceGuard.committed(marked)) {
@@ -3754,7 +3323,7 @@ class ChatViewModel(
      * replayed message frames can arrive before the text part lands, and an
      * empty assistant bubble reads as "no reply" rather than "still loading".
      *
-     * TIMEOUTS (analysis §4 P0-2) - layered, all ending in a SERVER-SIDE
+     * TIMEOUTS (analysis Â§4 P0-2) - layered, all ending in a SERVER-SIDE
      * cancel:
      *
      *  - STREAM_IDLE_MS per-frame idle: the previously single
@@ -4085,7 +3654,7 @@ class ChatViewModel(
                                         _state.update { st ->
                                             st.copy(
                                                 pendingPermission = req,
-                                                // P5 (§10): the small transfer hint -
+                                                // P5 (Â§10): the small transfer hint -
                                                 // one system line per turn, not a
                                                 // fabricated assistant paragraph.
                                                 // See [turnDenialNote] for the
@@ -4112,7 +3681,7 @@ class ChatViewModel(
 
                             CrushEvent.PayloadType.QUESTION_REQUEST -> {
                                 // The agent is blocked on an ask-the-user question
-                                // batch (analysis §4 P0-3). The option vocabulary is
+                                // batch (analysis Â§4 P0-3). The option vocabulary is
                                 // engine-versioned, so the raw body stays as a
                                 // fallback title while the parsed batch drives the
                                 // answer dialog. Never swapped out: like permissions,
@@ -4145,7 +3714,7 @@ class ChatViewModel(
                                     // on the frozen run id, so a late completion
                                     // for an older run cannot touch a newer lease.
                                     container.runLeases.onRunComplete(identity.instanceKey, runId)
-                                    // STRICT MATCH (analysis §4 P2): the old
+                                    // STRICT MATCH (analysis Â§4 P2): the old
                                     // `|| rc.runId.isEmpty()` condition let an
                                     // empty/foreign run_complete finalise THIS
                                     // turn, but bubble ids are always minted as
@@ -4153,7 +3722,7 @@ class ChatViewModel(
                                     // run this client never posted. Count them
                                     // (bounded, not spammed) and keep waiting.
                                     // A finished run also implies its tools
-                                    // finished (§4 P2 live rows): flip only
+                                    // finished (Â§4 P2 live rows): flip only
                                     // THIS bubble's RUNNING rows to COMPLETED,
                                     // never on timeout/stop, where the run did
                                     // not complete.
@@ -4616,7 +4185,7 @@ class ChatViewModel(
             "Stop requested. The agent may still be finishing."
 
         /**
-         * Per-frame idle deadline (analysis §4 P0-2). A single
+         * Per-frame idle deadline (analysis Â§4 P0-2). A single
          * withTimeoutOrNull(collect) around the whole collect treated ANY hung
          * moment as the whole budget: a turn that streamed steadily died at
          * exactly 180s, and a silent-but-alive agent wasted the window. Idle

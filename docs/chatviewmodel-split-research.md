@@ -1642,6 +1642,31 @@ Phase 2 (the stateless file-change projector) is the next step and is the last
 one classified SAFE NOW; it needs a device turn that edits a file before it can
 be merged.
 
+### 12.2 Phase 2 result (landed on `chatviewmodel-split`)
+
+Commit `5e6130c` extracts the file-change pipeline:
+
+- `ChatFileChanges.kt` (125 lines): `RunCapture(root, startedAtMs)`,
+  `FileChangeOutcome` (`Measured` / `Unmeasured` / `Unavailable`) and
+  `FileChangeProjector`, which owns the diff, the Review card and the
+  fail-closed rules.
+- `ChatViewModel.kt`: **4,257 → 4,187 display lines**; the `runFileRoot` and
+  `turnStartedAtMs` `@Volatile` fields are gone, replaced by one per-run
+  `RunCapture` value created at `streamSend` entry.
+- The ViewModel keeps the pre-turn `workspaceSnapshot` slot and the single
+  `_state.fileChanges` write. A failed lookup records no card; no before-image
+  records the "not measured" card; cancellation propagates.
+
+Verification: `:app:testDebugUnitTest --tests
+"com.crush.mobile.ui.screens.chat.*" --tests "com.crush.mobile.domain.file.*"`
+— **38 classes / 420 tests / 0 failures**, including four new projector tests
+(no snapshot, measured identity, lookup failure, cancellation).
+
+This is the plan's **stop point**: Phase 1 + Phase 2 remove ~500 display lines
+and the per-run file-capture lifecycle; Phase 3+ need a product reason or the
+Phase 0 characterization harness. The Phase 2 device Review-card pass is still
+pending, so the branch is deliberately not merged.
+
 
 ## 13. Sources
 

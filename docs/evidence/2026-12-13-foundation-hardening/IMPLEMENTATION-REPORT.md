@@ -1,7 +1,13 @@
 # Foundation hardening — P2/P3 corrective fixes (2026-12-13)
 
-Branch: `v2-16-planning-baseline`. Base HEAD: `5209188` (unchanged; this work is
-uncommitted by instruction). Pinned Crush engine: **v0.100.0, unchanged** — no
+As built on branch `v2-16-planning-baseline`, base HEAD `5209188`, uncommitted
+by instruction at the time. **Status update 2026-12-14:** this work was
+committed to `main` as `0290844` (CI run `49295170100` green), and a source
+review of the committed tree found one defect in the P2 quarantine bound; see
+[§9](#9-post-commit-correction--the-quarantine-bound-2026-12-14). Sections 1–8
+remain the 2026-12-13 as-built record.
+
+Pinned Crush engine: **v0.100.0, unchanged** — no
 `jniLibs`, fetch script, version constant, or engine artefact was touched.
 
 Scope: the four corrective defects from the architecture review (P1 engine
@@ -220,7 +226,8 @@ detached, with a fresh log file per run.
 - A cancel addresses the workspace id captured at POST; a re-attach between POST
   and cancel yields 404 → UNKNOWN (pre-existing workspace-reap behaviour).
 - `CANCELLATION_UNKNOWN` frees the instance but quarantines the session until the
-  engine generation changes; this is the documented recovery policy.
+  engine generation changes; this is the documented recovery policy. (§9
+  corrects the bound and adds the late-`run_complete` release.)
 - `shutdown()` may skip a blocked instance, leaving a child engine to the OS
   (the pre-existing orphan risk).
 - Instrumented tests were compiled but not run (no device attached to this pass).
@@ -232,8 +239,9 @@ detached, with a fresh log file per run.
   the four corrective areas plus the requested documentation.
 - No commit, push, reset, or stash was performed. Current branch:
   `v2-16-planning-baseline`, HEAD `5209188`, all changes uncommitted.
+  **Superseded 2026-12-14:** committed as `0290844` on `main`; see §9.
 
-## 8. Git status / diff summary (uncommitted)
+## 8. Git status / diff summary (as built, pre-commit)
 
 Tracked diff: **31 files changed, 1,536 insertions(+), 425 deletions(-)**, plus
 new untracked sources and tests:
@@ -257,3 +265,67 @@ the docs that referenced them were updated.
 
 `v2-66-phaseF-stuck.png` remains an intentionally untracked local screenshot
 (pre-existing; not part of this pass).
+
+## 9. Post-commit correction — the quarantine bound (2026-12-14)
+
+**Where the work lives now:** committed to `main` as `0290844` ("baseline:
+foundation hardening, docs consolidation, comment diet"), a direct child of
+`5209188`. GitHub Actions run `49295170100` SUCCEEDED (pinned engine fetch, JVM
+tests, debug APK, androidTest APK, release lint, engine-inclusive APK
+verification, provenance). Sections 1–8 stay as the 2026-12-13 as-built record.
+
+**Defect (found by source review of the committed tree).**
+`RunLeaseRegistry` bounded `quarantinedSessions` with `MAX_QUARANTINED = 32`
+and, above the bound, removed the OLDEST entry. That silently undid the one
+invariant the registry exists for: an unresolved cancellation must keep its
+session unreusable while the engine generation that issued it is current.
+After 33 unresolved cancellations the first session became reusable while its
+old run might still be alive on the same engine generation — exactly the state
+P2 was built to prevent, reintroduced by a memory bound. The bound also counted
+entries across every instance and never asked whether an entry still protected
+anything.
+
+**Fix.**
+
+- Retirement is proof-based only. An entry is removed when its engine
+  generation changed (a new process cannot host the old run), when the stop was
+  confirmed, or when the engine reports `run_complete` for that exact run.
+  Nothing is evicted for age or size, and a live entry is never dropped.
+- The bound is per instance and counts only entries still live on the current
+  generation (`MAX_QUARANTINED_PER_INSTANCE = 32`); superseded entries are
+  retired before the count.
+- If the live count would exceed the bound, the instance escalates to a
+  quarantine overflow (`isQuarantineOverflowed`): every session on it is
+  treated as quarantined and `acquire` fails closed with
+  `QUARANTINE_OVERFLOW_REASON` ("Too many stops on this agent were never
+  confirmed. Restart the app before using it again."). The gate clears itself
+  on the next engine generation, because a new engine process cannot host any
+  of the old runs.
+- A late `run_complete` arriving after an UNKNOWN settle releases the
+  session's quarantine (authoritative proof the run ended) **without**
+  rewriting the reported cancellation outcome: the stop question really was
+  unanswered, and the UI keeps saying so.
+- `ChatViewModel.send()` checks the overflow before the per-session notice, so
+  the user gets the instance-wide truth instead of "start another chat", which
+  could not help.
+
+**Tests added** (deterministic; virtual time only, no sleeps):
+
+| Class | Added | Pins |
+|---|---:|---|
+| `RunLeaseRegistryTest` | 7 | 33 unresolved cancels never revive the oldest session; an overflowed instance refuses new runs with the documented reason while a second instance keeps working; overflow clears on generation change; only live entries count toward the bound; a cancel that races an engine replacement is UNKNOWN and never POSTed; a late `run_complete` retires the quarantine but keeps the outcome; a completion for another run cannot release a quarantine |
+| `ProcessDeathRecoveryTest` (new) | 3 | process death during an unresolved stop reconciles to `UNKNOWN` — never a stop, a completion or `LOST`; a second process death keeps that `UNKNOWN` stable with no rewrite; the engine's answer decides a post-mortem stop (`COMPLETED` vs `LOST`) |
+
+**Host gate for this correction (2026-12-14):** `BUILD SUCCESSFUL in 50m 12s`;
+**140 suites / 1258 tests / 0 failures / 0 errors / 0 skipped**; both APKs
+(the debug APK in this fresh worktree is **not** engine-inclusive — `libcrush.so`
+was never fetched there, so it is 73,350,127 bytes; CI remains the
+engine-inclusive gate); `lintRelease` 0 errors + the same pre-existing warning.
+Local raw log: `quarantine-gate-2.log` (untracked).
+
+**Deliberately not claimed:** the overflow path is a fail-closed backstop, not
+a normal state (33 unresolved stops on one engine generation). It is proven at
+the registry boundary only. The real Stop workflow, hardware process death,
+API 33/35 cancellation lifecycle and LMK remain device-gate items, and no device
+run is claimed in this section.
+

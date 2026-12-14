@@ -15,6 +15,7 @@ import com.crush.mobile.execution.ExecutionSendPolicy
 import com.crush.mobile.execution.ExecutionTarget
 import com.crush.mobile.execution.RunIdentity
 import com.crush.mobile.execution.RunLeaseGrant
+import com.crush.mobile.execution.RunLeaseRegistry
 import com.crush.mobile.execution.RunLeaseState
 import com.crush.mobile.data.api.LiveZenModel
 import com.crush.mobile.data.api.ZenModelsApi
@@ -2911,6 +2912,21 @@ class ChatViewModel(
         // reusable. Reusing it would post a second run into a session the
         // engine may still be working on, and the late frames of both runs
         // would be indistinguishable to the user.
+        //
+        // The overflow case is checked first because it is not about ONE
+        // session: the registry stopped tracking them individually, so the
+        // per-session advice below ("start another chat") would be false.
+        if (container.runLeases.isQuarantineOverflowed(instanceKey)) {
+            AppLog.w(
+                TAG,
+                "send refused: instance '$instanceKey' has more unresolved " +
+                    "cancellations than the lease registry tracks"
+            )
+            _state.update {
+                it.copy(stopNotice = RunLeaseRegistry.QUARANTINE_OVERFLOW_REASON)
+            }
+            return
+        }
         val boundSession = sessionId
         if (boundSession != null &&
             container.runLeases.isSessionQuarantined(instanceKey, boundSession)

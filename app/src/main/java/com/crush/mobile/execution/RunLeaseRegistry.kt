@@ -57,6 +57,21 @@ import java.util.UUID
  *    a new engine process cannot host the old run.
  * Nothing in the UNKNOWN path ever claims the run stopped; the UI is told
  * "stop requested, the agent may still be finishing".
+ *
+ * QUARANTINE IS BOUNDED WITHOUT EVER DROPPING A LIVE ENTRY
+ *
+ * Per-session entries are only retired by authoritative proof that the session
+ * cannot still host its old run: the engine generation changed, or the stop was
+ * confirmed. A memory bound that silently evicted a LIVE entry would put the app
+ * back in the exact state this registry exists to prevent - a session reused
+ * while its previous cancellation was never answered.
+ *
+ * So the bound escalates instead of evicting. When one instance would exceed
+ * [MAX_QUARANTINED_PER_INSTANCE] unresolved cancellations on the same
+ * generation, that instance is marked overflowed: every session on it counts as
+ * quarantined (the registry can no longer tell them apart) and [acquire] fails
+ * closed until the engine generation changes. The alternative - forgetting the
+ * oldest entry - traded a proven safety invariant for 32 pointers.
  */
 enum class RunLeaseState {
     IDLE,
@@ -137,9 +152,17 @@ class RunLeaseRegistry(
 
     /**
      * (instanceKey, sessionId) -> engine generation the ambiguous cancel was
-     * issued on. Checked on every new run; a generation change retires it.
+     * issued on. Only ever retired by proof that the entry is dead (generation
+     * changed, stop confirmed) - never by an age/size sweep.
      */
     private val quarantinedSessions = LinkedHashMap<Pair<String, String>, Long>()
+
+    /**
+     * instanceKey -> generation at which the instance's live quarantine could
+     * not be represented any more. While this matches the current generation
+     * EVERY session on the instance is untrusted and [acquire] fails closed.
+     */
+    private val quarantineOverflow = HashMap<String, Long>()
 
     private val _state = MutableStateFlow<Map<String, RunLeaseView>>(emptyMap())
     val state: StateFlow<Map<String, RunLeaseView>> = _state.asStateFlow()
@@ -214,11 +237,15 @@ class RunLeaseRegistry(
 
     /**
      * Acquire the engine lease for a new run. Fails closed while any earlier
-     * lease on the same instance is RUNNING or CANCELLING; the caller must not
-     * post, and must surface the reason.
+     * lease on the same instance is RUNNING or CANCELLING, and while the
+     * instance's quarantine overflowed (see the class KDoc); the caller must
+     * not post, and must surface the reason.
      */
     fun acquire(instanceKey: String, turnId: String): RunLeaseGrant {
         val granted = synchronized(lock) {
+            if (isQuarantineOverflowedLocked(instanceKey)) {
+                return@synchronized RunLeaseGrant.Refused(QUARANTINE_OVERFLOW_REASON)
+            }
             val existing = leases[instanceKey]
             when (existing?.state) {
                 RunLeaseState.RUNNING -> RunLeaseGrant.Refused(
@@ -343,13 +370,44 @@ class RunLeaseRegistry(
      * Engine evidence that a run really ended (`run_complete`), used to settle a
      * CANCELLING lease without waiting for the cancel POST. Matched on the RUN
      * id, so a late completion for an older run can never settle a newer lease.
+     *
+     * When the lease already settled CANCELLATION_UNKNOWN the reported outcome
+     * is NOT rewritten (the cancel question really was unanswered), but the
+     * completion is authoritative proof that the run cannot still be alive, so
+     * the session's quarantine is retired. Without this the app would keep
+     * refusing a session the engine itself just proved free.
+     *
+     * @return true when this frame was accepted as evidence for the lease.
      */
     fun onRunComplete(instanceKey: String, runId: String): Boolean {
-        val ref = synchronized(lock) {
+        val (ref, state) = synchronized(lock) {
             val lease = leases[instanceKey] ?: return false
-            if (lease.state != RunLeaseState.CANCELLING) return false
             if (lease.identity?.runId != runId) return false
-            lease.ref
+            when (lease.state) {
+                RunLeaseState.CANCELLING,
+                RunLeaseState.CANCELLATION_UNKNOWN,
+                -> lease.ref to lease.state
+                else -> return false
+            }
+        }
+        if (state == RunLeaseState.CANCELLATION_UNKNOWN) {
+            val released = synchronized(lock) {
+                val lease = leases[instanceKey] ?: return false
+                if (lease.ref !== ref) return false
+                if (lease.state != RunLeaseState.CANCELLATION_UNKNOWN) return false
+                val identity = lease.identity ?: return false
+                if (identity.runId != runId) return false
+                val removed = quarantinedSessions.remove(identity.instanceKey to identity.sessionId)
+                if (removed != null) {
+                    AppLog.i(
+                        TAG,
+                        "late run_complete for run=${runId.take(8)} released the " +
+                            "quarantine on session ${identity.sessionId.take(8)}"
+                    )
+                }
+                removed != null
+            }
+            return released
         }
         return settle(ref, RunLeaseState.CANCELLED, "run_complete")
     }
@@ -422,8 +480,7 @@ class RunLeaseRegistry(
             if (terminal == RunLeaseState.CANCELLATION_UNKNOWN) {
                 val id = lease.identity
                 if (id != null && id.sessionId.isNotBlank()) {
-                    quarantinedSessions[id.instanceKey to id.sessionId] = id.engineGeneration
-                    pruneQuarantineLocked()
+                    quarantineLocked(id.instanceKey, id.sessionId, id.engineGeneration)
                 }
             } else {
                 // A confirmed stop proves the session is free again.
@@ -456,10 +513,15 @@ class RunLeaseRegistry(
      * True when this session belonged to an unresolved cancellation on the
      * CURRENT engine generation. A generation change means the old engine
      * process (and therefore the old run) is gone, so the entry retires itself.
+     *
+     * While the instance's quarantine has overflowed every session on it is
+     * untrusted: the registry stopped recording individual entries, so it can
+     * no longer tell which session is the safe one.
      */
     fun isSessionQuarantined(instanceKey: String, sessionId: String): Boolean {
         if (sessionId.isBlank()) return false
         return synchronized(lock) {
+            if (isQuarantineOverflowedLocked(instanceKey)) return true
             val key = instanceKey to sessionId
             val generation = quarantinedSessions[key] ?: return false
             if (generation != generationOf(instanceKey)) {
@@ -471,12 +533,68 @@ class RunLeaseRegistry(
         }
     }
 
-    /** Bounded: a phone holds a handful of sessions per engine at most. */
-    private fun pruneQuarantineLocked() {
-        while (quarantinedSessions.size > MAX_QUARANTINED) {
-            val oldest = quarantinedSessions.keys.firstOrNull() ?: return
-            quarantinedSessions.remove(oldest)
+    /**
+     * True when this instance has more unresolved cancellations than the
+     * registry is willing to track individually. New runs are refused (see the
+     * class KDoc); the flag clears by itself on the next engine generation,
+     * because a new engine process cannot host any of the old runs.
+     */
+    fun isQuarantineOverflowed(instanceKey: String): Boolean = synchronized(lock) {
+        isQuarantineOverflowedLocked(instanceKey)
+    }
+
+    /**
+     * Record one unresolved cancellation. Never evicts a live entry: entries
+     * whose generation is no longer current are retired first (their engine
+     * process, and therefore their run, is provably gone), and if the live
+     * count still exceeds the bound the whole instance escalates to overflow
+     * rather than losing the oldest protection.
+     */
+    private fun quarantineLocked(instanceKey: String, sessionId: String, generation: Long) {
+        retireSupersededLocked()
+        if (isQuarantineOverflowedLocked(instanceKey)) return
+        quarantinedSessions[instanceKey to sessionId] = generation
+        if (liveQuarantineCountLocked(instanceKey) > MAX_QUARANTINED_PER_INSTANCE) {
+            quarantineOverflow[instanceKey] = generation
+            AppLog.w(
+                TAG,
+                "quarantine overflow for '$instanceKey' at generation $generation: " +
+                    "more than $MAX_QUARANTINED_PER_INSTANCE unresolved cancellations; " +
+                    "all sessions on this engine are untrusted and new runs are " +
+                    "refused until it is replaced"
+            )
         }
+    }
+
+    /**
+     * Drops entries an engine replacement already proved dead. This is the ONLY
+     * bulk retirement; a live entry is never removed to make room.
+     */
+    private fun retireSupersededLocked() {
+        val sessions = quarantinedSessions.entries.iterator()
+        while (sessions.hasNext()) {
+            val (key, generation) = sessions.next()
+            if (generation != generationOf(key.first)) sessions.remove()
+        }
+        val overflowed = quarantineOverflow.entries.iterator()
+        while (overflowed.hasNext()) {
+            val (instanceKey, generation) = overflowed.next()
+            if (generation != generationOf(instanceKey)) overflowed.remove()
+        }
+    }
+
+    private fun liveQuarantineCountLocked(instanceKey: String): Int {
+        val generation = generationOf(instanceKey)
+        return quarantinedSessions.count { (key, stored) ->
+            key.first == instanceKey && stored == generation
+        }
+    }
+
+    private fun isQuarantineOverflowedLocked(instanceKey: String): Boolean {
+        val generation = quarantineOverflow[instanceKey] ?: return false
+        if (generation == generationOf(instanceKey)) return true
+        quarantineOverflow.remove(instanceKey)
+        return false
     }
 
     companion object {
@@ -489,6 +607,16 @@ class RunLeaseRegistry(
          */
         const val DEFAULT_CANCEL_DEADLINE_MS = 15_000L
 
-        private const val MAX_QUARANTINED = 32
+        /**
+         * User-facing refusal once an instance's quarantine overflowed. It must
+         * stay truthful: nothing is claimed to have stopped, and the only
+         * remedy is a new engine process.
+         */
+        const val QUARANTINE_OVERFLOW_REASON =
+            "Too many stops on this agent were never confirmed. Restart the app " +
+                "before using it again."
+
+        /** Live unresolved cancellations tracked per engine instance. */
+        private const val MAX_QUARANTINED_PER_INSTANCE = 32
     }
 }

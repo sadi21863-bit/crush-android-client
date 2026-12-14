@@ -1,6 +1,8 @@
-# Foundation hardening — A–G gate matrix (2026-11-30; device update 2026-12-13)
+# Foundation hardening — A–G gate matrix (2026-11-30; device update 2026-12-13; P1–P4 reassessment 2026-12-14)
 
 Evidence archive commit: **`6403233`** on `v2-16-planning-baseline`.
+Corrective pass committed on `main` as **`0290844`** (2026-12-14); quarantine
+bound corrected 2026-12-14 (see §6).
 
 This is the gate-by-gate disposition for the foundation-hardening programme. It
 does not re-open accepted V2 contracts and does not promote any claim beyond the
@@ -18,7 +20,7 @@ The repository gate is the same four-task command the CI workflow runs:
 
 | Item | Result | Evidence class |
 |---|---|---|
-| JVM/Robolectric suites | **Latest: 139 suites / 1248 tests / 0 failures / 0 errors / 0 skipped** (2026-12-13, working tree on base `5209188` + the uncommitted foundation-hardening corrective pass) - first full gate 2026-11-29, re-proven 2026-11-30 after mutation probes, re-run 2026-12-06 after R37 + the test-gap batch (incl. H-03), the recovered-run placement batch, and the recovered-run dismissal batch, re-run 2026-12-08 after the model-verdict fix, re-run 2026-12-08 after the V2-16 background-run batch plus the Groq removal / Hyper offer, re-run 2026-12-09 after the API-33 notification-race fix and the onboarding provider-race fix, re-run 2026-12-13 after the Chat-to-Code handoff removal (9 handoff-only suites deleted), and re-run 2026-12-13 after the P1-P4 corrective pass (+5 suites / +53 tests). The handoff-removal rerun measured 1194; commit `8be0e0c` added the stale-reader epoch pin (1195), and the corrective pass is 1248 | JVM-TESTED / ROBOLECTRIC-TESTED |
+| JVM/Robolectric suites | **Latest: 140 suites / 1258 tests / 0 failures / 0 errors / 0 skipped** (2026-12-14, `main` `0290844` + the quarantine-bound correction) - first full gate 2026-11-29, re-proven 2026-11-30 after mutation probes, re-run 2026-12-06 after R37 + the test-gap batch (incl. H-03), the recovered-run placement batch, and the recovered-run dismissal batch, re-run 2026-12-08 after the model-verdict fix, re-run 2026-12-08 after the V2-16 background-run batch plus the Groq removal / Hyper offer, re-run 2026-12-09 after the API-33 notification-race fix and the onboarding provider-race fix, re-run 2026-12-13 after the Chat-to-Code handoff removal (9 handoff-only suites deleted), re-run 2026-12-13 after the P1-P4 corrective pass (+5 suites / +53 tests), and re-run 2026-12-14 after the quarantine-bound correction (+1 suite / +10 tests). The handoff-removal rerun measured 1194; commit `8be0e0c` added the stale-reader epoch pin (1195); the corrective pass is 1248 and the correction is 1258 | JVM-TESTED / ROBOLECTRIC-TESTED |
 | `assembleDebug` | APK produced (`app-debug.apk`, 130,558,488 bytes) | BUILD-VERIFIED |
 | `assembleDebugAndroidTest` | APK produced (`app-debug-androidTest.apk`, 377,009 bytes) | BUILD-VERIFIED |
 | `lintRelease` | 0 errors, 1 pre-existing warning (`NotShrinkingResources`, `build.gradle.kts:107`) | TOOL-VERIFIED |
@@ -70,7 +72,8 @@ same pre-existing warning. The Chat-to-Code handoff subsystem was removed
 and the on-device migration (real v5 data, 3 projects / 32 executions preserved)
 is recorded in `docs/evidence/2026-12-12-handoff-removal/SUMMARY.md`. CI runs
 `49012805327` and `49013090338` on `main` SUCCEEDED.
-Foundation-hardening corrective rerun (2026-12-13, uncommitted): `BUILD
+Foundation-hardening corrective rerun (2026-12-13, **committed 2026-12-14 as
+`0290844`** on `main`; CI run `49295170100` SUCCEEDED): `BUILD
 SUCCESSFUL in 29m 30s`; **139 suites / 1248 tests / 0 failures / 0 errors / 0
 skipped**; both APKs (debug 130,558,488 bytes; androidTest 377,009 bytes); lint 0
 errors + the same pre-existing warning. Carries P1 per-engine generation clocks,
@@ -78,6 +81,14 @@ P2 the run-lease lifecycle, P3 immutable `RunIdentity`, and P4 cancellation
 propagation in recovery. Report:
 `docs/evidence/2026-12-13-foundation-hardening/IMPLEMENTATION-REPORT.md`.
 Device validation was **NOT** run in this pass.
+Quarantine-bound correction rerun (2026-12-14): `BUILD SUCCESSFUL in 50m 12s`;
+**140 suites / 1258 tests / 0 failures / 0 errors / 0 skipped**; both APKs
+(debug 73,350,127 bytes - this fresh worktree never fetched `libcrush.so`, so
+that APK is **not** engine-inclusive; the CI job is the engine-inclusive gate;
+androidTest 316,701 bytes); `lintRelease` 0 errors + the same pre-existing
+warning. Carries the proof-based quarantine retirement, the per-instance
+overflow gate, the late-`run_complete` release, and `ProcessDeathRecoveryTest`.
+Raw log: `quarantine-gate-2.log` (local, untracked).
 
 ### Device instrumented gate (2026-12-05)
 
@@ -96,8 +107,8 @@ package; `app/build.gradle.kts` was reverted after the run.
 | **A** Architecture correctness | Execution ownership, isolation, recovery seams | **PARTIAL** | Process-scoped `ExecutionController`, fail-closed explicit identity, single supervisor, pre-CONNECT proxy registration; 81 execution tests + 93 engine tests green | A3 prompt identity and D3/X1 policy remain owner-decided; D4 clock contract open |
 | **B** Persistence / crash consistency | No invented or lost durable facts at crash boundaries | **PARTIAL** | Commit-gated invalidation, bounded deferred replay, head-only removal, atomic buffer lifecycle, exact guarded writes; `FinalClosureRegressionTest`, `FoundationClosureTest`; device Room process-restart; R37 answer-post seam implemented, JVM-tested and device-run 2026-12-08 (question and permission cells) | No process-death pre-ACK durability test beyond the two C6 cells |
 | **C** Security | Secrets masked; no unsafe POST replay; key handling unchanged | **PASS (API 29)** | `FinalClosureRegressionTest` logcat redaction, POST `retryOnConnectionFailure=false`; `DiagnosticsRecorderRedactionTest`; secret scan PASS; device `SecureKeyStoreInstrumentedTest` 3/3 and lock-flow cipher round-trip | API 30+ Keystore/StrongBox path not exercised |
-| **D** Regression | Full gate green; mutation evidence; V2-15 suites intact | **PASS** | 132/1192 green twice (initial and post-restoration); latest **139/1248** green (2026-12-13 XML census of the P1-P4 corrective pass; 1194 at the handoff-removal rerun, 1195 after the epoch pin); 3 manual mutation probes (below); V2-15 suites included unchanged | Mutation probes are manual and cover 3 guards, not a mutation-testing framework |
-| **E** Android device validation | Matrix row by row on supported hardware | **PARTIAL — API 29 + API 35 rows PASS** | API 29 device (`bbf8ca69`), 2026-12-05: 6 instrumented classes / **15 tests / 0 failures**; API 35 device (`EYA6CIDQORSSN7HQ`), 2026-12-09: the same 6 classes / **15 tests / 0 failures** (9 headless+smoke in one invocation, 6 lock-flow in another; logs under `docs/archive/evidence/2026-12-09-r17-api35/instrumented/`); six-cell recovery matrix C1–C6 attempted, all kills produced visible unknown/lost outcomes with no duplicate tool or answer; font 1.3×/2.0× and phone landscape PASS; `docs/archive/v2/device-evidence-2026-12-05/`; post-FGS R17 (2026-12-08): screen-off, HOME, Doze and `am kill` **PASS**, force-stop control died - `docs/archive/evidence/2026-12-08-r17/` | tablet/spoken TalkBack NOT-PERFORMED (the API 30+ instrumented pass and the R17 API 30+ matrix are now measured); LMK NOT-PERFORMED; RTL ROM-blocked; C6's narrower POST-before-ack sub-case isolated 2026-12-08 (R37 question + permission cells, one `unknown` each); B0/B1 still blocked for unavailable rows |
+| **D** Regression | Full gate green; mutation evidence; V2-15 suites intact | **PASS** | 132/1192 green twice (initial and post-restoration); latest **140/1258** green (2026-12-14 XML census of the quarantine-bound correction; 139/1248 on the P1-P4 corrective pass; 1194 at the handoff-removal rerun, 1195 after the epoch pin); 3 manual mutation probes (below); V2-15 suites included unchanged | Mutation probes are manual and cover 3 guards, not a mutation-testing framework |
+| **E** Android device validation | Matrix row by row on supported hardware | **PARTIAL — API 29 + API 35 rows PASS** | API 29 device (`bbf8ca69`), 2026-12-05: 6 instrumented classes / **15 tests / 0 failures**; API 35 device (`EYA6CIDQORSSN7HQ`), 2026-12-09: the same 6 classes / **15 tests / 0 failures** (9 headless+smoke in one invocation, 6 lock-flow in another; logs under `docs/archive/evidence/2026-12-09-r17-api35/instrumented/`); six-cell recovery matrix C1–C6 attempted, all kills produced visible unknown/lost outcomes with no duplicate tool or answer; font 1.3×/2.0× and phone landscape PASS; `docs/archive/v2/device-evidence-2026-12-05/`; post-FGS R17 (2026-12-08): screen-off, HOME, Doze and `am kill` **PASS**, force-stop control died - `docs/archive/evidence/2026-12-08-r17/` | tablet/spoken TalkBack NOT-PERFORMED (the API 30+ instrumented pass and the R17 API 30+ matrix are now measured); LMK NOT-PERFORMED; RTL ROM-blocked; C6's narrower POST-before-ack sub-case isolated 2026-12-08 (R37 question + permission cells, one `unknown` each); B0/B1 still blocked for unavailable rows; the P2 cancellation lifecycle (real Stop workflow, ViewModel recreation mid-cancel, app process death during an unresolved cancellation, API 33/35 cancellation) is host-tested only and NOT device-verified |
 | **F** CI / release readiness | Engine-inclusive CI or accepted equivalent; branch run; Gate 7 authorized | **MET for CI - engine-inclusive and green; Gate 7 deferred** | The workflow fetches the pinned engine (v0.100.0; tarball verified against Charm's SIGNED checksums.txt, AArch64-PIE checked) and asserts the APK contains `lib/arm64-v8a/libcrush.so` with sha256 `326206a5...97b78e`. Run `48368598266` on `main` @ `638a25f8` SUCCEEDED with the fetch, the verify and the provenance (`engine_blob PRESENT`) all green (2026-12-09); earlier main runs 2026-11-23 were engine-less. Runtime behaviour remains the device gate: x86_64 runners cannot exec the arm64 engine | Gate 7 (signing/listing authorization) deferred by the owner; no other residue |
 | **G** Documentation integrity | Claims match evidence; no history rewritten | **PASS** | Dated addenda, traceability register, closure report, this matrix; all 132 XMLs archived | Historical reports preserved as written |
 
@@ -160,8 +171,9 @@ that integration.
 
 ## 5. Verdict
 
-The executable gate is green on restored source (latest 139 suites / 1248 tests
-/ 0 failures, 2026-12-13 XML census of the corrective pass), the security
+The executable gate is green on restored source (latest 140 suites / 1258 tests
+/ 0 failures, 2026-12-14 XML census of the quarantine-bound correction; 139/1248
+on the P1-P4 corrective pass), the security
 pre-flight passes, the regression gate
 has mutation evidence for three central guards, the API 29 instrumented suite is
 green (15/15), and all six recovery cells were exercised with visible
@@ -173,3 +185,39 @@ API 30+ instrumented pass, the R17 API 30+ matrix and the API 34/35 rows are
 measured. No device claim is made beyond the rows cited; the remaining device
 rows and exact commands are in
 `docs/archive/v2/DEVICE-VALIDATION-RUNBOOK.md`.
+
+## 6. P1–P4 corrective acceptance (reassessed 2026-12-14)
+
+Scope: the corrective pass landed on `main` as `0290844` (CI run `49295170100`
+green) plus the 2026-12-14 quarantine-bound correction. "Accepted (host)" means
+the code-level gate for that area is met on the host suite; it promotes nothing
+to DEVICE-VERIFIED and does not close Gate E.
+
+What changed on 2026-12-14: the committed P2 quarantine bound evicted the oldest
+entry past 32 unresolved cancellations, so a session with an unconfirmed stop
+could become reusable while its run might still be alive. The bound now retires
+entries only on proof (generation change, confirmed stop, or a `run_complete`
+for that exact run), counts only live entries per instance, and on exceeding 32
+escalates that instance to a fail-closed overflow gate (`acquire` refuses,
+every session on the instance is untrusted) that clears on the next engine
+generation. A late `run_complete` after an `UNKNOWN` settle releases the
+quarantine without rewriting the reported outcome. Details and evidence pointers:
+`docs/evidence/2026-12-13-foundation-hardening/IMPLEMENTATION-REPORT.md` §9 and
+`docs/evidence/GATE-REPORT.md` ("quarantine bound" addendum).
+
+| Area | Requirement | Status | Host evidence | Still unverified (device) |
+|---|---|---|---|---|
+| P1 engine generation isolation | One clock per engine instance; restarting A invalidates only A's ids | **ACCEPTED (host)** | `EngineRunGeneration`; `WorkspaceGenerationIsolationTest` 6; no process-global generation counter remains | project switch during a live turn |
+| P2 run-lease lifecycle | Container owns the lease and the server-side cancel; unknown outcomes fail closed and quarantine the session; no live entry ever evicted | **ACCEPTED (host) after the 2026-12-14 bound correction** | `RunLeaseRegistryTest` 24 (incl. 33-cancel overflow, boundary at 32, race with engine replacement, late-completion release); `AppContainerRunLeaseGuardTest` 5 | real Stop workflow, ViewModel recreation mid-cancel, app process death during an unresolved cancel, API 33/35 cancellation lifecycle |
+| P3 immutable run identity | Identity frozen once before POST; events, cancel, history and recovery validate it | **ACCEPTED (host)** | `RunIdentityValidationTest` 11; `RunHandleTest` 16; `RunDeclarationLifecycleTest` | late/foreign frames against a live engine on hardware |
+| P4 cancellation-aware recovery | A cancelled caller never persists an outcome; genuine gaps stay fail-closed `UNKNOWN` | **ACCEPTED (host)** | `ExecutionCancellationTest` 10; `ProcessDeathRecoveryTest` 3 (post-mortem stop stays `UNKNOWN`, stable across a second death; evidence decides `COMPLETED` vs `LOST`) | application process death during an unresolved cancellation on hardware |
+
+Residual limits stated honestly: the overflow path is a backstop proven at the
+registry boundary (it needs 33 unresolved stops on one engine generation);
+instrumented tests were compiled, not executed, in this pass; CI is host-only
+because the x86_64 runner cannot execute the arm64 engine. The correction's host
+gate measured **140 suites / 1258 tests / 0 failures / 0 errors / 0 skipped**
+with both APKs and release lint at 0 errors + 1 pre-existing warning
+(2026-12-14). Gate E therefore stays **PARTIAL** — the P1–P4 mechanisms are
+accepted at the host gate, while the cancellation lifecycle waits on the device
+run.

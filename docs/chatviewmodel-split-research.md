@@ -1664,8 +1664,14 @@ Verification: `:app:testDebugUnitTest --tests
 
 This is the plan's **stop point**: Phase 1 + Phase 2 remove ~500 display lines
 and the per-run file-capture lifecycle; Phase 3+ need a product reason or the
-Phase 0 characterization harness. The Phase 2 device Review-card pass is still
-pending, so the branch is deliberately not merged.
+Phase 0 characterization harness.
+
+The Phase 2 device pass is **PASS** (2026-12-14, API 29 `bbf8ca69`): a real
+`write logscan/reviewcheck.txt` turn confirmed `RUN_COMPLETE`, the rail showed
+“1 file changed +1 -0” with that file as `new`, and Review recorded the same
+turn with Revert/Export. Evidence:
+[`docs/evidence/2026-12-14-chatviewmodel-split/SUMMARY.md`](../evidence/2026-12-14-chatviewmodel-split/SUMMARY.md).
+The branch is still intentionally unmerged; merging is a separate decision.
 
 
 ## 13. Sources

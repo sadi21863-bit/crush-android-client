@@ -1616,6 +1616,32 @@ Verification for the cleanup: full `:app:testDebugUnitTest` after the edits —
 **BUILD SUCCESSFUL**, 139 suites / 1,248 tests / 0 failures (comment-only
 change).
 
+### 12.1 Phase 1 result (landed on `chatviewmodel-split`)
+
+Phase 1 was applied on a separate branch (`chatviewmodel-split`, commit
+`0490421`); the hardening baseline it builds on was fast-forwarded to `main` as
+`0290844` and CI passed.
+
+| Metric | Before Phase 1 | After Phase 1 |
+|---|---:|---:|
+| `ChatViewModel.kt` display lines | 4,688 | **4,257** |
+| `ChatViewModel.kt` comment lines | 1,942 | **1,660** |
+| `ChatViewModel.kt` code lines (approx.) | 2,564 | **~2,431** |
+| New `ChatTranscript.kt` | - | 198 |
+| New `ChatMessage.kt` | - | 107 |
+| New `ChatUiState.kt` | - | 144 |
+
+The moved declarations stay in the same package, so no call site, test import
+or Compose stability annotation changed. Verification:
+`:app:testDebugUnitTest --tests "com.crush.mobile.ui.screens.chat.*"` —
+**33 classes / 340 tests / 0 failures**. Only two wire helpers
+(`JsonObject.firstText`, `QUESTION_ID_KEYS`) became `internal` because the
+remaining stream loop still reads a question batch id.
+
+Phase 2 (the stateless file-change projector) is the next step and is the last
+one classified SAFE NOW; it needs a device turn that edits a file before it can
+be merged.
+
 
 ## 13. Sources
 

@@ -31,7 +31,7 @@ surfaced on a phone.
 | In-app diagnostics | Screen + Copy + Share device-walked 2026-11-13: status block, 95-line log tail, copy verified by pasting the report, share opened the system chooser |
 | Engine v0.100.0 + version-aware permission adapter | Device-proven 2026-11-12 (`6800c0e`): v0.100.0 bound and streamed; the wire family follows the bound engine (`MODE_ENUM`/`permission_mode` on 0.100+, `SKIP_FLAG`/`yolo` on 0.99); chat-pool deny readback **35 ids**; rollback drill: v0.99.0 opened the v0.100 engine state DB unchanged (no one-way door). T3 evidence in [engine-acceptance-kit.md](engine-acceptance-kit.md) §5 |
 
-| Background execution (FGS) | API 29 device, 2026-12-08: `specialUse` host survived screen-off (120 s), HOME, forced Doze and `am kill` with the same app/engine pids; force-stop control died; API 30+ and LMK **not performed** (`docs/evidence/2026-12-08-r17/`) |
+| Background execution (FGS) | API 29 device, 2026-12-08: `specialUse` host survived screen-off (120 s), HOME, forced Doze and `am kill` with the same app/engine pids; force-stop control died; API 30+ and LMK **not performed** (`docs/archive/evidence/2026-12-08-r17/`) |
 
 ## Implemented, unverified on device
 
@@ -1625,19 +1625,22 @@ All verified on-device against Crush v0.97.1→v0.98.1, not read from docs.
 
 ## Testing posture
 
-- **455 JVM unit tests** in 39 files (2026-10-31 count; 401 "all passing" was
-  the 2026-10-20 statement — the suite has grown since). **Current verified
-  count: 594, all passing (2026-11-08** — `@Test` grep under
-  `app/src/test/java` at code HEAD `fe9e7e8`; that commit's local gate ran 594
-  tests + both assembles + lintRelease).
+- **1,248 JVM/Robolectric tests in 139 suites** (2026-12-13, working tree on
+  base `5209188` + the foundation-hardening pass;
+  per-XML census, 0 failures / 0 errors / 0 skipped). Historical counts:
+  **455** in 39 files (2026-10-31) and **594** (2026-11-08, code HEAD
+  `fe9e7e8`); those are records, not current claims. The authoritative current
+  count is kept in [`docs/evidence/GATE-REPORT.md`](evidence/GATE-REPORT.md)
+  and the README Status block; update those together.
 - **Six** `MockWebServer`-backed test files (2026-10-31 count; two as of
   2026-10-20; **eight** as of 2026-11-08) assert on real HTTP order and on
   requests
   actually reaching the server — the latter exists because a method that throws
   before the call produces a *passing-looking* no-op, which is exactly how
   `deleteSession` failed silently for so long.
-- Instrumentation coverage is no longer absent (2026-11-01): **OK (8 tests)** on
-  device — launch-level smoke + the `MainActivityLockFlowTest` security
+- Instrumentation coverage is no longer absent (2026-11-01): **OK (15 tests
+  across 6 classes)** on device (API 29, 2026-12-05; API 35, 2026-12-09) —
+  launch-level smoke + the `MainActivityLockFlowTest` security
   contract, including the previously device-only Keystore behaviours
   (real-cipher roundtrip, tamper-clear) and the `require()`-never-caches
   bypass regression. Remaining device-only areas: the answered biometric

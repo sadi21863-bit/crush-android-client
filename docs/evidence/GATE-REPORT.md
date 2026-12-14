@@ -1,0 +1,170 @@
+# Evidence gate report
+
+**Consolidated 2026-12-13 at HEAD `5209188`.** This is the one readable index for
+the dated evidence under `docs/evidence/`. Raw captures stay intact; older sets
+were moved to [`docs/archive/evidence/`](../archive/evidence/) so the live
+folder means "current generation evidence", not "everything ever captured".
+
+Two sets stayed in place because current docs refer to them as the latest
+evidence:
+
+- [`2026-12-12-handoff-removal/`](2026-12-12-handoff-removal/) — the newest
+  database migration proof, cited by `FOUNDATION-GATE-MATRIX.md`.
+- [`2026-12-13-p4-failure-matrix/`](2026-12-13-p4-failure-matrix/) — the newest
+  live-turn failure matrix, cited by the project state notes.
+
+Everything else is archived, with its original internal layout unchanged.
+
+## Authoritative current test counts
+
+| Gate | Current count | Measured | Evidence |
+|---|---|---|---|
+| Host JVM/Robolectric | **139 suites / 1248 tests / 0 failures / 0 errors / 0 skipped** | 2026-12-13 15:46, working tree on base HEAD `5209188` | Per-XML census of `app/build/test-results/testDebugUnitTest` after `run-gate2.log`: `BUILD SUCCESSFUL in 29m 30s` (local, untracked build artifacts) |
+| Android instrumented | **6 classes / 15 tests / 0 failures** | API 29: 2026-12-05; API 35: 2026-12-09 | `docs/archive/v2/device-evidence-2026-12-05/MANIFEST.md`; [`docs/archive/evidence/2026-12-09-r17-api35/`](../archive/evidence/2026-12-09-r17-api35/) |
+
+How the host count was taken: `@Test` occurrences and `class …Test` declarations
+under `app/src/test` were counted in the working tree; the count is identical
+to the runner's per-XML `<testsuite tests=…>` sum. The previous recorded census
+was 134 suites / 1195 tests at `5209188`; the foundation-hardening pass added
+5 suites / 53 tests (P1 generation isolation, P2 run-lease lifecycle, P3
+identity validation, P4 cancellation propagation, and the rewritten lease /
+handle / keeper pins).
+
+```powershell
+# host tests in the working tree (Windows PowerShell)
+Select-String -Path (Get-ChildItem -Recurse app/src/test -Filter *.kt).FullName -Pattern '^\s*@Test' |
+  Measure-Object -Line                                                    # 1248
+# runner truth: sum testsuite tests= in app/build/test-results/testDebugUnitTest/TEST-*.xml
+# instrumented
+git grep -h '@Test' HEAD -- app/src/androidTest | Measure-Object -Line   # 15
+git grep -h -E '^(abstract |open )?class [A-Za-z0-9_]+Test\b' HEAD -- app/src/androidTest |
+  Measure-Object -Line                                                   # 6
+```
+
+> Historical counts elsewhere in the docs (716, 850, 1194, …) are commit-dated
+> records, not current claims. The two numbers above are the only "current"
+> counts; update them here and in `README.md` together.
+
+## Documentation weight vs code (measured at HEAD, before the archive move)
+
+| Group | Files | Text files | Text lines |
+|---|---:|---:|---:|
+| `docs/` (all) | 1,420 | 934 | 152,185 |
+| `docs/` Markdown | 180 | 180 | 35,735 |
+| `docs/evidence/` (pre-move) | 156 | 88 | 34,009 |
+| `docs/archive/` (pre-move) | 1,253 | 835 | 112,796 |
+| Kotlin (all) | 280 | 280 | 58,542 |
+| — `app/src/main` | 137 | 137 | 33,305 |
+| — `app/src/test` | 130 | 130 | 23,221 |
+| — `app/src/androidTest` | 6 | 6 | 909 |
+
+The remainder is 483 PNGs, 2 MP4s and 1 checksum file. In other words:
+**Markdown docs
+alone are 61% of the Kotlin line count; all docs text is 2.6× the Kotlin line
+count.** That is why the raw evidence is being indexed rather than allowed to
+keep accumulating at the top level.
+
+Commit shape in the last ~30 days (`git log --since=2026-11-13 --name-only`):
+
+| Measure | Count |
+|---|---:|
+| All commits | 200 |
+| Docs-only commits | 106 (53%) |
+| Commits touching `docs/` at all | 183 (91.5%) |
+| Commits touching `docs/evidence/` at all | 35 |
+| Evidence-only commits | 24 |
+| All commits on 2026-12-08 | 36 |
+| Docs-only commits on 2026-12-08 | 31 |
+| Commits touching evidence on 2026-12-08 | 11 |
+
+The "36 commits on 8 Dec" figure is the total for that day; 31 of the 36 were
+docs-only. The repository has 446 commits in total.
+
+## Evidence index
+
+| Set | Date | Key commits | Verdict | Raw evidence |
+|---|---|---|---|---|
+| R17 background survival, API 29 | 2026-12-08 | `8c5436e` … `aafe94b` (11) | **PASS** screen-off, HOME, Doze and `am kill` (same app/engine pids, FGS foreground); force-stop control died as expected; LMK and API 30+ **NOT PERFORMED** | [`archive/evidence/2026-12-08-r17/`](../archive/evidence/2026-12-08-r17/) |
+| R17 background survival, API 33 | 2026-12-08/09 | `7638e8d` … `b7697ce` (7) | **PASS** the same four cases on a second OEM/API level, plus screen-off with `POST_NOTIFICATIONS` denied; force-stop control died; LMK and API 34/35 rules **NOT PERFORMED** | [`archive/evidence/2026-12-08-r17-api33/`](../archive/evidence/2026-12-08-r17-api33/) |
+| R17 API 29 regression (fixed harness) | 2026-12-09 | `9caf1ab` | **PASS** screen-off with the corrected `dumpsys`/notification parsing; validates the harness, not a new device claim | [`archive/evidence/2026-12-09-r17-api29-regression/`](../archive/evidence/2026-12-09-r17-api29-regression/) |
+| R17 API 35 / API 34 enforcement | 2026-12-09 | `7bc43fd`, `9dbff70`, `81ce9c3` | **PASS** all survival cases, API 34 `specialUse` type enforcement, `POST_NOTIFICATIONS`, and the re-run `am kill`; force-stop control died; LMK **NOT PERFORMED**; instrumented **15/15** | [`archive/evidence/2026-12-09-r17-api35/`](../archive/evidence/2026-12-09-r17-api35/) |
+| P1 cross-UID egress bridge | 2026-12-12 | `b922450`, `650e4f1` | **VERIFIED** on hardware: shell UID 2000 gets `407` from the app's proxy; the engine's authenticated `CONNECT` and a real turn complete; token never logged. API 29 only | [`archive/evidence/2026-12-12-p1-crossuid/`](../archive/evidence/2026-12-12-p1-crossuid/) |
+| P2 production engine evidence | 2026-12-12 | `bc58cf2` | **WIRED** and fail-closed: recovered rows query the live engine generation/workspace/session; four honesty conditions throw to `UNAVAILABLE` instead of inventing `LOST`; 7 query tests + 10 evidence tests | [`archive/evidence/2026-12-12-p2-production-wiring/`](../archive/evidence/2026-12-12-p2-production-wiring/) |
+| P4 agent workloads 1–4 | 2026-12-12 | `c771794`, `f8951ba`, `2070d6a`, `7aca3f9`, `8e76bd5` | **PASS** on device: bug fix; multi-file feature (14/14 checks); from-scratch CLI (16 tests); extended refactor (suite 14→30); interrupted/resumed run reconciled and completed. One recovery defect (sentinel port 1) found and fixed | [`archive/evidence/2026-12-12-p4-workloads/`](../archive/evidence/2026-12-12-p4-workloads/) |
+| Compact Code / distinct surfaces UI | 2026-12-12 | `dc3c668`, `e8f228e`, `8e76bd5` | **IMPLEMENTED + device screenshots**: one-line tool rows, bounded expansion, open at latest message, Chat vs Code reasoning styles, direct project open | [`archive/evidence/2026-12-12-ui-compact/`](../archive/evidence/2026-12-12-ui-compact/) |
+| Chat→Code handoff removal | 2026-12-12 (evidence 2026-12-13) | `e29db81`, `c3e1c32` | **COMPLETE**: subsystem deleted end-to-end; `ProjectDatabase` v6 on real v5 data (3 projects / 32 executions preserved, `handoffs` absent); gate at that commit **134/1194** | [`2026-12-12-handoff-removal/`](2026-12-12-handoff-removal/) |
+| P4 failure matrix (live turns) | 2026-12-13 | `8be0e0c`, `5209188` | **PASS (5/6) + fail-closed (1/6)**: network loss, FGS stop, memory trim, workspace detach and `am kill` all confirmed the same run durably; app death reconciled to `UNKNOWN / evidence_unavailable`. Epoch-starvation defect found and pinned | [`2026-12-13-p4-failure-matrix/`](2026-12-13-p4-failure-matrix/) |
+| Foundation hardening P1–P4 (corrective) | 2026-12-13 (uncommitted) | base `5209188` | **GREEN (host)**: per-engine generation clocks (no global counter), run-lease state machine (IDLE/RUNNING/CANCELLING/CANCELLED/CANCELLATION_UNKNOWN), immutable `RunIdentity`, cancellation-aware recovery; **139 suites / 1248 tests / 0 failures**, debug + androidTest APKs, release lint 0 errors. Device gate NOT run in this pass | [`2026-12-13-foundation-hardening/`](2026-12-13-foundation-hardening/) |
+
+## Archive move map (2026-12-13)
+
+| Original | New home |
+|---|---|
+| `docs/evidence/2026-12-08-r17/` | `docs/archive/evidence/2026-12-08-r17/` |
+| `docs/evidence/2026-12-08-r17-api33/` | `docs/archive/evidence/2026-12-08-r17-api33/` |
+| `docs/evidence/2026-12-09-r17-api29-regression/` | `docs/archive/evidence/2026-12-09-r17-api29-regression/` |
+| `docs/evidence/2026-12-09-r17-api35/` | `docs/archive/evidence/2026-12-09-r17-api35/` |
+| `docs/evidence/2026-12-12-p1-crossuid/` | `docs/archive/evidence/2026-12-12-p1-crossuid/` |
+| `docs/evidence/2026-12-12-p2-production-wiring/` | `docs/archive/evidence/2026-12-12-p2-production-wiring/` |
+| `docs/evidence/2026-12-12-p4-workloads/` | `docs/archive/evidence/2026-12-12-p4-workloads/` |
+| `docs/evidence/2026-12-12-ui-compact/` | `docs/archive/evidence/2026-12-12-ui-compact/` |
+
+Moved with `git mv`, so file history follows the paths. No evidence file was
+deleted or rewritten.
+
+**Follow-up for the device harness:** `tools/r17-background.ps1` still defaults
+`-OutDir` to the historical `docs/evidence/2026-12-08-r17`. That default was not
+changed in this docs-only pass; new runs should pass an explicit
+`-OutDir docs/evidence/<date>`.
+
+## Decision addendum — B2 saved-key "locked / Unlock" surface
+
+**Verdict: OBSOLETE, not "fixed".** Assessed 2026-12-13.
+
+The bug report was: a saved key exists but is locked, chat says "no API key — add
+one in Settings", and there is no way to unlock from the conversation. The
+attempted fix (`3910271`, 2026-12-09) added `keyLocked`, a composer banner and an
+Unlock action. It was reverted the same day (`14c7872`; docs revert `44cd1bf`).
+The current code cannot enter the state that banner described:
+
+- `SecureKeyStore` no longer auth-gates the master key. Its class KDoc is titled
+  **"WHY THERE IS NO AUTH GATING HERE"**, and `app/src/main` contains no
+  `setUserAuthenticationRequired(...)` or auth-validity call — only the KDoc's
+  historical explanation. `read()` says "Cannot fail for want of authentication
+  any more, so the result is unambiguous: null means absent or corrupt."
+  GCM tag failure clears the slot; `KeyPermanentlyInvalidatedException` clears
+  all; other failures retain the ciphertext and return null.
+- The initial tracked commit `b1fed53` (2026-10-06) already carried the
+  no-auth-gating KDoc, and `199619f` (2026-10-11) states the key is "NOT
+  auth-gated after the API-30 crash fix". `git log -S` finds no code call in the
+  tracked history.
+- The original "no API key for an intact key" outcome also depended on the
+  provider mirror-vs-persisted race, fixed separately in `9498a67` (2026-10-20):
+  bootstrap now resolves the provider from the awaited settings emission and
+  logs the blank-key branch instead of silently latching a banner.
+- No chat "locked / Unlock" surface exists now: `keyLocked`, `KeyLockedBanner`
+  and the Unlock action are absent. `ChatViewModel` keeps only the private
+  `keyBlocked` retry flag and `onKeyAvailable()`.
+- `FOUNDATION-GATE-MATRIX.md` records the B2 batch as "**REVERTED** the same day
+  … after the device investigation showed the state it fixed is unreachable";
+  the reverted tree is byte-identical to the gated one.
+
+Residual observation, not a reopening: when `hasStoredCiphertext` is true but
+`read()` returns null for an unexpected (non-tag, non-invalidation) decrypt
+failure, `ChatViewModel` still sets the phase to "unlocking your saved key…".
+For that residual state the correct action is replacing the key in Settings, not
+unlocking. This is a copy/discoverability issue for a corrupt credential, not
+the B2 lock state.
+
+**Deciding commits:** root cause removal predates the tracked history (already
+absent in `b1fed53`; asserted in `199619f`); the misleading surface was reverted
+in `14c7872` and its documentation in `44cd1bf` (both 2026-12-09).
+
+## Adding a new evidence set
+
+1. Put raw captures under `docs/evidence/<YYYY-MM-DD>-<topic>/` with a
+   `SUMMARY.md` that states device, build/commit, each case's verdict, and what
+   was **not** performed.
+2. Add one row to the index above (date, key commits, verdict, pointer).
+3. When a newer set supersedes it, move the old directory to
+   `docs/archive/evidence/` with `git mv` and keep this table's pointer current.

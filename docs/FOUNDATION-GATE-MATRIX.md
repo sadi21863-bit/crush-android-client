@@ -18,9 +18,9 @@ The repository gate is the same four-task command the CI workflow runs:
 
 | Item | Result | Evidence class |
 |---|---|---|
-| JVM/Robolectric suites | **Latest: 134 suites / 1194 tests / 0 failures / 0 errors / 0 skipped** (2026-12-13, after the handoff-subsystem removal) - first full gate 2026-11-29, re-proven 2026-11-30 after mutation probes, re-run 2026-12-06 after R37 + the test-gap batch (incl. H-03), the recovered-run placement batch, and the recovered-run dismissal batch, re-run 2026-12-08 after the model-verdict fix, re-run 2026-12-08 after the V2-16 background-run batch plus the Groq removal / Hyper offer, re-run 2026-12-09 after the API-33 notification-race fix and the onboarding provider-race fix, and re-run 2026-12-13 after the Chat-to-Code handoff removal (9 handoff-only suites deleted) | JVM-TESTED / ROBOLECTRIC-TESTED |
+| JVM/Robolectric suites | **Latest: 139 suites / 1248 tests / 0 failures / 0 errors / 0 skipped** (2026-12-13, working tree on base `5209188` + the uncommitted foundation-hardening corrective pass) - first full gate 2026-11-29, re-proven 2026-11-30 after mutation probes, re-run 2026-12-06 after R37 + the test-gap batch (incl. H-03), the recovered-run placement batch, and the recovered-run dismissal batch, re-run 2026-12-08 after the model-verdict fix, re-run 2026-12-08 after the V2-16 background-run batch plus the Groq removal / Hyper offer, re-run 2026-12-09 after the API-33 notification-race fix and the onboarding provider-race fix, re-run 2026-12-13 after the Chat-to-Code handoff removal (9 handoff-only suites deleted), and re-run 2026-12-13 after the P1-P4 corrective pass (+5 suites / +53 tests). The handoff-removal rerun measured 1194; commit `8be0e0c` added the stale-reader epoch pin (1195), and the corrective pass is 1248 | JVM-TESTED / ROBOLECTRIC-TESTED |
 | `assembleDebug` | APK produced (`app-debug.apk`, 130,558,488 bytes) | BUILD-VERIFIED |
-| `assembleDebugAndroidTest` | APK produced (`app-debug-androidTest.apk`, 316,557 bytes) | BUILD-VERIFIED |
+| `assembleDebugAndroidTest` | APK produced (`app-debug-androidTest.apk`, 377,009 bytes) | BUILD-VERIFIED |
 | `lintRelease` | 0 errors, 1 pre-existing warning (`NotShrinkingResources`, `build.gradle.kts:107`) | TOOL-VERIFIED |
 | Secret scan | `PASS: no credential-shaped tokens in 1168 tracked files (6 allowlisted fixture(s))` (2026-12-08) | TOOL-VERIFIED |
 | Runtime JDK | JBR 25.0.3 locally; CI pins Temurin 21. Bytecode target remains 17 | RECORDED |
@@ -55,8 +55,9 @@ previous gate (3 notification-race tests + 2 onboarding provider pins). Raw log:
 B2 chat-Unlock batch (2026-12-09): committed with `BUILD SUCCESSFUL in 33m 39s`;
 **139 suites / 1230 tests / 0 failures**, then **REVERTED** the same day
 (`44cd1bf` + `14c7872`) after the device investigation showed the state it fixed is
-unreachable - see `docs/evidence/2026-12-09-r17-api35/SUMMARY.md`. The reverted
-tree is byte-identical to the gated one.
+unreachable - see `docs/evidence/GATE-REPORT.md`, "Decision addendum - B2
+saved-key locked / Unlock surface". The reverted tree is byte-identical to the
+gated one.
 Route-diagnostic rerun (2026-12-09): `BUILD SUCCESSFUL in 43m 25s`; **139 suites /
 1228 tests / 0 failures / 0 errors / 0 skipped**; both APKs; lint 0 errors + the
 same pre-existing warning. Carries the launch-route diagnostic line (the
@@ -69,6 +70,14 @@ same pre-existing warning. The Chat-to-Code handoff subsystem was removed
 and the on-device migration (real v5 data, 3 projects / 32 executions preserved)
 is recorded in `docs/evidence/2026-12-12-handoff-removal/SUMMARY.md`. CI runs
 `49012805327` and `49013090338` on `main` SUCCEEDED.
+Foundation-hardening corrective rerun (2026-12-13, uncommitted): `BUILD
+SUCCESSFUL in 29m 30s`; **139 suites / 1248 tests / 0 failures / 0 errors / 0
+skipped**; both APKs (debug 130,558,488 bytes; androidTest 377,009 bytes); lint 0
+errors + the same pre-existing warning. Carries P1 per-engine generation clocks,
+P2 the run-lease lifecycle, P3 immutable `RunIdentity`, and P4 cancellation
+propagation in recovery. Report:
+`docs/evidence/2026-12-13-foundation-hardening/IMPLEMENTATION-REPORT.md`.
+Device validation was **NOT** run in this pass.
 
 ### Device instrumented gate (2026-12-05)
 
@@ -87,8 +96,8 @@ package; `app/build.gradle.kts` was reverted after the run.
 | **A** Architecture correctness | Execution ownership, isolation, recovery seams | **PARTIAL** | Process-scoped `ExecutionController`, fail-closed explicit identity, single supervisor, pre-CONNECT proxy registration; 81 execution tests + 93 engine tests green | A3 prompt identity and D3/X1 policy remain owner-decided; D4 clock contract open |
 | **B** Persistence / crash consistency | No invented or lost durable facts at crash boundaries | **PARTIAL** | Commit-gated invalidation, bounded deferred replay, head-only removal, atomic buffer lifecycle, exact guarded writes; `FinalClosureRegressionTest`, `FoundationClosureTest`; device Room process-restart; R37 answer-post seam implemented, JVM-tested and device-run 2026-12-08 (question and permission cells) | No process-death pre-ACK durability test beyond the two C6 cells |
 | **C** Security | Secrets masked; no unsafe POST replay; key handling unchanged | **PASS (API 29)** | `FinalClosureRegressionTest` logcat redaction, POST `retryOnConnectionFailure=false`; `DiagnosticsRecorderRedactionTest`; secret scan PASS; device `SecureKeyStoreInstrumentedTest` 3/3 and lock-flow cipher round-trip | API 30+ Keystore/StrongBox path not exercised |
-| **D** Regression | Full gate green; mutation evidence; V2-15 suites intact | **PASS** | 132/1192 green twice (initial and post-restoration); latest 134/1194 green (2026-12-13, handoff removal); 3 manual mutation probes (below); V2-15 suites included unchanged | Mutation probes are manual and cover 3 guards, not a mutation-testing framework |
-| **E** Android device validation | Matrix row by row on supported hardware | **PARTIAL — API 29 + API 35 rows PASS** | API 29 device (`bbf8ca69`), 2026-12-05: 6 instrumented classes / **15 tests / 0 failures**; API 35 device (`EYA6CIDQORSSN7HQ`), 2026-12-09: the same 6 classes / **15 tests / 0 failures** (9 headless+smoke in one invocation, 6 lock-flow in another; logs under `evidence/2026-12-09-r17-api35/instrumented/`); six-cell recovery matrix C1–C6 attempted, all kills produced visible unknown/lost outcomes with no duplicate tool or answer; font 1.3×/2.0× and phone landscape PASS; `docs/archive/v2/device-evidence-2026-12-05/`; post-FGS R17 (2026-12-08): screen-off, HOME, Doze and `am kill` **PASS**, force-stop control died - `docs/evidence/2026-12-08-r17/` | tablet/spoken TalkBack NOT-PERFORMED (the API 30+ instrumented pass and the R17 API 30+ matrix are now measured); LMK NOT-PERFORMED; RTL ROM-blocked; C6's narrower POST-before-ack sub-case isolated 2026-12-08 (R37 question + permission cells, one `unknown` each); B0/B1 still blocked for unavailable rows |
+| **D** Regression | Full gate green; mutation evidence; V2-15 suites intact | **PASS** | 132/1192 green twice (initial and post-restoration); latest **139/1248** green (2026-12-13 XML census of the P1-P4 corrective pass; 1194 at the handoff-removal rerun, 1195 after the epoch pin); 3 manual mutation probes (below); V2-15 suites included unchanged | Mutation probes are manual and cover 3 guards, not a mutation-testing framework |
+| **E** Android device validation | Matrix row by row on supported hardware | **PARTIAL — API 29 + API 35 rows PASS** | API 29 device (`bbf8ca69`), 2026-12-05: 6 instrumented classes / **15 tests / 0 failures**; API 35 device (`EYA6CIDQORSSN7HQ`), 2026-12-09: the same 6 classes / **15 tests / 0 failures** (9 headless+smoke in one invocation, 6 lock-flow in another; logs under `docs/archive/evidence/2026-12-09-r17-api35/instrumented/`); six-cell recovery matrix C1–C6 attempted, all kills produced visible unknown/lost outcomes with no duplicate tool or answer; font 1.3×/2.0× and phone landscape PASS; `docs/archive/v2/device-evidence-2026-12-05/`; post-FGS R17 (2026-12-08): screen-off, HOME, Doze and `am kill` **PASS**, force-stop control died - `docs/archive/evidence/2026-12-08-r17/` | tablet/spoken TalkBack NOT-PERFORMED (the API 30+ instrumented pass and the R17 API 30+ matrix are now measured); LMK NOT-PERFORMED; RTL ROM-blocked; C6's narrower POST-before-ack sub-case isolated 2026-12-08 (R37 question + permission cells, one `unknown` each); B0/B1 still blocked for unavailable rows |
 | **F** CI / release readiness | Engine-inclusive CI or accepted equivalent; branch run; Gate 7 authorized | **MET for CI - engine-inclusive and green; Gate 7 deferred** | The workflow fetches the pinned engine (v0.100.0; tarball verified against Charm's SIGNED checksums.txt, AArch64-PIE checked) and asserts the APK contains `lib/arm64-v8a/libcrush.so` with sha256 `326206a5...97b78e`. Run `48368598266` on `main` @ `638a25f8` SUCCEEDED with the fetch, the verify and the provenance (`engine_blob PRESENT`) all green (2026-12-09); earlier main runs 2026-11-23 were engine-less. Runtime behaviour remains the device gate: x86_64 runners cannot exec the arm64 engine | Gate 7 (signing/listing authorization) deferred by the owner; no other residue |
 | **G** Documentation integrity | Claims match evidence; no history rewritten | **PASS** | Dated addenda, traceability register, closure report, this matrix; all 132 XMLs archived | Historical reports preserved as written |
 
@@ -145,14 +154,15 @@ that integration.
   **denied** also PASSes with no notification record at all. **A-G2's API 30+
   row is therefore measured.** Still NOT-PERFORMED: LMK, API 34 type/permission
   enforcement and the API 35 `dataSync` cap. Evidence:
-  `docs/evidence/2026-12-08-r17-api33/SUMMARY.md`. This run also found and fixed
+  `docs/archive/evidence/2026-12-08-r17-api33/SUMMARY.md`. This run also found and fixed
   one product defect (first-run notification race on API 33) and three harness
   defects that had made every API 33 case read NOT-PERFORMED.
 
 ## 5. Verdict
 
-The executable gate is green on restored source (latest 134 suites / 1194 tests
-/ 0 failures, 2026-12-13), the security pre-flight passes, the regression gate
+The executable gate is green on restored source (latest 139 suites / 1248 tests
+/ 0 failures, 2026-12-13 XML census of the corrective pass), the security
+pre-flight passes, the regression gate
 has mutation evidence for three central guards, the API 29 instrumented suite is
 green (15/15), and all six recovery cells were exercised with visible
 unknown/lost outcomes and no duplicate tool or answer. The foundation programme

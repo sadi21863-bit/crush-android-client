@@ -1,9 +1,14 @@
 package com.crush.mobile.data.crush
 
+import com.crush.mobile.engine.EngineInstanceId
+import com.crush.mobile.engine.EnginePaths
+import com.crush.mobile.engine.EngineRunGeneration
+import com.crush.mobile.engine.EngineRunGenerations
 import com.crush.mobile.util.AppLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.io.File
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
@@ -42,33 +47,76 @@ class PermissionPolicyException(
  * [reattachIfStale] for the only correct way to use a cached id.
  *
  * SECOND fact, same class of bug: the id is minted per ENGINE PROCESS, so even a
- * seconds-old id dies the moment the engine restarts. The engine generation check
- * (see the companion's onEngineRestarted, wired from AppContainer) flushes a cached
- * id that predates the running engine run; flush is lazy-by-read, performed by
- * liveIdOrNull() the next time anything asks for the id.
+ * seconds-old id dies the moment THAT engine restarts. Generation trust is
+ * scoped to one engine instance, not the process: this manager holds an
+ * [EngineRunGeneration] owned by the engine it talks to, and every cached id
+ * carries both that engine's identity and run number (see [WorkspaceLeaseToken]).
+ * A restart of project A therefore flushes only A's id; project B's clock is a
+ * different object and B's lease/workspace state stays valid. (Execution
+ * evidence must read the same per-instance clock; see consumers.)
+ *
+ * Pass an [EngineRunGeneration] explicitly when the caller knows the runtime
+ * (recommended: `supervisor.generation`). A default manager resolves the same
+ * clock from the per-engine STATE DIRECTORY handed to [open] (`dataDir` is
+ * `.../crush-<key>/state`, or `.../crush/state` for legacy), so existing
+ * construction sites still get correct isolation without a DI change. A manager
+ * whose state directory does not follow that layout gets an isolated clock and
+ * cannot observe restarts; production always passes the real engine state dir.
  */
-class WorkspaceManager(private val api: CrushApi) {
+class WorkspaceManager(
+    private val api: CrushApi,
+    /**
+     * Run clock of the engine instance this manager addresses.
+     *
+     * Null means "derive from [open]'s `dataDir`": that directory is the
+     * supervisor's own `EnginePaths.dataDir`, so the manager joins the SAME
+     * per-instance clock without needing the API surface or DI wiring.
+     */
+    engineClock: EngineRunGeneration? = null,
+) {
 
     /**
-     * Engine-generation counter (P1-11).
-     *
-     * Crush mints a workspace a fresh UUID PER ENGINE PROCESS, so an id is
-     * only valid for one engine run. The 15 s freshness lease on its own
-     * cannot see an engine restart: an id attached 3 s before a restart is
-     * "fresh" and completely dead. AppContainer registers exactly one
-     * supervisor listener (see EngineSupervisor.onEngineStart) that calls
-     * [onEngineRestarted]; every manager instance records the generation its
-     * cached id was minted in and refuses - then flushes - any id whose
-     * generation is older. This is companion-level because WorkspaceManager
-     * instances are created OUTSIDE the DI graph (ChatViewModel builds its
-     * own per bootstrap), so per-instance registration there would go through
-     * a file this change does not own and would leak instances (a new manager
-     * per bootstrap is routine).
+     * Null until the manager has an instance identity: an explicit clock, or
+     * the first [open]'s `dataDir` (see [resolveEngineClock]). Volatile because
+     * open/reattach run on IO while readers may ask for the cached id from
+     * another coroutine.
      */
-    companion object {
-        /** Bumped once per NEW engine run; monotonic, any thread, at any time. */
-        private val engineGeneration = java.util.concurrent.atomic.AtomicLong(0L)
+    @Volatile
+    private var engineGeneration: EngineRunGeneration? = engineClock
 
+    /** Serializes the one-time identity resolution (concurrent first opens). */
+    private val clockLock = Any()
+
+    /**
+     * Test seam: resolves (and caches) the clock this manager would use for
+     * [dataDir]. Production reaches the same function from [openLocked].
+     */
+    internal fun engineClockForTest(dataDir: String): EngineRunGeneration =
+        resolveEngineClock(dataDir)
+
+    /**
+     * The clock for an open: explicit if supplied, otherwise the one OWNED by
+     * the engine whose state directory this is. The identity derivation is
+     * deliberately from [EnginePaths.dataDir]'s layout, not from a process
+     * default: an unrecognised path (a JVM fake, an ad-hoc transport) gets a
+     * unique isolated clock, never a shared one.
+     */
+    private fun resolveEngineClock(dataDir: String): EngineRunGeneration {
+        engineGeneration?.let { return it }
+        synchronized(clockLock) {
+            engineGeneration?.let { return it }
+            val key = EnginePaths.instanceKeyOfDataDir(File(dataDir))
+            val resolved = if (key != null) {
+                EngineRunGenerations.forInstance(EngineInstanceId(key))
+            } else {
+                EngineRunGeneration(EngineInstanceId("unbound-${UUID.randomUUID()}"))
+            }
+            engineGeneration = resolved
+            return resolved
+        }
+    }
+
+    companion object {
         /**
          * One open/attach mutex per workspace path.
          *
@@ -90,25 +138,17 @@ class WorkspaceManager(private val api: CrushApi) {
             openLocks.computeIfAbsent(path) { Mutex() }
 
         /**
-         * Called by the DI wiring when a new engine run starts. Doing the bump
-         * through a companion function (not per-instance listeners) is what
-         * reaches manager instances the container never sees.
+         * Per-engine read for consumers that know their instance key
+         * (ChatViewModel's bound `instanceKey`, AppContainer's per-key evidence
+         * query): it returns THAT engine's run number and is unaffected by
+         * restarts of any other engine.
+         *
+         * The authority is the owning supervisor's
+         * [EngineRunGeneration]; this lookup only joins the same clock by the
+         * engine identity the caller already has.
          */
-        fun onEngineRestarted() {
-            engineGeneration.incrementAndGet()
-        }
-
-        internal fun currentEngineGeneration(): Long = engineGeneration.get()
-
-        /**
-         * Pure trust rule, extracted so WorkspaceLeaseTest can pin it without
-         * a live API: a cached id is trustworthy only if it was minted by the
-         * generation currently running. Fails closed on unknown minting
-         * generation, exactly like WorkspaceLease.isFresh fails closed on an
-         * unknown attach time.
-         */
-        internal fun isIdTrustworthy(mintedAtGeneration: Long?, currentGeneration: Long): Boolean =
-            mintedAtGeneration != null && mintedAtGeneration == currentGeneration
+        internal fun currentEngineGeneration(instanceKey: String): Long =
+            EngineRunGenerations.currentFor(EngineInstanceId(instanceKey)).run
     }
 
     /**
@@ -122,40 +162,44 @@ class WorkspaceManager(private val api: CrushApi) {
     private var workspaceId: String? = null
 
     /**
-     * The engine generation that MINTED [workspaceId]. Written together with
-     * the id on a successful open; read against [currentEngineGeneration] by
-     * [liveIdOrNull]. Not synchronized with the two volatile writes because a
-     * torn read can only ever be MORE conservative (an id seen with an older
-     * generation is flushed, and reattach re-POSTs and rewrites both).
+     * The attached lease: `(minting instance, run)` + attach timestamp. A
+     * cached id is only served while this token matches the engine's current
+     * `(instance, run)`.
      */
     @Volatile
-    private var workspaceGeneration: Long? = null
+    private var workspaceLease: WorkspaceLeaseToken? = null
 
     val currentWorkspaceId: String? get() = liveIdOrNull()
 
     /**
-     * Returns the cached workspace id ONLY when it was minted by the engine
-     * generation now running, flushing it otherwise.
+     * Returns the cached workspace id ONLY when it was minted and attached
+     * under the engine run now serving, flushing it otherwise.
      *
-     * This flush is lazy-by-read rather than push: AppContainer's listener
-     * bumps a counter, and the next consumer that asks for the id performs the
-     * forget. A push-based flush is impossible without a registry of instances
-     * (there is none, and building one would fight ChatViewModel's
-     * construct-per-bootstrap pattern).
+     * This flush is lazy-by-read rather than push: the supervisor advances its
+     * own per-instance clock, and the next consumer that asks for the id
+     * performs the forget. A push-based flush is impossible without a registry
+     * of manager instances (there is none, and building one would fight
+     * ChatViewModel's construct-per-bootstrap pattern).
      */
     private fun liveIdOrNull(): String? {
         val id = workspaceId ?: return null
-        if (!WorkspaceManager.isIdTrustworthy(workspaceGeneration, WorkspaceManager.currentEngineGeneration())) {
-            // FLUSH (P1-11): the id predates the running engine. null out the
-            // id AND the attach time - keeping the timestamp would let
-            // isFresh() still say "fresh" for dead-on-arrival ids - but keep
+        // No lease yet (an open is between createWorkspace and its policy
+        // apply): the id is not usable, but it must not be cleared out from
+        // under the open that is still building it.
+        val lease = workspaceLease ?: return null
+        val clock = engineGeneration ?: return null
+        val current = clock.current()
+        if (!WorkspaceLease.isCurrent(lease, current)) {
+            // FLUSH (P1-11 isolation): the id predates the running engine.
+            // Drop the id, its minting generation and the lease; keep
             // path/dataDir (durable) and yoloMode (needed to re-open safely),
             // which is everything reattachIfStale asks for.
             workspaceId = null
-            lastAttachedAtMs = null
+            workspaceLease = null
             AppLog.w(
                 "WorkspaceManager",
-                "engine restarted; dropped workspace id minted by a previous engine run"
+                "engine ${lease.engine.instance.label} restarted " +
+                    "(id run=${lease.engine.run}, now=${current.run}); dropped workspace id"
             )
             return null
         }
@@ -163,12 +207,19 @@ class WorkspaceManager(private val api: CrushApi) {
     }
 
     /**
-     * When the workspace was last successfully attached, or null if never.
-     * Consulted by [reattachIfStale] so a send does not have to assume.
+     * When the workspace was last successfully attached under the CURRENT
+     * engine run, or null when the cached lease belongs to an older run.
+     *
+     * Consulted by [reattachIfStale] and by the send path's durable intent.
+     * A stale lease reads as null here instead of exposing a timestamp that
+     * looks usable: the id it describes is dead-on-arrival.
      */
-    @Volatile
-    var lastAttachedAtMs: Long? = null
-        private set
+    val lastAttachedAtMs: Long?
+        get() {
+            val lease = workspaceLease ?: return null
+            val clock = engineGeneration ?: return null
+            return if (WorkspaceLease.isCurrent(lease, clock.current())) lease.attachedAtMs else null
+        }
 
     /** The durable identity. Only this may be persisted across engine restarts. */
     @Volatile
@@ -243,6 +294,11 @@ class WorkspaceManager(private val api: CrushApi) {
             "open: permissionWire=$permissionModeWire (null = v0.99 skip family) yolo=$yolo"
         )
         val requestedId = UUID.nameUUIDFromBytes(path.toByteArray()).toString()
+        // Capture BEFORE the POST: if a restart lands while createWorkspace is
+        // in flight, the response may be from the process that is already
+        // gone. Stamping that id with the NEW run would bless a dead id; the
+        // old run stamp makes liveIdOrNull flush it instead.
+        val mintedAt = resolveEngineClock(dataDir).current()
         val ws = api.createWorkspace(
             CreateWorkspaceRequest(
                 id = requestedId,
@@ -258,22 +314,20 @@ class WorkspaceManager(private val api: CrushApi) {
             )
         )
         // Success: ONLY NOW commit identity + permission mode (P2-22), then
-        // the id with the generation that minted it (P1-11), then the lease
-        // timestamp. Order matters even at success: an id is claimed for a
-        // generation only after the POST that created it returned.
+        // the id with the run that minted it (P1-11). The id is NOT attached
+        // until the policy below succeeds, so the lease is cleared here: a
+        // cancelled re-open must not leave the old fresh timestamp covering
+        // an unconfirmed policy.
         yoloMode = yolo
         this.permissionModeWire = permissionModeWire
         workspacePath = path
         workspaceDataDir = dataDir
         val id = ws.id.ifBlank { requestedId }
+        // Clear the old lease BEFORE claiming the new id. The reverse order
+        // leaves a window where a concurrent reader pairs the NEW id with the
+        // OLD (still-current) lease and hands out an unconfirmed workspace.
+        workspaceLease = null
         workspaceId = id
-        workspaceGeneration = WorkspaceManager.currentEngineGeneration()
-        // The id is NOT attached until the policy below succeeds. Clear any
-        // lease from a previous successful attach BEFORE claiming this id:
-        // without this, a cancelled re-open left the old fresh timestamp
-        // covering an unconfirmed policy, and a later non-forced reattach
-        // returned true without re-applying the mode.
-        lastAttachedAtMs = null
 
         // ALWAYS applied, in both directions.
         //
@@ -294,15 +348,21 @@ class WorkspaceManager(private val api: CrushApi) {
             // workspace claim that a later operation could mistake for an
             // attached, policy-confirmed workspace.
             workspaceId = null
-            workspaceGeneration = null
-            lastAttachedAtMs = null
+            workspaceLease = null
             throw c
         }
 
         // The lease is the ready marker. Set it ONLY after the policy is in
         // force: a fresh lease recorded before the apply would let a later
-        // non-forced reattach short-circuit and skip the retry.
-        lastAttachedAtMs = System.currentTimeMillis()
+        // non-forced reattach short-circuit and skip the retry. The token keeps
+        // the PRE-POST run stamp, so a restart during the apply leaves a lease
+        // that already reads as stale instead of blessing the new run.
+        if (workspaceId == id) {
+            workspaceLease = WorkspaceLeaseToken(
+                engine = mintedAt,
+                attachedAtMs = System.currentTimeMillis(),
+            )
+        }
 
         // The coordinator must exist before a prompt is accepted, otherwise
         // POST .../agent returns 400 "agent coordinator not initialized".
@@ -344,7 +404,7 @@ class WorkspaceManager(private val api: CrushApi) {
         }
         val failure = result.exceptionOrNull() ?: return
         workspaceId = null
-        workspaceGeneration = null
+        workspaceLease = null
         AppLog.w(
             "WorkspaceManager",
             "permission policy apply failed ($modeLabel): ${failure.message?.take(160)}"
@@ -371,11 +431,11 @@ class WorkspaceManager(private val api: CrushApi) {
         nowMs: Long = System.currentTimeMillis(),
         force: Boolean = false
     ): Boolean {
-        // P1-11: freshness AND generation must both hold. liveIdOrNull()
-        // performs the generation check and, on a mismatch, flushes the dead
-        // id plus its attach timestamp - which is what forces the re-POST
-        // below even when the lease is seconds old: an id attached right
-        // before a restart IS "fresh" and IS dead.
+        // P1-11 isolation: freshness AND the full `(instance, run)` token must
+        // both hold. liveIdOrNull() also flushes a dead id on a token
+        // mismatch, which forces the re-POST below even when the lease is
+        // seconds old: an id attached right before a restart IS "fresh" and
+        // IS dead.
         //
         // Both the fast path and the reopen are under the per-path lock: the
         // fast path must not observe a lease that a concurrent open is about
@@ -383,8 +443,10 @@ class WorkspaceManager(private val api: CrushApi) {
         val path = workspacePath ?: return false
         val dir = workspaceDataDir ?: return false
         return openLock(path).withLock {
+            val clock = engineGeneration ?: return@withLock false
+            val current = clock.current()
             if (!force &&
-                WorkspaceLease.isFresh(lastAttachedAtMs, nowMs) &&
+                WorkspaceLease.isUsable(workspaceLease, current, nowMs) &&
                 liveIdOrNull() != null
             ) {
                 true
@@ -422,7 +484,6 @@ class WorkspaceManager(private val api: CrushApi) {
 
     fun forget() {
         workspaceId = null
-        workspaceGeneration = null
-        lastAttachedAtMs = null
+        workspaceLease = null
     }
 }

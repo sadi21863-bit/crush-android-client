@@ -1,5 +1,7 @@
 package com.crush.mobile.data.crush
 
+import com.crush.mobile.engine.EngineGeneration
+import com.crush.mobile.engine.EngineInstanceId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -84,50 +86,39 @@ class WorkspaceLeaseTest {
     }
 
     // ---------------------------------------------------------------------
-    // Engine-generation rule (P1-11), wired from AppContainer.
-    //
-    // Pure companion state only: WorkspaceManager itself lives behind a
-    // network client and is not constructible for a JVM unit test here, so the
-    // trust rule and the counter's monotonicity are pinned in isolation. If
-    // the rule ever differs between this test and liveIdOrNull(), the send
-    // path's generation gate exists in name only.
+    // Per-engine lease rule (P1-11 isolation). The process-global counter was
+    // removed: the token pins `(instance, run)`, and the per-engine clock is
+    // pinned in WorkspaceGenerationIsolationTest.
     // ---------------------------------------------------------------------
 
+    private fun engine(key: String, run: Long) = EngineGeneration(EngineInstanceId(key), run)
+
     @Test
-    fun `a restart moves the generation monotonically`() {
-        // Bumps a process-global companion counter; no other test in this
-        // class (or suite) trusts absolute values - the rule is equality on
-        // the minting generation - so a bump here stays inert.
-        val before = WorkspaceManager.currentEngineGeneration()
-        WorkspaceManager.onEngineRestarted()
-        assertTrue(
-            "a restart must move the generation forward",
-            WorkspaceManager.currentEngineGeneration() > before
-        )
+    fun `a lease minted by the previous run of the same engine is dead even when fresh`() {
+        val current = engine("pA", run = 2)
+        val previous = WorkspaceLeaseToken(engine("pA", run = 1), attachedAtMs = 1_000L)
+        assertFalse(WorkspaceLease.isUsable(previous, current, nowMs = 1_001L))
     }
 
     @Test
-    fun `an id minted by the PREVIOUS engine run is dead on arrival even if fresh`() {
-        WorkspaceManager.onEngineRestarted()
-        val current = WorkspaceManager.currentEngineGeneration()
+    fun `a lease minted by the current run is usable inside the freshness window`() {
+        val current = engine("pA", run = 2)
+        val lease = WorkspaceLeaseToken(current, attachedAtMs = 1_000L)
+        assertTrue(WorkspaceLease.isUsable(lease, current, nowMs = 1_001L))
+    }
+
+    @Test
+    fun `the same run number on another engine is rejected`() {
+        // Two project engines are routinely on run 1 at the same time; the
+        // numeric value must never be treated as an identity.
+        val leaseA = WorkspaceLeaseToken(engine("pA", run = 1), attachedAtMs = 1_000L)
+        assertFalse(WorkspaceLease.isUsable(leaseA, engine("pB", run = 1), nowMs = 1_001L))
+    }
+
+    @Test
+    fun `unknown lease fails closed`() {
         assertFalse(
-            WorkspaceManager.isIdTrustworthy(current - 1, current)
-        )
-    }
-
-    @Test
-    fun `an id minted by the CURRENT engine run is the only trustworthy one`() {
-        WorkspaceManager.onEngineRestarted()
-        val current = WorkspaceManager.currentEngineGeneration()
-        assertTrue(WorkspaceManager.isIdTrustworthy(current, current))
-    }
-
-    @Test
-    fun `unknown minting generation fails closed`() {
-        WorkspaceManager.onEngineRestarted()
-        assertFalse(
-            "no provable generation means re-attach, matching WorkspaceLease's fail-closed rule",
-            WorkspaceManager.isIdTrustworthy(null, WorkspaceManager.currentEngineGeneration())
+            WorkspaceLease.isUsable(null, engine("pA", run = 1), nowMs = 1_000L)
         )
     }
 }

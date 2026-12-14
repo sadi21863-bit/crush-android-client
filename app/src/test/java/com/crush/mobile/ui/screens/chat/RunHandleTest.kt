@@ -1,10 +1,35 @@
 package com.crush.mobile.ui.screens.chat
 
+import com.crush.mobile.execution.RunIdentity
 import kotlinx.coroutines.Job
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+
+private fun identity(
+    turnId: String = "t1",
+    instanceKey: String = "chat",
+    projectId: String? = "project-a",
+    generation: Long = 7L,
+    workspaceId: String = "ws-abc",
+    sessionId: String = "sess-9",
+    executionId: String = "exec-1",
+    runId: String = "run-1",
+    port: Int = 43123,
+) = RunIdentity(
+    projectId = projectId,
+    instanceKey = instanceKey,
+    engineGeneration = generation,
+    workspaceId = workspaceId,
+    sessionId = sessionId,
+    turnId = turnId,
+    executionId = executionId,
+    runId = runId,
+    port = port,
+)
 
 /**
  * The shipped bug this file exists to prevent (audit P1-05):
@@ -64,16 +89,57 @@ class RunHandleTest {
     }
 
     @Test
-    fun `the cancel action names the frozen target`() {
-        // Once the preflight has frozen where this turn will POST, a stop must
-        // address exactly that ws/session/port - even if the view model has
-        // since re-attached to another workspace or a newer turn has begun.
+    fun `the cancel action names the frozen identity`() {
+        // Once the identity is frozen, a stop must address exactly that
+        // ws/session/port/generation - even if the view model has since
+        // re-attached to another workspace or a newer turn has begun.
         val handle = RunHandle(turnId = "t1")
-        handle.freezeTarget(ws = "ws-abc", sid = "sess-9", port = 43123)
-        assertEquals(
-            StopAction.CancelOnServer(ws = "ws-abc", sid = "sess-9", port = 43123),
-            handle.stop()
-        )
+        val frozen = identity(turnId = "t1")
+        assertTrue(handle.freezeIdentity(frozen))
+        assertEquals(StopAction.CancelOnServer(frozen), handle.stop())
+    }
+
+    @Test
+    fun `the identity is frozen exactly once and a different one is refused`() {
+        // P3: nothing may retarget a run after the POST. A second freeze with
+        // the SAME value is idempotent; a different value is a defect.
+        val handle = RunHandle(turnId = "t1")
+        val first = identity(turnId = "t1", generation = 7L, workspaceId = "ws-1")
+        assertTrue(handle.freezeIdentity(first))
+        assertTrue("the same identity is idempotent", handle.freezeIdentity(first))
+
+        val retargeted = first.copy(workspaceId = "ws-2", port = 9)
+        assertFalse("a workspace change must be refused", handle.freezeIdentity(retargeted))
+        val newerGeneration = first.copy(engineGeneration = 8L)
+        assertFalse("an engine generation change must be refused", handle.freezeIdentity(newerGeneration))
+        val otherProject = first.copy(projectId = "project-b")
+        assertFalse("a project change must be refused", handle.freezeIdentity(otherProject))
+
+        assertSame("the first frozen value is the one that stays", first, handle.identity)
+        assertEquals(StopAction.CancelOnServer(first), handle.stop())
+    }
+
+    @Test
+    fun `an identity for another turn or engine instance cannot be frozen`() {
+        val handle = RunHandle(turnId = "t1", instanceKey = "pA")
+        assertFalse(handle.freezeIdentity(identity(turnId = "t2", instanceKey = "pA")))
+        assertFalse(handle.freezeIdentity(identity(turnId = "t1", instanceKey = "pB")))
+        assertNull(handle.identity)
+    }
+
+    @Test
+    fun `the identity survives cancellation unchanged`() {
+        // The cancel POST and every late frame are matched against this exact
+        // value; a stop must never derive a new target from timing.
+        val handle = RunHandle(turnId = "t1")
+        val frozen = identity(turnId = "t1", generation = 3L)
+        handle.freezeIdentity(frozen)
+        handle.stop()
+        assertSame(frozen, handle.identity)
+        assertEquals(3L, handle.identity!!.engineGeneration)
+        assertEquals("ws-abc", handle.identity!!.workspaceId)
+        assertEquals("sess-9", handle.identity!!.sessionId)
+        assertEquals(43123, handle.identity!!.port)
     }
 
     @Test
@@ -223,12 +289,12 @@ class RunHandleTest {
     @Test
     fun `a target frozen after the stop cannot resurrect the turn`() {
         // The regression this pins: stop claims the turn during preflight
-        // (NothingPosted), the preflight completes anyway and freezes a target
-        // late. mayPost() must still be false so the POST is suppressed, and a
-        // second stop must not re-open the decision.
+        // (NothingPosted), the preflight completes anyway and freezes an
+        // identity late. mayPost() must still be false so the POST is
+        // suppressed, and a second stop must not re-open the decision.
         val handle = RunHandle(turnId = "t1")
         assertEquals(StopAction.NothingPosted, handle.stop())
-        handle.freezeTarget(ws = "ws-late", sid = "sess-late", port = 1)
+        handle.freezeIdentity(identity(turnId = "t1", workspaceId = "ws-late", sessionId = "sess-late"))
         assertFalse(
             "a turn stopped before its POST must stay forbidden from POSTing",
             handle.mayPost()

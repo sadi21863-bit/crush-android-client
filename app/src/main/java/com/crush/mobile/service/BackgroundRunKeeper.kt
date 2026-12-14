@@ -102,12 +102,17 @@ class BackgroundRunKeeper(
      * The notification's Stop action. Emits every active key for the owning
      * ViewModel to cancel through its ordinary stop path; the keeper itself
      * never cancels an execution.
+     *
+     * P2 (2026-12-13): the host is deliberately NOT stopped here. A stop
+     * request is not the end of the run: the container lease stays held while
+     * the server-side cancel is unresolved, and that POST is exactly the work a
+     * Doze freeze would break. The count-driven path ([onActiveCount]) stops the
+     * host when the last lease settles, so the notification outlives the tap by
+     * at most the cancellation deadline - and never claims the run is over.
      */
     fun requestStop() {
         inFlight.value.forEach { key -> stopRequests.tryEmit(key) }
-        stopGateway()
-        synchronized(lock) { running = false }
-        _status.update { it.copy(serviceRunning = false) }
+        publish(inFlight.value.size)
     }
 
     /** Android may destroy the service independently (task removal, timeout). */

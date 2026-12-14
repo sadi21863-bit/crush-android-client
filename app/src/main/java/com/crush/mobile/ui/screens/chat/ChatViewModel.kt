@@ -8,10 +8,14 @@ import com.google.gson.Gson
 import com.crush.mobile.debug.FaultHooks
 import com.crush.mobile.execution.ConfirmedApply
 import com.crush.mobile.execution.EventConnectionPort
+import com.crush.mobile.execution.CancellationOutcome
 import com.crush.mobile.execution.ExecutionLifecycle
 import com.crush.mobile.execution.ExecutionPersistenceGuard
 import com.crush.mobile.execution.ExecutionSendPolicy
 import com.crush.mobile.execution.ExecutionTarget
+import com.crush.mobile.execution.RunIdentity
+import com.crush.mobile.execution.RunLeaseGrant
+import com.crush.mobile.execution.RunLeaseState
 import com.crush.mobile.data.api.LiveZenModel
 import com.crush.mobile.data.api.ZenModelsApi
 import com.crush.mobile.data.crush.AgentMessageRequest
@@ -571,7 +575,6 @@ class ChatViewModel(
      * must target the bound instance, never hard-code the legacy singleton.
      */
     fun startEngine() {
-        // A new attempt invalidates any previous refusal reason.
         _state.update { it.copy(engineStartError = null) }
         // Gate-7 §1 liveness budget (2026-11-05): at most TWO non-legacy
         // instances with live children - two non-legacy projects; chat runs on
@@ -820,10 +823,26 @@ class ChatViewModel(
      * re-attach plus newSession, two network round-trips - those still
      * described the PREVIOUS turn, so Stop cancelled a job that had already
      * finished and the new prompt was posted anyway. The handle is created in
-     * send() before any work starts and is immutable identity for that turn.
+     * send() before any work starts and carries immutable turn identity.
+     *
+     * P2 (2026-12-13): the handle is NOT the authority on whether the engine
+     * may be reused. That lives in [com.crush.mobile.di.AppContainer.runLeases],
+     * so a recreated ViewModel still knows a cancellation is pending and a
+     * destroyed ViewModel cannot drop the cancel POST.
      */
     @Volatile
     private var activeRun: RunHandle? = null
+
+    /**
+     * The run this screen asked to stop whose outcome is still pending.
+     *
+     * P2: the CONTAINER owns the cancellation, so this is only the UI's memory
+     * of which bubble to finalise. If the ViewModel is destroyed, the
+     * container's lease survives; a new ViewModel adopts it via
+     * [adoptLeaseState]. Null once the outcome has been applied.
+     */
+    @Volatile
+    private var pendingCancellation: RunHandle? = null
 
     private var wsId: String? = null
     private var sessionId: String? = null
@@ -845,14 +864,22 @@ class ChatViewModel(
     @Volatile
     private var sessionViewEpoch = 0
 
-    /** Drops [handle] as the active run if it still is one; safe either way. */
+    /**
+     * Drops [handle] as the active run if it still is one; safe either way.
+     *
+     * P2 (2026-12-13): this used to report the engine idle here, which is the
+     * exact defect - it ran BEFORE the server cancel was requested, so the
+     * container believed the engine was free while the run was still alive.
+     * The container lease is now the authority: [release] only frees a RUNNING
+     * lease (a turn that ended on its own). A CANCELLING lease is deliberately
+     * left held until its outcome is known, and the registry - not this method
+     * - clears the in-flight marker.
+     */
     private fun abandonRun(handle: RunHandle) {
         if (activeRun === handle) {
             activeRun = null
-            // Use the run's own frozen key: a project switch retargets the
-            // ViewModel field, not the run that is being abandoned.
-            container.reportRunInFlight(handle.instanceKey, false)
         }
+        handle.lease?.let { container.runLeases.release(it) }
     }
 
     /**
@@ -876,7 +903,12 @@ class ChatViewModel(
      */
     private fun applyPendingProviderIfIdle(): Boolean {
         val pending = pendingProviderId ?: return false
+        // P2: a provider switch tears the reader down, which bumps the
+        // per-instance generation. Applying it while a cancellation is
+        // unresolved would make the cancel's own identity stale, so it waits
+        // for the outcome exactly like a turn in flight.
         if (activeRun != null) return false
+        if (container.runLeases.hasUnresolvedCancellation(instanceKey)) return false
         pendingProviderId = null
         setProvider(pending)
         return true
@@ -967,7 +999,8 @@ class ChatViewModel(
      * [WorkspaceManager.currentEngineGeneration], is what tells a restart
      * apart from the same run and forces a re-bootstrap on the new process.
      */
-    private var bindGeneration: Long = WorkspaceManager.currentEngineGeneration()
+    private var bindGeneration: Long =
+        WorkspaceManager.currentEngineGeneration(instanceKey)
 
     /**
      * True when bootstrap stopped because the key exists but is locked. Kept
@@ -1114,7 +1147,6 @@ class ChatViewModel(
         }
         // A port change means the engine was replaced: workspace id is dead and
         // must be rebuilt. This is the single most important piece of state.
-        //
         // P4 recovery (2026-12-12): the port check ALONE is blind here. Every
         // Crush run reports the sentinel port 1, so a supervisor restart
         // produces a Running state identical to the dead one and this branch
@@ -1123,7 +1155,7 @@ class ChatViewModel(
         // attached" and a UI wedged on "Starting the agent..." until a cold
         // restart). The engine GENERATION, bumped on every successful start,
         // distinguishes the runs; EngineRebind keeps the decision pure/testable.
-        val generation = WorkspaceManager.currentEngineGeneration()
+        val generation = WorkspaceManager.currentEngineGeneration(instanceKey)
         if (EngineRebind.needsReset(port, p, bindGeneration, generation)) {
             bindGeneration = generation
             port = p
@@ -1158,7 +1190,12 @@ class ChatViewModel(
                 "" to "switching to the workspace..."
         }
         val (key, phaseText) = derivation
-        if (key == instanceKey) return
+        if (key == instanceKey) {
+            // P2: same binding, but this screen may be a recreation that never
+            // saw the stop. Adopting is idempotent.
+            adoptLeaseState(key)
+            return
+        }
         instanceKey = key
         // A New chat intent belongs to the instance that asked for it; an
         // overtaking binding change retires it.
@@ -1174,14 +1211,11 @@ class ChatViewModel(
         // This switch resets everything engine-derived anyway; record the
         // generation running NOW so the next bindEngine does not treat it as a
         // restart and re-bootstrap a second time.
-        bindGeneration = WorkspaceManager.currentEngineGeneration()
-        // Run-in-flight reporting moved WITH the stop to the container
-        // (reportRunInFlight + setActiveProject, 2026-11-04): the ViewModel
-        // is scoped to the nav back-stack entry, so its knowledge of the
-        // outgoing key cannot be trusted to survive a projects<->chat round
-        // trip - measured on device: the stop branch never fired from here,
-        // and the project engine outlived the switch. This method keeps the
-        // re-targeting only.
+        bindGeneration = WorkspaceManager.currentEngineGeneration(key)
+        // The container owns the switch, and since P2 (2026-12-13) the run
+        // lease is the authority that can refuse or defer it while a
+        // cancellation is unresolved. This method only re-targets local
+        // mirrors; it must not report the outgoing engine idle.
         _state.update {
             it.copy(
                 phase = phaseText,
@@ -1207,6 +1241,9 @@ class ChatViewModel(
         // (a previously-opened project, or the kept-warm legacy engine), no
         // later state TRANSITION will announce it.
         bindEngine(container.runtimeFor(key).supervisor.state.value)
+        // P2: after any switch, adopt a cancellation left on the NEW instance
+        // by an earlier screen. Read from the container, never guessed.
+        adoptLeaseState(key)
     }
 
 /**
@@ -1314,11 +1351,9 @@ class ChatViewModel(
 
         // WHICH PROVIDER, resolved ONCE, from the PERSISTED settings we await
         // right below - not from any in-memory mirror.
-        //
         // Read from PERSISTED settings, not from in-memory state, because Settings
         // is a different screen with its own ViewModel and the user can change the
         // provider there while this one still holds the old value.
-        //
         // The bug this order kills (device 2026-10-20 15:40): the old code read
         // `currentPersistedProvider()`, which is the OBSERVED MIRROR of the
         // settings flow - `observedProvider` or the ChatUiState default. A
@@ -1331,14 +1366,12 @@ class ChatViewModel(
         // banner for the life of the process. Reading the provider from the SAME
         // emission the permission mode comes from makes resolution deterministic:
         // await persisted settings, then use them.
-        //
         // Seven call sites used to pass the literal "opencode-zen". Resolving it
         // here means the key, the model slots, the price lookup and the agent init
         // can never disagree about which provider they are configuring - which is
         // the failure mode when a provider is changed in only some of them: Zen
         // prices read for one provider while the model is set on another, and
         // nothing complains.
-        //
         // Fails safe to ASK/AUTO-approve defaults on read errors; the provider
         // read failing is rarer but the same principle - resolve from the last
         // KNOWN persisted value rather than a blank mirror. If the flow had not
@@ -1432,7 +1465,6 @@ class ChatViewModel(
             // lapsed", so telling the user to add a key they had already added
             // sent them to Settings for nothing. Now that the app locks at
             // entry, a blank key here almost always means we are locked.
-            //
             // This branch MUST say what happened before giving up: device log
             // 2026-10-20 15:40 spent this path SILENTLY - an app.log window with
             // nothing in it - while the user saw "no API key" for a key that was
@@ -1460,7 +1492,6 @@ class ChatViewModel(
         keyBlocked = false
 
         // STEP 1 - claim the workspace immediately.
-        //
         // ORDER IS THE WHOLE FIX HERE. Crush reaps an unattached workspace after
         // roughly 30 seconds. Model discovery (provider prices, the Zen
         // catalogue, then up to 24 one-token probes to find one that actually
@@ -1468,7 +1499,6 @@ class ChatViewModel(
         // therefore let the workspace die mid-bootstrap, and every subsequent
         // agent call 404'd with "workspace not found" - a wall of errors that
         // reads like a broken install rather than an expired workspace.
-        //
         // So: handshake and discovery both need the workspace, so do the cheap
         // one first and re-verify after the slow one.
         val preferred = _state.value.selectedModel.ifBlank { null }
@@ -1494,7 +1524,6 @@ class ChatViewModel(
         }
 
         // STEP 2 - discover a model that is actually callable.
-        //
         // The catalogue comes from the SELECTED provider's own /models, never
         // from Zen by default: constructing the client with Zen's base for a
         // non-Zen provider would probe opencode.ai with that provider's key and
@@ -1524,14 +1553,12 @@ class ChatViewModel(
         )
 
         // Load REAL prices + the ENGINE'S VISIBLE model set before parsing the catalogue.
-        //
         // Without this the shortlist had no free-first ordering and fell back to
         // raw catalogue order, which begins with paid Claude models. Measured on
         // device: the probe gave up after 8 (probed=8 denied=8) while the one
         // model the key CAN call, space-bunny-free, sits at position 78 of 86.
         // So the fix is not a bigger probe budget - it is knowing which models
         // are free, which is exactly what this supplies.
-        //
         // 2026-11-03 (user-reported catalog drift): the engine's /providers
         // payload is ALSO the ground truth of what agent/init will accept. The
         // app's own list endpoint still advertised `beam-free` and the gateway
@@ -1630,7 +1657,6 @@ class ChatViewModel(
         // while the app reported a healthy catalogue. Probe with a 1-token
         // request and take the first id that actually answers. The provider's
         // verified ids (if any) are probed first - see Provider.preferredModelIds.
-        //
         // 2026-11-09 fix (the D+F drive's obs 6, user-reported as "the model
         // changes back to haiku... and it failed to reply"): the shortlist
         // never consulted the user's PERSISTED selection (the AppSettings
@@ -1968,6 +1994,22 @@ class ChatViewModel(
                 }
             }
         }
+        // P2 (2026-12-13): the container is the authority on a pending
+        // cancellation. This collector is the UI's only path to "the outcome
+        // is known now"; it survives nothing, but the FACT does - a recreated
+        // ViewModel reads it back through adoptLeaseState().
+        viewModelScope.launch {
+            container.runLeases.outcomes.collect { outcome -> onCancellationOutcome(outcome) }
+        }
+        // P2: a binding change deferred behind an unresolved cancellation is a
+        // visible wait, not a silent no-op. The snackbar names it once.
+        viewModelScope.launch {
+            container.bindingBlockedReason.collect { reason ->
+                if (reason != null) {
+                    _state.update { it.copy(stopNotice = reason) }
+                }
+            }
+        }
     }
 
     override fun onCleared() {
@@ -1978,6 +2020,14 @@ class ChatViewModel(
         // registry's epoch-checked attach already supersedes stale observers.
         container.executionController.unsubscribeOwner(connectionOwnerEpoch)
         registeredConnectionKey = null
+        // P2: the run's lease belongs to the container. A RUNNING run whose
+        // screen is gone can no longer prove it stopped - it is recorded as
+        // CANCELLATION_UNKNOWN and its session is quarantined. A CANCELLING
+        // lease is deliberately left alone: its cancel coroutine lives on the
+        // container's scope and must not be cancelled by this teardown.
+        activeRun?.lease?.let { container.runLeases.abandonOnDetach(it) }
+        activeRun = null
+        pendingCancellation = null
     }
 
     /**
@@ -2153,7 +2203,11 @@ class ChatViewModel(
         when (ProviderSwitchPolicy.resolve(
             current = _state.value.providerId,
             requested = provider.id,
-            runInFlight = activeRun != null,
+            // P2: a cancellation in flight is as busy as a turn for this
+            // decision - the adapter teardown would bump the generation the
+            // cancel is validated against.
+            runInFlight = activeRun != null ||
+                container.runLeases.hasUnresolvedCancellation(instanceKey),
             pending = pendingProviderId
         )) {
             ProviderSwitchPolicy.Decision.NoOp -> return
@@ -2210,7 +2264,6 @@ class ChatViewModel(
         // nothing reverted the optimistic write, so the TopBar showed a model
         // the engine slots had actually refused. Two writers (tap vs verified
         // slots) disagreed, and the tap always won on screen.
-        //
         // Fix: capture the pre-tap value, keep, and (a) revert to it when this
         // tap's verification rejects, (b) ignore the result entirely when a
         // NEWER tap replaced this one - the generation token makes the latest
@@ -2361,6 +2414,7 @@ class ChatViewModel(
      * auto-generated title and nothing could ever be reopened.
      */
     fun openSession(sessionId: String) {
+        if (!sessionChangeAllowed("openSession")) return
         val mgr = workspaces ?: return
         val p = port ?: return
         val epoch = ++sessionViewEpoch
@@ -2408,7 +2462,6 @@ class ChatViewModel(
             // its own RunHandle, and the replayed message list contains none
             // of the previous turn's rows, so a still-running old turn cannot
             // touch it.
-            //
             // Reopening a session is not the session the last diff was measured
             // on. Clearing here prevents the drawer's diff from one chat being
             // displayed under another - which reads as this session having made
@@ -2424,7 +2477,6 @@ class ChatViewModel(
             // a slow network. The old unconditional `messages = replayed,
             // isStreaming = false` erased that turn's user row + streaming
             // bubble and dead-stopped the UI while the run was live.
-            //
             // Fix, inside the CAS loop so the freshest state is what wins:
             // MERGE - replayed rows first (they define the transcript order),
             // then any live rows the replay does not contain (the user row and
@@ -2471,6 +2523,7 @@ class ChatViewModel(
      * Existing history stays intact and reachable through the list.
      */
     fun startChatSession() {
+        if (!sessionChangeAllowed("startChatSession")) return
         // V2-5 IA: Crush Chat is the legacy workspace. A "+" inside a Code
         // project must instead mint a session on that project's engine (the
         // sketch: every project has its own chats/sessions).
@@ -2485,7 +2538,9 @@ class ChatViewModel(
             newThread()
             return
         }
-        container.setActiveProject(null)
+        // A refused switch (cancellation unresolved on the outgoing engine) must
+        // not wipe a transcript the user is still reading.
+        if (!container.setActiveProject(null)) return
         bindProject()
         if (workspaces == null) startEngine()
         clearForNewThread()
@@ -2510,6 +2565,7 @@ class ChatViewModel(
 
     /** Starts a fresh thread, leaving history intact and reachable. */
     fun newThread() {
+        if (!sessionChangeAllowed("newThread")) return
         val mgr = workspaces
         if (mgr == null) {
             pendingNewChatKey = instanceKey
@@ -2543,7 +2599,6 @@ class ChatViewModel(
             // A fresh chat must not inherit the previous session's file changes.
             // They describe what the agent did on the OTHER session, and showing
             // them here would claim edits this session never made.
-            //
             // The snapshot is dropped too, not just the rendered diff: keeping it
             // would diff the new turn against files captured for the old one.
             workspaceSnapshot = null
@@ -2572,10 +2627,10 @@ class ChatViewModel(
      * and a fresh thread started, rather than leaving a dangling id.
      */
     fun deleteSession(sessionId: String) {
+        if (!sessionChangeAllowed("deleteSession")) return
         val mgr = workspaces ?: return
         val p = port ?: return
         viewModelScope.launch {
-            // Clear any previous failure banner at the start of a new attempt.
             _state.update { it.copy(deleteError = null) }
 
             if (!runCatchingNonCancellation { mgr.reattachIfStale() }.getOrDefault(false)) {
@@ -2852,6 +2907,27 @@ class ChatViewModel(
     fun send() {
         val text = _state.value.input.trim()
         if (text.isEmpty() || _state.value.isStreaming) return
+        // P2 (2026-12-13): an unresolved cancellation on this session is never
+        // reusable. Reusing it would post a second run into a session the
+        // engine may still be working on, and the late frames of both runs
+        // would be indistinguishable to the user.
+        val boundSession = sessionId
+        if (boundSession != null &&
+            container.runLeases.isSessionQuarantined(instanceKey, boundSession)
+        ) {
+            AppLog.w(
+                TAG,
+                "send refused: session ${boundSession.take(8)} is quarantined by an " +
+                    "unresolved cancellation on instance '$instanceKey'"
+            )
+            _state.update {
+                it.copy(
+                    stopNotice = "The last turn on this chat could not be confirmed " +
+                        "stopped. Open or start another chat before sending.",
+                )
+            }
+            return
+        }
         // View epoch snapshot (2026-11-02): if the user switches chats while
         // the send's preflight (two network round-trips) is in flight, the
         // turn no longer belongs to the chat on screen - it is dropped BEFORE
@@ -2873,16 +2949,34 @@ class ChatViewModel(
             return
         }
 
+        // P3: identity facts that are known BEFORE the engine is touched. The
+        // rest (workspace/session/execution/run/port) is frozen later, exactly
+        // once, immediately before the POST.
+        val turnId = UUID.randomUUID().toString()
+        val projectId = container.activeProjectRef?.id?.toString()
+
+        // P2: the engine lease is acquired BEFORE any work starts and is the
+        // ONLY gate for a new run. Fails closed while a previous run is
+        // RUNNING or still CANCELLING - including a cancellation this VM never
+        // saw because it was recreated.
+        val leaseRef = when (val grant = container.runLeases.acquire(instanceKey, turnId)) {
+            is RunLeaseGrant.Granted -> grant.ref
+            is RunLeaseGrant.Refused -> {
+                AppLog.w(TAG, "send refused for instance '$instanceKey': ${grant.reason}")
+                _state.update { it.copy(isStreaming = false, stopNotice = grant.reason) }
+                return
+            }
+        }
+
         // The stop identity for this turn, created before any work starts so a
         // Stop can never race a half-initialised run (audit P1-05).
         val handle = RunHandle(
-            turnId = UUID.randomUUID().toString(),
+            turnId = turnId,
             instanceKey = instanceKey,
+            projectId = projectId,
         )
+        handle.lease = leaseRef
         activeRun = handle
-        // Give the container the in-flight signal while THIS instance runs
-        // (the run-in-flight guard for the container-owned stop on switch).
-        container.reportRunInFlight(instanceKey, true)
 
         // LAZY + record-then-start: a main-dispatcher launch{} runs its body
         // eagerly up to the first suspension, so a Stop landing during the
@@ -2891,7 +2985,6 @@ class ChatViewModel(
         // handle before any body runs.
         val preflight = viewModelScope.launch(start = CoroutineStart.LAZY) {
             // THE fix for "HTTP 404 /v1/workspaces/... workspace not found".
-            //
             // Crush reaps an unattached workspace after ~30s (MEASURED: alive at
             // 15s, gone at 30s). The id captured at bootstrap is therefore
             // normally dead before the user finishes typing, so re-attach first.
@@ -2956,14 +3049,12 @@ class ChatViewModel(
             // throwaway session per send was why there was never anything to
             // resume, list, or show in a history drawer - each turn was an
             // isolated conversation with its own auto-generated title.
-            //
             // The guard used to be `existingSessionWorkspace == ws`, which looked
             // defensive but caused the exact bug it was meant to prevent: every
             // re-attach produces a NEW workspace id, so the comparison failed
             // after roughly 30s of inactivity and a new session was minted. That
             // is why the app appeared to hold only 2-3 messages - the 3rd landed
             // in a fresh chat, the 4th in another.
-            //
             // The workspace is an ATTACHMENT HANDLE that comes and goes with the
             // reap; the session is persistent engine state. A session id we
             // already hold stays valid across a re-attach, so the only question
@@ -2998,14 +3089,19 @@ class ChatViewModel(
             // [sid] may hit a permission ask before the stream shows anything,
             // and the ask only finds this client if the report landed first.
             reportCurrentSession(sid)
-            // Freeze the target on the handle BEFORE the stream can start, so a
-            // Stop from this instant on cancels exactly this ws/session - not
-            // whatever the view model points at when the tap arrives.
-            handle.freezeTarget(ws = ws, sid = sid, port = p)
+            // P3: the target is NOT frozen here any more. This preflight only
+            // learned WHERE the turn would go; the POST has not happened, so a
+            // Stop right now is still "nothing posted" and must not fire a
+            // server cancel at a session that holds no run. streamSend freezes
+            // the one immutable identity immediately before the POST.
             val stream = viewModelScope.launch(start = CoroutineStart.LAZY) {
                 streamSend(text, ws, sid, mgr, p, handle, sendEpoch)
             }
             handle.streamJob = stream
+            // Safety net: however the stream ends (including a throw before its
+            // own try/finally), a RUNNING lease cannot outlive it. A CANCELLING
+            // lease is untouched - release() only frees RUNNING.
+            stream.invokeOnCompletion { container.runLeases.release(leaseRef) }
             stream.start()
         }
         handle.preflightJob = preflight
@@ -3073,11 +3169,12 @@ class ChatViewModel(
         // restart the engine underneath the stream.
         engineSupervisorFor.setWorkActive(true)
 
-        // Where the accepted attempt actually posted. A retry can move the
-        // session (a genuinely lost session is replaced), so the late
-        // detached-report reader must use this - not the preflight's frozen
-        // handle target. Null until an attempt was accepted.
-        var acceptedSid: String? = null
+        // P3: the one identity frozen for this run (mirrors the handle's own,
+        // which is the authority). Everything in the finally that talks to the
+        // engine uses THIS, never the mutable ViewModel fields. It also
+        // replaced the old acceptedSid mirror: the accepted attempt posts to
+        // exactly this identity's session.
+        var runIdentity: RunIdentity? = null
 
         try {
             val api = crushApi(p)
@@ -3092,7 +3189,6 @@ class ChatViewModel(
             // One retry, because a reaped workspace is routine rather than a
             // fault and the user's message must survive it. Two attempts max:
             // retrying more could duplicate a run that actually landed.
-            //
             // mayPost() is re-checked per attempt: a turn stopped during
             // preflight must never reach the engine, and a stop that lands
             // between attempts must not retry (audit P1-05).
@@ -3110,13 +3206,80 @@ class ChatViewModel(
                     ExecutionTarget(instanceKey, targetWs, targetSid),
                     runId,
                 )
+                // P3 (2026-12-13): ONE immutable identity, frozen exactly once
+                // before the POST. Everything after this point - the durable
+                // intent, the adapter declaration, the stream, cancellation,
+                // history lookups and event attribution - validates against
+                // this value and never against the ViewModel's mutable fields.
+                val lease = handle.lease
+                if (lease == null) {
+                    // A turn without a container lease must not reach the engine.
+                    AppLog.e(TAG, "run lease missing for turn ${handle.turnId}; nothing posted")
+                    container.executionController.markTerminal(
+                        execution.executionId,
+                        ExecutionLifecycle.UNSENT,
+                        "run_lease_missing",
+                    )
+                    failure = "run lease unavailable"
+                    break
+                }
+                val identity = RunIdentity(
+                    projectId = handle.projectId,
+                    instanceKey = instanceKey,
+                    engineGeneration = lease.engineGeneration,
+                    workspaceId = targetWs,
+                    sessionId = targetSid,
+                    turnId = handle.turnId,
+                    executionId = execution.executionId,
+                    runId = runId,
+                    port = p,
+                )
+                val identityFrozen =
+                    // The engine must still be the process that acquire() saw:
+                    // a restart between lease acquisition and the POST makes
+                    // every frame this run would produce a stale-generation
+                    // frame, so the run is not posted at all.
+                    container.engineGenerationOf(instanceKey) == lease.engineGeneration &&
+                        handle.freezeIdentity(identity) &&
+                        container.runLeases.bindIdentity(lease, identity) &&
+                        container.executionController.bindIdentity(execution.executionId, identity)
+                if (!identityFrozen) {
+                    // Never post a run the container cannot name. The lease is
+                    // only refusable here if a stop or a restart already claimed
+                    // the turn, which is exactly the case that must not reach
+                    // the engine.
+                    AppLog.e(
+                        TAG,
+                        "run identity could not be frozen for turn ${handle.turnId}; nothing posted",
+                    )
+                    container.executionController.markTerminal(
+                        execution.executionId,
+                        ExecutionLifecycle.UNSENT,
+                        "identity_freeze_refused",
+                    )
+                    failure = "run identity unavailable"
+                    break
+                }
+                if (!handle.mayPost()) {
+                    // The stop landed between the loop guard and the freeze.
+                    // Nothing has been posted and nothing will be: the local
+                    // cancellation is complete, and the lease's CANCELLING (or
+                    // nothing_posted) answer is the caller's.
+                    container.executionController.markTerminal(
+                        execution.executionId,
+                        ExecutionLifecycle.UNSENT,
+                        "stopped_before_post",
+                    )
+                    break
+                }
+                runIdentity = identity
                 // A2 slice 1, boundary 1: the durable intent MUST exist before
                 // any HTTP call. A failed write is a named failure - never a
-                // send-on-belief. Generation is captured from the live manager
-                // and carried on the event so a stale frame can be rejected.
-                // It is process-local, so cross-process recovery still fails
-                // closed instead of guessing.
-                val generation = WorkspaceManager.currentEngineGeneration()
+                // send-on-belief. This generation is the DURABLE one the row
+                // stores (the C1-C3 recovery contract compares it) and it is
+                // the same per-engine clock the identity captured: restarting
+                // another project's engine can no longer invalidate this row.
+                val generation = WorkspaceManager.currentEngineGeneration(instanceKey)
                 val durable = runCatchingNonCancellation {
                     container.executionStore.persistIntent(
                         executionId = execution.executionId,
@@ -3137,22 +3300,26 @@ class ChatViewModel(
                 }
                 // Let the adapter recognize this run's real frames as CONFIRMED
                 // and record this screen as an observer (detach is separate).
+                // P3: the declaration carries the per-instance generation and
+                // the session, so the adapter can reject a frame from another
+                // engine generation or another session before it reaches the
+                // controller - and the controller re-checks both.
                 container.executionEventAdapter.declare(
                     instanceKey,
                     runId,
                     generation,
                     execution.executionId,
+                    identityGeneration = identity.engineGeneration,
+                    sessionId = identity.sessionId,
                 )
                 container.executionController.subscribe(execution.executionId, connectionOwnerEpoch)
                 // Subscribe BEFORE prompting, on the long-lived connection when
                 // it is healthy.
-                //
                 // The engine dispatches a run detached, so an event can arrive
                 // before the POST even returns. The old per-turn callbackFlow
                 // only started reading on collection, i.e. AFTER the POST, which
                 // lost early frames - a race that worsens the faster the engine
                 // replies. Here registration happens first, so nothing is missed.
-                //
                 // Falls back to a dedicated per-turn stream if the shared
                 // connection is not up: waiting on a socket that will never
                 // arrive would hang the turn, and a degraded stream beats a
@@ -3189,12 +3356,10 @@ class ChatViewModel(
                 }
                 val sent = withTimeoutOrNull(SEND_TIMEOUT_MS) {
                     // CAPTURE THE WORKSPACE JUST BEFORE THE PROMPT.
-                    //
                     // The engine's filetracker names the files a session touched but
                     // carries no before-image, and the workspace is our own
                     // filesDir/workspace. So the before side has to be read now: this
                     // is the only moment the file exists in its pre-edit state.
-                    //
                     // Snapshotting AFTER the turn would capture the after-image twice
                     // and every touched file would render as "+N -0", telling the user
                     // the agent rewrote a file when it changed one line. Clearing any
@@ -3238,7 +3403,6 @@ class ChatViewModel(
                 if (msg == null) {
                     accepted = true
                     failure = null
-                    acceptedSid = targetSid
                     // A2 remediation: the durable ack must COMMIT before the
                     // in-memory controller is allowed to claim acknowledgement.
                     // A refused (0-row) or failed write leaves an honest
@@ -3269,7 +3433,7 @@ class ChatViewModel(
                     // it now that the guard can accept it. Never manufacture ACKED.
                     container.replayConfirmedAfterAck(instanceKey, runId)
                     try {
-                        awaitStream(events, runId, handle, execution.executionId, generation)
+                        awaitStream(events, runId, handle, identity, execution.executionId, generation)
                     } finally {
                         // Release the subscription either way. Completing the run
                         // closes the channel; an abandoned one must be
@@ -3326,7 +3490,6 @@ class ChatViewModel(
                 }
             }
         } catch (_: StopStream) {
-            // expected: normal end of turn
         } catch (e: CancellationException) {
             // Stop, or the view model going away - not a failure. The finally
             // below finalises this turn's bubble; without this catch the
@@ -3344,84 +3507,98 @@ class ChatViewModel(
             // here - the moment the local job unwinds - would let hang
             // detection judge the engine idle while it is still working on the
             // run we just asked it to stop.
+            // P2: the CONTAINER now owns that release for a stopped turn. The
+            // lease registry clears workActive when the cancellation outcome is
+            // known, so a ViewModel destroyed while the cancel is in flight
+            // cannot leave the hang detector permanently disabled.
             if (!handle.isStopped) {
                 container.runtimeFor(handle.instanceKey).supervisor.setWorkActive(false)
             }
             abandonRun(handle)
+            // P2 (2026-12-13): a local unwind is NOT a stopped run. While the
+            // server-side cancel is unresolved the UI must not flip to "done":
+            // isStreaming stays claimed (so send() stays closed) and the bubble
+            // keeps its live marker. [onCancellationOutcome] finalises both when
+            // the outcome is known - CANCELLED or CANCELLATION_UNKNOWN.
+            val cancellationPending =
+                handle.lease?.let { container.runLeases.isCancelling(it) } == true
             // The turn is over in every sense: any permission or question this
             // run raised is addressed to a run that no longer exists, and once
             // the turn ends there is no one left to answer it. Clearing here
             // (P1-7) completes the prompt lifecycle; live prompts raised by a
             // STILL-RUNNING turn are re-raised by its own frames.
-            _state.update {
-                it.copy(
-                    isStreaming = false,
-                    pendingPermission = null,
-                    pendingQuestion = null
-                )
+            if (!cancellationPending) {
+                _state.update {
+                    it.copy(
+                        isStreaming = false,
+                        pendingPermission = null,
+                        pendingQuestion = null
+                    )
+                }
+            } else {
+                _state.update {
+                    it.copy(pendingPermission = null, pendingQuestion = null)
+                }
             }
             // Finalise the live bubble no matter how the turn ended.
-            //
             // Only state.isStreaming used to be cleared here. The bubble's own
             // isStreaming flag was cleared by `run_complete` inside awaitStream, so
             // any turn that ended WITHOUT one - the prompt-wait ceiling, an SSE that
             // delivered nothing, an exception between the POST and the first frame -
             // left a permanent "thinking..." bubble.
-            //
             // Worse, the UI-level flag was clear, so send() accepted the next
             // message: two turns then produced two bubbles streaming at once, which
             // is exactly what a slow free model reproduces. Finalising here means
             // the bubble is honest about having ended, and empty is shown as the
             // timeout it is rather than as a reply that never arrived.
-            updateStreaming(handle) { m ->
-                m.copy(
-                    isStreaming = false,
-                    // Rows still RUNNING here can never produce another live
-                    // signal: the turn ended by stop, idle cancel, transport
-                    // death, or a quiet close. Their spinner must end with the
-                    // bubble. No duration is invented - the chip requires a
-                    // tool_result's engine metadata - so this marks the row
-                    // finished WITHOUT claiming how long it ran (2026-11-14:
-                    // part-final frames no longer complete rows).
-                    tools = m.tools.map { t ->
-                        if (t.isRunning) {
-                            t.copy(
-                                state = ToolState.COMPLETED,
-                                finishedAt = if (t.finishedAt > 0L) {
-                                    t.finishedAt
-                                } else {
-                                    System.currentTimeMillis()
-                                }
-                            )
-                        } else {
-                            t
-                        }
-                    },
-                    // Keep whatever text arrived. An empty bubble is finalised as
-                    // empty and marked, so the user is told the turn ended rather
-                    // than left watching "thinking..." forever.
-                    //
-                    // A stopped turn is not a failed turn: "no reply received"
-                    // would tell the user their model broke when they pressed
-                    // Stop, so the marker is reserved for turns that ended on
-                    // their own.
-                    error = m.error
-                        ?: if (m.text.isBlank() && !handle.isStopped) "no reply received" else null
-                )
+            if (!cancellationPending) {
+                updateStreaming(handle) { m ->
+                    m.copy(
+                        isStreaming = false,
+                        // Rows still RUNNING here can never produce another live
+                        // signal: the turn ended by stop, idle cancel, transport
+                        // death, or a quiet close. Their spinner must end with the
+                        // bubble. No duration is invented - the chip requires a
+                        // tool_result's engine metadata - so this marks the row
+                        // finished WITHOUT claiming how long it ran (2026-11-14:
+                        // part-final frames no longer complete rows).
+                        tools = m.tools.map { t ->
+                            if (t.isRunning) {
+                                t.copy(
+                                    state = ToolState.COMPLETED,
+                                    finishedAt = if (t.finishedAt > 0L) {
+                                        t.finishedAt
+                                    } else {
+                                        System.currentTimeMillis()
+                                    }
+                                )
+                            } else {
+                                t
+                            }
+                        },
+                        // Keep whatever text arrived. An empty bubble is finalised as
+                        // empty and marked, so the user is told the turn ended rather
+                        // than left watching "thinking..." forever.
+                        // A stopped turn is not a failed turn: "no reply received"
+                        // would tell the user their model broke when they pressed
+                        // Stop, so the marker is reserved for turns that ended on
+                        // their own.
+                        error = m.error
+                            ?: if (m.text.isBlank() && !handle.isStopped) "no reply received" else null
+                    )
+                }
             }
             // Collect the file changes AFTER the turn, however it ended - success,
             // failure or Stop. Doing it in the success path only would mean a turn
             // that errored halfway left the user with no record of what the agent had
             // already written, which is exactly when they most want to see it.
-            //
             // Runtime, not persisted: this is what the agent did on THIS turn, so a
             // new session starts empty rather than inheriting a stale diff.
-            //
             // runSettled is in a finally so a failure while recording the card
             // cannot leave the scope's fly flag up forever (V2-5 D1).
             val reviewRoot = runFileRoot ?: workspaceRoot()
             try {
-                collectFileChanges()
+                collectFileChanges(runIdentity)
             } finally {
                 container.reviewHistory.runSettled(reviewRoot.absolutePath)
             }
@@ -3444,8 +3621,10 @@ class ChatViewModel(
             // live path to it. Scheduled here, after the turn is fully settled,
             // so the refresh cannot race this turn's own finalisation.
             if (handle.dispatchedSubAgent && !handle.isStopped) {
-                val reportSid = acceptedSid
-                if (reportSid != null) scheduleLateReportRefresh(reportSid, p)
+                // P3: the refresh reads the session the run was FROZEN to, not
+                // whatever the view model points at by now.
+                val reportIdentity = runIdentity
+                if (reportIdentity != null) scheduleLateReportRefresh(reportIdentity)
             }
         }
     }
@@ -3491,24 +3670,29 @@ class ChatViewModel(
      * measured" - which is why the UI says "not collected" instead of "no files
      * changed" whenever this is null.
      */
-    private suspend fun collectFileChanges() {
+    private suspend fun collectFileChanges(runIdentity: RunIdentity? = null) {
         val snap = workspaceSnapshot ?: run {
             AppLog.w(TAG, "no pre-turn snapshot; file changes not measured")
             _state.update { it.copy(fileChanges = null) }
-            recordUnmeasuredTurn(sessionId)
+            recordUnmeasuredTurn(runIdentity?.sessionId ?: sessionId)
             return
         }
-        val ws = wsId ?: run {
+        // P3: once a run identity is frozen it is the ONLY source for this
+        // lookup. The mutable fields may already point at another workspace or
+        // session (project switch / openSession during the turn), and asking
+        // them would measure files this run never touched.
+        val ws = runIdentity?.workspaceId ?: wsId ?: run {
             _state.update { it.copy(fileChanges = null) }
             return
         }
-        val sid = sessionId ?: run {
+        val sid = runIdentity?.sessionId ?: sessionId ?: run {
             _state.update { it.copy(fileChanges = null) }
             return
         }
+        val callPort = runIdentity?.port ?: port
 
         val result = runCatchingNonCancellation {
-            val api = crushApi(port ?: return@runCatchingNonCancellation null)
+            val api = crushApi(callPort ?: return@runCatchingNonCancellation null)
             val tracked = api.trackedFiles(ws, sid)
             collector.collectFull(runFileRoot ?: workspaceRoot(), tracked, snap)
         }.getOrNull()
@@ -3602,6 +3786,7 @@ class ChatViewModel(
         events: kotlinx.coroutines.flow.Flow<CrushEvent>,
         runId: String,
         handle: RunHandle,
+        identity: RunIdentity,
         executionId: String? = null,
         generation: Long? = null,
     ) {
@@ -3662,7 +3847,7 @@ class ChatViewModel(
                                     "prompt unanswered > ${PROMPT_WAIT_MS / 60000}min " +
                                         "for run ${handle.turnId}; requesting engine cancel"
                                 )
-                                awaitServerCancel(handle)
+                                awaitServerCancel(handle, identity)
                             }
                             throw StopStream()
                         }
@@ -3702,14 +3887,11 @@ class ChatViewModel(
                             // busy"; this is that probe. The extension budget
                             // keeps a wedged-busy engine from hanging forever.
                             if (!handle.isStopped) {
-                                val p = handle.port
-                                val w = handle.ws
-                                val busy = if (p != null && w != null) {
-                                    runCatchingNonCancellation { crushApi(p).agentInfo(w).isBusy }
-                                        .getOrNull()
-                                } else {
-                                    null
-                                }
+                                // P3: the probe addresses the FROZEN identity,
+                                // never the view model's current fields.
+                                val busy = runCatchingNonCancellation {
+                                    crushApi(identity.port).agentInfo(identity.workspaceId).isBusy
+                                }.getOrNull()
                                 if (busy == true && handle.idleExtensions < IDLE_EXTENSIONS_MAX) {
                                     handle.idleExtensions++
                                     AppLog.w(
@@ -3730,7 +3912,7 @@ class ChatViewModel(
                                             "; requesting engine cancel"
                                         }
                                 )
-                                awaitServerCancel(handle)
+                                awaitServerCancel(handle, identity)
                             }
                             throw StopStream()
                         }
@@ -3957,6 +4139,12 @@ class ChatViewModel(
                             CrushEvent.PayloadType.RUN_COMPLETE -> {
                                 val rc = gson.fromJson(ev.body, RunComplete::class.java)
                                 if (rc.runId == runId) {
+                                    // P2/P3: the engine's own terminal evidence
+                                    // for THIS run settles a pending cancellation
+                                    // without waiting for the cancel POST. Matched
+                                    // on the frozen run id, so a late completion
+                                    // for an older run cannot touch a newer lease.
+                                    container.runLeases.onRunComplete(identity.instanceKey, runId)
                                     // STRICT MATCH (analysis §4 P2): the old
                                     // `|| rc.runId.isEmpty()` condition let an
                                     // empty/foreign run_complete finalise THIS
@@ -4021,21 +4209,56 @@ class ChatViewModel(
     /**
      * Asks the engine to cancel this turn's run and waits for the POST.
      *
-     * Target comes from the handle's frozen snapshot (same rule as
-     * stopStreaming), or does nothing at all when no target was frozen. The
-     * isStopped re-check narrows (eliminates on the happy path) the race where
-     * an expiry-driven cancel would fire at a NEWER run on the same session -
-     * the documented reason StopAction exists at all. Cancel POSTs are
-     * idempotent enough per RunHandle's contract, so an unlucky interleave is
-     * an accepted cost rather than a redesign.
+     * Target comes ONLY from the frozen [identity]. The isStopped re-check
+     * narrows (eliminates on the happy path) the race where an expiry-driven
+     * cancel would fire at a NEWER run on the same session - the documented
+     * reason StopAction exists at all.
+     *
+     * P2 (2026-12-13): an expiry is a server-side cancellation too, so its
+     * outcome is recorded on the container lease instead of being forgotten:
+     * a confirmed POST releases the engine hold, a failed/timeout POST
+     * classifies CANCELLATION_UNKNOWN and quarantines the session. The UI is
+     * told in both cases - the one thing it is never told is "stopped" on an
+     * unproven outcome.
      */
-    private suspend fun awaitServerCancel(handle: RunHandle) {
-        val p = handle.port ?: return
-        val w = handle.ws ?: return
-        val s = handle.sid ?: return
+    private suspend fun awaitServerCancel(handle: RunHandle, identity: RunIdentity) {
         if (handle.isStopped) return
-        runCatchingNonCancellation { crushApi(p).cancel(w, s) }
-            .onFailure { AppLog.w(TAG, "expiry cancel not confirmed for $s: ${it.message}") }
+        val lease = handle.lease ?: return
+        // Proceed ONLY from RUNNING: a user Stop already owns the cancellation
+        // (CANCELLING), and a settled lease must not be re-cancelled.
+        if (container.runLeases.isCancelling(lease) ||
+            container.runLeases.peek(lease.instanceKey).state != RunLeaseState.RUNNING
+        ) {
+            return
+        }
+        val result = try {
+            runCatchingNonCancellation {
+                crushApi(identity.port).cancel(identity.workspaceId, identity.sessionId)
+            }
+        } catch (c: CancellationException) {
+            // P2 (2026-12-13): the local coroutine dying is NOT proof the server
+            // cancel did not land. Classify the lease UNKNOWN (quarantines the
+            // session) under NonCancellable, then propagate. Without this the
+            // stream's completion handler could release a RUNNING lease and the
+            // container would call the engine idle while a cancel was in flight.
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                container.runLeases.markCancellationUnconfirmed(lease, "expiry_cancel_aborted")
+            }
+            throw c
+        }
+        if (result.isSuccess) {
+            container.runLeases.markServerCancelConfirmed(lease, "expiry_cancel_confirmed")
+        } else {
+            AppLog.w(
+                TAG,
+                "expiry cancel not confirmed for ${identity.sessionId}: " +
+                    "${result.exceptionOrNull()?.message}",
+            )
+            container.runLeases.markCancellationUnconfirmed(lease, "expiry_cancel_failed")
+            _state.update {
+                it.copy(stopNotice = "The agent did not confirm the stop. It may still be finishing.")
+            }
+        }
     }
 
     /**
@@ -4109,14 +4332,22 @@ class ChatViewModel(
      * them plus "the transcript did not change since this fetch began", so a
      * brand-new turn's rows can never be replaced by a stale replay.
      */
-    private fun scheduleLateReportRefresh(sid: String, port: Int) {
+    private fun scheduleLateReportRefresh(runIdentity: RunIdentity) {
         val boundKey = instanceKey
+        val sid = runIdentity.sessionId
+        val port = runIdentity.port
         viewModelScope.launch {
             repeat(LATE_REPORT_POLLS) { attempt ->
                 delay(
                     if (attempt == 0) LATE_REPORT_FIRST_DELAY_MS else LATE_REPORT_POLL_MS
                 )
                 if (instanceKey != boundKey) return@launch
+                // P3: the engine generation this refresh was scheduled for must
+                // still be the running one; a restarted engine cannot answer for
+                // the old session, and reading it would be a foreign lookup.
+                if (container.engineGenerationOf(boundKey) != runIdentity.engineGeneration) {
+                    return@launch
+                }
                 val st = _state.value
                 if (st.activeSessionId != sid || st.isStreaming || activeRun != null) {
                     return@repeat
@@ -4158,7 +4389,6 @@ class ChatViewModel(
         }
     }
 
-    /** Stop button: cancels the stream without tearing the engine down. */
     /**
      * Stops the in-flight run.
      *
@@ -4170,18 +4400,24 @@ class ChatViewModel(
      * working. It also cleared workActive immediately, which let the hang
      * detector judge the engine idle and restart it mid-run.
      *
-     * Now: ask the server to cancel, and only release workActive once that
-     * request has actually completed. If the cancel cannot be confirmed we
-     * still stop the UI, but say "stop requested" rather than claiming the
-     * agent has stopped.
+     * P2 (2026-12-13) - THE ORDER WAS STILL WRONG: this method called
+     * `abandonRun(handle)` (clearing the container's in-flight marker) BEFORE
+     * the cancel POST, and ran the POST in `viewModelScope`, so a destroyed
+     * ViewModel cancelled the cancel itself. Now the container's lease is the
+     * authority:
      *
-     * The cancel addresses this turn's frozen target from its RunHandle, and a
-     * stop during preflight suppresses the POST instead of firing a cancel at
-     * a run that does not exist yet (audit P1-05).
+     *   RUNNING -> CANCELLING   here, synchronously; the key stays held
+     *   CANCELLING -> CANCELLED / CANCELLATION_UNKNOWN  by the registry's own
+     *                           coroutine (or the engine's run_complete)
+     *
+     * `abandonRun` is deliberately NOT called in the cancel branch, and the
+     * UI is finalised from [onCancellationOutcome], never from the local
+     * unwind. A stop during preflight still suppresses the POST instead of
+     * firing a cancel at a run that does not exist (audit P1-05).
      */
     fun stopStreaming() {
         // Everything Stop needs comes from the handle for THIS turn (audit
-        // P1-05): the jobs to cancel, and the exact ws/session/port to tell the
+        // P1-05): the jobs to cancel, and the frozen identity to tell the
         // engine about. Reading the view model's fields here is what made Stop
         // cancel the wrong run during preflight.
         val handle = activeRun ?: return
@@ -4191,7 +4427,10 @@ class ChatViewModel(
 
             StopAction.NothingPosted -> {
                 // Preflight window: nothing was posted, no bubble exists, and
-                // mayPost() keeps it that way. Local cancellation is complete.
+                // mayPost() keeps it that way. Local cancellation is complete -
+                // and the lease records that as an explicit outcome rather than
+                // a silently vanished turn.
+                handle.lease?.let { container.runLeases.cancelNothingPosted(it) }
                 abandonRun(handle)
                 container.runtimeFor(handle.instanceKey).supervisor.setWorkActive(false)
                 // A prompt raised during preflight belongs to a run that was
@@ -4203,30 +4442,127 @@ class ChatViewModel(
             }
 
             is StopAction.CancelOnServer -> {
-                abandonRun(handle)
+                val lease = handle.lease
+                if (lease == null) {
+                    // A frozen identity with no container lease cannot happen
+                    // in the wired app. Fail closed: never claim stopped.
+                    AppLog.e(TAG, "stop: frozen identity without a run lease")
+                    finalizeStoppedRun(handle, requestConfirmed = false)
+                    return
+                }
+                // The container owns the POST (its scope outlives this VM) and
+                // keeps the engine held until the outcome is known.
+                val started = container.runLeases.requestCancellation(lease)
+                if (!started) {
+                    // Duplicate Stop, or a newer event already settled it.
+                    // Adopt the known outcome; never fire a second cancel.
+                    val known = container.runLeases.peek(lease.instanceKey)
+                    finalizeStoppedRun(
+                        handle,
+                        requestConfirmed = known.state == RunLeaseState.CANCELLED,
+                    )
+                    return
+                }
+                pendingCancellation = handle
                 // The answer to this prompt can no longer be consumed by the
                 // stream being stopped here; retire it now (P1-7) rather than
                 // leaving a dialog pointed at a run about to die. The cancel
                 // MAY fail, which is a stop-confirmation problem - it does not
                 // make the prompt answerable again.
                 _state.update {
-                    it.copy(pendingPermission = null, pendingQuestion = null)
+                    it.copy(
+                        pendingPermission = null,
+                        pendingQuestion = null,
+                        // Honest while the outcome is unknown: not "stopped".
+                        stopNotice = "Stopping the agent...",
+                    )
                 }
-                // Keep workActive true until the server acknowledges. A
-                // transient failure here must not be reported to the user as
-                // "stopped".
-                viewModelScope.launch {
-                    val confirmed = runCatchingNonCancellation {
-                        crushApi(action.port, handle.instanceKey).cancel(action.ws, action.sid)
-                    }.isSuccess
-                    if (!confirmed) {
-                        AppLog.w(TAG, "stop: server cancel not confirmed for ${action.sid}")
-                    }
-                    engineSupervisorFor.setWorkActive(false)
-                    finalizeStoppedRun(handle, requestConfirmed = confirmed)
-                }
+                // Deliberately NO abandonRun here: the lease is CANCELLING and
+                // must stay held. The identity in [action] is the frozen target
+                // the container cancels; nothing below re-reads VM fields.
+                AppLog.i(
+                    TAG,
+                    "stop requested run=${action.identity.runId.take(8)} " +
+                        "session=${action.identity.sessionId.take(8)}",
+                )
             }
         }
+    }
+
+    /**
+     * The container's answer to a stop this screen requested.
+     *
+     * The write is guarded by lease id: a result for another screen's run, or
+     * one that arrived after the ViewModel was recreated, can never finalise a
+     * bubble it does not own. When the screen has no handle (recreation) the
+     * notice is still corrected, so the next render never keeps saying
+     * "stopping" after the outcome is known.
+     */
+    private fun onCancellationOutcome(outcome: CancellationOutcome) {
+        val handle = pendingCancellation
+        if (handle != null && handle.lease?.leaseId == outcome.leaseId) {
+            pendingCancellation = null
+            finalizeStoppedRun(
+                handle,
+                requestConfirmed = outcome.state == RunLeaseState.CANCELLED,
+            )
+            // A provider switch that was waiting on this cancellation can now
+            // apply: the run's identity is settled, so its teardown is safe.
+            applyPendingProviderIfIdle()
+            return
+        }
+        if (outcome.instanceKey != instanceKey) return
+        // No handle on this screen (recreated mid-cancellation): only the
+        // notice applies - there is no bubble of ours to finalise.
+        _state.update {
+            it.copy(
+                stopNotice = when (outcome.state) {
+                    RunLeaseState.CANCELLED -> null
+                    else -> UNCONFIRMED_STOP_NOTICE
+                }
+            )
+        }
+        applyPendingProviderIfIdle()
+    }
+
+    /**
+     * Adopts a container-level cancellation this VM never witnessed (it was
+     * created after the stop). Called on every binding change, so the screen
+     * can never silently look idle while the engine is still stopping.
+     */
+    private fun adoptLeaseState(key: String) {
+        val lease = container.runLeases.peek(key)
+        val notice = when {
+            lease.state == RunLeaseState.CANCELLING ->
+                "A previous turn on this agent is still stopping."
+            lease.state == RunLeaseState.CANCELLATION_UNKNOWN &&
+                lease.identity?.let {
+                    container.runLeases.isSessionQuarantined(key, it.sessionId)
+                } == true ->
+                "The previous turn may still be running on this agent. " +
+                    "Start a new chat to continue here."
+            else -> return
+        }
+        AppLog.i(TAG, "adopted container lease state ${lease.state} for instance '$key'")
+        _state.update { it.copy(stopNotice = notice) }
+    }
+
+    /**
+     * P2 fail-closed gate for anything that would reuse, replace or delete the
+     * session a run was posted into while its cancellation is unresolved.
+     *
+     * @return true when the caller may proceed.
+     */
+    private fun sessionChangeAllowed(action: String): Boolean {
+        if (!container.runLeases.hasUnresolvedCancellation(instanceKey)) return true
+        AppLog.w(
+            TAG,
+            "$action refused: cancellation unresolved on instance '$instanceKey'",
+        )
+        _state.update {
+            it.copy(stopNotice = "Please wait - the previous turn is still being stopped.")
+        }
+        return false
     }
 
     private fun finalizeStoppedRun(handle: RunHandle, requestConfirmed: Boolean) {
@@ -4246,11 +4582,7 @@ class ChatViewModel(
                 },
                 // Do not assert the agent has stopped when we could not tell the
                 // server to. The user is told the truth either way.
-                stopNotice = if (requestConfirmed) {
-                    null
-                } else {
-                    "Stop requested. The agent may still be finishing."
-                }
+                stopNotice = if (requestConfirmed) null else UNCONFIRMED_STOP_NOTICE
             )
         }
     }
@@ -4275,6 +4607,13 @@ class ChatViewModel(
     private companion object {
         const val TAG = "ChatViewModel"
         const val SEND_TIMEOUT_MS = 30_000L
+
+        /**
+         * P2: the only wording allowed after a cancellation whose server-side
+         * outcome is unknown. Never "stopped": the engine may still be working.
+         */
+        const val UNCONFIRMED_STOP_NOTICE =
+            "Stop requested. The agent may still be finishing."
 
         /**
          * Per-frame idle deadline (analysis §4 P0-2). A single

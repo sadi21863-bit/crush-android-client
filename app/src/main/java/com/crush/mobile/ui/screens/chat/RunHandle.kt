@@ -1,6 +1,9 @@
 package com.crush.mobile.ui.screens.chat
 
+import com.crush.mobile.execution.RunIdentity
+import com.crush.mobile.execution.RunLeaseRef
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.Job
 
 /**
@@ -19,24 +22,39 @@ import kotlinx.coroutines.Job
  * there is no run to stop), and it is the ONLY thing Stop reads. [stop] then
  * answers once, from this handle's own state, what cancellation needs:
  *
- *  - During preflight no target exists yet, so [StopAction.NothingPosted] comes
+ *  - During preflight no identity exists yet, so [StopAction.NothingPosted] comes
  *    back - and [mayPost] (checked on the way to the POST) keeps it that way.
  *    This is the one window where suppressing the POST is the only way to stop
  *    a run whose cancel request would otherwise arrive before the run does.
- *  - Once the preflight freezes a target, [stop] hands out exactly that
- *    ws/session/port to cancel - even if the view model has since moved on to
- *    another workspace attach, another session, or another turn.
+ *  - Once the identity is frozen, [stop] hands out exactly that identity to
+ *    cancel - even if the view model has since moved on to another workspace
+ *    attach, another session, or another turn.
  *
  * Cancellation of the local jobs happens inside [stop], so a caller cannot
  * forget it; the caller only decides what to do about the server side.
+ *
+ * P3 (2026-12-13): the target is no longer three mutable fields. [freezeIdentity]
+ * assigns ONE [RunIdentity] (project, engine instance + generation, workspace,
+ * session, turn, execution, run, port) exactly once, before the POST. After
+ * that it cannot mutate, so every consumer - Stop, cancellation, history reads,
+ * event attribution - validates against the same frozen fact.
  */
 internal class RunHandle(
     val turnId: String,
     /** Frozen at construction: a project switch must not retarget run cleanup. */
     val instanceKey: String = "chat",
+    /** The project ROW id this turn belongs to; null for legacy / chat pool. */
+    val projectId: String? = null,
 ) {
 
     private val stoppedFlag = AtomicBoolean(false)
+
+    /**
+     * The frozen run identity. Written ONCE, before the POST, by
+     * [freezeIdentity]; read-only afterwards. Null means the preflight has not
+     * reached the POST yet (so a Stop is [StopAction.NothingPosted]).
+     */
+    private val frozenIdentity = AtomicReference<RunIdentity?>(null)
 
     /**
      * The preflight coroutine (re-attach, session, target capture).
@@ -54,17 +72,28 @@ internal class RunHandle(
     @Volatile
     var streamJob: Job? = null
 
-    /** Where this turn will POST. Frozen by the preflight, never re-read. */
+    /**
+     * The container-level run lease acquired for this turn. The container -
+     * not this handle - is the authority on whether that lease is RUNNING,
+     * CANCELLING or settled, so a recreated ViewModel can find it.
+     */
     @Volatile
-    var port: Int? = null
+    var lease: RunLeaseRef? = null
 
-    /** Workspace id this turn posts to. Frozen with [port]. */
-    @Volatile
-    var ws: String? = null
+    /** The immutable run identity, or null while the preflight is still preparing. */
+    val identity: RunIdentity? get() = frozenIdentity.get()
 
-    /** Session id this turn posts to. Frozen with [port]. */
-    @Volatile
-    var sid: String? = null
+    /**
+     * Freezes this turn's target identity. Accepted once; a repeated call is
+     * true only when it repeats the identical value. A different identity for
+     * the same turn is a defect, and is refused so nothing downstream can be
+     * retargeted after the POST.
+     */
+    fun freezeIdentity(identity: RunIdentity): Boolean {
+        if (identity.turnId != turnId) return false
+        if (identity.instanceKey != instanceKey) return false
+        return frozenIdentity.compareAndSet(null, identity) || frozenIdentity.get() == identity
+    }
 
     /**
      * The single assistant bubble this turn owns.
@@ -201,13 +230,6 @@ internal class RunHandle(
      */
     fun mayPost(): Boolean = !stoppedFlag.get()
 
-    /** Records where this turn resolved to, immediately before its POST. */
-    fun freezeTarget(ws: String, sid: String, port: Int) {
-        this.ws = ws
-        this.sid = sid
-        this.port = port
-    }
-
     /**
      * Claims the stop exactly once and answers what cancellation needs.
      *
@@ -220,19 +242,19 @@ internal class RunHandle(
      * The jobs are cancelled here, before the action is returned, so both the
      * preflight window (cancel the preflight - it has not launched the stream
      * yet) and the streaming window (cancel the stream) are covered by the same
-     * call.
+     * call. Local job cancellation is NOT server-side cancellation; the caller
+     * must hand [StopAction.CancelOnServer] to the container's lease registry,
+     * which keeps the engine held until the outcome is known.
      */
     fun stop(): StopAction {
         if (!stoppedFlag.compareAndSet(false, true)) return StopAction.AlreadyStopped
         preflightJob?.cancel()
         streamJob?.cancel()
-        // Snapshot at STOP time. If the preflight had not frozen a target yet,
-        // nothing reached the server - and mayPost() now guarantees nothing
-        // will, so local cancellation is the complete answer.
-        val p = port ?: return StopAction.NothingPosted
-        val w = ws ?: return StopAction.NothingPosted
-        val s = sid ?: return StopAction.NothingPosted
-        return StopAction.CancelOnServer(w, s, p)
+        // Snapshot at STOP time. No identity means nothing reached the server -
+        // and mayPost() now guarantees nothing will, so local cancellation is
+        // the complete answer.
+        val frozen = frozenIdentity.get() ?: return StopAction.NothingPosted
+        return StopAction.CancelOnServer(frozen)
     }
 }
 
@@ -252,11 +274,13 @@ internal sealed class StopAction {
     object NothingPosted : StopAction()
 
     /**
-     * Ask the engine to cancel this exact run, then release workActive. The
-     * target came from the handle, so a stop issued while the view model is
-     * already preparing a later turn still cancels the run the user saw.
+     * Ask the container to cancel this exact run, then release the engine lease
+     * only when the outcome is known. The identity came from the handle, so a
+     * stop issued while the view model is already preparing a later turn still
+     * cancels the run the user saw - and carries the generation it was minted
+     * in, so a restarted engine cannot be asked to cancel a run it never had.
      */
-    data class CancelOnServer(val ws: String, val sid: String, val port: Int) : StopAction()
+    data class CancelOnServer(val identity: RunIdentity) : StopAction()
 
     /** This turn was already stopped; do nothing. */
     object AlreadyStopped : StopAction()

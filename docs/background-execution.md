@@ -41,8 +41,9 @@ Identifiers fixed by the design:
 ## 2. What it does
 
 - Runs **only while a chat/code run is in flight**. Start and stop are bound to
-  the existing run-in-flight marker; an idle app has no service and no
-  notification.
+  the container's run-lease count (`RunLeaseRegistry`, P2 2026-12-13); the host
+  outlives a Stop tap until the server-side cancellation is resolved, and an
+  idle app has no service and no notification.
 - Keeps the app process at foreground-service importance for the duration of the
   run, instead of letting it fall to cached importance when backgrounded.
 - Shows an ongoing notification with a real **Stop** action wired to the run's
@@ -85,9 +86,13 @@ Identifiers fixed by the design:
   on the S10 Lite - see sections 4 and 7.
 - **Stop is a request, not a cancellation primitive.** The notification routes
   the stop to the owning chat ViewModel, the only code that can cancel the
-  server run. If no ViewModel owns the run, stopping the host removes the
-  foreground service but cannot cancel work it does not own; the execution
-  record reconciles through the existing recovery path.
+  server run. P2 (2026-12-13): the tap no longer tears down the liveness host
+  either. The container lease stays held while the server-side cancel is
+  unresolved, and the POST is exactly the work a Doze freeze would break; the
+  host stops only when the active-lease count reaches zero. If no ViewModel
+  owns the run, the container registry still owns the lease and the cancel, so
+  the outcome is confirmed or classified UNKNOWN (never silently "stopped");
+  the execution record reconciles through the existing recovery path.
 
 ## 4. Platform rules
 
@@ -190,14 +195,14 @@ makes screen-off/home NOT-PERFORMED instead of a false pass.
 (`mWakefulness=Asleep`); HOME PASS at T+120 (app backgrounded); Doze PASS at
 T+100 (`mState=IDLE`); `am kill` PASS at T+60 (same app pid, FGS and engine);
 force-stop `CONTROL-DIED-AS-EXPECTED`. The app moved from adj 0 to 200 while the
-engine stayed 100. Raw evidence: `docs/evidence/2026-12-08-r17/`.
+engine stayed 100. Raw evidence: `docs/archive/evidence/2026-12-08-r17/`.
 
 **Measured 2026-12-09 (API 33, Samsung SM-G770F):** the same four survival
 cases PASS and force-stop died as expected; a sixth case (screen-off with
 `POST_NOTIFICATIONS` denied) also PASSed with the notification genuinely absent.
 Full detail, including the three harness defects this run exposed and the
 first-run notification race it found, is in
-`docs/evidence/2026-12-08-r17-api33/SUMMARY.md`.
+`docs/archive/evidence/2026-12-08-r17-api33/SUMMARY.md`.
 
 ### 6.3 Scope gate
 
@@ -251,20 +256,20 @@ at T+30 because the run ended - the app and both engine pids did survive the
 kill. force-stop is **NOT-PERFORMED** (the device locked before a fresh run could
 start). Full detail, including the 60 s foreground-bash cap that ended two runs
 early, is in
-`docs/evidence/2026-12-09-r17-api35/SUMMARY.md`.
+`docs/archive/evidence/2026-12-09-r17-api35/SUMMARY.md`.
 
 **2026-12-09, harness regression on API 29 (`bbf8ca69`).** The three Android 13
 parsing fixes were re-validated on the original device against the same build:
 screen-off PASS (app pid 20354, engine 20432, FGS foreground). The fixes change
 what the harness can READ, not what it measures, so the API 29 baseline stands.
-Evidence: `docs/evidence/2026-12-09-r17-api29-regression/`.
+Evidence: `docs/archive/evidence/2026-12-09-r17-api29-regression/`.
 
-See `docs/evidence/2026-12-08-r17/SUMMARY.md` and each case's `MANIFEST.md` for
+See `docs/archive/evidence/2026-12-08-r17/SUMMARY.md` and each case's `MANIFEST.md` for
 snapshots and screenshots.
 
 - Harness: `tools/r17-background.ps1`
-- API 29 output: `docs/evidence/2026-12-08-r17/`
-- API 33 output: `docs/evidence/2026-12-08-r17-api33/` (with the two preserved
+- API 29 output: `docs/archive/evidence/2026-12-08-r17/`
+- API 33 output: `docs/archive/evidence/2026-12-08-r17-api33/` (with the two preserved
   defective attempts, clearly named)
 - Pre-FGS baseline: `docs/archive/v2/V2-16-BACKGROUND-MEASUREMENT.md` and the
   raw files under `docs/archive/parity/v2-16-phase0/`.
@@ -272,7 +277,7 @@ snapshots and screenshots.
   `docs/archive/v2/V2-16-FGS-FEASIBILITY.md`.
 
 The measured matrix is recorded above and in
-`docs/evidence/2026-12-08-r17/`; the pre-FGS baseline remains
+`docs/archive/evidence/2026-12-08-r17/`; the pre-FGS baseline remains
 `docs/archive/v2/V2-16-BACKGROUND-MEASUREMENT.md`.
 
 ## 8. Battery cost of a long run (measured 2026-12-09, API 29)

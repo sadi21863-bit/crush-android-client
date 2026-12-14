@@ -21,12 +21,15 @@ import com.crush.mobile.engine.EngineInvalidationProbe
 import com.crush.mobile.execution.ConfirmedEventBuffer
 import com.crush.mobile.execution.ConfirmedApply
 import com.crush.mobile.execution.CrushConnectionPort
+import com.crush.mobile.execution.EngineGenerationSource
 import com.crush.mobile.execution.ExecutionController
 import com.crush.mobile.execution.ExecutionEventAdapter
 import com.crush.mobile.execution.ExecutionLifecycle
 import com.crush.mobile.execution.ExecutionReconciler
 import com.crush.mobile.execution.ExecutionStore
 import com.crush.mobile.execution.ExecutionTarget
+import com.crush.mobile.execution.RunIdentity
+import com.crush.mobile.execution.RunLeaseRegistry
 import com.crush.mobile.service.AndroidKeepAliveGateway
 import com.crush.mobile.service.BackgroundRunKeeper
 import com.crush.mobile.data.crush.CrushConnection
@@ -108,7 +111,15 @@ internal class ShutdownPlan(
     }
 }
 
-class AppContainer(context: Context) {
+class AppContainer(
+    context: Context,
+    /**
+     * P2 test seam: replaces the real UDS cancel POST. NULL in production
+     * (every caller uses the one-argument constructor), where
+     * [cancelRunOnServer] is the only implementation. Never read by the app.
+     */
+    private val runCanceller: (suspend (RunIdentity) -> Unit)? = null,
+) {
 
     private val appContext = context.applicationContext
     private val containerScope = CoroutineScope(
@@ -390,7 +401,7 @@ class AppContainer(context: Context) {
                     key
                 },
                 engineAliveFor = { key -> existingRuntimeOrNull(key)?.engine?.isAlive() == true },
-                currentGeneration = { WorkspaceManager.currentEngineGeneration() },
+                currentGeneration = { key -> WorkspaceManager.currentEngineGeneration(key) },
                 workspaceIdForPath = RuntimeEngineSessionQuery::workspaceIdForPath,
                 loadSessions = { key, workspaceId ->
                     crushApiForInstance(key).listSessions(workspaceId).map { s ->
@@ -501,20 +512,12 @@ class AppContainer(context: Context) {
                     appContext = appContext
                 ).also { s ->
                 supervisorInstance = s
-                // P1-11: a workspace id is minted PER ENGINE PROCESS, so the
-                // moment a new engine run reaches Running, every id minted by
-                // the previous run is dead regardless of how fresh the lease
-                // claims it is - the 15s freshness rule alone cannot see an
-                // engine restart. This ONE registration on the ONE supervisor
-                // singleton (see the two-loop story above: registering
-                // anywhere else risks a second loop or a second registration)
-                // bumps WorkspaceManager's engine-generation counter; every
-                // manager instance then fails closed on any cached id minted
-                // by an older generation and re-POSTs the idempotent
-                // /workspaces attach.
-                s.onEngineStart {
-                    WorkspaceManager.onEngineRestarted()
-                }
+                // P1-11 isolation: the supervisor owns its per-instance run
+                // clock and advances it before publishing Running, so workspace
+                // ids minted by this engine's previous process are already
+                // rejected by the manager's `(instance, run)` lease rule. No
+                // process-global counter is bumped here (doing so invalidated
+                // unrelated project engines).
                 applyTuning(
                     TuningPolicy.resolve(deviceProfile, TuningPolicy.Overrides())
                 )
@@ -603,6 +606,65 @@ class AppContainer(context: Context) {
     private val executionEpochs = java.util.concurrent.ConcurrentHashMap<String, Long>()
     private fun executionEpochOf(key: String): Long = executionEpochs[key] ?: 0L
 
+    /**
+     * P3 (2026-12-13): engine generation as run identity sees it.
+     *
+     * The engine layer's authoritative per-instance run clock
+     * (`EngineRunGeneration`), read through the WorkspaceManager companion so
+     * this source, the workspace leases, the adapter declaration and the
+     * durable execution rows all name the SAME engine process. Restarting one
+     * project engine moves only that instance's clock, so another live
+     * project's identity/evidence is untouched.
+     *
+     * The clock is monotonic per instance for the process lifetime and starts
+     * at 0 before the first successful start, exactly like the previous source
+     * (a cold process can never match a row minted by a previous process, so
+     * recovery still fails closed to UNKNOWN rather than guessing).
+     */
+    private val engineGenerations = EngineGenerationSource { key ->
+        WorkspaceManager.currentEngineGeneration(key)
+    }
+
+    fun engineGenerationOf(instanceKey: String): Long = engineGenerations.generationOf(instanceKey)
+
+    /**
+     * P2: the process-scoped run lease. THE authority on whether an engine
+     * instance is running, cancelling, stopped or unknown - not a ViewModel
+     * field, so a recreated screen cannot forget a pending cancellation and a
+     * destroyed ViewModel cannot cancel the cancel POST by dying with it.
+     */
+    val runLeases: RunLeaseRegistry = RunLeaseRegistry(
+        generationOf = { key -> engineGenerations.generationOf(key) },
+        scope = containerScope,
+        cancelOnServer = { identity ->
+            runCanceller?.invoke(identity) ?: cancelRunOnServer(identity)
+        },
+        onHoldChanged = { key, held -> setEngineHold(key, held) },
+    )
+
+    private suspend fun cancelRunOnServer(identity: RunIdentity) {
+        CrushApi(
+            identity.port,
+            socketPath = EngineSockets.socketPath(appContext, identity.instanceKey),
+        ).cancel(identity.workspaceId, identity.sessionId)
+    }
+
+    // P2 binding deferral state. Declared BEFORE the init block: the cold-start
+    // restore is launched on a Main.immediate scope and may run inline, and
+    // applyBinding reads all three.
+    private val bindingRequestLock = Any()
+    @Volatile
+    private var deferredBinding: EngineBinding? = null
+
+    private val _bindingBlockedReason = MutableStateFlow<String?>(null)
+
+    /**
+     * P2: non-null while a requested binding change is waiting for an
+     * unresolved cancellation to settle. The chat surface surfaces it as a
+     * notice so the wait is visible, never silent.
+     */
+    val bindingBlockedReason: StateFlow<String?> = _bindingBlockedReason.asStateFlow()
+
     private val executionGson: Gson by lazy { Gson() }
 
     val executionEventAdapter: ExecutionEventAdapter by lazy {
@@ -623,7 +685,18 @@ class AppContainer(context: Context) {
                 connectionRegistry.revokeIfOwn(key, epoch, reason)
             },
             isSupersededInRegistry = { key, epoch -> connectionRegistry.isSuperseded(key, epoch) },
+            // P3: declarations are keyed to the per-engine run clock, not the
+            // connection epoch - a provider switch must not stale a live run.
+            identityGenerationOf = { key -> engineGenerations.generationOf(key) },
             onConfirmedEvent = { key, event ->
+                // P2: the engine's own terminal evidence settles a CANCELLING
+                // lease immediately, without waiting for the cancel POST and
+                // even when the ViewModel that pressed Stop is already gone.
+                // Matched on the run id inside the registry, so a late frame
+                // for an older run can never settle a newer lease.
+                if (event.type == com.crush.mobile.execution.ExecutionEvent.Type.RUN_COMPLETE) {
+                    event.runId?.let { runLeases.onRunComplete(key, it) }
+                }
                 event.runId?.let { runId ->
                     containerScope.launch {
                         // Durable first; the in-memory view never claims a
@@ -797,10 +870,37 @@ class AppContainer(context: Context) {
      *  connection's stop runs here the moment the turn ends. The key guard
      *  is the SAME expression, so a foreign key's flush can never fire.
      *
-     *  The set update rides the same lock so the two signals cannot tear. */
+     *  The set update rides the same lock so the two signals cannot tear.
+     *
+     *  P2 (2026-12-13): a CLEAR is refused while the key has an unresolved
+     *  cancellation. This is the fastener behind the old defect where
+     *  `abandonRun` reported the engine idle before the server cancel was even
+     *  sent. Only the lease registry may clear in that state - and it does so
+     *  exactly once, when the outcome (confirmed, or explicitly UNKNOWN) is
+     *  known. Callers can therefore not lie the engine idle by unwinding. */
     fun reportRunInFlight(instanceKey: String, inFlight: Boolean) {
+        setEngineHold(instanceKey, inFlight)
+    }
+
+    /**
+     * Single writer for the in-flight marker + set. A clear is REFUSED while
+     * the container still holds a run lease on the instance (RUNNING or
+     * CANCELLING): the engine is either working or still being stopped, and a
+     * caller's local unwind is not evidence that it stopped.
+     *
+     * @return true when the requested state was applied.
+     */
+    private fun setEngineHold(instanceKey: String, held: Boolean): Boolean {
+        if (!held && runLeases.isHeld(instanceKey)) {
+            com.crush.mobile.util.AppLog.w(
+                "Lifecycle",
+                "in-flight clear refused for instance '$instanceKey': " +
+                    "the container still holds the run lease",
+            )
+            return false
+        }
         val flushDeferred = synchronized(runInFlightLock) {
-            if (inFlight) {
+            if (held) {
                 _runInFlight.update { it + instanceKey }
                 engineRunInFlightFor = instanceKey
                 false
@@ -817,6 +917,14 @@ class AppContainer(context: Context) {
         // Outside the lock: the registry has its own lock and this keeps the
         // container lock free of cross-object work.
         if (flushDeferred) connectionRegistry.flushDeferredRevocation(instanceKey)
+        if (!held) {
+            // P2: the hang detector's busy flag is released by the CONTAINER when
+            // the lease settles, not by a ViewModel unwind - a ViewModel that died
+            // mid-cancel would otherwise leave the engine permanently unmonitored.
+            existingRuntimeOrNull(instanceKey)?.supervisor?.setWorkActive(false)
+            maybeApplyDeferredBinding()
+        }
+        return true
     }
 
     /**
@@ -830,8 +938,8 @@ class AppContainer(context: Context) {
      * restore prompt's approval. There are no deep links (2026-11-05); a
      * future one MUST gate first too.
      */
-    fun setActiveProject(ref: com.crush.mobile.project.ProjectRef?) {
-        applyBinding(
+    fun setActiveProject(ref: com.crush.mobile.project.ProjectRef?): Boolean {
+        return applyBinding(
             if (ref == null) EngineBinding.Legacy else EngineBinding.Project(ref)
         )
     }
@@ -842,7 +950,7 @@ class AppContainer(context: Context) {
      * cwd, and its spawn-time policy injection removes every Code tool
      * (see CrushEngine.start()).
      */
-    fun setActiveChatPool() = applyBinding(EngineBinding.ChatPool)
+    fun setActiveChatPool(): Boolean = applyBinding(EngineBinding.ChatPool)
 
     /**
      * The restore prompt's consent button (S-02): records consent for
@@ -904,6 +1012,14 @@ class AppContainer(context: Context) {
         const val TOKEN_LEGACY = "legacy"
         const val TOKEN_CHAT = "chat"
         private const val TOKEN_PROJECT_PREFIX = "proj:"
+
+        /**
+         * P2: what the chat surface says when a binding change had to wait for
+         * an unresolved cancellation. Same wording family as the send/stop
+         * refusals so the user reads one story.
+         */
+        const val BINDING_BLOCKED_MESSAGE =
+            "Please wait - the previous turn is still being stopped on this agent."
 
         /**
          * A2 remediation: convert a PERSISTED binding token back to the REAL
@@ -1136,21 +1252,41 @@ class AppContainer(context: Context) {
         }
     }
 
-    private fun applyBinding(binding: EngineBinding) {
+    private fun applyBinding(binding: EngineBinding): Boolean {
         val oldKey = _activeInstanceKey.value
         // B1: "p"+first8 is lossy. Two different project ids that collide on
         // that prefix must be treated as a real switch, not an equal-key no-op
         // that would share a runtime, socket and state dir.
         val oldRefId = activeProjectRef?.id
+        val newKey = keyFor(binding)
+        val newRefId = (binding as? EngineBinding.Project)?.ref?.id
+        // P2 FAIL-CLOSED SWITCH (2026-12-13): an instance whose cancellation is
+        // unresolved must not be left behind by a switch. The outgoing engine
+        // may be mid-run with nobody able to observe its stop, and the old code
+        // could stop it (or defer the stop) while the cancel POST was pending.
+        // ANY unresolved cancellation blocks the switch, not only the outgoing
+        // key: the request may target an instance whose own stop is pending, and
+        // applyBinding stops/revokes engines while the shell is changing what is
+        // on screen. The request is DEFERRED and replayed by the lease settle
+        // callback, which is the documented safe wait; the UI is told via
+        // [bindingBlockedReason].
+        if (newKey != oldKey && runLeases.unresolvedKeys().isNotEmpty()) {
+            synchronized(bindingRequestLock) { deferredBinding = binding }
+            _bindingBlockedReason.value = BINDING_BLOCKED_MESSAGE
+            com.crush.mobile.util.AppLog.w(
+                "Lifecycle",
+                "binding switch to '$newKey' deferred: a cancellation is unresolved " +
+                    "on ${runLeases.unresolvedKeys()}",
+            )
+            return false
+        }
         activeProjectRef = (binding as? EngineBinding.Project)?.ref
         _activeBinding.value = binding
-        val newKey = keyFor(binding)
         // ONE write, after the key is resolved and BEFORE the same-key early
         // return: a same-key binding update must still move the label, and a
         // projection must never pair this binding with the previous key.
         _bindingSnapshot.value = BindingSnapshot(binding, newKey)
-        val newRefId = (binding as? EngineBinding.Project)?.ref?.id
-        if (newKey == oldKey && newRefId == oldRefId) return
+        if (newKey == oldKey && newRefId == oldRefId) return true
         _activeInstanceKey.value = newKey
         // A11/A12: make the binding change durable the same moment it lands.
         // Fire-and-forget: the launch queue on the container's main-immediate
@@ -1191,11 +1327,14 @@ class AppContainer(context: Context) {
             // kill). Same synchronous, bounded supervisor stop; the
             // serialization grain is now the registry's per-key lock.
             engineRegistry.stop(oldKey, "instance switched away")
+            // P2: the process is gone, so any lease still on it is genuinely
+            // over (a RUNNING one; a CANCELLING one could not get here).
+            runLeases.onEngineStopped(oldKey)
         }
         // §3 connection reclaim (2026-11-05): the OUTGOING key's registered
         // event connection goes with the switch, guarded by the SAME rules
         // the engine stop applies - legacy never revokes, and a run in
-        // flight defers the revocation to reportRunInFlight(key,false) so a
+        // flight defers the revocation to the lease-settle hold clear so a
         // turn's stream is not cut. The defer/read chain rides the same
         // engineRunInFlightFor flag the engine stop reads, so the two guards
         // can never disagree about an instance being abandoned.
@@ -1204,6 +1343,25 @@ class AppContainer(context: Context) {
                 engineRunInFlightFor == oldKey
             }
         }
+        return true
+    }
+
+    // ---------------------------------------------------------------- P2 binding deferral
+
+    /**
+     * Replays the one deferred binding request once no instance has an
+     * unresolved cancellation. Called from the lease settle path (hold clear)
+     * and safe to call spuriously.
+     */
+    private fun maybeApplyDeferredBinding() {
+        val pending = synchronized(bindingRequestLock) { deferredBinding } ?: return
+        if (runLeases.unresolvedKeys().isNotEmpty()) return
+        synchronized(bindingRequestLock) { deferredBinding = null }
+        _bindingBlockedReason.value = null
+        // On the container's main scope: a settle can arrive on the adapter's
+        // feed thread, and applyBinding's writes/engine stop are serialized
+        // with every other binding change there.
+        containerScope.launch { applyBinding(pending) }
     }
 
     /**
@@ -1226,6 +1384,13 @@ class AppContainer(context: Context) {
             setActiveProject(null)
             return
         }
+        if (runLeases.hasUnresolvedCancellation(key)) {
+            com.crush.mobile.util.AppLog.w(
+                "Lifecycle",
+                "refusing to forget instance '$key': cancellation is unresolved",
+            )
+            return
+        }
         if (engineRunInFlightFor != key) {
             com.crush.mobile.util.AppLog.i(
                 "Lifecycle",
@@ -1239,7 +1404,7 @@ class AppContainer(context: Context) {
             engineRegistry.stop(key, "project removed")
         }
         // §3: the row's event connection reclaim carries the SAME guard -
-        // a run in flight defers it to reportRunInFlight(key,false).
+        // a run in flight defers it to the lease-settle hold clear.
         connectionRegistry.revoke(key, "project removed") {
             engineRunInFlightFor == key
         }
@@ -1304,14 +1469,12 @@ class AppContainer(context: Context) {
             appContext = appContext,
             instanceKey = instanceKey
         ).also { s ->
-            // P1-11 flush for THIS instance's restarts - the same
-            // registration the legacy singleton carries (see its .also
-            // block above for why the whole generation counter exists).
-            // §1 (2026-11-05): the registry's RUNNING grain rides the SAME
-            // hook - a successful new run marks the key, exactly once per
-            // start, without a second observer loop anywhere.
+            // §1 (2026-11-05): the registry's RUNNING grain rides the engine
+            // start hook - a successful new run marks the key, exactly once per
+            // start, without a second observer loop anywhere. Workspace trust
+            // needs no callback: the supervisor's per-instance generation clock
+            // has already advanced before Running is published.
             s.onEngineStart {
-                WorkspaceManager.onEngineRestarted()
                 engineRegistry.recordRunning(instanceKey)
             }
         }
@@ -1387,6 +1550,10 @@ class AppContainer(context: Context) {
      * @return how many stop actions completed (legacy included); a second call
      * returns 0 because the plan is one-shot. The count is the container-level
      * proof that the registry's supervisors actually reached the plan.
+     *
+     * P2 (2026-12-13): an instance with an unresolved cancellation is NOT in
+     * the plan - stopping its engine would destroy the only evidence that can
+     * answer "did the run stop?". Those keys are logged and left running.
      */
     fun shutdown(): Int {
         val plan = shutdownPlan ?: synchronized(this) {
@@ -1400,20 +1567,38 @@ class AppContainer(context: Context) {
 
     private fun buildShutdownPlan(): ShutdownPlan {
         val legacy = synchronized(this) { supervisorInstance }
-        val projectStops = engineRegistry.inspect().map { snapshot ->
+        // P2 FAIL-CLOSED SHUTDOWN (2026-12-13): never tear an engine down
+        // underneath an unresolved cancellation - the cancel POST is the only
+        // thing that can still answer "did it stop?", and killing the engine
+        // would destroy that answer (and turn a refusal into a silent guess).
+        // The key is reported and left running; the lease stays held exactly as
+        // it does for a switch.
+        val unresolved = runLeases.unresolvedKeys()
+        unresolved.forEach { key ->
+            com.crush.mobile.util.AppLog.w(
+                "Lifecycle",
+                "shutdown refused for instance '$key': cancellation is unresolved",
+            )
+        }
+        val snapshots = engineRegistry.inspect()
+        val projectStops = snapshots.filterNot { it.key in unresolved }.map { snapshot ->
+            val key = snapshot.key
             val supervisor = snapshot.runtime.supervisor
             {
-                EngineInvalidationProbe.fire("shutdown", snapshot.key)
+                EngineInvalidationProbe.fire("shutdown", key)
                 supervisor.stop()
+                runLeases.onEngineStopped(key)
+            }
+        }
+        val legacyStop = legacy?.takeIf { "" !in unresolved }?.let { supervisor ->
+            {
+                EngineInvalidationProbe.fire("shutdown", "")
+                supervisor.stop()
+                runLeases.onEngineStopped("")
             }
         }
         return ShutdownPlan(
-            legacy = legacy?.let { supervisor ->
-                {
-                    EngineInvalidationProbe.fire("shutdown", "")
-                    supervisor.stop()
-                }
-            },
+            legacy = legacyStop,
             projects = projectStops,
             onFailure = { what, failure ->
                 com.crush.mobile.util.AppLog.w(

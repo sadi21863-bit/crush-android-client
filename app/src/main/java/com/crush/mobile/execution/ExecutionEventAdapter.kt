@@ -58,6 +58,13 @@ class ExecutionEventAdapter(
     private val revokeFromRegistry: (String, Long, String) -> Unit = { _, _, _ -> },
     private val isSupersededInRegistry: (String, Long) -> Boolean = { _, _ -> false },
     private val onConfirmedEvent: (String, ExecutionEvent) -> Unit = { _, _ -> },
+    /**
+     * P3: the per-instance engine generation declarations are validated
+     * against. Defaults to the connection epoch so plain-JVM tests that only
+     * pin the transport contract keep working; production supplies the
+     * authoritative per-engine run clock.
+     */
+    private val identityGenerationOf: (String) -> Long = epochOf,
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.IO),
 ) {
     private class ConnectionEntry(
@@ -92,6 +99,14 @@ class ExecutionEventAdapter(
         val runId: String,
         val generation: Long?,
         val state: State,
+        /**
+         * P3: the per-instance engine generation the run was declared in. Kept
+         * separate from [generation] (the durable row generation) so the C1-C3
+         * recovery guards keep their exact-match semantics.
+         */
+        val identityGeneration: Long? = null,
+        /** P3: the session this run was declared for, when the caller knows it. */
+        val sessionId: String? = null,
     ) {
         enum class State { ACTIVE, SUPERSEDED, RETIRED }
     }
@@ -132,6 +147,8 @@ class ExecutionEventAdapter(
         runId: String,
         generation: Long? = null,
         executionId: String,
+        identityGeneration: Long? = null,
+        sessionId: String? = null,
     ) {
         synchronized(declarationLock) {
             declarations.entries.toList().forEach { (k, d) ->
@@ -142,11 +159,14 @@ class ExecutionEventAdapter(
             }
             declarations[key to runId] = Declaration(
                 key, executionId, runId, generation, Declaration.State.ACTIVE,
+                identityGeneration = identityGeneration,
+                sessionId = sessionId,
             )
         }
         com.crush.mobile.util.AppLog.i(
             "ExecutionEventAdapter",
-            "declare key=$key run=$runId exec=$executionId generation=$generation",
+            "declare key=$key run=$runId exec=$executionId generation=$generation " +
+                "identityGeneration=$identityGeneration session=${sessionId?.take(8)}",
         )
     }
 
@@ -180,6 +200,9 @@ class ExecutionEventAdapter(
 
     companion object {
         private const val DECLARATION_HISTORY_LIMIT = 8
+
+        /** Wire is snake_case; camelCase covers hand-built frames/tests. */
+        private val SESSION_ID_KEYS = listOf("session_id", "sessionId")
     }
 
     /**
@@ -389,6 +412,34 @@ class ExecutionEventAdapter(
         // Exact resolution only. No latest-run or single-run fallback: an
         // anonymous MESSAGE (including finishError) stays UNATTRIBUTED here.
         val declaration = resolveDeclaration(key, runId)
+        // P3: a declaration minted in an older engine generation can never
+        // authorise a frame from the current process (and vice versa). This
+        // compares the per-ENGINE generation, not the connection epoch: a
+        // provider switch tears the reader down without restarting the engine,
+        // and must not invalidate a still-live run's identity.
+        val currentGeneration = identityGenerationOf(key)
+        if (declaration?.identityGeneration != null &&
+            declaration.identityGeneration != currentGeneration
+        ) {
+            com.crush.mobile.util.AppLog.w(
+                "ExecutionEventAdapter",
+                "frame REJECTED key=$key run=$runId: declaration generation " +
+                    "${declaration.identityGeneration} != current $currentGeneration",
+            )
+            return false
+        }
+        val frameSession = frame.sessionIdOrNull()
+        // P3: a session-scoped frame for another session is never this run's.
+        if (declaration != null && !declaration.sessionId.isNullOrBlank() &&
+            !frameSession.isNullOrBlank() && declaration.sessionId != frameSession
+        ) {
+            com.crush.mobile.util.AppLog.w(
+                "ExecutionEventAdapter",
+                "frame REJECTED key=$key run=$runId: session mismatch " +
+                    "(declared=${declaration.sessionId.take(8)} frame=${frameSession.take(8)})",
+            )
+            return false
+        }
         val attribution = if (declaration != null) {
             Attribution.CONFIRMED
         } else {
@@ -421,15 +472,35 @@ class ExecutionEventAdapter(
             },
             attribution = attribution,
             runId = runId,
+            sessionId = frameSession ?: declaration?.sessionId,
             detail = detail,
             generation = declaration?.generation,
             executionId = declaration?.executionId,
+            identityGeneration = declaration?.identityGeneration,
             // Superseded/retired declarations are read-only: the event may be
             // attributed to its own identity, but must never mutate a newer run.
             superseded = declaration?.state != Declaration.State.ACTIVE,
         )
         if (attribution == Attribution.CONFIRMED) onConfirmedEvent(key, event)
         return onEvent(key, event)
+    }
+
+    /**
+     * P3: the session a frame names, if any. Same bounded two-hop search as
+     * [runIdOrNull]; never guesses a field the wire does not carry.
+     */
+    private fun CrushEvent.sessionIdOrNull(): String? {
+        fun child(obj: com.google.gson.JsonObject?, name: String) =
+            obj?.takeIf { it.has(name) && it.get(name).isJsonObject }
+                ?.getAsJsonObject(name)
+        val outer = child(body, "payload")
+        val candidates = listOfNotNull(body, outer, child(outer, "payload"))
+        return candidates.firstNotNullOfOrNull { obj ->
+            SESSION_ID_KEYS.firstNotNullOfOrNull { key ->
+                obj.takeIf { it.has(key) && it.get(key).isJsonPrimitive }
+                    ?.get(key)?.asString?.takeIf { it.isNotBlank() }
+            }
+        }
     }
 
     /** Bounded two-hop search; never guesses a field the wire does not carry. */

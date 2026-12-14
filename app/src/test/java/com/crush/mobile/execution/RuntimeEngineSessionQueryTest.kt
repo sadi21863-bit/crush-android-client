@@ -27,7 +27,7 @@ class RuntimeEngineSessionQueryTest {
     ) = RuntimeEngineSessionQuery(
         instanceKeyForToken = { token -> if (token == "legacy") "" else "p12345678" },
         engineAliveFor = { alive },
-        currentGeneration = { generationNow },
+        currentGeneration = { _ -> generationNow },
         workspaceIdForPath = RuntimeEngineSessionQuery::workspaceIdForPath,
         loadSessions = { _, _ -> sessionList },
         loadMessages = { _, _, _ -> messageList },

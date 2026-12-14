@@ -160,6 +160,38 @@ class ExecutionController(
         return records[view.executionId]!!
     }
 
+    /**
+     * P3: freeze the run's immutable identity on its execution record. Called
+     * once, after the intent row exists and before the POST. A repeated bind of
+     * the same identity is idempotent; a different identity on the same
+     * execution is refused rather than retargeted.
+     */
+    fun bindIdentity(executionId: String, identity: RunIdentity): Boolean {
+        synchronized(records) {
+            val current = records[executionId] ?: return false
+            if (current.isTerminal) return false
+            val existing = current.identity
+            if (existing != null) return existing == identity
+            if (identity.executionId != executionId) return false
+            records[executionId] = current.copy(identity = identity)
+        }
+        publish()
+        return true
+    }
+
+    /**
+     * P3 gate. A view with no frozen identity (recovered rows, pre-P3 records,
+     * unit-test fixtures) keeps the run-id contract. A view WITH an identity
+     * only accepts frames whose engine generation is known and equal, and whose
+     * session - when the wire names one - is this run's session.
+     */
+    private fun ExecutionView.accepts(event: ExecutionEvent): Boolean {
+        val frozen = identity ?: return true
+        if (frozen.runId != event.runId) return false
+        if (event.executionId != null && event.executionId != executionId) return false
+        return frozen.acceptsEvent(event.identityGeneration, event.sessionId)
+    }
+
     fun markAttempt(id: String): Boolean =
         mutate(id) { it.copy(lifecycle = ExecutionLifecycle.SEND_ATTEMPTED) }
 
@@ -187,7 +219,7 @@ class ExecutionController(
         // resolve to its own identity durably, but must never mutate a newer
         // execution's in-memory view.
         if (event.superseded) return
-        val id = synchronized(records) {
+        val resolved = synchronized(records) {
             val candidates = activeByKey[instanceKey] ?: return@synchronized null
             // Explicit execution identity is authoritative: an id that cannot
             // be resolved is REJECTED, never silently replaced by a run-id
@@ -199,14 +231,26 @@ class ExecutionController(
                 val view = records[explicit]
                 if (view == null || view.runId != event.runId ||
                     view.target.instanceKey != instanceKey
-                ) null else explicit
+                ) null else explicit to view
             } else {
                 val matches = candidates.filter { records[it]?.runId == event.runId }
                 val only = if (matches.size == 1) matches.first() else null
                 val view = only?.let { records[it] }
-                if (view == null || view.target.instanceKey != instanceKey) null else only
+                if (view == null || view.target.instanceKey != instanceKey) null else only!! to view
             }
         } ?: return
+        val (id, view) = resolved
+        // P3: a bound identity is the authority. A frame from another engine
+        // generation, another session, or with no generation at all cannot
+        // prove this run, so it is REJECTED rather than attributed by run id.
+        if (!view.accepts(event)) {
+            com.crush.mobile.util.AppLog.w(
+                "ExecutionController",
+                "confirmed event REJECTED key=$instanceKey id=$id run=${event.runId} " +
+                    "type=${event.type}: identity/generation mismatch",
+            )
+            return
+        }
         com.crush.mobile.util.AppLog.i(
             "ExecutionController",
             "confirmed key=$instanceKey id=$id run=${event.runId} type=${event.type}",

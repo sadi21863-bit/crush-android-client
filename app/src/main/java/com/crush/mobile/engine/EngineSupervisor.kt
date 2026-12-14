@@ -69,6 +69,26 @@ class EngineSupervisor(
     val state: StateFlow<EngineState> = _state.asStateFlow()
 
     /**
+     * The run clock of THIS engine instance (P1-11 isolation).
+     *
+     * One clock per [EngineInstanceId], shared with the workspace managers
+     * that address the same engine (they resolve it from the UDS path) and
+     * owned by this supervisor for lifecycle purposes. It is advanced exactly
+     * once per successful new engine run, immediately BEFORE `Running` is
+     * published, so:
+     *
+     *  - a restart of this engine invalidates only ids minted by its previous
+     *    run, never another live project engine's ids;
+     *  - a collector woken by `EngineState.Running` already sees the new
+     *    generation and cannot mint a workspace against the dead one.
+     *
+     * The supervisor for a DIFFERENT instance holds a different object; there
+     * is no process-global counter in this path.
+     */
+    val generation: EngineRunGeneration =
+        EngineRunGenerations.forInstance(EngineInstanceId(instanceKey))
+
+    /**
      * The live policy value. The pressure loop writes this field DIRECTLY
      * (never through the [tuning] setter): a derived, pressure-adjusted value
      * must not masquerade as a user settings change - see [tuningRevision].
@@ -117,11 +137,12 @@ class EngineSupervisor(
      * after the run reaches [EngineState.Running].
      *
      * Why this exists (P1-11): Crush mints a workspace id per engine process,
-     * so a restart voids every id minted by the previous run. The engine does
-     * not know about workspace ids and WorkspaceManager instances are created
-     * outside the DI graph, so the supervisor - which knows exactly when a new
-     * engine generation begins - exposes the moment and lets the DI wiring
-     * (AppContainer) push it into whichever layer owns the ids.
+     * so a restart voids every id minted by the previous run. This supervisor
+     * has ALREADY advanced [generation] before publishing Running, so the
+     * authoritative workspace rule no longer depends on this callback; the
+     * hook remains for wiring that still needs the moment (the registry's
+     * RUNNING grain, and the legacy process-global UI generation during the
+     * transition). It never bumps a shared/global workspace generation.
      *
      * CopyOnWriteArrayList: listeners are registered once at DI time and never
      * removed; reads dominate writes. The re-entrant early-return path in
@@ -374,6 +395,15 @@ class EngineSupervisor(
                     attempt = 0
                     wedgeRestarts = 0
                     runningSince = System.currentTimeMillis()
+                    // P1-11 isolation: advance THIS instance's run clock before
+                    // publishing Running. A state collector can otherwise race
+                    // the old push-callback ordering (state first, bump second)
+                    // and mint a workspace id against the run that just died.
+                    val run = generation.beginRun()
+                    com.crush.mobile.util.AppLog.i(
+                        TAG,
+                        "[$instanceKey] engine run generation=${run.run}"
+                    )
                     _state.value = result
                     notifyEngineStart(result)
 

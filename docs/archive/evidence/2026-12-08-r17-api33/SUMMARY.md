@@ -92,4 +92,4 @@ All three would have produced confident, wrong evidence on Android 13.
 - The untested rules are API 34 `foregroundServiceType`/permission enforcement
   and the API 35 `dataSync` cap; both need an Android 14/15 device.
 - API 29 evidence from the Redmi (`bbf8ca69`) is unchanged and lives in
-  `docs/evidence/2026-12-08-r17/`.
+  `docs/archive/evidence/2026-12-08-r17/`.

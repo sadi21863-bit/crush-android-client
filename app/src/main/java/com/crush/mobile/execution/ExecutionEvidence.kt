@@ -1,6 +1,9 @@
 package com.crush.mobile.execution
 
+import com.crush.mobile.data.crush.runCatchingNonCancellation
 import com.crush.mobile.util.AppLog
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /**
  * V2-16 A2 remediation: the approved evidence vocabulary made explicit.
@@ -17,6 +20,14 @@ data class EngineEvidence(
     val detail: String = "",
 )
 
+/**
+ * The recovery framework's only view of the engine's history.
+ *
+ * Implementations MUST let [kotlinx.coroutines.CancellationException] propagate
+ * untouched. A cancelled probe is not an evidence verdict: the reconciler
+ * treats a returned verdict as permission to persist a durable outcome, and a
+ * coroutine that was merely cancelled must never produce one.
+ */
 interface ExecutionEvidencePort {
     suspend fun probe(
         engineKeyToken: String,
@@ -88,6 +99,10 @@ data class EngineMessageView(
  * minted it, so implementations MUST fail closed - throw - when it does not
  * match the generation now running. Cold-start reconciliation has no live
  * engine at all and throws for that reason too.
+ *
+ * Cancellation is not a query answer: implementations MUST let a
+ * [kotlinx.coroutines.CancellationException] propagate unchanged rather than
+ * mapping it to null/empty (see [EngineSessionEvidence]).
  */
 interface EngineSessionQuery {
     suspend fun session(
@@ -116,6 +131,13 @@ interface EngineSessionQuery {
  * one that knows how to resolve a CURRENT id for this engine key; when it
  * cannot, it throws and this port reports UNAVAILABLE - the engine can say
  * nothing about a run whose process is gone.
+ *
+ * CANCELLATION IS NOT EVIDENCE. A cancelled caller is signalled with a
+ * [kotlinx.coroutines.CancellationException]; converting that into UNAVAILABLE
+ * or INCOMPLETE would let the reconciler persist a durable UNKNOWN for a run
+ * nobody actually asked about. Both lookups therefore rethrow cancellation
+ * untouched ([runCatchingNonCancellation]) and re-check the caller's liveness
+ * before a verdict is handed back.
  */
 class EngineSessionEvidence(
     private val query: EngineSessionQuery,
@@ -128,6 +150,9 @@ class EngineSessionEvidence(
         sessionId: String,
         generation: Long?,
     ): EngineEvidence {
+        // No verdict - not even the blank-session one below - is produced for a
+        // caller that was already cancelled on entry.
+        currentCoroutineContext().ensureActive()
         if (sessionId.isBlank()) {
             // The run never opened a session. This is NOT "not started": an
             // engine accept that crashed before creating a session looks the
@@ -138,14 +163,19 @@ class EngineSessionEvidence(
                 detail = "engine: no session was ever opened for this run",
             )
         }
-        val snap = try {
+        val snap = runCatchingNonCancellation {
             query.session(engineKeyToken, workspacePath, sessionId, generation)
-        } catch (t: Throwable) {
+        }.getOrElse { t ->
             return EngineEvidence(
                 result = ReconciliationResult.UNAVAILABLE,
                 detail = "engine query failed (${t.javaClass.simpleName})",
             )
         }
+        // A cancelled caller is NOT an evidence verdict. runCatchingNonCancellation
+        // above rethrows CancellationException, and this checkpoint covers the
+        // loader that blocks through cancellation and still returns a value:
+        // the reconciler must never receive evidence computed for a dead caller.
+        currentCoroutineContext().ensureActive()
         if (snap == null) {
             return EngineEvidence(
                 result = ReconciliationResult.NO_EVIDENCE,
@@ -160,14 +190,18 @@ class EngineSessionEvidence(
                 detail = "engine session busy (${snap.messageCount} messages)",
             )
         }
-        val msgs = try {
+        val msgs = runCatchingNonCancellation {
             query.messages(engineKeyToken, workspacePath, sessionId, generation = generation)
-        } catch (t: Throwable) {
+        }.getOrElse { t ->
             return EngineEvidence(
                 result = ReconciliationResult.INCOMPLETE,
                 detail = "engine session present, history unreadable (${t.javaClass.simpleName})",
             )
         }
+        // Same rule as the session lookup above: a cancelled caller is never
+        // converted into "history unreadable", and a history read that returned
+        // despite cancellation is discarded rather than classified.
+        currentCoroutineContext().ensureActive()
         val last = msgs.lastOrNull()
         if (last == null) {
             return EngineEvidence(

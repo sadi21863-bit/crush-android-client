@@ -1,5 +1,22 @@
 package com.crush.mobile.data.crush
 
+import com.crush.mobile.engine.EngineGeneration
+
+/**
+ * One successfully attached workspace, scoped to the engine run that minted
+ * its id.
+ *
+ * Both halves travel together on purpose: the timestamp alone cannot see a
+ * restart (an id attached 3 s before a restart is "fresh" and dead), and a
+ * numeric generation alone cannot tell two independent engines' run 1 apart.
+ */
+data class WorkspaceLeaseToken(
+    /** `(instance, run)` of the engine process that minted the cached id. */
+    val engine: EngineGeneration,
+    /** When the workspace was last attached under [engine]. */
+    val attachedAtMs: Long,
+)
+
 /**
  * Why sends 404, established by measurement on the reference device.
  *
@@ -24,11 +41,38 @@ package com.crush.mobile.data.crush
  * THE FIX: re-attach on every send. POST /workspaces is idempotent and keyed on
  * canonical path, so it returns a live workspace with the SAME id for the same
  * path. That makes the cached id safe to re-acquire rather than persist.
+ *
+ * Engine-generation half (P1-11): the lease ALSO pins the engine instance and
+ * run that minted the id. A restart of one project engine must invalidate only
+ * that engine's ids; see [WorkspaceLeaseToken] and [isCurrent].
  */
 object WorkspaceLease {
 
     /** Comfortably inside the measured ~30s window. */
     const val FRESH_SEC = 15
+
+    /** Whether an attached-and-current lease may skip the idempotent re-POST. */
+    fun isUsable(
+        lease: WorkspaceLeaseToken?,
+        current: EngineGeneration,
+        nowMs: Long,
+        freshSec: Int = FRESH_SEC,
+    ): Boolean = isCurrent(lease, current) && isFresh(lease?.attachedAtMs, nowMs, freshSec)
+
+    /**
+     * A lease is trustworthy for an engine run only when BOTH halves of the
+     * token match: the instance identity AND the run number.
+     *
+     * Numeric equality alone is not enough. Every engine instance starts its
+     * own clock at 0, so A and B are routinely on the same run number; an id
+     * minted by A must never be accepted by B's manager just because both
+     * read "run 1". Full-token equality is the isolation rule.
+     *
+     * Fails closed on a missing token (never opened/attached), exactly like
+     * [isFresh] on an unknown timestamp.
+     */
+    fun isCurrent(lease: WorkspaceLeaseToken?, current: EngineGeneration): Boolean =
+        lease != null && lease.engine == current
 
     /**
      * Whether the cached workspace id can still be trusted.

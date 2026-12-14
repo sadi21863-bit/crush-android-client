@@ -251,8 +251,18 @@ class ProjectsViewModel(
                             // pending restore prompt, if one existed; leaving it up
                             // would double-ask the user for the same folder.
                             container.clearPendingProjectTrust()
-                            container.setActiveProject(ref)
-                            onAllowed()
+                            // P2 (2026-12-13): a deferred bind (another engine is
+                            // still cancelling) must NOT navigate: the shell would
+                            // open chat on the OLD binding while this request is
+                            // replayed later. Stay here and say why.
+                            if (container.setActiveProject(ref)) {
+                                onAllowed()
+                            } else {
+                                _state.value = _state.value.copy(
+                                    error = container.bindingBlockedReason.value
+                                        ?: "Another run is still stopping. Try again in a moment."
+                                )
+                            }
                         } else {
                             // The folder changed between gate and record:
                             // NOTHING was persisted, so this open is treated
@@ -287,8 +297,18 @@ class ProjectsViewModel(
             try {
                 container.projectTrust.recordConsent(ref)
                 container.clearPendingProjectTrust()
-                container.setActiveProject(ref)
-                onOpen()
+                // P2 (2026-12-13): consent is recorded, but a deferred bind must
+                // not navigate onto the old binding. The request is replayed by
+                // the container when the cancellation settles; the user stays
+                // here with the reason.
+                if (container.setActiveProject(ref)) {
+                    onOpen()
+                } else {
+                    _state.value = _state.value.copy(
+                        error = container.bindingBlockedReason.value
+                            ?: "Another run is still stopping. Try again in a moment."
+                    )
+                }
             } catch (t: Throwable) {
                 _state.value = _state.value.copy(
                     error = t.message ?: "consent could not be recorded"

@@ -62,6 +62,14 @@ data class ExecutionEvent(
     val executionId: String? = null,
     /** A late frame from a superseded declaration can never mutate a newer run. */
     val superseded: Boolean = false,
+    /**
+     * P3: the per-instance engine generation the DECLARATION was made in,
+     * validated against the frozen [RunIdentity]. In the wired app this equals
+     * [generation] (both are the owning engine's run clock), but it stays a
+     * separate field: a recovered or legacy event may carry the durable
+     * generation without ever claiming an identity generation.
+     */
+    val identityGeneration: Long? = null,
 ) {
     enum class Type {
         MESSAGE, TOOL_CALL, TOOL_RESULT, PERMISSION, QUESTION,
@@ -84,6 +92,12 @@ data class ExecutionView(
     val provenanceGap: Boolean = false,
     /** True only for an outcome adopted from startup reconciliation. */
     val recovered: Boolean = false,
+    /**
+     * P3: the frozen run identity bound by the send path after the intent row
+     * exists (it needs the execution id). Null for recovered/legacy records, so
+     * every pre-P3 construction keeps its meaning.
+     */
+    val identity: RunIdentity? = null,
 ) {
     val isTerminal: Boolean
         get() = lifecycle == ExecutionLifecycle.UNSENT ||

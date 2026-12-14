@@ -1,0 +1,218 @@
+package com.crush.mobile.di
+
+import android.app.Application
+import android.os.Looper
+import com.crush.mobile.engine.EngineInvalidationProbe
+import com.crush.mobile.execution.RunIdentity
+import com.crush.mobile.execution.RunLeaseGrant
+import com.crush.mobile.execution.RunLeaseState
+import com.crush.mobile.project.ProjectRef
+import java.io.File
+import java.util.UUID
+import kotlinx.coroutines.CompletableDeferred
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+/**
+ * P2 (2026-12-13): the REAL container's guards against an unresolved
+ * cancellation. Pure JVM cannot prove these - the authority is a
+ * process-scoped container object, not a ViewModel field.
+ *
+ * The controllable canceller (a CompletableDeferred) makes "the server has not
+ * answered yet" a deterministic state instead of a timing window. No engine is
+ * started; the bundled arm64 binary cannot run here.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class)
+class AppContainerRunLeaseGuardTest {
+
+    private lateinit var gate: CompletableDeferred<Unit>
+    private lateinit var container: AppContainer
+    private lateinit var probeLabels: MutableList<Pair<String, String>>
+    private var installedProbe: ((String, String) -> Unit)? = null
+
+    @Before
+    fun setUp() {
+        gate = CompletableDeferred()
+        container = AppContainer(
+            RuntimeEnvironment.getApplication(),
+            runCanceller = { gate.await() },
+        )
+        idleMain()
+        // Observe the container's real listener without replacing its work.
+        installedProbe = EngineInvalidationProbe.listener
+        probeLabels = mutableListOf()
+        EngineInvalidationProbe.listener = { source, key ->
+            probeLabels += source to key
+            installedProbe?.invoke(source, key)
+        }
+    }
+
+    @After
+    fun tearDown() {
+        EngineInvalidationProbe.listener = installedProbe
+    }
+
+    private fun idleMain() {
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun identity(key: String, turnId: String = "turn-1", sessionId: String = "sess-1") =
+        RunIdentity(
+            projectId = null,
+            instanceKey = key,
+            engineGeneration = container.engineGenerationOf(key),
+            workspaceId = "ws-1",
+            sessionId = sessionId,
+            turnId = turnId,
+            executionId = "exec-1",
+            runId = "run-1",
+            port = 1,
+        )
+
+    /** Acquires a lease, freezes its identity and starts a cancel the gate holds. */
+    private fun cancellingLease(key: String, turnId: String = "turn-1"): String {
+        val grant = container.runLeases.acquire(key, turnId)
+        assertTrue(grant is RunLeaseGrant.Granted)
+        val ref = (grant as RunLeaseGrant.Granted).ref
+        assertTrue(container.runLeases.bindIdentity(ref, identity(key, turnId)))
+        assertTrue(container.runLeases.requestCancellation(ref))
+        idleMain()
+        assertEquals(RunLeaseState.CANCELLING, container.runLeases.peek(key).state)
+        return ref.leaseId
+    }
+
+    @Test
+    fun `a project switch is refused and replayed after the cancellation settles`() {
+        val key = "p1"
+        container.runtimeFor(key) // register the instance that is cancelling
+        cancellingLease(key)
+
+        assertEquals("the hold is container-level", key, container.engineRunInFlightFor)
+        assertTrue(container.runInFlight.value.contains(key))
+
+        val target = ProjectRef(UUID.randomUUID(), "Beta", File("/tmp/beta"))
+        assertFalse(
+            "a switch away from an unresolved cancellation must be refused",
+            container.setActiveProject(target),
+        )
+        assertEquals("legacy stays bound", "", container.activeInstanceKey.value)
+        assertNull(container.activeProjectRef)
+        assertNotNull(
+            "the refusal must be user-visible, not silent",
+            container.bindingBlockedReason.value,
+        )
+        assertFalse(
+            "the outgoing engine must not be stopped",
+            probeLabels.any { it.first == "shutdown" || (it.first == "registry.stop" && it.second == key) },
+        )
+
+        gate.complete(Unit)
+        idleMain()
+
+        assertEquals(RunLeaseState.CANCELLED, container.runLeases.peek(key).state)
+        assertEquals("the deferred switch is applied", container.instanceKeyFor(target.id), container.activeInstanceKey.value)
+        assertEquals(target.id, container.activeProjectRef?.id)
+        assertNull("the notice clears once applied", container.bindingBlockedReason.value)
+        assertFalse(container.runInFlight.value.contains(key))
+    }
+
+    @Test
+    fun `engine shutdown is refused for an instance whose cancellation is unresolved`() {
+        val key = "p1"
+        val runtime = container.runtimeFor(key)
+        container.engineSupervisor // ensure the legacy singleton is in the plan
+        cancellingLease(key)
+
+        val stopped = container.shutdown()
+
+        assertEquals("only the unblocked legacy supervisor is stopped", 1, stopped)
+        assertTrue(
+            "the blocked instance must not receive a shutdown stop",
+            probeLabels.none { it.first == "shutdown" && it.second == key },
+        )
+        assertTrue(
+            "the legacy engine still stops normally",
+            probeLabels.any { it.first == "shutdown" && it.second == "" },
+        )
+        assertEquals(RunLeaseState.CANCELLING, container.runLeases.peek(key).state)
+
+        gate.complete(Unit)
+        idleMain()
+        assertEquals(RunLeaseState.CANCELLED, container.runLeases.peek(key).state)
+        assertTrue(
+            "the blocked supervisor was never stopped by the refused shutdown",
+            probeLabels.none { it.first == "supervisor.stop" && it.second == key },
+        )
+    }
+
+    @Test
+    fun `a recreated screen reads the cancelling lease back from the container`() {
+        val key = "p1"
+        cancellingLease(key, turnId = "turn-earlier")
+
+        // This is the whole point of container-level authority: a NEW reader
+        // (the recreated ViewModel's adoptLeaseState) still sees the pending
+        // cancellation, its turn and its identity - without any ViewModel field.
+        val adopted = container.runLeases.peek(key)
+        assertEquals(RunLeaseState.CANCELLING, adopted.state)
+        assertEquals("turn-earlier", adopted.turnId)
+        assertEquals("run-1", adopted.identity?.runId)
+        assertTrue(container.runLeases.hasUnresolvedCancellation(key))
+        assertTrue(container.runLeases.isHeld(key))
+
+        gate.complete(Unit)
+        idleMain()
+        assertEquals(RunLeaseState.CANCELLED, container.runLeases.peek(key).state)
+        assertFalse(container.runLeases.isHeld(key))
+    }
+
+    @Test
+    fun `a ViewModel unwind cannot clear the in-flight marker during a cancel`() {
+        val key = "p1"
+        cancellingLease(key)
+
+        container.reportRunInFlight(key, false)
+
+        assertTrue(
+            "the old abandonRun-style clear must be refused while cancelling",
+            container.runInFlight.value.contains(key),
+        )
+        assertEquals(key, container.engineRunInFlightFor)
+
+        gate.complete(Unit)
+        idleMain()
+        assertFalse(
+            "the lease release is what clears the marker",
+            container.runInFlight.value.contains(key),
+        )
+        assertNull(container.engineRunInFlightFor)
+    }
+
+    @Test
+    fun `forgetting a project engine is refused during an unresolved cancellation`() {
+        val id = UUID.randomUUID()
+        val key = container.instanceKeyFor(id)
+        container.runtimeFor(key)
+        cancellingLease(key)
+
+        container.forgetProjectEngine(id)
+
+        assertTrue(
+            "the engine must not be stopped while its cancel is unresolved",
+            probeLabels.none { it.first == "registry.stop" && it.second == key },
+        )
+        assertEquals(RunLeaseState.CANCELLING, container.runLeases.peek(key).state)
+    }
+}

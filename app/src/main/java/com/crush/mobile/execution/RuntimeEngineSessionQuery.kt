@@ -1,5 +1,8 @@
 package com.crush.mobile.execution
 
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+
 /**
  * P2 production wiring (2026-12-12): the [EngineSessionQuery] the app runs
  * against its LIVE engine instances.
@@ -23,6 +26,11 @@ package com.crush.mobile.execution
  *     this process never opened that workspace the engine errors, which the
  *     caller maps to UNAVAILABLE - still no guess.
  *
+ * Every answer is returned only to a caller that is still live. The loaders are
+ * injected (and a blocking HTTP call can complete after cancellation), so each
+ * query re-checks the coroutine before answering: cancellation is propagated,
+ * never turned into a session observation.
+ *
  * Everything here is lambda-injected: the class holds no Android types, so
  * the decision logic is pinned by plain JVM tests. The wiring in
  * `AppContainer` supplies the engine registry peek, the UDS socket path and
@@ -31,7 +39,7 @@ package com.crush.mobile.execution
 class RuntimeEngineSessionQuery(
     private val instanceKeyForToken: (String) -> String,
     private val engineAliveFor: (String) -> Boolean,
-    private val currentGeneration: () -> Long,
+    private val currentGeneration: (instanceKey: String) -> Long,
     private val workspaceIdForPath: (String) -> String,
     private val loadSessions: suspend (instanceKey: String, workspaceId: String) -> List<EngineSessionSnapshot>,
     private val loadMessages: suspend (
@@ -49,7 +57,12 @@ class RuntimeEngineSessionQuery(
     ): EngineSessionSnapshot? {
         val key = answeredBy(engineKeyToken, generation)
         val workspaceId = workspaceIdForPath(workspacePath)
-        return loadSessions(key, workspaceId).firstOrNull { it.id == sessionId }
+        val sessions = loadSessions(key, workspaceId)
+        // The loader is injected and a blocking transport can return after the
+        // caller was cancelled. An answer is only valid for a live caller:
+        // proving absence for a dead one would become a durable LOST upstream.
+        currentCoroutineContext().ensureActive()
+        return sessions.firstOrNull { it.id == sessionId }
     }
 
     override suspend fun messages(
@@ -63,7 +76,9 @@ class RuntimeEngineSessionQuery(
         val workspaceId = workspaceIdForPath(workspacePath)
         // The adapter's contract is the LAST messages; Crush serves the whole
         // history oldest-first, so bound it here rather than at the caller.
-        return loadMessages(key, workspaceId, sessionId).takeLast(limit.coerceAtLeast(1))
+        val messages = loadMessages(key, workspaceId, sessionId)
+        currentCoroutineContext().ensureActive()
+        return messages.takeLast(limit.coerceAtLeast(1))
     }
 
     /**
@@ -72,7 +87,7 @@ class RuntimeEngineSessionQuery(
      */
     private fun answeredBy(engineKeyToken: String, generation: Long?): String {
         val key = instanceKeyForToken(engineKeyToken)
-        val current = currentGeneration()
+        val current = currentGeneration(key)
         if (generation == null || generation != current) {
             throw IllegalStateException(
                 "run was minted by engine generation ${generation ?: "unknown"}, " +

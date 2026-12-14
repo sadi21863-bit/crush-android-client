@@ -12,9 +12,10 @@ package com.crush.mobile.ui.screens.chat
  * twice as HTTP 409 "client not attached" and a UI wedged on "Starting the
  * agent..." until a cold restart.
  *
- * The engine GENERATION (bumped once per successful engine start; see
- * WorkspaceManager.onEngineRestarted) is what distinguishes the two runs.
- * Pure so this dangerous decision is pinned by tests without a live engine.
+ * The engine GENERATION (the owning supervisor's per-instance run clock,
+ * advanced once per successful engine start) is what distinguishes the two
+ * runs. Pure so this dangerous decision is pinned by tests without a live
+ * engine.
  */
 internal object EngineRebind {
 

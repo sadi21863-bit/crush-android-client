@@ -235,8 +235,17 @@ fun ProjectsScreen(
     fun openProject(project: ProjectRef) {
         if (project.repoDir.absolutePath == legacyPath) {
             // Defensive only: the legacy row is filtered out of the Code list.
-            container.setActiveProject(null)
-            onOpenProject()
+            // P2 (2026-12-13): a deferred bind must not navigate; say why.
+            if (container.setActiveProject(null)) {
+                onOpenProject()
+            } else {
+                android.widget.Toast.makeText(
+                    context,
+                    container.bindingBlockedReason.value
+                        ?: "Another run is still stopping. Try again in a moment.",
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
+            }
             return
         }
         // S-02: the action goes through the central gate BEFORE anything

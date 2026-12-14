@@ -218,7 +218,7 @@ class BackgroundRunKeeperTest {
     }
 
     @Test
-    fun `requestStop asks the owner to stop every active run and stops the host`() = runTest {
+    fun `requestStop asks the owner to stop every active run and keeps the host until the count falls`() = runTest {
         val inFlight = MutableStateFlow<Set<String>>(setOf("run-a", "run-b"))
         val gateway = RecordingGateway()
         val keeper = keeper(inFlight, gateway)
@@ -237,10 +237,17 @@ class BackgroundRunKeeperTest {
 
         // One request per ACTIVE KEY - the keeper never cancels the run itself.
         assertEquals(listOf("run-a", "run-b"), received)
+        // P2: the runs are still in flight (the lease is held until the cancel
+        // outcome is known), so the host must stay up to protect that POST.
+        assertEquals("the host must survive the stop request", 0, gateway.stops)
+        assertTrue(keeper.status.value.serviceRunning)
+        assertEquals(2, keeper.status.value.activeCount)
+
+        // The last lease settling is what ends the host.
+        inFlight.value = emptySet()
+        advanceUntilIdle()
         assertEquals(1, gateway.stops)
         assertFalse(keeper.status.value.serviceRunning)
-        // The runs are still owned by their ViewModels until those stop them.
-        assertEquals(2, keeper.status.value.activeCount)
     }
 
     @Test

@@ -495,3 +495,14 @@ androidTest smoke suite → decision-4 design doc.
 Context: CI shipped this day (`3162bbe`); v0.99.0 evaluation deferred
 ("NOT adopted", capabilities.md); Hyper real-key turn deferred until the
 user funds credits.
+
+## Addendum - B2 saved-key lock (assessed 2026-12-13)
+
+**OBSOLETE, not fixed.** The "locked saved key" state no longer exists:
+`SecureKeyStore` does not auth-gate the master key (its KDoc is titled "WHY
+THERE IS NO AUTH GATING HERE"), and no chat "locked / Unlock" surface remains.
+The attempted fix `3910271` was reverted in `14c7872` (docs revert `44cd1bf`)
+after the device investigation showed the state it addressed was unreachable.
+Full current-code evidence and the residual corrupt-ciphertext copy note:
+[evidence/GATE-REPORT.md](evidence/GATE-REPORT.md), section "Decision addendum
+- B2 saved-key ...".

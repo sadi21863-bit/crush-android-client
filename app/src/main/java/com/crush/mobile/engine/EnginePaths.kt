@@ -121,5 +121,27 @@ class EnginePaths(
             cacheDir.listFiles { f -> f.isDirectory && f.name.startsWith("server-") }
                 ?.mapNotNull { dir -> File(dir, "crush.log").takeIf { log -> log.isFile } }
                 ?.maxByOrNull { it.lastModified() }
+
+        /**
+         * Inverse of this class's [dataDir] layout: the engine instance key
+         * encoded in a state directory path.
+         *
+         * `files/crush/state` is the LEGACY instance (""), and
+         * `files/crush-<key>/state` belongs to that key - the same identity
+         * that isolates sockets and the supervisor's run clock. A path that
+         * does not follow the layout returns null (callers must fail closed or
+         * use an isolated clock rather than guess an engine).
+         *
+         * This is the identity seam the workspace layer uses to join the run
+         * clock its supervisor owns: `open(path, dataDir)` already receives
+         * this per-engine directory, so no API/client change is needed.
+         */
+        fun instanceKeyOfDataDir(dataDir: File): String? {
+            if (dataDir.name != "state") return null
+            val baseName = dataDir.parentFile?.name ?: return null
+            if (baseName == "crush") return ""
+            if (!baseName.startsWith("crush-")) return null
+            return baseName.removePrefix("crush-").takeIf { it.isNotBlank() }
+        }
     }
 }

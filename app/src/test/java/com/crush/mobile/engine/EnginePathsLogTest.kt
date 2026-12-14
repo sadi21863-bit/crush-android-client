@@ -79,4 +79,19 @@ class EnginePathsLogTest {
         }
         assertNull(EnginePaths.newestEngineLog(cache))
     }
+
+    @Test
+    fun `data directory names derive their engine instance keys`() {
+        assertEquals("", EnginePaths.instanceKeyOfDataDir(File("/files/crush/state")))
+        assertEquals("chat", EnginePaths.instanceKeyOfDataDir(File("/files/crush-chat/state")))
+        assertEquals("p0123abcd", EnginePaths.instanceKeyOfDataDir(File("/files/crush-p0123abcd/state")))
+        assertNull(
+            "an unknown layout must not be guessed as an engine identity",
+            EnginePaths.instanceKeyOfDataDir(File("/files/workspace/state")),
+        )
+        assertNull(
+            "the helper is for the state dir, not an arbitrary file",
+            EnginePaths.instanceKeyOfDataDir(File("/files/crush-chat/data")),
+        )
+    }
 }

@@ -357,9 +357,19 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                                 Toast.LENGTH_SHORT,
                             ).show()
                             false
-                        } else {
-                            container.setActiveProject(null)
+                        } else if (container.setActiveProject(null)) {
                             true
+                        } else {
+                            // P2 (2026-12-13): the bind is deferred while a
+                            // cancellation is unresolved. Do not navigate onto
+                            // the old binding.
+                            Toast.makeText(
+                                this@MainActivity,
+                                container.bindingBlockedReason.value
+                                    ?: "Another run is still stopping. Try again in a moment.",
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                            false
                         }
                     },
                 ) {

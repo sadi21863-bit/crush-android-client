@@ -1,8 +1,10 @@
 # Documentation map
 
-Ten documents are current. Everything else was moved to
+Eleven current documents are listed below. Everything else was moved to
 [`archive/`](archive/) on 2026-12-08: it is kept as evidence, not guidance.
-Archived files keep their original relative links; some no longer resolve.
+Archived files keep their original relative links; some no longer resolve. The
+one entry point for dated evidence is
+[`evidence/GATE-REPORT.md`](evidence/GATE-REPORT.md).
 
 | Current document | What it covers |
 |---|---|
@@ -11,6 +13,7 @@ Archived files keep their original relative links; some no longer resolve.
 | [capabilities.md](capabilities.md) | Feature ledger: works, does not work, evidence |
 | [background-execution.md](background-execution.md) | Background execution: D1 decision, foreground-service design, R17 measurement and limits |
 | [project-analysis.md](project-analysis.md) | Architecture, defects, capability plan |
+| [chatviewmodel-risk.md](chatviewmodel-risk.md) | ChatViewModel size, responsibilities, extraction order, invariants that must not move |
 | [ui-spec.md](ui-spec.md) | UI/UX spec and roadmap |
 | [toolchain.md](toolchain.md) | Versions, AGP 10 contingency |
 | [engine-acceptance-kit.md](engine-acceptance-kit.md) | Per-engine-version acceptance (T0–T3) |
@@ -19,10 +22,15 @@ Archived files keep their original relative links; some no longer resolve.
 
 ## Evidence
 
+The consolidated gate report is the index; the two newest sets stay beside it,
+and older raw captures live under `archive/evidence/`.
+
 | Path | Contents |
 |---|---|
-| [`evidence/2026-12-08-r17/`](evidence/2026-12-08-r17/) | Post-FGS R17 run on API 29: screen-off, HOME, Doze and `am kill` PASS; force-stop control; LMK and API 30+ not performed |
-| [`evidence/2026-12-08-r17-api33/`](evidence/2026-12-08-r17-api33/) | The same matrix re-measured on **API 33** (Galaxy S10 Lite), plus the notification-denied case, the API 31 start-rule evidence and the three harness defects that run exposed |
+| [`evidence/GATE-REPORT.md`](evidence/GATE-REPORT.md) | **Start here.** Current test counts, docs-vs-code measurement, every evidence set with date/commits/verdict/pointer, the B2 decision, and the archive map |
+| [`evidence/2026-12-12-handoff-removal/`](evidence/2026-12-12-handoff-removal/) | Chat→Code handoff removal; real v5→v6 device migration (3 projects / 32 executions preserved) |
+| [`evidence/2026-12-13-p4-failure-matrix/`](evidence/2026-12-13-p4-failure-matrix/) | Six live-turn failure cells: network, FGS stop, trim, detach, `am kill`, app death (fail-closed) |
+| [`archive/evidence/`](archive/evidence/) | Older raw evidence sets moved on 2026-12-13: R17 API 29/33/35 backgrounds, P1 cross-UID, P2 production wiring, P4 workloads, compact-UI screenshots |
 
 ## Archive
 

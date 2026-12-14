@@ -1,5 +1,9 @@
 package com.crush.mobile.execution
 
+import com.crush.mobile.data.crush.runCatchingNonCancellation
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+
 /**
  * V2-16 A2 slice 1 startup reconciliation for run cells C1–C3 and the four
  * send-path crash boundaries of design §6.
@@ -8,6 +12,13 @@ package com.crush.mobile.execution
  * loss. Evidence gaps are named UNKNOWN, never LOST. LOST is reserved for a
  * successfully completed probe that confirms absence (design §9), and prompt
  * ambiguity is left to D3/A3 rather than being invented here.
+ *
+ * CANCELLATION IS NOT AN OUTCOME. A caller cancelled mid-reconcile is a stop
+ * signal, not evidence that the execution is unknown: every row is checked for
+ * liveness before it is decided, the evidence probe never converts cancellation
+ * into a verdict, and the reconciler re-checks right before any durable write.
+ * A cancelled reconciliation leaves the row exactly as it was; a genuine probe
+ * failure still follows the fail-closed UNKNOWN path below.
  */
 class ExecutionReconciler(
     private val dao: ExecutionDao,
@@ -45,6 +56,12 @@ class ExecutionReconciler(
     }
 
     private suspend fun decide(row: ExecutionEntity, now: Long): Recovered {
+        // Cancellation is a caller fact, never an execution outcome. Checked
+        // before the first write path: the unsent/ambiguous branches below
+        // reach a DAO write with no intervening suspension, so a cancelled
+        // caller must stop HERE rather than persist a decision it never wanted.
+        currentCoroutineContext().ensureActive()
+
         // A prior reconciliation already named this outcome. Re-adopt it
         // unchanged: this is what makes outcomes stable across restarts.
         if (row.phase == ExecutionLifecycle.UNKNOWN.name) {
@@ -84,7 +101,9 @@ class ExecutionReconciler(
         }
 
         // ACKED / RUNNING / CANCELLING: ask for evidence instead of assuming.
-        val ev = runCatching {
+        // runCatchingNonCancellation: a cancelled probe rethrows instead of
+        // masquerading as "evidence unavailable" and driving a durable UNKNOWN.
+        val ev = runCatchingNonCancellation {
             evidence.probe(row.engineKeyToken, row.workspacePath, row.sessionId, row.engineGeneration)
         }.getOrDefault(
             EngineEvidence(
@@ -92,6 +111,10 @@ class ExecutionReconciler(
                 detail = "evidence probe failed",
             )
         )
+        // The evidence port is caller-supplied. One that swallows cancellation
+        // and returns a verdict must still not let this cancellation become a
+        // durable UNKNOWN: re-check immediately before choosing the outcome.
+        currentCoroutineContext().ensureActive()
         return when (ev.result) {
             ReconciliationResult.CONFIRMED -> {
                 val terminal = ev.terminalLifecycle

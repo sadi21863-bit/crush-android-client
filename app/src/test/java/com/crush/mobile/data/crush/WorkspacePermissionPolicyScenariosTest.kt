@@ -1,5 +1,7 @@
 package com.crush.mobile.data.crush
 
+import com.crush.mobile.engine.EngineInstanceId
+import com.crush.mobile.engine.EngineRunGeneration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -302,12 +304,13 @@ class WorkspacePermissionPolicyScenariosTest {
 
     @Test
     fun `engine restart between policy and init invalidates the id before key use`() {
-        val manager = WorkspaceManager(api)
+        val run = EngineRunGeneration(EngineInstanceId("scenario-policy-init"))
+        val manager = WorkspaceManager(api, run)
         onRequest = { request ->
             if (request.path.endsWith("/permissions/mode")) {
                 // Simulate the supervisor announcing a new engine run after the
                 // policy was accepted but before agent/init.
-                WorkspaceManager.onEngineRestarted()
+                run.beginRun()
             }
         }
 
@@ -339,11 +342,12 @@ class WorkspacePermissionPolicyScenariosTest {
 
     @Test
     fun `generation change during reattach reopens, and a rejected new policy fails closed`() {
-        val manager = WorkspaceManager(api)
+        val run = EngineRunGeneration(EngineInstanceId("scenario-reattach-generation"))
+        val manager = WorkspaceManager(api, run)
         openSync(manager, "ask")
         seen.clear()
 
-        WorkspaceManager.onEngineRestarted()
+        run.beginRun()
         assertTrue(runBlocking { manager.reattachIfStale(force = true) })
         assertTrue("the reattach must create a new workspace", seen.any { it.path.endsWith("/workspaces") })
         assertTrue("the reattach must re-apply the policy", hasMode())
@@ -352,7 +356,7 @@ class WorkspacePermissionPolicyScenariosTest {
         assertFalse(hasKey())
 
         seen.clear()
-        WorkspaceManager.onEngineRestarted()
+        run.beginRun()
         failures["/permissions/mode"] = Failure(500, """{"message":"rejected"}""")
         assertFalse(runBlocking { manager.reattachIfStale(force = true) })
         assertNull("a rejected policy on the new generation must flush the id", manager.currentWorkspaceId)

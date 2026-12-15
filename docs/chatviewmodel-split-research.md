@@ -1674,6 +1674,31 @@ turn with Revert/Export. Evidence:
 The branch is still intentionally unmerged; merging is a separate decision.
 
 
+### 12.3 Phase 0 result and latest-baseline merge
+
+Commit `f01e8c4` lands the safe Phase 0 prerequisites:
+
+- **0.1 `apiFactory` seam:** `ChatViewModel` takes a `(port, instanceKey) ->
+  CrushApi` factory whose default is the real UDS client. Production behaviour
+  is unchanged; a JVM/Robolectric test can inject a MockWebServer-backed client.
+- **0.3 dead state removed:** write-only `existingSessionWorkspace` (and its
+  assignments), the uncalled `awaitingPermission` getter and `updateAssistant`
+  helper, plus the imports they kept alive.
+
+`ChatViewModel.kt`: **4,187 → 4,154 display lines**; chat suite **34 classes /
+344 tests / 0 failures**.
+
+The branch was then merged with `v2-16-planning-baseline` at `81ca7ce`
+(quarantine-bound fix `3e9e4f3`, Stop/unwind fix `1f3c001`, device evidence
+`81ca7ce`) in merge commit `ccab13a` — clean, no conflicts. Merged-tree
+verification (`chat.*` + `RunLeaseRegistryTest` + `ProcessDeathRecoveryTest`):
+**36 classes / 373 tests / 0 failures**.
+
+Still open before Phase 4/5: **0.2** collapse `sessionId` vs
+`_state.activeSessionId` (one binder, rewrite `SessionContinuityTest` to call
+the real function), and **0.4** inject the clock/timeouts into the stream loop.
+Both are behaviour-gated by a device pass, so they are not started here.
+
 ## 13. Sources
 
 ### Official Android documentation

@@ -90,8 +90,8 @@ move with the code it explains, not be deleted.
 
 ### 1.1 What P2/P3 changed for this question
 
-The uncommitted foundation work moved run/cancel *authority* into
-`AppContainer`, but it did not shrink the ViewModel:
+The foundation-hardening pass (now on `main` as `0290844`) moved run/cancel
+*authority* into `AppContainer`, but it did not shrink the ViewModel:
 
 - `container.runLeases` is now the most-referenced container member:
   **22 code references** plus its KDoc mention at 830 (`VM:883, 912, 2018,

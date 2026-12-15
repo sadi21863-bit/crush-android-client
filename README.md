@@ -29,11 +29,11 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > release is **deferred by the owner**; the AFA-first submission package and
 > the import-flow review hardening are prepared, not submitted.
 
-> **Current gate status (2026-12-13, base HEAD `5209188` + uncommitted foundation-hardening pass):** host gate **139 suites /
-> 1248 tests / 0 failures / 0 errors / 0 skipped** (per-XML census of the local
-> 2026-12-13 gate; `run-gate2.log` reports `BUILD SUCCESSFUL in 29m 30s`, and the
-> same run built the debug APK, the androidTest APK and release lint with 0
-> errors); **6
+> **Current gate status (2026-12-15, `v2-16-planning-baseline` + the device-found Stop/unwind fix):** host gate **140 suites /
+> 1260 tests / 0 failures / 0 errors / 0 skipped** (per-XML census of the local
+> 2026-12-15 gate; `gate-device-fix.log` reports `BUILD SUCCESSFUL in 50m 8s`,
+> and the same run built the engine-inclusive debug APK, the androidTest APK and
+> release lint with 0 errors); **6
 > instrumented classes / 15 tests / 0 failures** on both API 29 (2026-12-05) and
 > API 35 (2026-12-09), plus the six-cell recovery matrix (C1–C6, all visibly
 > unknown/lost outcomes, no duplicates). R37 debug fault injection is
@@ -414,7 +414,7 @@ See [`docs/toolchain.md`](docs/toolchain.md) for the contingency plan.
 
 > An external audit flagged the 2.4.10 / 2.4.20 split as a compatibility
 > hazard and suggested matching them. That is worth considering, but the build
-> is green across the full JVM suite (139 suites / 1248 tests, 2026-12-13) and
+> is green across the full JVM suite (140 suites / 1260 tests, 2026-12-15) and
 > repeated release builds, so it is a real risk to weigh rather than a
 > demonstrated fault. Aligning to 2.4.20 is the safer change if made
 > deliberately.
@@ -447,7 +447,7 @@ compiled into the binary but unreachable from Compose.
 ## Testing
 
 ```powershell
-./gradlew :app:testDebugUnitTest :app:assembleRelease   # 139 suites / 1248 tests (per-XML census 2026-12-13)
+./gradlew :app:testDebugUnitTest :app:assembleRelease   # 140 suites / 1260 tests (per-XML census 2026-12-15)
 ```
 
 Coverage is broad for pure logic — protocol details, model probing and pricing,
@@ -631,5 +631,5 @@ Spot-checked against the current tree; items not listed above were found accurat
   the rollback drill all passed; the post-merge gate was runner-verified at
   **689 tests across 74 suites**, and the **2026-11-14 census was 716 tests
   across 76 suites**. Those are historical records; the current count is in
-  the Status block above (**139 suites / 1248 tests**, 2026-12-13). See
+  the Status block above (**140 suites / 1260 tests**, 2026-12-15). See
   [docs/archive/root/v0100-ladder-plan-2026-11-12.md](docs/archive/root/v0100-ladder-plan-2026-11-12.md).

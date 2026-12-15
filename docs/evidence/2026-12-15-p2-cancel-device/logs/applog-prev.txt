@@ -1,0 +1,1080 @@
+﻿01:28:32.178 I/App: app started pid=30012 log=/data/user/0/com.crush.mobile/files/app.log
+01:28:32.299 I/App: create MainActivity@157447267
+01:28:32.306 I/Main: onCreate
+01:28:32.316 I/Main: engine compatible (bundled=true)
+01:28:32.414 I/App: start MainActivity@157447267
+01:28:32.417 I/App: resume MainActivity@157447267
+01:28:32.419 I/Main: resume gate=PROMPT coldStart=true away=-1s ciphertext=true wasUnlocked=false verified=false freshUnlock=false
+01:28:33.172 I/A2: reconcile rows=12 unsent=0 ambiguous=0 unknown=12 lost=0 completed=0 failed=0 deferred=0
+01:28:33.209 I/Main: launch route probe: provider=opencode-go hasCt=true
+01:28:33.210 I/Main: launch route: startWithChat=true
+01:28:34.040 I/ChatViewModel: lock engaged; refusing to bootstrap
+01:28:34.042 D/ChatViewModel: bindEngine state=Stopped instance=
+01:28:34.136 I/App: pause MainActivity@157447267
+01:28:34.140 I/Lifecycle: restoring last binding: project 'crush-device-test'
+01:28:34.226 I/Chat: starting supervisor for instance '' (prewarm on)
+01:28:34.227 I/EngineSupervisor: [] start() activeJob=null
+01:28:34.228 I/EngineSupervisor: [] supervise loop start
+01:28:34.229 D/EngineSupervisor: [] starting attempt 1
+01:28:34.296 D/ChatViewModel: bindEngine state=Starting(attempt=1) instance=
+01:28:34.299 I/Main: launch route: startWithChat=true
+01:28:34.370 D/ChatViewModel: bindEngine state=Stopped instance=p2f254b81
+01:28:34.371 I/Chat: starting supervisor for instance 'p2f254b81' (prewarm on)
+01:28:34.372 I/EngineSupervisor: [p2f254b81] start() activeJob=null
+01:28:34.373 I/EngineSupervisor: [p2f254b81] supervise loop start
+01:28:34.374 D/EngineSupervisor: [p2f254b81] starting attempt 1
+01:28:34.376 D/ChatViewModel: bindEngine state=Stopped instance=p2f254b81
+01:28:34.398 D/ChatViewModel: bindEngine state=Starting(attempt=1) instance=p2f254b81
+01:28:34.441 D/EngineProxy: bridge up on 127.0.0.1:40111 (authenticated)
+01:28:34.455 I/CrushEngine: [] chat tool policy installed (readback-verified, 35 ids denied); spawning with the deny-all toolset
+01:28:34.458 D/EngineProxy: bridge up on 127.0.0.1:38057 (authenticated)
+01:28:35.374 D/EngineProxy: CONNECT hyper.charm.land:443 ok
+01:28:35.380 D/EngineProxy: CONNECT hyper.charm.land:443 ok
+01:28:35.393 D/EngineProxy: CONNECT catwalk.charm.land:443 ok
+01:28:35.393 D/EngineProxy: CONNECT catwalk.charm.land:443 ok
+01:28:37.858 I/EngineSupervisor: [p2f254b81] engine Running after 3483ms
+01:28:37.860 I/EngineSupervisor: [p2f254b81] engine run generation=1
+01:28:37.901 I/EngineSupervisor: [] engine Running after 3672ms
+01:28:37.902 I/EngineSupervisor: [] engine run generation=1
+01:28:37.903 D/ChatViewModel: bindEngine state=Running(pid=-1, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+, bootMs=3406) instance=p2f254b81
+01:28:37.904 I/ChatViewModel: bootstrap refused: locked
+01:29:02.187 D/App: alive t=30007ms
+01:29:32.196 D/App: alive t=60017ms
+01:30:02.202 D/App: alive t=90024ms
+01:30:32.209 D/App: alive t=120030ms
+01:31:02.221 D/App: alive t=150042ms
+01:31:32.226 D/App: alive t=180046ms
+01:32:02.235 D/App: alive t=210057ms
+01:32:32.245 D/App: alive t=240066ms
+01:33:02.256 D/App: alive t=270077ms
+01:33:32.266 D/App: alive t=300086ms
+01:34:02.275 D/App: alive t=330097ms
+01:34:32.279 D/App: alive t=360101ms
+01:35:02.293 D/App: alive t=390114ms
+01:35:32.303 D/App: alive t=420124ms
+01:36:02.310 D/App: alive t=450131ms
+01:36:32.320 D/App: alive t=480141ms
+01:37:02.331 D/App: alive t=510152ms
+01:37:32.337 D/App: alive t=540159ms
+01:38:02.343 D/App: alive t=570165ms
+01:38:32.347 D/App: alive t=600168ms
+01:39:02.352 D/App: alive t=630174ms
+01:39:32.360 D/App: alive t=660181ms
+01:40:02.368 D/App: alive t=690190ms
+01:40:32.381 D/App: alive t=720203ms
+01:41:02.387 D/App: alive t=750209ms
+01:41:32.393 D/App: alive t=780215ms
+01:42:02.396 D/App: alive t=810218ms
+01:42:32.402 D/App: alive t=840223ms
+01:43:02.407 D/App: alive t=870227ms
+01:43:32.416 D/App: alive t=900238ms
+01:44:02.431 D/App: alive t=930252ms
+01:44:32.437 D/App: alive t=960259ms
+01:45:02.445 D/App: alive t=990266ms
+01:45:32.454 D/App: alive t=1020276ms
+01:46:02.464 D/App: alive t=1050285ms
+01:46:32.472 D/App: alive t=1080294ms
+01:47:02.481 D/App: alive t=1110303ms
+01:47:32.494 D/App: alive t=1140316ms
+01:48:02.506 D/App: alive t=1170328ms
+01:48:32.512 D/App: alive t=1200334ms
+01:49:02.519 D/App: alive t=1230341ms
+01:49:32.527 D/App: alive t=1260349ms
+01:50:02.535 D/App: alive t=1290357ms
+01:50:32.544 D/App: alive t=1320366ms
+01:51:02.552 D/App: alive t=1350373ms
+01:51:32.556 D/App: alive t=1380378ms
+01:52:02.560 D/App: alive t=1410381ms
+01:52:32.566 D/App: alive t=1440388ms
+01:53:02.580 D/App: alive t=1470401ms
+01:53:32.586 D/App: alive t=1500408ms
+01:54:02.596 D/App: alive t=1530418ms
+01:54:32.602 D/App: alive t=1560424ms
+01:55:02.612 D/App: alive t=1590434ms
+01:55:32.622 D/App: alive t=1620443ms
+01:56:02.632 D/App: alive t=1650453ms
+01:56:32.641 D/App: alive t=1680462ms
+01:57:02.650 D/App: alive t=1710472ms
+01:57:32.660 D/App: alive t=1740481ms
+01:58:02.666 D/App: alive t=1770487ms
+01:58:32.676 D/App: alive t=1800498ms
+01:59:02.684 D/App: alive t=1830505ms
+01:59:32.686 D/App: alive t=1860508ms
+02:00:02.694 D/App: alive t=1890516ms
+02:00:32.699 D/App: alive t=1920521ms
+02:01:02.719 D/App: alive t=1950541ms
+02:01:32.723 D/App: alive t=1980545ms
+02:02:02.726 D/App: alive t=2010548ms
+02:02:32.740 D/App: alive t=2040561ms
+02:03:02.744 D/App: alive t=2070566ms
+02:03:32.754 D/App: alive t=2100576ms
+02:04:02.762 D/App: alive t=2130584ms
+02:04:32.771 D/App: alive t=2160593ms
+02:05:02.778 D/App: alive t=2190600ms
+02:05:32.781 D/App: alive t=2220603ms
+02:06:02.784 D/App: alive t=2250606ms
+02:06:32.794 D/App: alive t=2280616ms
+02:07:02.810 D/App: alive t=2310631ms
+02:07:32.819 D/App: alive t=2340640ms
+02:08:02.823 D/App: alive t=2370645ms
+02:08:32.831 D/App: alive t=2400653ms
+02:09:02.841 D/App: alive t=2430662ms
+02:09:32.845 D/App: alive t=2460667ms
+02:10:02.849 D/App: alive t=2490670ms
+02:10:32.856 D/App: alive t=2520677ms
+02:11:02.859 D/App: alive t=2550681ms
+02:11:32.868 D/App: alive t=2580690ms
+02:12:02.879 D/App: alive t=2610701ms
+02:12:32.885 D/App: alive t=2640707ms
+02:13:02.895 D/App: alive t=2670717ms
+02:13:32.906 D/App: alive t=2700728ms
+02:14:02.915 D/App: alive t=2730737ms
+02:14:32.928 D/App: alive t=2760750ms
+02:15:02.934 D/App: alive t=2790756ms
+02:15:32.941 D/App: alive t=2820763ms
+02:16:02.953 D/App: alive t=2850775ms
+02:16:32.961 D/App: alive t=2880783ms
+02:17:02.973 D/App: alive t=2910794ms
+02:17:32.975 D/App: alive t=2940797ms
+02:18:02.978 D/App: alive t=2970799ms
+02:18:32.983 D/App: alive t=3000804ms
+02:19:02.988 D/App: alive t=3030810ms
+02:19:32.991 D/App: alive t=3060812ms
+02:20:02.995 D/App: alive t=3090817ms
+02:20:33.002 D/App: alive t=3120823ms
+02:21:03.012 D/App: alive t=3150834ms
+02:21:33.021 D/App: alive t=3180842ms
+02:22:03.030 D/App: alive t=3210852ms
+02:22:33.039 D/App: alive t=3240861ms
+02:23:03.048 D/App: alive t=3270870ms
+02:23:33.057 D/App: alive t=3300875ms
+02:24:03.072 D/App: alive t=3330893ms
+02:24:33.077 D/App: alive t=3360899ms
+02:25:03.087 D/App: alive t=3390909ms
+02:25:33.094 D/App: alive t=3420915ms
+02:26:03.101 D/App: alive t=3450923ms
+02:26:33.126 D/App: alive t=3480948ms
+02:27:03.128 D/App: alive t=3510950ms
+02:27:33.135 D/App: alive t=3540957ms
+02:28:03.143 D/App: alive t=3570964ms
+02:28:33.168 D/App: alive t=3600990ms
+02:29:03.177 D/App: alive t=3630998ms
+02:29:33.185 D/App: alive t=3661007ms
+02:30:03.194 D/App: alive t=3691015ms
+02:30:33.205 D/App: alive t=3721027ms
+02:31:03.212 D/App: alive t=3751033ms
+02:31:33.220 D/App: alive t=3781042ms
+02:32:03.223 D/App: alive t=3811044ms
+02:32:33.227 D/App: alive t=3841049ms
+02:33:03.231 D/App: alive t=3871054ms
+02:33:33.234 D/App: alive t=3901056ms
+02:34:03.239 D/App: alive t=3931061ms
+02:34:33.246 D/App: alive t=3961066ms
+02:35:03.253 D/App: alive t=3991074ms
+02:35:33.269 D/App: alive t=4021091ms
+02:36:03.279 D/App: alive t=4051102ms
+02:36:33.284 D/App: alive t=4081106ms
+02:37:03.290 D/App: alive t=4111112ms
+02:37:33.300 D/App: alive t=4141122ms
+02:38:03.312 D/App: alive t=4171134ms
+02:38:33.320 D/App: alive t=4201141ms
+02:39:03.331 D/App: alive t=4231154ms
+02:39:33.342 D/App: alive t=4261164ms
+02:40:03.354 D/App: alive t=4291176ms
+02:40:33.368 D/App: alive t=4321179ms
+02:41:03.439 D/App: alive t=4351223ms
+02:41:33.442 D/App: alive t=4381264ms
+02:42:03.452 D/App: alive t=4411274ms
+02:42:33.456 D/App: alive t=4441278ms
+02:43:03.469 D/App: alive t=4471291ms
+02:43:33.479 D/App: alive t=4501301ms
+02:44:03.485 D/App: alive t=4531307ms
+02:44:33.488 D/App: alive t=4561310ms
+02:45:03.492 D/App: alive t=4591314ms
+02:45:33.501 D/App: alive t=4621323ms
+02:46:03.511 D/App: alive t=4651333ms
+02:46:33.518 D/App: alive t=4681339ms
+02:47:03.526 D/App: alive t=4711348ms
+02:47:33.539 D/App: alive t=4741361ms
+02:48:03.548 D/App: alive t=4771370ms
+02:48:33.555 D/App: alive t=4801377ms
+02:49:03.562 D/App: alive t=4831384ms
+02:49:33.565 D/App: alive t=4861387ms
+02:50:03.568 D/App: alive t=4891390ms
+02:50:33.573 D/App: alive t=4921395ms
+02:51:03.575 D/App: alive t=4951397ms
+02:51:33.577 D/App: alive t=4981399ms
+02:52:03.584 D/App: alive t=5011406ms
+02:52:33.588 D/App: alive t=5041410ms
+02:53:03.591 D/App: alive t=5071413ms
+02:53:33.602 D/App: alive t=5101424ms
+02:54:03.605 D/App: alive t=5131427ms
+02:54:33.616 D/App: alive t=5161438ms
+02:55:03.625 D/App: alive t=5191447ms
+02:55:33.635 D/App: alive t=5221457ms
+02:56:03.642 D/App: alive t=5251464ms
+02:56:33.645 D/App: alive t=5281467ms
+02:57:03.648 D/App: alive t=5311470ms
+02:57:33.654 D/App: alive t=5341476ms
+02:58:03.668 D/App: alive t=5371490ms
+02:58:33.670 D/App: alive t=5401492ms
+02:59:03.671 D/App: alive t=5431493ms
+02:59:33.676 D/App: alive t=5461498ms
+03:00:03.717 D/App: alive t=5491539ms
+03:00:33.724 D/App: alive t=5521546ms
+03:01:03.727 D/App: alive t=5551549ms
+03:01:33.730 D/App: alive t=5581552ms
+03:02:03.738 D/App: alive t=5611560ms
+03:02:33.755 D/App: alive t=5641567ms
+03:03:03.758 D/App: alive t=5671580ms
+03:03:33.767 D/App: alive t=5701589ms
+03:04:03.774 D/App: alive t=5731596ms
+03:04:33.776 D/App: alive t=5761598ms
+03:05:03.784 D/App: alive t=5791606ms
+03:05:33.786 D/App: alive t=5821608ms
+03:06:03.794 D/App: alive t=5851616ms
+03:06:33.797 D/App: alive t=5881619ms
+03:07:03.800 D/App: alive t=5911622ms
+03:07:33.804 D/App: alive t=5941626ms
+03:08:03.807 D/App: alive t=5971629ms
+03:08:33.813 D/App: alive t=6001631ms
+03:09:03.818 D/App: alive t=6031640ms
+03:09:33.826 D/App: alive t=6061648ms
+03:10:03.829 D/App: alive t=6091650ms
+03:10:33.833 D/App: alive t=6121655ms
+03:11:03.839 D/App: alive t=6151661ms
+03:11:33.854 D/App: alive t=6181675ms
+03:12:03.864 D/App: alive t=6211686ms
+03:12:33.869 D/App: alive t=6241691ms
+03:13:03.877 D/App: alive t=6271699ms
+03:13:33.883 D/App: alive t=6301705ms
+03:14:03.885 D/App: alive t=6331707ms
+03:14:33.888 D/App: alive t=6361710ms
+03:15:03.896 D/App: alive t=6391718ms
+03:15:33.903 D/App: alive t=6421726ms
+03:16:03.907 D/App: alive t=6451728ms
+03:16:33.911 D/App: alive t=6481733ms
+03:17:03.917 D/App: alive t=6511739ms
+03:17:33.926 D/App: alive t=6541748ms
+03:18:03.936 D/App: alive t=6571758ms
+03:18:33.942 D/App: alive t=6601764ms
+03:19:03.945 D/App: alive t=6631767ms
+03:19:33.948 D/App: alive t=6661770ms
+03:20:03.957 D/App: alive t=6691779ms
+03:20:33.964 D/App: alive t=6721786ms
+03:21:03.974 D/App: alive t=6751796ms
+03:21:33.981 D/App: alive t=6781802ms
+03:22:03.984 D/App: alive t=6811805ms
+03:22:33.994 D/App: alive t=6841816ms
+03:23:04.000 D/App: alive t=6871822ms
+03:23:34.007 D/App: alive t=6901829ms
+03:24:04.016 D/App: alive t=6931838ms
+03:24:34.021 D/App: alive t=6961843ms
+03:25:04.031 D/App: alive t=6991853ms
+03:25:34.039 D/App: alive t=7021861ms
+03:26:04.041 D/App: alive t=7051863ms
+03:26:34.047 D/App: alive t=7081869ms
+03:27:04.053 D/App: alive t=7111875ms
+03:27:34.062 D/App: alive t=7141884ms
+03:28:04.071 D/App: alive t=7171893ms
+03:28:34.078 D/App: alive t=7201900ms
+03:29:04.081 D/App: alive t=7231903ms
+03:29:34.083 D/App: alive t=7261905ms
+03:30:04.089 D/App: alive t=7291911ms
+03:30:34.092 D/App: alive t=7321914ms
+03:31:04.094 D/App: alive t=7351916ms
+03:31:34.099 D/App: alive t=7381922ms
+03:32:04.102 D/App: alive t=7411924ms
+03:32:34.104 D/App: alive t=7441926ms
+03:33:04.116 D/App: alive t=7471939ms
+03:33:34.121 D/App: alive t=7501943ms
+03:34:04.135 D/App: alive t=7531957ms
+03:34:34.145 D/App: alive t=7561967ms
+03:35:04.151 D/App: alive t=7591973ms
+03:35:34.160 D/App: alive t=7621982ms
+03:36:04.169 D/App: alive t=7651991ms
+03:36:34.176 D/App: alive t=7681998ms
+03:37:04.179 D/App: alive t=7712001ms
+03:37:34.182 D/App: alive t=7742004ms
+03:38:04.188 D/App: alive t=7772010ms
+03:38:34.200 D/App: alive t=7802022ms
+03:39:04.207 D/App: alive t=7832029ms
+03:39:34.216 D/App: alive t=7862038ms
+03:40:04.224 D/App: alive t=7892046ms
+03:40:34.226 D/App: alive t=7922048ms
+03:41:04.229 D/App: alive t=7952051ms
+03:41:34.237 D/App: alive t=7982059ms
+03:42:04.244 D/App: alive t=8012066ms
+03:42:34.247 D/App: alive t=8042069ms
+03:43:04.249 D/App: alive t=8072071ms
+03:43:34.258 D/App: alive t=8102080ms
+03:44:04.266 D/App: alive t=8132088ms
+03:44:34.278 D/App: alive t=8162100ms
+03:45:04.288 D/App: alive t=8192110ms
+03:45:34.300 D/App: alive t=8222122ms
+03:46:04.306 D/App: alive t=8252128ms
+03:46:34.315 D/App: alive t=8282137ms
+03:47:04.326 D/App: alive t=8312148ms
+03:47:34.338 D/App: alive t=8342160ms
+03:48:04.341 D/App: alive t=8372163ms
+03:48:34.349 D/App: alive t=8402171ms
+03:49:04.360 D/App: alive t=8432182ms
+03:49:34.369 D/App: alive t=8462191ms
+03:50:04.377 D/App: alive t=8492199ms
+03:50:34.386 D/App: alive t=8522208ms
+03:51:04.399 D/App: alive t=8552221ms
+03:51:34.407 D/App: alive t=8582229ms
+03:52:04.414 D/App: alive t=8612236ms
+03:52:34.417 D/App: alive t=8642239ms
+03:53:04.419 D/App: alive t=8672241ms
+03:53:34.426 D/App: alive t=8702248ms
+03:54:04.437 D/App: alive t=8732259ms
+03:54:34.440 D/App: alive t=8762263ms
+03:55:04.444 D/App: alive t=8792266ms
+03:55:34.452 D/App: alive t=8822274ms
+03:56:04.462 D/App: alive t=8852284ms
+03:56:34.465 D/App: alive t=8882287ms
+03:57:04.467 D/App: alive t=8912289ms
+03:57:34.469 D/App: alive t=8942291ms
+03:58:04.479 D/App: alive t=8972301ms
+03:58:34.484 D/App: alive t=9002306ms
+03:59:04.487 D/App: alive t=9032309ms
+03:59:34.491 D/App: alive t=9062313ms
+04:00:04.492 D/App: alive t=9092315ms
+04:00:34.496 D/App: alive t=9122318ms
+04:01:04.499 D/App: alive t=9152321ms
+04:01:34.509 D/App: alive t=9182331ms
+04:02:04.518 D/App: alive t=9212340ms
+04:02:34.526 D/App: alive t=9242348ms
+04:03:04.528 D/App: alive t=9272350ms
+04:03:34.531 D/App: alive t=9302353ms
+04:04:04.545 D/App: alive t=9332367ms
+04:04:34.548 D/App: alive t=9362370ms
+04:05:04.557 D/App: alive t=9392379ms
+04:05:34.569 D/App: alive t=9422391ms
+04:06:04.576 D/App: alive t=9452398ms
+04:06:34.582 D/App: alive t=9482404ms
+04:07:04.586 D/App: alive t=9512407ms
+04:07:34.588 D/App: alive t=9542410ms
+04:08:04.595 D/App: alive t=9572417ms
+04:08:34.606 D/App: alive t=9602428ms
+04:09:04.612 D/App: alive t=9632434ms
+04:09:34.613 D/App: alive t=9662435ms
+04:10:04.616 D/App: alive t=9692438ms
+04:10:34.623 D/App: alive t=9722445ms
+04:11:04.626 D/App: alive t=9752448ms
+04:11:34.629 D/App: alive t=9782451ms
+04:12:04.636 D/App: alive t=9812458ms
+04:12:34.645 D/App: alive t=9842467ms
+04:13:04.655 D/App: alive t=9872477ms
+04:13:34.665 D/App: alive t=9902487ms
+04:14:04.672 D/App: alive t=9932494ms
+04:14:34.674 D/App: alive t=9962496ms
+04:15:04.685 D/App: alive t=9992507ms
+04:15:34.689 D/App: alive t=10022511ms
+04:16:04.698 D/App: alive t=10052520ms
+04:16:34.710 D/App: alive t=10082532ms
+04:17:04.715 D/App: alive t=10112537ms
+04:17:34.725 D/App: alive t=10142547ms
+04:18:04.731 D/App: alive t=10172553ms
+04:18:34.732 D/App: alive t=10202554ms
+04:19:04.738 D/App: alive t=10232560ms
+04:19:34.740 D/App: alive t=10262562ms
+04:20:04.743 D/App: alive t=10292565ms
+04:20:34.749 D/App: alive t=10322571ms
+04:21:04.752 D/App: alive t=10352574ms
+04:21:34.755 D/App: alive t=10382577ms
+04:22:04.757 D/App: alive t=10412579ms
+04:22:34.765 D/App: alive t=10442587ms
+04:23:04.772 D/App: alive t=10472594ms
+04:23:34.773 D/App: alive t=10502595ms
+04:24:04.784 D/App: alive t=10532606ms
+04:24:34.786 D/App: alive t=10562609ms
+04:25:04.794 D/App: alive t=10592615ms
+04:25:34.795 D/App: alive t=10622617ms
+04:26:04.797 D/App: alive t=10652619ms
+04:26:34.805 D/App: alive t=10682627ms
+04:27:04.814 D/App: alive t=10712636ms
+04:27:34.825 D/App: alive t=10742647ms
+04:28:04.831 D/App: alive t=10772653ms
+04:28:34.833 D/App: alive t=10802655ms
+04:29:04.837 D/App: alive t=10832659ms
+04:29:34.843 D/App: alive t=10862665ms
+04:30:04.844 D/App: alive t=10892666ms
+04:30:34.846 D/App: alive t=10922668ms
+04:31:04.857 D/App: alive t=10952679ms
+04:31:34.865 D/App: alive t=10982687ms
+04:32:04.873 D/App: alive t=11012695ms
+04:32:34.884 D/App: alive t=11042706ms
+04:33:04.896 D/App: alive t=11072718ms
+04:33:34.913 D/App: alive t=11102735ms
+04:34:04.915 D/App: alive t=11132737ms
+04:34:34.924 D/App: alive t=11162746ms
+04:35:04.932 D/App: alive t=11192752ms
+04:35:34.939 D/App: alive t=11222761ms
+04:36:04.949 D/App: alive t=11252771ms
+04:36:34.962 D/App: alive t=11282784ms
+04:37:04.967 D/App: alive t=11312789ms
+04:37:34.975 D/App: alive t=11342797ms
+04:38:04.976 D/App: alive t=11372798ms
+04:38:34.982 D/App: alive t=11402804ms
+04:39:04.985 D/App: alive t=11432807ms
+04:39:34.987 D/App: alive t=11462809ms
+04:40:04.989 D/App: alive t=11492811ms
+04:40:34.999 D/App: alive t=11522821ms
+04:41:05.006 D/App: alive t=11552828ms
+04:41:35.008 D/App: alive t=11582830ms
+04:42:05.009 D/App: alive t=11612832ms
+04:42:35.011 D/App: alive t=11642833ms
+04:43:05.015 D/App: alive t=11672838ms
+04:43:35.020 D/App: alive t=11702842ms
+04:44:05.033 D/App: alive t=11732855ms
+04:44:35.042 D/App: alive t=11762864ms
+04:45:05.048 D/App: alive t=11792870ms
+04:45:35.050 D/App: alive t=11822871ms
+04:46:05.052 D/App: alive t=11852874ms
+04:46:35.062 D/App: alive t=11882884ms
+04:47:05.070 D/App: alive t=11912892ms
+04:47:35.087 D/App: alive t=11942909ms
+04:48:05.090 D/App: alive t=11972912ms
+04:48:35.094 D/App: alive t=12002916ms
+04:49:05.095 D/App: alive t=12032917ms
+04:49:35.098 D/App: alive t=12062920ms
+04:50:05.100 D/App: alive t=12092922ms
+04:50:35.103 D/App: alive t=12122925ms
+04:51:05.109 D/App: alive t=12152931ms
+04:51:35.111 D/App: alive t=12182933ms
+04:52:05.116 D/App: alive t=12212938ms
+04:52:35.125 D/App: alive t=12242947ms
+04:53:05.133 D/App: alive t=12272955ms
+04:53:35.146 D/App: alive t=12302968ms
+04:54:05.154 D/App: alive t=12332976ms
+04:54:35.159 D/App: alive t=12362981ms
+04:55:05.167 D/App: alive t=12392989ms
+04:55:35.169 D/App: alive t=12422991ms
+04:56:05.172 D/App: alive t=12452994ms
+04:56:35.178 D/App: alive t=12483000ms
+04:57:05.180 D/App: alive t=12513002ms
+04:57:35.183 D/App: alive t=12543005ms
+04:58:05.190 D/App: alive t=12573012ms
+04:58:35.199 D/App: alive t=12603021ms
+04:59:05.208 D/App: alive t=12633030ms
+04:59:35.218 D/App: alive t=12663040ms
+05:00:05.226 D/App: alive t=12693048ms
+05:00:35.228 D/App: alive t=12723050ms
+05:01:05.231 D/App: alive t=12753053ms
+05:01:35.240 D/App: alive t=12783062ms
+05:02:05.245 D/App: alive t=12813067ms
+05:02:35.247 D/App: alive t=12843069ms
+05:03:05.249 D/App: alive t=12873071ms
+05:03:35.258 D/App: alive t=12903080ms
+05:04:05.268 D/App: alive t=12933090ms
+05:04:35.278 D/App: alive t=12963100ms
+05:05:05.284 D/App: alive t=12993106ms
+05:05:35.287 D/App: alive t=13023109ms
+05:06:05.292 D/App: alive t=13053114ms
+05:06:35.299 D/App: alive t=13083121ms
+05:07:05.307 D/App: alive t=13113129ms
+05:07:35.313 D/App: alive t=13143136ms
+05:08:05.315 D/App: alive t=13173137ms
+05:08:35.321 D/App: alive t=13203143ms
+05:09:05.327 D/App: alive t=13233149ms
+05:09:35.335 D/App: alive t=13263157ms
+05:10:05.338 D/App: alive t=13293159ms
+05:10:35.342 D/App: alive t=13323164ms
+05:11:05.346 D/App: alive t=13353168ms
+05:11:35.356 D/App: alive t=13383178ms
+05:12:05.358 D/App: alive t=13413180ms
+05:12:35.361 D/App: alive t=13443182ms
+05:13:05.370 D/App: alive t=13473192ms
+05:13:35.379 D/App: alive t=13503201ms
+05:14:05.386 D/App: alive t=13533208ms
+05:14:35.394 D/App: alive t=13563217ms
+05:15:05.397 D/App: alive t=13593219ms
+05:15:35.405 D/App: alive t=13623227ms
+05:16:05.413 D/App: alive t=13653235ms
+05:16:35.418 D/App: alive t=13683241ms
+05:17:05.424 D/App: alive t=13713246ms
+05:17:35.426 D/App: alive t=13743248ms
+05:18:05.428 D/App: alive t=13773250ms
+05:18:35.438 D/App: alive t=13803260ms
+05:19:05.443 D/App: alive t=13833265ms
+05:19:35.446 D/App: alive t=13863268ms
+05:20:05.448 D/App: alive t=13893270ms
+05:20:35.462 D/App: alive t=13923284ms
+05:21:05.475 D/App: alive t=13953297ms
+05:21:35.482 D/App: alive t=13983303ms
+05:22:05.488 D/App: alive t=14013310ms
+05:22:35.492 D/App: alive t=14043314ms
+05:23:05.494 D/App: alive t=14073316ms
+05:23:35.498 D/App: alive t=14103320ms
+05:24:05.502 D/App: alive t=14133325ms
+05:24:35.505 D/App: alive t=14163326ms
+05:25:05.508 D/App: alive t=14193330ms
+05:25:35.520 D/App: alive t=14223342ms
+05:26:05.524 D/App: alive t=14253346ms
+05:26:35.528 D/App: alive t=14283348ms
+05:27:05.531 D/App: alive t=14313353ms
+05:27:35.537 D/App: alive t=14343359ms
+05:28:05.538 D/App: alive t=14373360ms
+05:28:35.541 D/App: alive t=14403363ms
+05:29:05.547 D/App: alive t=14433369ms
+05:29:35.550 D/App: alive t=14463372ms
+05:30:05.552 D/App: alive t=14493374ms
+05:30:35.561 D/App: alive t=14523382ms
+05:31:05.566 D/App: alive t=14553388ms
+05:31:35.568 D/App: alive t=14583390ms
+05:32:05.571 D/App: alive t=14613392ms
+05:32:35.583 D/App: alive t=14643405ms
+05:33:05.587 D/App: alive t=14673410ms
+05:33:35.592 D/App: alive t=14703412ms
+05:34:05.594 D/App: alive t=14733416ms
+05:34:35.600 D/App: alive t=14763422ms
+05:35:05.607 D/App: alive t=14793429ms
+05:35:35.609 D/App: alive t=14823431ms
+05:36:05.616 D/App: alive t=14853438ms
+05:36:35.626 D/App: alive t=14883448ms
+05:37:05.635 D/App: alive t=14913457ms
+05:37:35.647 D/App: alive t=14943469ms
+05:38:05.655 D/App: alive t=14973477ms
+05:38:35.664 D/App: alive t=15003486ms
+05:39:05.667 D/App: alive t=15033489ms
+05:39:35.677 D/App: alive t=15063499ms
+05:40:05.686 D/App: alive t=15093508ms
+05:40:35.693 D/App: alive t=15123516ms
+05:41:05.696 D/App: alive t=15153518ms
+05:41:35.698 D/App: alive t=15183521ms
+05:42:05.707 D/App: alive t=15213530ms
+05:42:35.715 D/App: alive t=15243537ms
+05:43:05.717 D/App: alive t=15273539ms
+05:43:35.725 D/App: alive t=15303547ms
+05:44:05.732 D/App: alive t=15333554ms
+05:44:35.737 D/App: alive t=15363559ms
+05:45:05.746 D/App: alive t=15393568ms
+05:45:35.753 D/App: alive t=15423575ms
+05:46:05.755 D/App: alive t=15453577ms
+05:46:35.758 D/App: alive t=15483580ms
+05:47:05.762 D/App: alive t=15513584ms
+05:47:35.764 D/App: alive t=15543586ms
+05:48:05.768 D/App: alive t=15573590ms
+05:48:35.778 D/App: alive t=15603600ms
+05:49:05.786 D/App: alive t=15633608ms
+05:49:35.796 D/App: alive t=15663618ms
+05:50:05.805 D/App: alive t=15693627ms
+05:50:35.815 D/App: alive t=15723637ms
+05:51:05.825 D/App: alive t=15753647ms
+05:51:35.829 D/App: alive t=15783651ms
+05:52:05.831 D/App: alive t=15813653ms
+05:52:35.834 D/App: alive t=15843656ms
+05:53:05.842 D/App: alive t=15873664ms
+05:53:35.845 D/App: alive t=15903667ms
+05:54:05.847 D/App: alive t=15933669ms
+05:54:35.855 D/App: alive t=15963677ms
+05:55:05.864 D/App: alive t=15993686ms
+05:55:35.873 D/App: alive t=16023695ms
+05:56:05.887 D/App: alive t=16053707ms
+05:56:35.889 D/App: alive t=16083711ms
+05:57:05.892 D/App: alive t=16113714ms
+05:57:35.894 D/App: alive t=16143716ms
+05:58:05.904 D/App: alive t=16173726ms
+05:58:35.913 D/App: alive t=16203735ms
+05:59:05.922 D/App: alive t=16233744ms
+05:59:35.931 D/App: alive t=16263753ms
+06:00:05.939 D/App: alive t=16293761ms
+06:00:35.941 D/App: alive t=16323763ms
+06:01:05.943 D/App: alive t=16353765ms
+06:01:35.953 D/App: alive t=16383775ms
+06:02:05.966 D/App: alive t=16413788ms
+06:02:35.972 D/App: alive t=16443794ms
+06:03:05.979 D/App: alive t=16473801ms
+06:03:35.986 D/App: alive t=16503808ms
+06:04:05.988 D/App: alive t=16533811ms
+06:04:35.991 D/App: alive t=16563813ms
+06:05:06.000 D/App: alive t=16593822ms
+06:05:36.010 D/App: alive t=16623832ms
+06:06:06.019 D/App: alive t=16653841ms
+06:06:36.027 D/App: alive t=16683849ms
+06:07:06.037 D/App: alive t=16713859ms
+06:07:36.045 D/App: alive t=16743867ms
+06:08:06.055 D/App: alive t=16773877ms
+06:08:36.067 D/App: alive t=16803887ms
+06:09:06.078 D/App: alive t=16833900ms
+06:09:36.081 D/App: alive t=16863903ms
+06:10:06.094 D/App: alive t=16893916ms
+06:10:36.104 D/App: alive t=16923926ms
+06:11:06.110 D/App: alive t=16953932ms
+06:11:36.111 D/App: alive t=16983933ms
+06:12:06.120 D/App: alive t=17013942ms
+06:12:36.125 D/App: alive t=17043947ms
+06:13:06.134 D/App: alive t=17073956ms
+06:13:36.142 D/App: alive t=17103964ms
+06:14:06.151 D/App: alive t=17133973ms
+06:14:36.166 D/App: alive t=17163988ms
+06:15:06.172 D/App: alive t=17193994ms
+06:15:36.177 D/App: alive t=17223999ms
+06:16:06.187 D/App: alive t=17254007ms
+06:16:36.195 D/App: alive t=17284018ms
+06:17:06.207 D/App: alive t=17314029ms
+06:17:36.219 D/App: alive t=17344041ms
+06:18:06.223 D/App: alive t=17374045ms
+06:18:36.232 D/App: alive t=17404054ms
+06:19:06.243 D/App: alive t=17434064ms
+06:19:36.251 D/App: alive t=17464072ms
+06:20:06.262 D/App: alive t=17494083ms
+06:20:36.270 D/App: alive t=17524092ms
+06:21:06.283 D/App: alive t=17554105ms
+06:21:36.288 D/App: alive t=17584111ms
+06:22:06.300 D/App: alive t=17614122ms
+06:22:36.309 D/App: alive t=17644131ms
+06:23:06.318 D/App: alive t=17674140ms
+06:23:36.362 D/App: alive t=17704184ms
+06:24:06.371 D/App: alive t=17734193ms
+06:24:36.381 D/App: alive t=17764203ms
+06:25:06.387 D/App: alive t=17794209ms
+06:25:36.389 D/App: alive t=17824211ms
+06:26:06.392 D/App: alive t=17854214ms
+06:26:36.398 D/App: alive t=17884220ms
+06:27:06.406 D/App: alive t=17914228ms
+06:27:36.409 D/App: alive t=17944230ms
+06:28:06.411 D/App: alive t=17974233ms
+06:28:36.418 D/App: alive t=18004240ms
+06:29:06.420 D/App: alive t=18034242ms
+06:29:36.424 D/App: alive t=18064246ms
+06:30:06.428 D/App: alive t=18094250ms
+06:30:36.429 D/App: alive t=18124251ms
+06:31:06.439 D/App: alive t=18154261ms
+06:31:36.443 D/App: alive t=18184265ms
+06:32:06.449 D/App: alive t=18214271ms
+06:32:36.452 D/App: alive t=18244273ms
+06:33:06.455 D/App: alive t=18274277ms
+06:33:36.467 D/App: alive t=18304289ms
+06:34:06.474 D/App: alive t=18334296ms
+06:34:36.481 D/App: alive t=18364303ms
+06:35:06.491 D/App: alive t=18394312ms
+06:35:36.498 D/App: alive t=18424320ms
+06:36:06.505 D/App: alive t=18454328ms
+06:36:36.508 D/App: alive t=18484330ms
+06:37:06.510 D/App: alive t=18514332ms
+06:37:36.518 D/App: alive t=18544340ms
+06:38:06.529 D/App: alive t=18574351ms
+06:38:36.537 D/App: alive t=18604358ms
+06:39:06.539 D/App: alive t=18634361ms
+06:39:36.542 D/App: alive t=18664364ms
+06:40:06.549 D/App: alive t=18694372ms
+06:40:36.559 D/App: alive t=18724381ms
+06:41:06.577 D/App: alive t=18754399ms
+06:41:36.579 D/App: alive t=18784401ms
+06:42:06.584 D/App: alive t=18814406ms
+06:42:36.585 D/App: alive t=18844407ms
+06:43:06.589 D/App: alive t=18874411ms
+06:43:36.597 D/App: alive t=18904419ms
+06:44:06.606 D/App: alive t=18934428ms
+06:44:36.608 D/App: alive t=18964430ms
+06:45:06.612 D/App: alive t=18994434ms
+06:45:36.617 D/App: alive t=19024439ms
+06:46:06.626 D/App: alive t=19054448ms
+06:46:36.635 D/App: alive t=19084457ms
+06:47:06.636 D/App: alive t=19114458ms
+06:47:36.640 D/App: alive t=19144462ms
+06:48:06.652 D/App: alive t=19174474ms
+06:48:36.658 D/App: alive t=19204480ms
+06:49:06.666 D/App: alive t=19234488ms
+06:49:36.677 D/App: alive t=19264500ms
+06:50:06.690 D/App: alive t=19294512ms
+06:50:36.701 D/App: alive t=19324523ms
+06:51:06.707 D/App: alive t=19354529ms
+06:51:36.715 D/App: alive t=19384537ms
+06:52:06.726 D/App: alive t=19414548ms
+06:52:36.734 D/App: alive t=19444556ms
+06:53:06.746 D/App: alive t=19474567ms
+06:53:36.748 D/App: alive t=19504570ms
+06:54:06.751 D/App: alive t=19534572ms
+06:54:36.755 D/App: alive t=19564577ms
+06:55:06.766 D/App: alive t=19594588ms
+06:55:36.773 D/App: alive t=19624595ms
+06:56:06.786 D/App: alive t=19654608ms
+06:56:36.794 D/App: alive t=19684616ms
+06:57:06.804 D/App: alive t=19714626ms
+06:57:36.810 D/App: alive t=19744632ms
+06:58:06.818 D/App: alive t=19774640ms
+06:58:36.828 D/App: alive t=19804650ms
+06:59:06.833 D/App: alive t=19834655ms
+06:59:36.836 D/App: alive t=19864658ms
+07:00:06.839 D/App: alive t=19894661ms
+07:00:36.854 D/App: alive t=19924676ms
+07:01:06.856 D/App: alive t=19954678ms
+07:01:36.864 D/App: alive t=19984686ms
+07:02:06.874 D/App: alive t=20014696ms
+07:02:36.888 D/App: alive t=20044710ms
+07:03:06.893 D/App: alive t=20074715ms
+07:03:36.902 D/App: alive t=20104724ms
+07:04:06.909 D/App: alive t=20134731ms
+07:04:36.911 D/App: alive t=20164732ms
+07:05:06.914 D/App: alive t=20194735ms
+07:05:36.924 D/App: alive t=20224746ms
+07:06:06.929 D/App: alive t=20254751ms
+07:06:36.932 D/App: alive t=20284754ms
+07:07:06.934 D/App: alive t=20314756ms
+07:07:36.942 D/App: alive t=20344764ms
+07:08:06.943 D/App: alive t=20374765ms
+07:08:36.946 D/App: alive t=20404768ms
+07:09:06.954 D/App: alive t=20434776ms
+07:09:36.960 D/App: alive t=20464782ms
+07:10:06.962 D/App: alive t=20494784ms
+07:10:36.966 D/App: alive t=20524788ms
+07:11:06.980 D/App: alive t=20554802ms
+07:11:36.986 D/App: alive t=20584808ms
+07:12:06.991 D/App: alive t=20614813ms
+07:12:36.992 D/App: alive t=20644814ms
+07:13:06.996 D/App: alive t=20674818ms
+07:13:37.003 D/App: alive t=20704825ms
+07:14:07.004 D/App: alive t=20734826ms
+07:14:37.006 D/App: alive t=20764828ms
+07:15:07.017 D/App: alive t=20794839ms
+07:15:37.022 D/App: alive t=20824844ms
+07:16:07.026 D/App: alive t=20854847ms
+07:16:37.033 D/App: alive t=20884855ms
+07:17:07.038 D/App: alive t=20914860ms
+07:17:37.053 D/App: alive t=20944875ms
+07:17:39.879 I/DeviceCredential: credential result ok=true
+07:17:39.977 I/LockOverlay: unlocked
+07:17:40.008 I/App: resume MainActivity@157447267
+07:17:40.017 I/Main: resume gate=OPEN coldStart=false away=0s ciphertext=true wasUnlocked=true verified=true freshUnlock=true
+07:17:40.041 I/Main: launch route: startWithChat=true
+07:17:40.144 I/ChatViewModel: lock released; resuming
+07:17:40.153 D/ChatViewModel: bootstrap instance=p2f254b81 workspacePath=/storage/emulated/0/Download/crush-device-test
+07:17:40.166 I/ChatViewModel: permissionMode=ASK providerId=opencode-go
+07:17:40.167 D/ChatViewModel: state.providerId synced to the boot's provider: opencode-zen -> opencode-go
+07:17:40.168 D/ChatViewModel: bootstrap permission wire: instance=p2f254b81 engineVersion={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+ wire=MODE_ENUM
+07:17:40.170 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+07:17:40.659 D/EngineProxy: CONNECT api.github.com:443 ok
+07:17:40.714 I/ChatViewModel: catalogue prices loaded for 38 models
+07:17:41.496 W/ChatViewModel: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-embedding-2,iceman-contributor-free,jev-1.14,muse-ember-1.1-free,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+07:17:41.497 I/ChatViewModel: engine capabilities: 25/28 offered model(s) accept images
+07:18:02.926 I/ChatViewModel: probed 3 candidate(s), using claude-haiku-5-5 (of 28 listed)
+07:18:03.022 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = claude-haiku-5-5; model[small] = claude-haiku-5-5; agent/init ok; is_ready=true is_busy=false
+07:18:03.085 I/ChatViewModel: resuming session d3039e9c-205b-4d69-ad78-ca3296bee295 (4 msgs)
+07:18:03.096 I/ChatViewModel: event transport identity change -> <datadir>/com.crush.mobile/files/crush-p2f254b81.sock; rebuilding connection
+07:18:03.107 I/ExecutionController: invalidated key=p2f254b81 source=adapter.close epoch=1
+07:18:03.113 I/ChatViewModel: long-lived event stream attached to ab69b74a-2304-40cf-bc33-f72d3ad34d29
+07:18:03.116 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+07:18:03.137 I/CrushConnection: connected to workspace ab69b74a-2304-40cf-bc33-f72d3ad34d29
+07:18:03.484 I/ChatViewModel: current-session reported: d3039e9c
+07:18:03.492 W/CrushConnection: events: unknown engine event type "permission_mode_changed"; frame skipped, further frames of this type drop silently
+07:18:03.517 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+07:18:03.540 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[finished,id,input,name] name=bash
+07:18:03.557 I/ChatViewModel: current-session reported: d3039e9c
+07:18:03.727 W/ChatViewModel: picker: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-embedding-2,iceman-contributor-free,jev-1.14,muse-ember-1.1-free,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+07:18:07.060 D/App: alive t=20974882ms
+07:18:37.066 D/App: alive t=21004888ms
+07:19:07.070 D/App: alive t=21034892ms
+07:19:37.075 D/App: alive t=21064897ms
+07:19:54.153 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+07:19:54.608 I/ExecutionEventAdapter: feed key=p2f254b81 type=SESSION attribution=UNATTRIBUTED epoch=1
+07:19:54.636 I/ChatViewModel: current-session reported: 7078de5d
+07:20:07.086 D/App: alive t=21094908ms
+07:20:27.053 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+07:20:27.317 I/ChatViewModel: current-session reported: 7078de5d
+07:20:27.336 I/ExecutionEventAdapter: declare key=p2f254b81 run=289021ee-401d-414c-9d74-86abe7ceecf0 exec=c22bb7f4-1d24-4a3c-a97f-723e54a28685 generation=1 identityGeneration=1 session=7078de5d
+07:20:27.512 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:27.515 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:27.703 D/EngineProxy: CONNECT opencode.ai:443 ok
+07:20:27.716 D/EngineProxy: CONNECT opencode.ai:443 ok
+07:20:29.581 I/ExecutionEventAdapter: feed key=p2f254b81 type=SESSION attribution=UNATTRIBUTED epoch=1
+07:20:29.966 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.042 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.079 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.122 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.140 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.206 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.236 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.276 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.317 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.374 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.415 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.471 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.507 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.556 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.591 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.633 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.673 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.731 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.765 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.812 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.852 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.899 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.943 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:30.992 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.021 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.066 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.113 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.158 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.200 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.245 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.295 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.345 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.393 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.421 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.481 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.526 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.567 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.615 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.651 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.705 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.741 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:31.871 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.088 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.142 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.190 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.244 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.291 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.334 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.379 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.431 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.470 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.525 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.569 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.603 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.651 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.691 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.738 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.794 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.835 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.876 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.912 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:32.967 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.027 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.073 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.124 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.159 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.200 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.247 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.298 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.339 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.377 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.417 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.459 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.506 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.552 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.601 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.650 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.685 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.750 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.789 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.841 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.892 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.932 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:33.974 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.023 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.071 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.138 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.174 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.238 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.301 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.355 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.398 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.449 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.491 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.541 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.591 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.632 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.671 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.726 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.799 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.849 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.902 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.945 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:34.992 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.038 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.083 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.132 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.186 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.227 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.268 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.319 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.359 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.405 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.469 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.520 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.563 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.613 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.664 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.705 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.757 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.825 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.879 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.927 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:35.983 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.015 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.068 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.128 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.177 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.218 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.270 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.323 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.382 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.429 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.455 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.504 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.554 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.602 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.645 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.697 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.750 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.798 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.844 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.906 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:36.951 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:37.008 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:37.061 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:37.116 D/App: alive t=21124938ms
+07:20:37.121 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:37.157 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:37.207 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:37.252 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:37.302 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:37.350 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:37.387 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:37.439 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:37.477 I/ExecutionEventAdapter: feed key=p2f254b81 type=SESSION attribution=UNATTRIBUTED epoch=1
+07:20:37.478 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:20:37.479 I/ExecutionEventAdapter: feed key=p2f254b81 type=RUN_COMPLETE attribution=CONFIRMED epoch=1
+07:20:37.481 I/ExecutionEventAdapter: feed key=p2f254b81 type=AGENT_EVENT attribution=UNATTRIBUTED epoch=1
+07:20:37.553 I/ExecutionController: confirmed key=p2f254b81 id=c22bb7f4-1d24-4a3c-a97f-723e54a28685 run=289021ee-401d-414c-9d74-86abe7ceecf0 type=RUN_COMPLETE
+07:20:37.556 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+07:21:07.121 D/App: alive t=21154943ms
+07:21:14.351 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+07:21:14.495 I/ExecutionEventAdapter: declare key=p2f254b81 run=af6b6493-d0d5-44ec-bb62-a82ba2629c06 exec=9be6da51-0aef-4bfc-9b8e-35fa6a6bcf14 generation=1 identityGeneration=1 session=7078de5d
+07:21:14.509 I/ChatViewModel: current-session reported: 7078de5d
+07:21:14.590 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:21:14.594 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:21:14.655 D/EngineProxy: CONNECT opencode.ai:443 ok
+07:21:16.094 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[id,input,name] name=bash
+07:21:16.097 I/ChatViewModel: tool_call observed instance=p2f254b81 name=bash run=35dcbefd
+07:21:16.101 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:21:16.386 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:21:16.420 I/ChatViewModel: permission requested: bash (id=7b0fe78c); pendingPermission SET for run af6b6493-d0d5-44ec-bb62-a82ba2629c06
+07:21:16.422 W/ChatViewModel: prompt-wait: entering (run 35dcbefd-2a1e-4b6f-b740-47a3748d02f7)
+07:21:16.424 I/ExecutionEventAdapter: feed key=p2f254b81 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=1
+07:21:16.424 I/ExecutionEventAdapter: feed key=p2f254b81 type=PERMISSION_REQUEST attribution=UNATTRIBUTED epoch=1
+07:21:37.125 D/App: alive t=21184946ms
+07:21:45.763 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+07:21:45.849 W/ChatViewModel: prompt-wait: frame received; loop resumes (run 35dcbefd-2a1e-4b6f-b740-47a3748d02f7)
+07:21:45.849 W/ChatViewModel: prompt-wait: entering (run 35dcbefd-2a1e-4b6f-b740-47a3748d02f7)
+07:21:45.850 I/ExecutionEventAdapter: feed key=p2f254b81 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=1
+07:21:45.855 W/ChatViewModel: prompt CLOSED (grant ok; id=7b0fe78c); pendingPermission cleared
+07:21:52.654 I/ChatViewModel: stop tapped run=35dcbefd lease=79e6a028
+07:21:52.658 W/ChatViewModel: prompt-wait: frame received; loop resumes (run 35dcbefd-2a1e-4b6f-b740-47a3748d02f7)
+07:21:52.660 I/RunLease: unwind kept lease 79e6a028: the container owns a stopped run
+07:21:52.662 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+07:21:52.663 I/RunLease: unwind kept lease 79e6a028: the container owns a stopped run
+07:21:52.665 I/RunLease: cancel requested key=p2f254b81 run=af6b6493
+07:21:52.665 I/ChatViewModel: stop requested run=af6b6493 session=7078de5d
+07:21:52.735 I/ChatViewModel: finalize stopped run=35dcbefd confirmed=true
+07:21:52.736 I/RunLease: lease 79e6a028 key=p2f254b81 -> CANCELLED (cancel_confirmed)
+07:22:07.137 D/App: alive t=21214959ms
+07:22:37.145 D/App: alive t=21244967ms
+07:23:07.156 D/App: alive t=21274978ms
+07:23:37.167 D/App: alive t=21304989ms
+07:23:45.653 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+07:23:45.766 I/ExecutionEventAdapter: declare key=p2f254b81 run=6400b3dc-5da8-4caa-8ce4-124d739bac41 exec=1a17e81f-c190-406e-8bf4-3e740d922bb6 generation=1 identityGeneration=1 session=7078de5d
+07:23:45.768 I/ChatViewModel: current-session reported: 7078de5d
+07:23:45.816 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:23:45.819 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:23:45.907 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:23:45.909 I/ExecutionEventAdapter: feed key=p2f254b81 type=SESSION attribution=UNATTRIBUTED epoch=1
+07:23:45.910 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:23:45.912 I/ChatViewModel: tool_call observed instance=p2f254b81 name=bash run=ace29544
+07:23:45.913 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:23:45.934 D/EngineProxy: CONNECT opencode.ai:443 ok
+07:23:45.974 D/EngineProxy: CONNECT opencode.ai:443 ok
+07:23:47.504 I/ExecutionEventAdapter: feed key=p2f254b81 type=SESSION attribution=UNATTRIBUTED epoch=1
+07:23:47.507 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:23:47.510 I/ExecutionEventAdapter: feed key=p2f254b81 type=AGENT_EVENT attribution=UNATTRIBUTED epoch=1
+07:23:47.513 I/ExecutionEventAdapter: feed key=p2f254b81 type=RUN_COMPLETE attribution=CONFIRMED epoch=1
+07:23:47.578 I/ExecutionController: confirmed key=p2f254b81 id=1a17e81f-c190-406e-8bf4-3e740d922bb6 run=6400b3dc-5da8-4caa-8ce4-124d739bac41 type=RUN_COMPLETE
+07:23:47.581 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+07:23:47.662 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:23:47.726 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:23:47.748 I/ExecutionEventAdapter: feed key=p2f254b81 type=SESSION attribution=UNATTRIBUTED epoch=1
+07:23:47.752 I/ExecutionEventAdapter: feed key=p2f254b81 type=RUN_COMPLETE attribution=CONFIRMED epoch=1
+07:23:47.758 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:23:47.760 I/ExecutionEventAdapter: feed key=p2f254b81 type=AGENT_EVENT attribution=UNATTRIBUTED epoch=1
+07:23:47.772 W/A2: replay Stale for run=af6b6493-d0d5-44ec-bb62-a82ba2629c06; evidence invalidated
+07:24:07.177 D/App: alive t=21334999ms
+07:24:17.989 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+07:24:18.130 I/ChatViewModel: current-session reported: 7078de5d
+07:24:18.131 I/ExecutionEventAdapter: declare key=p2f254b81 run=e4f0ea10-c196-450b-8e1f-25939cf3437d exec=3b60f4c4-a292-45c1-b417-0b38d6cc8a6c generation=1 identityGeneration=1 session=7078de5d
+07:24:18.206 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:24:18.209 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:24:18.305 D/EngineProxy: CONNECT opencode.ai:443 ok
+07:24:19.609 I/ChatViewModel: tool_call observed instance=p2f254b81 name=bash run=9e0b1143
+07:24:19.616 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:24:19.872 I/ChatViewModel: permission requested: bash (id=d72e663c); pendingPermission SET for run e4f0ea10-c196-450b-8e1f-25939cf3437d
+07:24:19.874 W/ChatViewModel: prompt-wait: entering (run 9e0b1143-6de8-4745-a5ba-566032e44a4f)
+07:24:19.876 I/ExecutionEventAdapter: feed key=p2f254b81 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+07:24:19.877 I/ExecutionEventAdapter: feed key=p2f254b81 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=1
+07:24:19.878 I/ExecutionEventAdapter: feed key=p2f254b81 type=PERMISSION_REQUEST attribution=UNATTRIBUTED epoch=1
+07:24:37.189 D/App: alive t=21365011ms
+07:24:50.321 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+07:24:50.396 W/ChatViewModel: prompt-wait: frame received; loop resumes (run 9e0b1143-6de8-4745-a5ba-566032e44a4f)
+07:24:50.398 W/ChatViewModel: prompt-wait: entering (run 9e0b1143-6de8-4745-a5ba-566032e44a4f)
+07:24:50.400 I/ExecutionEventAdapter: feed key=p2f254b81 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=1
+07:24:50.402 W/ChatViewModel: prompt CLOSED (grant ok; id=d72e663c); pendingPermission cleared
+07:24:55.406 I/App: pause MainActivity@157447267
+07:24:55.446 I/App: create FaultBridgeActivity@59702742
+07:24:55.456 I/EngineSupervisor: [p2f254b81] start() activeJob=true
+07:24:55.469 I/App: start FaultBridgeActivity@59702742
+07:24:55.473 I/App: resume FaultBridgeActivity@59702742
+07:24:56.457 I/ExecutionController: invalidated key=p2f254b81 source=debug.kill_engine epoch=2
+07:24:56.672 W/ChatViewModel: prompt-wait: frame received; loop resumes (run 9e0b1143-6de8-4745-a5ba-566032e44a4f)
+07:24:56.673 I/ChatViewModel: tool_result observed instance=p2f254b81 call=toolu_011qS3 failed=true duration=0ms
+07:24:56.687 I/App: pause FaultBridgeActivity@59702742
+07:24:56.725 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+07:24:56.763 I/App: resume MainActivity@157447267
+07:24:56.766 I/Main: resume gate=OPEN coldStart=false away=1s ciphertext=true wasUnlocked=true verified=true freshUnlock=false
+07:24:56.804 I/App: stop FaultBridgeActivity@59702742
+07:24:56.807 I/App: destroy FaultBridgeActivity@59702742
+07:24:56.822 W/CrushConnection: events connect failed (attempt 1): events: socket not present yet: <datadir>/com.crush.mobile/files/crush-p2f254b81.sock
+07:24:57.328 W/CrushConnection: events connect failed (attempt 2): events: socket not present yet: <datadir>/com.crush.mobile/files/crush-p2f254b81.sock
+07:24:58.334 W/CrushConnection: events connect failed (attempt 3): events: socket not present yet: <datadir>/com.crush.mobile/files/crush-p2f254b81.sock
+07:25:00.034 W/EngineSupervisor: [p2f254b81] engine unhealthy; restarting
+07:25:00.036 I/ExecutionController: invalidated key=p2f254b81 source=supervisor.recovery epoch=3
+07:25:00.046 D/EngineProxy: bridge stop
+07:25:00.342 W/CrushConnection: events connect failed (attempt 4): events: socket not present yet: <datadir>/com.crush.mobile/files/crush-p2f254b81.sock
+07:25:01.055 D/EngineSupervisor: [p2f254b81] starting attempt 1
+07:25:01.065 D/EngineProxy: bridge up on 127.0.0.1:37517 (authenticated)
+07:25:01.080 D/ChatViewModel: bindEngine state=Starting(attempt=1) instance=p2f254b81
+07:25:01.786 D/EngineProxy: CONNECT hyper.charm.land:443 ok
+07:25:01.838 D/EngineProxy: CONNECT catwalk.charm.land:443 ok
+07:25:04.185 I/EngineSupervisor: [p2f254b81] engine Running after 3131ms
+07:25:04.187 I/EngineSupervisor: [p2f254b81] engine run generation=2
+07:25:04.204 D/ChatViewModel: bindEngine state=Running(pid=-1, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+, bootMs=3116) instance=p2f254b81
+07:25:04.212 D/ChatViewModel: bootstrap instance=p2f254b81 workspacePath=/storage/emulated/0/Download/crush-device-test
+07:25:04.244 I/ChatViewModel: permissionMode=ASK providerId=opencode-go
+07:25:04.246 D/ChatViewModel: bootstrap permission wire: instance=p2f254b81 engineVersion={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+ wire=MODE_ENUM
+07:25:04.248 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+07:25:04.363 W/CrushConnection: events: workspace ab69b74a-2304-40cf-bc33-f72d3ad34d29 is gone
+07:25:04.386 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = claude-haiku-5-5; model[small] = claude-haiku-5-5; agent/init ok; is_ready=true is_busy=false
+07:25:04.446 D/EngineProxy: CONNECT api.github.com:443 ok
+07:25:04.500 I/ChatViewModel: catalogue prices loaded for 38 models
+07:25:05.163 W/ChatViewModel: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-embedding-2,iceman-contributor-free,jev-1.14,muse-ember-1.1-free,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+07:25:05.164 I/ChatViewModel: engine capabilities: 25/28 offered model(s) accept images
+07:25:06.873 I/ChatViewModel: probed 1 candidate(s), using deepseek-v4.1-flash (of 28 listed)
+07:25:06.949 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = deepseek-v4.1-flash; model[small] = deepseek-v4.1-flash; agent/init ok; is_ready=true is_busy=false
+07:25:06.981 I/ChatViewModel: resuming session 7078de5d-1368-475c-9ba2-ab1f68abe2c6 (11 msgs)
+07:25:06.982 I/ChatViewModel: event transport identity change -> <datadir>/com.crush.mobile/files/crush-p2f254b81.sock; rebuilding connection
+07:25:06.983 I/ExecutionController: invalidated key=p2f254b81 source=adapter.close epoch=4
+07:25:06.985 I/ChatViewModel: long-lived event stream attached to 71b01d0a-1322-437b-8d2a-557e90bb1ee1
+07:25:07.008 I/CrushConnection: connected to workspace 71b01d0a-1322-437b-8d2a-557e90bb1ee1
+07:25:07.052 I/ChatViewModel: current-session reported: 7078de5d
+07:25:07.133 I/ChatViewModel: current-session reported: 7078de5d
+07:25:07.192 D/App: alive t=21395014ms
+07:25:07.647 W/ChatViewModel: picker: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-embedding-2,iceman-contributor-free,jev-1.14,muse-ember-1.1-free,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+07:25:37.197 D/App: alive t=21425019ms
+07:25:48.350 I/App: pause MainActivity@157447267
+07:25:48.385 I/App: create FaultBridgeActivity@129216024

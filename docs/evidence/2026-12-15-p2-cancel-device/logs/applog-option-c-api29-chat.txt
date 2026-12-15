@@ -1,0 +1,46 @@
+﻿17:13:11.181 I/App: pause MainActivity@203939869
+17:13:16.587 I/DeviceCredential: credential result ok=true
+17:13:16.632 I/LockOverlay: unlocked
+17:13:16.633 I/App: resume MainActivity@203939869
+17:13:16.635 I/Main: resume gate=OPEN coldStart=false away=0s ciphertext=true wasUnlocked=true verified=true freshUnlock=true
+17:13:16.638 I/Main: launch route: startWithChat=true
+17:13:32.107 D/App: alive t=1230698ms
+17:14:02.117 D/App: alive t=1260708ms
+17:14:26.766 I/Main: launch route: startWithChat=true
+17:14:26.841 D/ChatViewModel: bindEngine state=Stopped instance=p294f7f2c
+17:14:26.842 D/ChatViewModel: bindEngine state=Stopped instance=p294f7f2c
+17:14:26.887 I/Chat: starting supervisor for instance 'p294f7f2c' (prewarm on)
+17:14:26.888 I/EngineSupervisor: [p294f7f2c] start() activeJob=null
+17:14:26.888 I/EngineSupervisor: [p294f7f2c] supervise loop start
+17:14:26.889 D/EngineSupervisor: [p294f7f2c] starting attempt 1
+17:14:26.891 D/EngineProxy: bridge up on 127.0.0.1:41723 (authenticated)
+17:14:26.902 D/ChatViewModel: bindEngine state=Starting(attempt=1) instance=p294f7f2c
+17:14:27.524 I/ChatViewModel: A1 onCleared: detach only; process transport stays
+17:14:27.637 D/EngineProxy: CONNECT hyper.charm.land:443 ok
+17:14:27.696 D/EngineProxy: CONNECT catwalk.charm.land:443 ok
+17:14:29.995 I/EngineSupervisor: [p294f7f2c] engine Running after 3106ms
+17:14:29.996 I/EngineSupervisor: [p294f7f2c] engine run generation=1
+17:14:30.010 D/ChatViewModel: bindEngine state=Running(pid=-1, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+, bootMs=3102) instance=p294f7f2c
+17:14:30.012 D/ChatViewModel: bootstrap instance=p294f7f2c workspacePath=/storage/emulated/0/Download/crush-device-test
+17:14:30.015 I/ChatViewModel: permissionMode=ASK providerId=opencode-go
+17:14:30.016 D/ChatViewModel: state.providerId synced to the boot's provider: opencode-zen -> opencode-go
+17:14:30.018 D/ChatViewModel: bootstrap permission wire: instance=p294f7f2c engineVersion={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+ wire=MODE_ENUM
+17:14:30.020 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+17:14:30.427 W/WorkspaceManager: agent/init failed on open(): HTTP 500 on /v1/workspaces/6afb2094-d4aa-4701-9583-9fb7f84a9650/agent/init: {"message":"coder agent configuration is missing"}
+
+17:14:30.522 D/EngineProxy: CONNECT api.github.com:443 ok
+17:14:30.544 I/ChatViewModel: catalogue prices loaded for 38 models
+17:14:31.382 W/ChatViewModel: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-embedding-2,iceman-contributor-free,jev-1.14,muse-ember-1.1-free,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+17:14:31.383 I/ChatViewModel: engine capabilities: 25/28 offered model(s) accept images
+17:14:32.131 D/App: alive t=1290722ms
+17:14:34.661 I/ChatViewModel: probed 1 candidate(s), using deepseek-v4.1-flash (of 28 listed)
+17:14:34.779 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = deepseek-v4.1-flash; model[small] = deepseek-v4.1-flash; agent/init ok; is_ready=true is_busy=false
+17:14:34.811 I/ChatViewModel: no prior session with content; creating one
+17:14:34.836 I/ChatViewModel: event transport identity change -> <datadir>/com.crush.mobile/files/crush-p294f7f2c.sock; rebuilding connection
+17:14:34.838 I/ExecutionController: invalidated key=p294f7f2c source=adapter.close epoch=1
+17:14:34.842 I/ChatViewModel: long-lived event stream attached to 6afb2094-d4aa-4701-9583-9fb7f84a9650
+17:14:34.869 I/CrushConnection: connected to workspace 6afb2094-d4aa-4701-9583-9fb7f84a9650
+17:14:34.878 I/ChatViewModel: current-session reported: 2f59b29f
+17:14:35.550 W/ChatViewModel: picker: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-embedding-2,iceman-contributor-free,jev-1.14,muse-ember-1.1-free,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small

@@ -4,6 +4,7 @@ import com.crush.mobile.data.crush.runCatchingNonCancellation
 import com.crush.mobile.util.AppLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -25,11 +26,15 @@ import java.util.UUID
  *  CANCELLING          a stop was requested and the SERVER-SIDE cancel is in
  *                      flight. The key is STILL held. Local coroutine
  *                      cancellation is not server-side cancellation.
- *  CANCELLED           the server confirmed the cancel, the engine's own
- *                      `run_complete` arrived, the engine process was stopped,
- *                      or nothing had been posted. The key is released.
+ *  CANCELLED           the server accepted the cancel AND the engine proved the
+ *                      run finished (its session is no longer busy), the
+ *                      engine's own `run_complete` arrived, the engine process
+ *                      was stopped, or nothing had been posted. The key is
+ *                      released.
  *  CANCELLATION_UNKNOWN the cancel could not be confirmed inside the deadline
- *                      (timeout, transport failure, engine-generation change).
+ *                      (timeout, transport failure, engine-generation change, or
+ *                      the server accepted the cancel but the session was still
+ *                      busy at the confirmation deadline).
  *                      The key is released under the documented policy below,
  *                      and the run's SESSION is quarantined so its identity is
  *                      never reused while the old run might still exist.
@@ -135,7 +140,18 @@ class RunLeaseRegistry(
     private val scope: CoroutineScope,
     /** The ONLY server-side cancellation path. Must throw on anything unproven. */
     private val cancelOnServer: suspend (RunIdentity) -> Unit,
+    /**
+     * Option (c), 2026-12-15: the engine's answer to "is this run finished?".
+     * ONE probe: true only when the engine says the run's session is no longer
+     * busy (Crush's `IsSessionBusy == false`). A cancel 2xx only means the
+     * cancel was ACCEPTED; this is the proof the run ended. Must throw rather
+     * than guess.
+     */
+    private val confirmRunFinished: suspend (RunIdentity) -> Boolean,
     private val cancelDeadlineMs: Long = DEFAULT_CANCEL_DEADLINE_MS,
+    /** Budget for [confirmRunFinished] polling after a cancel was accepted. */
+    private val confirmDeadlineMs: Long = DEFAULT_CONFIRM_DEADLINE_MS,
+    private val confirmPollIntervalMs: Long = CONFIRM_POLL_INTERVAL_MS,
     /** Called whenever an instance key starts/stops being held. */
     private val onHoldChanged: (String, Boolean) -> Unit = { _, _ -> },
 ) {
@@ -351,15 +367,21 @@ class RunLeaseRegistry(
         val result = withTimeoutOrNull(cancelDeadlineMs) {
             runCatchingNonCancellation { cancelOnServer(identity) }
         }
-        val terminal = when {
-            result == null -> RunLeaseState.CANCELLATION_UNKNOWN
-            result.isSuccess -> RunLeaseState.CANCELLED
-            else -> RunLeaseState.CANCELLATION_UNKNOWN
-        }
-        val detail = when {
-            result == null -> "cancel_timeout"
-            result.isSuccess -> "cancel_confirmed"
-            else -> "cancel_failed:${result.exceptionOrNull()?.javaClass?.simpleName ?: "error"}"
+        val (terminal, detail) = when {
+            result == null -> RunLeaseState.CANCELLATION_UNKNOWN to "cancel_timeout"
+            result.isFailure -> RunLeaseState.CANCELLATION_UNKNOWN to
+                "cancel_failed:${result.exceptionOrNull()?.javaClass?.simpleName ?: "error"}"
+            // Option (c), 2026-12-15: a 2xx only means the cancel was ACCEPTED.
+            // Crush's Cancel cancels the run's context and keeps IsSessionBusy
+            // true until the run goroutine fully finishes, so the engine is
+            // asked for proof (session not busy) inside a bounded budget. Only
+            // then is the outcome CANCELLED; a still-busy or unanswerable engine
+            // is UNKNOWN and the session stays quarantined.
+            else -> if (confirmFinished(identity)) {
+                RunLeaseState.CANCELLED to "cancel_confirmed_idle"
+            } else {
+                RunLeaseState.CANCELLATION_UNKNOWN to "cancel_accepted_but_busy"
+            }
         }
         if (terminal == RunLeaseState.CANCELLATION_UNKNOWN) {
             AppLog.w(
@@ -369,6 +391,23 @@ class RunLeaseRegistry(
             )
         }
         settle(ref, terminal, detail)
+    }
+
+    /**
+     * Poll [confirmRunFinished] until it answers true or [confirmDeadlineMs]
+     * elapses. One immediate probe first (the normal case), then one per
+     * [confirmPollIntervalMs]. A throw or a timeout is "not proven", never idle.
+     */
+    private suspend fun confirmFinished(identity: RunIdentity): Boolean {
+        var idle = false
+        withTimeoutOrNull(confirmDeadlineMs) {
+            while (!idle) {
+                idle = runCatchingNonCancellation { confirmRunFinished(identity) }
+                    .getOrDefault(false)
+                if (!idle) delay(confirmPollIntervalMs)
+            }
+        }
+        return idle
     }
 
     /** A server-side cancel that already returned success (expiry path). */
@@ -649,6 +688,17 @@ class RunLeaseRegistry(
          * unproven outcome, not a slow success.
          */
         const val DEFAULT_CANCEL_DEADLINE_MS = 15_000L
+
+        /**
+         * Budget for proving an accepted cancel actually finished (the engine's
+         * session no longer busy). The run goroutine unwinds in ms after a
+         * cancel; a session still busy after this long is reported UNKNOWN, not
+         * "stopped".
+         */
+        const val DEFAULT_CONFIRM_DEADLINE_MS = 5_000L
+
+        /** Interval between "is the session idle yet?" probes. */
+        const val CONFIRM_POLL_INTERVAL_MS = 200L
 
         /**
          * User-facing refusal once an instance's quarantine overflowed. It must

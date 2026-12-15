@@ -119,6 +119,12 @@ class AppContainer(
      * [cancelRunOnServer] is the only implementation. Never read by the app.
      */
     private val runCanceller: (suspend (RunIdentity) -> Unit)? = null,
+    /**
+     * P2 test seam: replaces the real "is this run finished?" probe the lease
+     * registry polls after a cancel was accepted (option (c), 2026-12-15). NULL
+     * in production, where [isRunFinishedOnEngine] answers.
+     */
+    private val runFinishedProbe: (suspend (RunIdentity) -> Boolean)? = null,
 ) {
 
     private val appContext = context.applicationContext
@@ -639,6 +645,9 @@ class AppContainer(
         cancelOnServer = { identity ->
             runCanceller?.invoke(identity) ?: cancelRunOnServer(identity)
         },
+        confirmRunFinished = { identity ->
+            runFinishedProbe?.invoke(identity) ?: isRunFinishedOnEngine(identity)
+        },
         onHoldChanged = { key, held -> setEngineHold(key, held) },
     )
 
@@ -647,6 +656,22 @@ class AppContainer(
             identity.port,
             socketPath = EngineSockets.socketPath(appContext, identity.instanceKey),
         ).cancel(identity.workspaceId, identity.sessionId)
+    }
+
+    /**
+     * Option (c), 2026-12-15: a cancel 2xx only means the engine accepted it.
+     * Crush keeps `IsSessionBusy` true until the run goroutine fully finishes,
+     * so the per-session `is_busy` in the sessions list is the engine's own
+     * "this run is over" proof. A missing session or a failed read is NOT proof
+     * (returns false, which the registry reports as UNKNOWN).
+     */
+    private suspend fun isRunFinishedOnEngine(identity: RunIdentity): Boolean {
+        val sessions = CrushApi(
+            identity.port,
+            socketPath = EngineSockets.socketPath(appContext, identity.instanceKey),
+        ).listSessions(identity.workspaceId)
+        val session = sessions.firstOrNull { it.id == identity.sessionId } ?: return false
+        return !session.isBusy
     }
 
     // P2 binding deferral state. Declared BEFORE the init block: the cold-start

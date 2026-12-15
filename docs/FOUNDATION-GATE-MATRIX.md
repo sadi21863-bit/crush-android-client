@@ -147,9 +147,9 @@ that integration.
 
 - **Gate E (device):** the API 29 instrumented rows are now PASS (2026-12-05),
   and the API 35 instrumented pass plus the R17 API 30+/33 matrix are measured
-  (2026-12-09). Tablet hardware, RTL (ROM-blocked) and spoken TalkBack remain
-  unavailable, and the six-cell recovery matrix (A-G1) still needs controlled
-  crash-point injection. Emulator results are not substitutes for those rows.
+  (2026-12-09). The P2 cancellation lifecycle was device-run on API 29 **and**
+  API 35 on 2026-12-15. The remaining device rows are blocked for environment
+  reasons, not skipped for convenience — see the subsection below.
 - **Gate F (CI/release):** engine-inclusive CI is implemented and green on
   `main` (run `48368598266` @ `638a25f8`; latest handoff-removal runs
   `49012805327` and `49013090338` SUCCEEDED). The workflow fetches the pinned
@@ -178,6 +178,19 @@ that integration.
   `docs/archive/evidence/2026-12-08-r17-api33/SUMMARY.md`. This run also found and fixed
   one product defect (first-run notification race on API 33) and three harness
   defects that had made every API 33 case read NOT-PERFORMED.
+
+### Why the remaining device rows are not performable here (2026-12-15)
+
+These are blocked by environment or by diminishing value, not skipped for
+convenience. Each reason is specific:
+
+| Row | Why it is not performed |
+|---|---|
+| Tablet / foldable layout | **No tablet hardware.** The project does not accept emulator results for hardware rows. The extended rail was only simulated (`wm size 1600x1000` + `wm density 240`) and is recorded as simulated, never as a hardware pass. |
+| Spoken TalkBack | Focus traversal, labels and both nav layouts were verified (2026-11-25); TalkBack's speech is **audio-only**. This harness has no transcript or audio-capture path, so a "spoken text" assertion would be an unverifiable claim. |
+| RTL | The API 29 ROM **ignores `debug.force_rtl`** (app and launcher stayed LTR after restart/rotation) and its `am start` has no `--locale`. Forcing the system language is a manual user action and was not performed. A per-app locale on API 35 could be attempted later; it is not a supported harness step yet. |
+| Real LMK | **No deterministic adb trigger without root.** `am kill`, Doze, screen-off and force-stop are different signals (all measured). Real LMK depends on kernel pressure heuristics; inducing it is non-deterministic and risks destabilising the device. The documented `oom_score_adj` gap remains the LMK-specific residual. |
+| API 33 cancellation lifecycle | No API 33 device was attached in the 2026-12-15 runs. **Marginal value is now low:** API 35 (Android 15) passed the same three scenarios, and the only API-33-specific behaviour in this area — the `POST_NOTIFICATIONS` permission introduced in Android 13 — is already measured and fixed on the API 33 device (2026-12-09). What a third device would add is **OEM variation** (the API 33 device is a Samsung), not API-level behaviour. Keep the row open, but do not block P2 acceptance on it. |
 
 ## 5. Verdict
 

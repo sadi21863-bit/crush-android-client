@@ -188,7 +188,11 @@ the notice, or probe `is_busy` after the cancel and map a busy answer to UNKNOWN
 ## 9. Not performed / limitations
 
 - API 33 cancellation lifecycle: no API 33 device attached in this pass (API 35
-  is covered in section 11).
+  is covered in section 11). Marginal value is now low — the API-33-specific
+  piece (the `POST_NOTIFICATIONS` permission) is already measured and fixed on
+  that device, and only OEM variation would be added; see
+  `FOUNDATION-GATE-MATRIX.md` §4 "Why the remaining device rows are not
+  performable here".
 - Quarantine overflow: not reachable through the UI (33 unresolved stops on one
   engine generation); host tests only.
 - Recreation *inside* the CANCELLING window and a hung/failed cancel POST: no

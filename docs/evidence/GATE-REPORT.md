@@ -245,6 +245,9 @@ That run also recorded one **open contract question**: Crush v0.100.0's cancel
 interrupts the current tool call and the agent loop can resume the run, so the
 app's `CANCELLED (cancel_confirmed)` (cancel endpoint 2xx) is faster than proof.
 Not changed in this pass — it is a product decision for the reviewer.
+Research, options and a recommendation (confirm per-session `is_busy` after the
+cancel; debug-only fault seam for the host-only rows) are in
+[`docs/p2-cancel-contract.md`](../../p2-cancel-contract.md).
 
 ## Adding a new evidence set
 

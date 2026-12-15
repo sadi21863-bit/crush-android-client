@@ -329,3 +329,42 @@ the registry boundary only. The real Stop workflow, hardware process death,
 API 33/35 cancellation lifecycle and LMK remain device-gate items, and no device
 run is claimed in this section.
 
+## 10. Device verification and the Stop/unwind defect (2026-12-15)
+
+The cancellation lifecycle was run on the API 29 device (`bbf8ca69`) with an
+**engine-inclusive** debug build (pinned Crush v0.100.0, tarball checksum
+verified). Full evidence:
+`docs/evidence/2026-12-15-p2-cancel-device/SUMMARY.md`.
+
+| Case | Result |
+|---|---|
+| Real Stop during a running `bash` tool | **PASS** — one cancel POST; `CANCELLED (cancel_confirmed)` in 71 ms; no unconfirmed notice |
+| Follow-up send on the same session | **PASS** — new run granted, declared and completed |
+| Engine kill + application process death, then cold start | **PASS** — `A2 reconcile … unknown=14 lost=0 completed=0 failed=0`; recovered-runs banner visible |
+| Stop + forced Activity/ViewModel recreation (`CLEAR_TASK`) | **PASS** — exactly one `cancel requested`; old VM `onCleared: detach only`; new Activity resumed the session |
+
+**Defect found and fixed.** The first device build never posted the cancel:
+`RunHandle.stop()` cancels the stream job, and on `Main.immediate` the cancelled
+turn's unwind (`abandonRun` and the stream's `invokeOnCompletion`) resumed inline
+*before* `requestCancellation`, releasing the still-RUNNING lease. The cancel was
+then refused as "no lease", the UI showed the unconfirmed-stop notice, and the
+engine ran the tool to natural completion. Fixed with
+`RunLeaseRegistry.releaseOnUnwind(ref, stopped)` — a stopped run's lease belongs
+to the container, a natural turn end still releases it — plus refusal logging and
+2 regression pins (`RunLeaseRegistryTest` now 26). The fixed build passes the
+device cases above; the host gate is 140 suites / 1260 tests / 0 failures.
+
+**Open contract question (not changed).** Crush v0.100.0's cancel interrupts the
+current tool call, and the agent loop can then resume the run
+(`settleToolCalls: Injecting synthetic tool result for orphaned tool call` →
+`ModelProvider called` in the engine log after a stop). The app treats the cancel
+endpoint's 2xx as `CANCELLED (cancel_confirmed)`, which is faster than proof.
+Requiring a `run_complete` (or probing `is_busy`) would change Stop into an
+UNKNOWN + quarantine outcome for ordinary stops, so the decision belongs to the
+reviewer rather than to this pass.
+
+**Still not performed:** API 33/35 cancellation lifecycle, a recreation inside
+the sub-100 ms CANCELLING window, a hung/failed cancel POST on hardware, tablet /
+spoken TalkBack, LMK.
+
+

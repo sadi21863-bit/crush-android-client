@@ -13,6 +13,13 @@
 > [the correction section](#decision-addendum--quarantine-bound-2026-12-14).
 > The 2026-12-13 rows below keep their original wording where they describe
 > that date's state.
+>
+> **2026-12-15 device run.** The cancellation lifecycle was exercised on the
+> API 29 device (`bbf8ca69`) for the first time. It found a real P2 ordering
+> defect (Stop released the lease before the cancel was posted) — fixed, and
+> the fixed build passed on device. One engine-contract question remains open
+> (a cancel 2xx does not prove the run stopped). Evidence:
+> [`2026-12-15-p2-cancel-device/`](2026-12-15-p2-cancel-device/).
 
 Two sets stayed in place because current docs refer to them as the latest
 evidence:
@@ -28,7 +35,8 @@ Everything else is archived, with its original internal layout unchanged.
 
 | Gate | Current count | Measured | Evidence |
 |---|---|---|---|
-| Host JVM/Robolectric | **140 suites / 1258 tests / 0 failures / 0 errors / 0 skipped** | 2026-12-14 23:01→23:52 local, `main` `0290844` + the quarantine-bound correction (working tree) | Per-XML census of `app/build/test-results/testDebugUnitTest` after `quarantine-gate-2.log`: `BUILD SUCCESSFUL in 50m 12s`, 95 actionable tasks (local, untracked build artifacts) |
+| Host JVM/Robolectric | **140 suites / 1260 tests / 0 failures / 0 errors / 0 skipped** | 2026-12-15, `v2-16-planning-baseline` @ `3e9e4f3` + device-fix commit (working tree) | Per-XML census of `app/build/test-results/testDebugUnitTest` after `gate-device-fix.log`: `BUILD SUCCESSFUL in 50m 8s`, 95 tasks; debug APK 103,803,200 bytes (engine-inclusive), androidTest APK 316,701 bytes, lint 0 errors / 1 warning (local, untracked build artifacts) |
+| Android device (cancel lifecycle) | **3 scenarios PASS on API 29** (real Stop, post-mortem reconcile, VM recreation) | 2026-12-15, `bbf8ca69` | [`2026-12-15-p2-cancel-device/SUMMARY.md`](2026-12-15-p2-cancel-device/SUMMARY.md) |
 | Android instrumented | **6 classes / 15 tests / 0 failures** | API 29: 2026-12-05; API 35: 2026-12-09 | `docs/archive/v2/device-evidence-2026-12-05/MANIFEST.md`; [`docs/archive/evidence/2026-12-09-r17-api35/`](../archive/evidence/2026-12-09-r17-api35/) |
 
 How the host count was taken: `@Test` occurrences and `class …Test` declarations
@@ -39,19 +47,20 @@ was 134 suites / 1195 tests at `5209188`; the foundation-hardening pass added
 identity validation, P4 cancellation propagation, and the rewritten lease /
 handle / keeper pins). The 2026-12-14 quarantine-bound correction added 1 suite /
 10 tests: 7 in `RunLeaseRegistryTest` (24 total) and the new
-`ProcessDeathRecoveryTest` (3).
+`ProcessDeathRecoveryTest` (3). The 2026-12-15 device-fix correction added 2 more
+`RunLeaseRegistryTest` pins (26 total) for the Stop/unwind ordering.
 
-Gate caveat for this run: the fresh worktree has no
-`app/src/main/jniLibs/arm64-v8a/libcrush.so` (the engine blob is not tracked in
-git), so `app-debug.apk` here is **73,350,127 bytes without the engine**;
-`app-debug-androidTest.apk` is 316,701 bytes. `lintRelease` reported **0 errors,
-1 warning** (`NotShrinkingResources`, pre-existing). The engine-inclusive APK is
-CI's job (fetch + blob hash assertion), not this local gate's.
+Gate caveat for the 2026-12-14 run (kept as history): that fresh worktree had no
+`app/src/main/jniLibs/arm64-v8a/libcrush.so`, so its APK was engine-less. The
+2026-12-15 gate ran **with** the pinned v0.100.0 engine fetched by
+`tools/fetch-crush.ps1` (tarball checksum verified), so its debug APK is
+engine-inclusive; `lintRelease` stayed at **0 errors, 1 warning**
+(`NotShrinkingResources`, pre-existing).
 
 ```powershell
 # host tests in the working tree (Windows PowerShell)
 Select-String -Path (Get-ChildItem -Recurse app/src/test -Filter *.kt).FullName -Pattern '^\s*@Test' |
-  Measure-Object -Line                                                    # 1258
+  Measure-Object -Line                                                    # 1260
 # runner truth: sum testsuite tests= in app/build/test-results/testDebugUnitTest/TEST-*.xml
 # instrumented
 git grep -h '@Test' HEAD -- app/src/androidTest | Measure-Object -Line   # 15
@@ -113,6 +122,7 @@ docs-only. The repository has 446 commits in total.
 | Chat→Code handoff removal | 2026-12-12 (evidence 2026-12-13) | `e29db81`, `c3e1c32` | **COMPLETE**: subsystem deleted end-to-end; `ProjectDatabase` v6 on real v5 data (3 projects / 32 executions preserved, `handoffs` absent); gate at that commit **134/1194** | [`2026-12-12-handoff-removal/`](2026-12-12-handoff-removal/) |
 | P4 failure matrix (live turns) | 2026-12-13 | `8be0e0c`, `5209188` | **PASS (5/6) + fail-closed (1/6)**: network loss, FGS stop, memory trim, workspace detach and `am kill` all confirmed the same run durably; app death reconciled to `UNKNOWN / evidence_unavailable`. Epoch-starvation defect found and pinned | [`2026-12-13-p4-failure-matrix/`](2026-12-13-p4-failure-matrix/) |
 | Foundation hardening P1–P4 (corrective) | 2026-12-13, committed 2026-12-14 | base `5209188`; landed as `0290844` | **GREEN (host)**: per-engine generation clocks (no global counter), run-lease state machine (IDLE/RUNNING/CANCELLING/CANCELLED/CANCELLATION_UNKNOWN), immutable `RunIdentity`, cancellation-aware recovery; **139 suites / 1248 tests / 0 failures**, debug + androidTest APKs, release lint 0 errors; CI run `49295170100` green. Device gate NOT run in this pass. **Quarantine-bound defect found post-commit and fixed 2026-12-14** (see the addendum below) | [`2026-12-13-foundation-hardening/`](2026-12-13-foundation-hardening/) |
+| P2 cancellation lifecycle (device) | 2026-12-15 | `3e9e4f3` + the device-fix commit (branch `v2-16-planning-baseline`) | **PASS on API 29** (`bbf8ca69`, engine v0.100.0 in the APK): real Stop → one cancel POST → `CANCELLED (cancel_confirmed)` in **71 ms**, follow-up send granted; app death after an engine kill → `A2 reconcile … unknown=14 lost=0 completed=0`; Stop + forced Activity/ViewModel recreation → exactly one POST, new VM resumed with no stale notice. **Found and fixed** a P2 ordering defect: the inline `Main.immediate` unwind released the RUNNING lease before the cancel POST, so the first build never cancelled the engine (fixed with `releaseOnUnwind`, 2 new pins). **Open contract question:** a cancel 2xx does not prove the run stopped (engine may resume the run) — recorded, not changed | [`2026-12-15-p2-cancel-device/`](2026-12-15-p2-cancel-device/) |
 
 ## Archive move map (2026-12-13)
 
@@ -219,6 +229,21 @@ the gate run recorded in
 registry boundary only; real Stop on a device, hardware process death, API 33/35
 cancellation lifecycle and LMK remain open (see the index row and
 `FOUNDATION-GATE-MATRIX.md`).
+
+**Device follow-up (2026-12-15).** Real Stop on API 29 then found a **second P2
+defect** in the same area: `RunHandle.stop()` cancels the stream job, whose
+`Main.immediate` unwind (`abandonRun` / the stream's `invokeOnCompletion`) ran
+inline and released the RUNNING lease *before* `requestCancellation`, so the
+cancel was refused as "no lease", no POST was sent, and the engine ran the tool
+to natural completion while the UI showed the unconfirmed-stop notice. Fixed by
+`RunLeaseRegistry.releaseOnUnwind(ref, stopped)` (a stopped run's lease belongs
+to the container; a natural end still releases it) plus refusal/finalisation
+logging and 2 regression pins. The fixed build passed the device run — see
+[`2026-12-15-p2-cancel-device/SUMMARY.md`](2026-12-15-p2-cancel-device/SUMMARY.md).
+That run also recorded one **open contract question**: Crush v0.100.0's cancel
+interrupts the current tool call and the agent loop can resume the run, so the
+app's `CANCELLED (cancel_confirmed)` (cancel endpoint 2xx) is faster than proof.
+Not changed in this pass — it is a product decision for the reviewer.
 
 ## Adding a new evidence set
 

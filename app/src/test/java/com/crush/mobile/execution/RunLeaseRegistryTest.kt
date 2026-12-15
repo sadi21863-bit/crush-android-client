@@ -40,9 +40,18 @@ class RunLeaseRegistryTest {
         val calls = mutableListOf<RunIdentity>()
         var onCancel: suspend (RunIdentity) -> Unit = { }
 
+        /** Option (c): the engine's answer to "is the run finished?" (idle). */
+        var confirmCalls = 0
+        var onConfirm: suspend (RunIdentity) -> Boolean = { true }
+
         suspend fun cancel(identity: RunIdentity) {
             calls += identity
             onCancel(identity)
+        }
+
+        suspend fun confirm(identity: RunIdentity): Boolean {
+            confirmCalls++
+            return onConfirm(identity)
         }
     }
 
@@ -76,25 +85,29 @@ class RunLeaseRegistryTest {
         val holds = mutableListOf<Pair<String, Boolean>>()
         val outcomes = mutableListOf<CancellationOutcome>()
         /**
-         * Eager by default: `backgroundScope.launch` alone stays queued until
-         * the test body suspends, so `advanceUntilIdle()` would never start the
-         * registry's cancel coroutine. The unconfined dispatcher keeps virtual
-         * time (and `advanceTimeBy`) while starting the launch immediately.
+         * Eager by default: the unconfined dispatcher starts the registry's
+         * cancel coroutine immediately while keeping virtual time (so
+         * `advanceTimeBy` / `advanceUntilIdle` drive its `delay`s and timeouts).
          *
-         * A QUEUED harness (standard dispatcher on a FOREGROUND context) is
-         * used when a test must move the world between `requestCancellation`
-         * and the cancel POST. The context must NOT be
-         * `backgroundScope.coroutineContext`: work carrying its `BackgroundWork`
-         * marker is skipped by `TestScope.advanceUntilIdle()` (coroutines-test
-         * 1.11 stops as soon as no FOREGROUND event remains), so the queued
-         * cancel would never run.
+         * A QUEUED harness (standard dispatcher) is used when a test must move
+         * the world between `requestCancellation` and the cancel POST.
+         *
+         * Both contexts are FOREGROUND (a fresh child `Job` of the background
+         * scope's job, NOT `backgroundScope.coroutineContext` itself): work
+         * carrying `backgroundScope`'s `BackgroundWork` marker is skipped by
+         * `TestScope.advanceUntilIdle()` (coroutines-test 1.11 stops as soon as
+         * no FOREGROUND event remains), so the cancel coroutine and its confirm
+         * polling would never advance.
          */
         private val registryScope = CoroutineScope(registryContext)
         val registry = RunLeaseRegistry(
             generationOf = { key -> generationByKey[key] ?: generation },
             scope = registryScope,
             cancelOnServer = { canceller.cancel(it) },
+            confirmRunFinished = { canceller.confirm(it) },
             cancelDeadlineMs = 15_000L,
+            confirmDeadlineMs = 1_000L,
+            confirmPollIntervalMs = 100L,
             onHoldChanged = { key, held -> holds += key to held },
         )
     }
@@ -104,7 +117,8 @@ class RunLeaseRegistryTest {
             Job(backgroundScope.coroutineContext[Job]) +
                 StandardTestDispatcher(testScheduler)
         } else {
-            backgroundScope.coroutineContext + UnconfinedTestDispatcher(testScheduler)
+            Job(backgroundScope.coroutineContext[Job]) +
+                UnconfinedTestDispatcher(testScheduler)
         }
         val h = Harness(Canceller(), context)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
@@ -176,13 +190,99 @@ class RunLeaseRegistryTest {
         advanceUntilIdle()
 
         assertEquals(RunLeaseState.CANCELLED, h.registry.peek("pA").state)
-        assertEquals("cancel_confirmed", h.registry.peek("pA").detail)
+        assertEquals("cancel_confirmed_idle", h.registry.peek("pA").detail)
         assertEquals("exactly one POST", 1, h.canceller.calls.size)
         assertEquals("run-1", h.canceller.calls[0].runId)
         assertFalse("the holder must be free after confirmation", h.registry.isHeld("pA"))
         assertEquals(listOf("pA" to true, "pA" to false), h.holds)
         assertEquals(1, h.outcomes.size)
         assertEquals(RunLeaseState.CANCELLED, h.outcomes[0].state)
+    }
+
+    // OPTION (c), 2026-12-15: a cancel 2xx only means the engine ACCEPTED the
+    // cancel. Crush cancels the run's context and keeps IsSessionBusy true until
+    // the run goroutine fully finishes, so CANCELLED additionally requires the
+    // engine to report the session idle inside a bounded budget. Still busy,
+    // unanswerable, or throwing is UNKNOWN + quarantine, never a claimed stop.
+
+    @Test
+    fun `an accepted cancel that the engine still reports busy is UNKNOWN and quarantines`() = runTest {
+        val h = harness()
+        h.canceller.onConfirm = { false }
+
+        val ref = h.acquire()
+        h.registry.bindIdentity(ref, identity())
+        h.registry.requestCancellation(ref)
+        advanceUntilIdle()
+
+        val view = h.registry.peek("pA")
+        assertEquals(
+            "an accepted cancel without proof the run finished is never CANCELLED",
+            RunLeaseState.CANCELLATION_UNKNOWN,
+            view.state,
+        )
+        assertEquals("cancel_accepted_but_busy", view.detail)
+        assertEquals("the POST was sent exactly once", 1, h.canceller.calls.size)
+        assertTrue(
+            "the probe really ran more than once inside the budget",
+            h.canceller.confirmCalls > 1,
+        )
+        assertTrue(
+            "the still-busy session must stay quarantined",
+            h.registry.isSessionQuarantined("pA", "sess-1"),
+        )
+        assertFalse("UNKNOWN still releases the instance key", h.registry.isHeld("pA"))
+    }
+
+    @Test
+    fun `a busy session that becomes idle within the budget settles CANCELLED`() = runTest {
+        val h = harness()
+        var probes = 0
+        h.canceller.onConfirm = { probes++; probes >= 3 }
+
+        val ref = h.acquire()
+        h.registry.bindIdentity(ref, identity())
+        h.registry.requestCancellation(ref)
+        advanceUntilIdle()
+
+        assertEquals(RunLeaseState.CANCELLED, h.registry.peek("pA").state)
+        assertEquals("cancel_confirmed_idle", h.registry.peek("pA").detail)
+        assertEquals("three probes were needed", 3, probes)
+        assertFalse(
+            "proof of idle must not quarantine the session",
+            h.registry.isSessionQuarantined("pA", "sess-1"),
+        )
+    }
+
+    @Test
+    fun `a probe that throws is not proof of idle`() = runTest {
+        val h = harness()
+        h.canceller.onConfirm = { throw IOException("no socket") }
+
+        val ref = h.acquire()
+        h.registry.bindIdentity(ref, identity())
+        h.registry.requestCancellation(ref)
+        advanceUntilIdle()
+
+        assertEquals(RunLeaseState.CANCELLATION_UNKNOWN, h.registry.peek("pA").state)
+        assertEquals("cancel_accepted_but_busy", h.registry.peek("pA").detail)
+        assertTrue(h.registry.isSessionQuarantined("pA", "sess-1"))
+    }
+
+    @Test
+    fun `a failed cancel POST never probes the engine for idle`() = runTest {
+        val h = harness()
+        h.canceller.onCancel = { throw IOException("engine unreachable") }
+        h.canceller.onConfirm = { error("must not be called after a failed POST") }
+
+        val ref = h.acquire()
+        h.registry.bindIdentity(ref, identity())
+        h.registry.requestCancellation(ref)
+        advanceUntilIdle()
+
+        assertEquals(RunLeaseState.CANCELLATION_UNKNOWN, h.registry.peek("pA").state)
+        assertTrue(h.registry.peek("pA").detail!!.startsWith("cancel_failed"))
+        assertEquals("no idle probe without an accepted cancel", 0, h.canceller.confirmCalls)
     }
 
     @Test

@@ -8,6 +8,7 @@ import com.crush.mobile.execution.RunLeaseGrant
 import com.crush.mobile.execution.RunLeaseState
 import com.crush.mobile.project.ProjectRef
 import java.io.File
+import java.time.Duration
 import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.After
@@ -48,6 +49,8 @@ class AppContainerRunLeaseGuardTest {
         container = AppContainer(
             RuntimeEnvironment.getApplication(),
             runCanceller = { gate.await() },
+            // Option (c): the engine confirms the run finished (idle) immediately.
+            runFinishedProbe = { true },
         )
         idleMain()
         // Observe the container's real listener without replacing its work.
@@ -214,5 +217,45 @@ class AppContainerRunLeaseGuardTest {
             probeLabels.none { it.first == "registry.stop" && it.second == key },
         )
         assertEquals(RunLeaseState.CANCELLING, container.runLeases.peek(key).state)
+    }
+
+    @Test
+    fun `an accepted cancel the engine still reports busy settles UNKNOWN after the deadline`() {
+        // Option (c), 2026-12-15: the container wires the real confirm callback
+        // into the registry. A cancel the engine accepted but whose session it
+        // still reports busy must never become CANCELLED.
+        val busy = AppContainer(
+            RuntimeEnvironment.getApplication(),
+            runCanceller = { },
+            runFinishedProbe = { false },
+        )
+        idleMain()
+        val key = "p1"
+        val grant = busy.runLeases.acquire(key, "turn-1")
+        assertTrue(grant is RunLeaseGrant.Granted)
+        val ref = (grant as RunLeaseGrant.Granted).ref
+        val frozen = RunIdentity(
+            projectId = null,
+            instanceKey = key,
+            engineGeneration = busy.engineGenerationOf(key),
+            workspaceId = "ws-1",
+            sessionId = "sess-1",
+            turnId = "turn-1",
+            executionId = "exec-1",
+            runId = "run-1",
+            port = 1,
+        )
+        assertTrue(busy.runLeases.bindIdentity(ref, frozen))
+        assertTrue(busy.runLeases.requestCancellation(ref))
+        idleMain()
+        assertEquals(RunLeaseState.CANCELLING, busy.runLeases.peek(key).state)
+
+        // The probe keeps answering "busy" until the confirm budget expires.
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+
+        assertEquals(RunLeaseState.CANCELLATION_UNKNOWN, busy.runLeases.peek(key).state)
+        assertEquals("cancel_accepted_but_busy", busy.runLeases.peek(key).detail)
+        assertTrue(busy.runLeases.isSessionQuarantined(key, "sess-1"))
+        assertFalse(busy.runLeases.isHeld(key))
     }
 }

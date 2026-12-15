@@ -343,6 +343,18 @@ verified). Full evidence:
 | Engine kill + application process death, then cold start | **PASS** — `A2 reconcile … unknown=14 lost=0 completed=0 failed=0`; recovered-runs banner visible |
 | Stop + forced Activity/ViewModel recreation (`CLEAR_TASK`) | **PASS** — exactly one `cancel requested`; old VM `onCleared: detach only`; new Activity resumed the session |
 
+**API 35 re-run (Xiaomi 2508CPC2BI, HyperOS 2.0, same APK).** The same three
+cases passed on Android 15: real Stop confirmed in **82 ms**, ViewModel
+recreation with exactly one POST (new Activity created 261 ms after the Stop at
+59 ms confirmation), and post-mortem reconcile
+`A2 reconcile rows=2 unknown=2 lost=0 completed=0 failed=0`. Installation note:
+HyperOS refuses both `adb install` and `pm install` with
+`INSTALL_FAILED_USER_RESTRICTED`, so the APK was pushed to
+`/sdcard/Download/crush-debug.apk` and installed from Files by the owner, who
+also completed onboarding with the key and imported the test folder. On this
+ROM `uiautomator dump` works, so the permission dialog buttons were located from
+the accessibility tree; its screenshots come out black for that dialog.
+
 **Defect found and fixed.** The first device build never posted the cancel:
 `RunHandle.stop()` cancels the stream job, and on `Main.immediate` the cancelled
 turn's unwind (`abandonRun` and the stream's `invokeOnCompletion`) resumed inline
@@ -363,8 +375,8 @@ Requiring a `run_complete` (or probing `is_busy`) would change Stop into an
 UNKNOWN + quarantine outcome for ordinary stops, so the decision belongs to the
 reviewer rather than to this pass.
 
-**Still not performed:** API 33/35 cancellation lifecycle, a recreation inside
-the sub-100 ms CANCELLING window, a hung/failed cancel POST on hardware, tablet /
+**Still not performed:** API 33 cancellation lifecycle, a recreation inside the
+sub-100 ms CANCELLING window, a hung/failed cancel POST on hardware, tablet /
 spoken TalkBack, LMK.
 
 

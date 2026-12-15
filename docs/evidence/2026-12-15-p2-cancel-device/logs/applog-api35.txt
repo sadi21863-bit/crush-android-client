@@ -1,0 +1,30 @@
+﻿14:09:12.870 I/App: app started pid=7752 log=/data/user/0/com.crush.mobile/files/app.log
+14:09:12.970 I/App: create MainActivity@223033488
+14:09:12.974 I/Main: onCreate
+14:09:12.980 I/Main: engine compatible (bundled=true)
+14:09:13.008 I/App: start MainActivity@223033488
+14:09:13.012 I/App: resume MainActivity@223033488
+14:09:13.018 I/Main: resume gate=PROMPT coldStart=true away=-1s ciphertext=true wasUnlocked=false verified=false freshUnlock=false
+14:09:13.413 I/Main: launch route probe: provider=opencode-go hasCt=true
+14:09:13.414 I/Main: launch route: startWithChat=true
+14:09:13.879 I/A2: reconcile rows=2 unsent=0 ambiguous=0 unknown=2 lost=0 completed=0 failed=0 deferred=0
+14:09:13.880 I/Lifecycle: restoring last binding: project 'Crushtestfolder'
+14:09:13.913 I/ChatViewModel: lock engaged; refusing to bootstrap
+14:09:13.914 D/ChatViewModel: bindEngine state=Stopped instance=
+14:09:14.011 I/App: pause MainActivity@223033488
+14:09:14.055 I/Main: launch route: startWithChat=true
+14:09:14.201 D/ChatViewModel: bindEngine state=Stopped instance=p1bd9c281
+14:09:14.202 I/Chat: starting supervisor for instance 'p1bd9c281' (prewarm on)
+14:09:14.202 I/EngineSupervisor: [p1bd9c281] start() activeJob=null
+14:09:14.203 I/EngineSupervisor: [p1bd9c281] supervise loop start
+14:09:14.204 D/EngineSupervisor: [p1bd9c281] starting attempt 1
+14:09:14.211 D/EngineProxy: bridge up on 127.0.0.1:36341 (authenticated)
+14:09:14.266 D/ChatViewModel: bindEngine state=Starting(attempt=1) instance=p1bd9c281
+14:09:14.832 D/EngineProxy: CONNECT hyper.charm.land:443 ok
+14:09:14.872 D/EngineProxy: CONNECT catwalk.charm.land:443 ok
+14:09:17.188 I/EngineSupervisor: [p1bd9c281] engine Running after 2984ms
+14:09:17.188 I/EngineSupervisor: [p1bd9c281] engine run generation=1
+14:09:17.211 D/ChatViewModel: bindEngine state=Running(pid=7856, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+, bootMs=2969) instance=p1bd9c281
+14:09:17.212 I/ChatViewModel: bootstrap refused: locked
+14:09:42.881 D/App: alive t=30006ms

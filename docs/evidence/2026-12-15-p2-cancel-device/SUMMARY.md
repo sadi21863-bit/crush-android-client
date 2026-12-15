@@ -26,12 +26,13 @@ engine's `crush.log` was consulted for server-side behaviour.
 
 | Case | Result |
 |---|---|
-| S1 — real Stop during a running tool | **PASS** — one cancel POST, `CANCELLED (cancel_confirmed)` in **71 ms** |
-| S1b — send again on the same session after the stop | **PASS** — new run granted, declared and completed |
-| S2 — engine kill, then application process death, then cold start | **PASS (durable)** — `A2 reconcile` reports the open rows as `UNKNOWN`, 0 lost / 0 completed |
-| S3 — Stop followed by genuine ViewModel recreation | **PASS** — exactly one cancel POST, new Activity/VM resumed with no duplicate and no stale notice |
+| S1 — real Stop during a running tool | **PASS** — one cancel POST, `CANCELLED (cancel_confirmed)` in **71 ms** (API 29) / **82 ms** (API 35) |
+| S1b — send again on the same session after the stop | **PASS** — new run granted, declared and completed (API 29) |
+| S2 — engine kill, then application process death, then cold start | **PASS (durable)** — `A2 reconcile` reports the open rows as `UNKNOWN`, 0 lost / 0 completed (API 29: 14 rows; API 35: 2 rows) |
+| S3 — Stop followed by genuine ViewModel recreation | **PASS** — exactly one cancel POST; new Activity/VM resumed with no duplicate and no stale notice (API 29: 62 ms confirm; API 35: 59 ms, new Activity 261 ms after Stop) |
 | Defect hunt during S1 | **DEFECT FOUND** — first build never posted the cancel (section 7) |
-| API 33 / API 35 cancellation lifecycle | **NOT PERFORMED** — no such device attached |
+| API 33 cancellation lifecycle | **NOT PERFORMED** — no API 33 device attached |
+| API 35 cancellation lifecycle | **PASS** — Xiaomi 2508CPC2BI, HyperOS 2.0 (section 11) |
 | Quarantine overflow (33 unresolved stops) | **NOT PERFORMED on device** — not reachable through the UI; pinned on host (`RunLeaseRegistryTest`) |
 | Tablet / spoken TalkBack / LMK | **NOT PERFORMED** — unchanged from earlier matrices |
 
@@ -186,7 +187,8 @@ the notice, or probe `is_busy` after the cancel and map a busy answer to UNKNOWN
 
 ## 9. Not performed / limitations
 
-- API 33 / API 35 cancellation lifecycle: no device attached in this pass.
+- API 33 cancellation lifecycle: no API 33 device attached in this pass (API 35
+  is covered in section 11).
 - Quarantine overflow: not reachable through the UI (33 unresolved stops on one
   engine generation); host tests only.
 - Recreation *inside* the CANCELLING window and a hung/failed cancel POST: no
@@ -195,13 +197,48 @@ the notice, or probe `is_busy` after the cancel and map a busy answer to UNKNOWN
 - The app lock prompt requires the owner's fingerprint/PIN after every cold
   start; captures of that window are 0-byte (FLAG_SECURE), so screenshots start
   after unlock.
+- On the API 29 ROM `uiautomator dump` fails ("could not get idle state");
+  coordinates there come from screenshots. On the API 35 device `uiautomator
+  dump` works, which is how the permission-dialog buttons were located exactly.
 
 ## 10. Files
 
-- `screens/01-launch.png` … `26-s3b-session-after-recreate.png` — the sequence,
-  including the pre-fix stop (`05`, `06`), the permission dialogs, the
+- `screens/01-launch.png` … `26-s3b-session-after-recreate.png` — the API 29
+  sequence, including the pre-fix stop (`05`, `06`), the permission dialogs, the
   post-fix running/stopped states, the crash relaunch and the recovered-runs
   banner.
-- `logs/applog-archive-2026-12-15.txt` — pre-fix run (no cancel posted).
-- `logs/applog-prev.txt`, `logs/applog-current.txt` — post-fix runs (S1/S2/S3).
-- `logs/applog-final.txt`, `logs/logcat-final.txt` — final capture.
+- `logs/applog-archive-2026-12-15.txt` — API 29 pre-fix run (no cancel posted).
+- `logs/applog-prev.txt`, `logs/applog-current.txt` — API 29 post-fix runs
+  (S1/S2/S3).
+- `logs/applog-final.txt`, `logs/logcat-final.txt` — API 29 final capture.
+- `screens/35-*.png`, `logs/applog-api35*.txt`, `logs/logcat-api35.txt` — the
+  API 35 run (section 11).
+
+## 11. API 35 run (Xiaomi 2508CPC2BI, HyperOS 2.0)
+
+Device: **Xiaomi 2508CPC2BI** (`EYA6CIDQORSSN7HQ`), **API 35**, HyperOS 2.0
+(`OS2.0.204.0.VPOINXM`), 720x1600 screen. App: the same debug APK (same sha256),
+installed **manually** from `/sdcard/Download/crush-debug.apk` because
+`adb install` and `pm install` both fail with
+`INSTALL_FAILED_USER_RESTRICTED` even with USB debugging allowed; the owner
+completed onboarding (fresh install, key entered on the device) and imported a
+test folder (`/storage/emulated/0/Crushtestfolder`). Project engine instance
+`p1bd9c281`, engine v0.100.0, model `claude-haiku-5-5`.
+
+| Case | Evidence (app log, device local) |
+|---|---|
+| S1 real Stop | `14:06:31.672 stop tapped …` → `cancel requested` `14:06:31.694` → `lease … -> CANCELLED (cancel_confirmed)` `14:06:31.776` (**82 ms**), `finalize stopped … confirmed=true` |
+| S3 Stop + `CLEAR_TASK` recreation | `14:08:13.589 stop tapped …` → cancel `14:08:13.598` → `CANCELLED` `14:08:13.657` (**59 ms**) → `create MainActivity@242699718` `14:08:13.850`; exactly one cancel POST for the run |
+| S2 engine kill + `crash_app` + cold start | pids empty after the crash; relaunch `14:09:12.970 create MainActivity`, then `14:09:13.879 A2: reconcile rows=2 unknown=2 lost=0 completed=0 failed=0 deferred=0` |
+
+Notes: the first send raised the Android 13+ `POST_NOTIFICATIONS` prompt over the
+tool-permission sheet; both were resolved on the phone. `uiautomator dump` works
+on this device/ROM, so the permission buttons were located from the
+accessibility tree (`Allow once` at `[466,1002][608,1042]`) rather than guessed.
+Screenshots of the Compose permission dialog come out black on this ROM even
+though the dialog is present and tap-targetable; the dump was the reliable
+instrument.
+
+The API 35 results match API 29: same ordering in the logs, sub-100 ms cancel
+confirmations, one POST per Stop, and a fail-closed post-mortem reconcile. No
+API 33 device was attached, so that row stays NOT-PERFORMED.

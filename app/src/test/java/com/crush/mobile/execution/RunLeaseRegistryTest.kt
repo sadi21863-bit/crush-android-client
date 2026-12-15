@@ -466,6 +466,49 @@ class RunLeaseRegistryTest {
         assertEquals("a natural end is not a cancellation outcome", 0, h.outcomes.size)
     }
 
+    // DEVICE-DISCOVERED DEFECT (2026-12-15, API 29). `stopStreaming` calls
+    // `handle.stop()`, which cancels the stream job; on `Main.immediate` the
+    // cancelled turn's finally (abandonRun) resumes INLINE inside that cancel,
+    // before `requestCancellation` runs. Releasing the lease from that unwind
+    // freed a RUNNING lease, the cancel request was then refused ("no lease"),
+    // and the engine kept running the tool to completion while the UI showed
+    // "Stop requested. The agent may still be finishing." These two tests pin
+    // the unwind rule that makes the server cancel possible.
+
+    @Test
+    fun `a stopped run's unwind keeps the lease so the cancel can still start`() = runTest {
+        val h = harness()
+        val ref = h.acquire()
+        h.registry.bindIdentity(ref, identity())
+
+        assertFalse(
+            "a stopped run's unwind must not free the lease",
+            h.registry.releaseOnUnwind(ref, stopped = true),
+        )
+        assertTrue("the container still holds the engine", h.registry.isHeld("pA"))
+
+        // THE point: with the lease held, the server cancel can be requested.
+        assertTrue(h.registry.requestCancellation(ref))
+        advanceUntilIdle()
+        assertEquals(RunLeaseState.CANCELLED, h.registry.peek("pA").state)
+        assertFalse(h.registry.isHeld("pA"))
+        assertEquals(1, h.canceller.calls.size)
+    }
+
+    @Test
+    fun `a natural turn's unwind still releases the lease`() = runTest {
+        val h = harness()
+        val ref = h.acquire()
+        h.registry.bindIdentity(ref, identity())
+
+        assertTrue(
+            "a turn that was never stopped must release its lease",
+            h.registry.releaseOnUnwind(ref, stopped = false),
+        )
+        assertEquals(RunLeaseState.IDLE, h.registry.peek("pA").state)
+        assertFalse(h.registry.isHeld("pA"))
+    }
+
     @Test
     fun `a cancel that races an engine replacement never becomes a claimed stop`() = runTest {
         val h = harness(queuedCancel = true)

@@ -880,7 +880,12 @@ class ChatViewModel(
         if (activeRun === handle) {
             activeRun = null
         }
-        handle.lease?.let { container.runLeases.release(it) }
+        // P2 (2026-12-15): the turn's unwind runs INLINE inside
+        // handle.stop()'s job cancellation (Main.immediate), i.e. BEFORE
+        // stopStreaming can request the server cancel. The registry keeps a
+        // stopped run's lease for the container, which is what makes the cancel
+        // request possible at all.
+        handle.lease?.let { container.runLeases.releaseOnUnwind(it, handle.isStopped) }
     }
 
     /**
@@ -3115,9 +3120,12 @@ class ChatViewModel(
             }
             handle.streamJob = stream
             // Safety net: however the stream ends (including a throw before its
-            // own try/finally), a RUNNING lease cannot outlive it. A CANCELLING
-            // lease is untouched - release() only frees RUNNING.
-            stream.invokeOnCompletion { container.runLeases.release(leaseRef) }
+            // own try/finally), a RUNNING lease cannot outlive it. A stop's own
+            // cancellation is NOT a natural end - handle.isStopped keeps the
+            // lease for the container's cancel (see releaseOnUnwind).
+            stream.invokeOnCompletion {
+                container.runLeases.releaseOnUnwind(leaseRef, handle.isStopped)
+            }
             stream.start()
         }
         handle.preflightJob = preflight
@@ -4436,7 +4444,16 @@ class ChatViewModel(
         // P1-05): the jobs to cancel, and the frozen identity to tell the
         // engine about. Reading the view model's fields here is what made Stop
         // cancel the wrong run during preflight.
-        val handle = activeRun ?: return
+        val handle = activeRun
+        if (handle == null) {
+            AppLog.w(TAG, "stop tapped with no active run; nothing to cancel")
+            return
+        }
+        AppLog.i(
+            TAG,
+            "stop tapped run=${handle.turnId.take(8)} " +
+                "lease=${handle.lease?.leaseId?.take(8)}"
+        )
 
         when (val action = handle.stop()) {
             StopAction.AlreadyStopped -> return
@@ -4582,6 +4599,11 @@ class ChatViewModel(
     }
 
     private fun finalizeStoppedRun(handle: RunHandle, requestConfirmed: Boolean) {
+        AppLog.i(
+            TAG,
+            "finalize stopped run=${handle.turnId.take(8)} " +
+                "confirmed=$requestConfirmed"
+        )
         val bubble = handle.bubbleId
         _state.update { st ->
             st.copy(

@@ -309,9 +309,22 @@ class RunLeaseRegistry(
      */
     fun requestCancellation(ref: RunLeaseRef): Boolean {
         val identity = synchronized(lock) {
-            val lease = leases[ref.instanceKey] ?: return false
-            if (lease.ref !== ref) return false
-            if (lease.state != RunLeaseState.RUNNING) return false
+            val lease = leases[ref.instanceKey]
+            if (lease == null) {
+                AppLog.w(TAG, "cancel refused: no lease for key=${ref.instanceKey}")
+                return false
+            }
+            if (lease.ref !== ref) {
+                AppLog.w(TAG, "cancel refused: ${ref.leaseId.take(8)} is not the holder")
+                return false
+            }
+            if (lease.state != RunLeaseState.RUNNING) {
+                AppLog.i(
+                    TAG,
+                    "cancel not started: lease ${ref.leaseId.take(8)} is already ${lease.state}"
+                )
+                return false
+            }
             lease.state = RunLeaseState.CANCELLING
             lease.detail = "cancel_requested"
             publishLocked()
@@ -448,6 +461,36 @@ class RunLeaseRegistry(
         }
         if (removed) notifyHold(ref.instanceKey, false)
         return removed
+    }
+
+    /**
+     * P2 (2026-12-15): the LOCAL unwind of a turn (the stream job's `finally`).
+     *
+     * A run whose Stop was pressed belongs to the container from that moment.
+     * `RunHandle.stop()` cancels the stream job, and on `Main.immediate` the
+     * cancelled coroutine resumes INLINE inside that `cancel()` call - before
+     * `stopStreaming` reaches [requestCancellation]. Releasing the lease from
+     * that unwind would free a still-RUNNING lease, the cancel request would
+     * then be refused as "no lease", and the engine would keep working while the
+     * UI showed the unconfirmed stop notice. MEASURED on API 29 on 2026-12-15:
+     * the tool ran to natural completion and no cancel was ever posted.
+     *
+     * @return true when the lease was released (a natural end), false when the
+     * container still owns it (a stop is in progress or already settled).
+     */
+    fun releaseOnUnwind(
+        ref: RunLeaseRef,
+        stopped: Boolean,
+        detail: String = "turn_ended",
+    ): Boolean {
+        if (stopped) {
+            AppLog.i(
+                TAG,
+                "unwind kept lease ${ref.leaseId.take(8)}: the container owns a stopped run"
+            )
+            return false
+        }
+        return release(ref, detail)
     }
 
     /**

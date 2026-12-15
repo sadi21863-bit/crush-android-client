@@ -56,7 +56,6 @@ import com.crush.mobile.engine.EngineSockets
 import com.crush.mobile.engine.EngineState
 import com.crush.mobile.project.ProjectRef
 import com.crush.mobile.util.AppLog
-import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.Channel
@@ -71,9 +70,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import com.google.gson.JsonArray
-import com.google.gson.JsonElement
-import com.google.gson.JsonObject
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -91,7 +87,15 @@ class ChatViewModel(
     // field holds the app context and outlives no Activity - the generic
     // Context parameter type is what trips the detector.
     @Suppress("StaticFieldLeak") private val context: Context,
-    private val container: AppContainer
+    private val container: AppContainer,
+    /**
+     * Test seam (Phase 0 of the split research): production defaults to the
+     * real UDS client. A Robolectric/JVM test can inject a MockWebServer-backed
+     * factory without changing any behaviour on the default path.
+     */
+    private val apiFactory: (port: Int, instanceKey: String) -> CrushApi = { port, key ->
+        CrushApi(port, socketPath = EngineSockets.socketPath(context, key))
+    },
 ) : ViewModel() {
 
     private val gson = Gson()
@@ -107,7 +111,7 @@ class ChatViewModel(
      * junixsocket's factory onto the socket file.
      */
     private fun crushApi(port: Int, key: String = instanceKey): CrushApi =
-        CrushApi(port, socketPath = EngineSockets.socketPath(context, key))
+        apiFactory(port, key)
 
     /**
      * The engine INSTANCE this session binds to (ADR-0001 accepted shape,
@@ -144,7 +148,7 @@ class ChatViewModel(
      */
     fun startEngine() {
         _state.update { it.copy(engineStartError = null) }
-        // Gate-7 Â§1 liveness budget (2026-11-05): at most TWO non-legacy
+        // Gate-7 Ã‚Â§1 liveness budget (2026-11-05): at most TWO non-legacy
         // instances with live children - two non-legacy projects; chat runs on
         // the legacy key, which is outside this budget. The refusal is
         // fail-closed with a named reason; surface it EXACTLY in the shape
@@ -253,7 +257,7 @@ class ChatViewModel(
     )
 
     /**
-     * Phase 2a (V2 plan Â§5.2.1): one coherent host snapshot for the future
+     * Phase 2a (V2 plan Ã‚Â§5.2.1): one coherent host snapshot for the future
      * `ChatContent` seam.
      *
      * The binding/key pair rides [AppContainer.bindingSnapshot], and the
@@ -527,7 +531,7 @@ class ChatViewModel(
     private var connectionIdentity: String? = null
 
     /**
-     * Process-unique observer epoch of THIS VM (Gate-7 Â§3, 2026-11-05).
+     * Process-unique observer epoch of THIS VM (Gate-7 Ã‚Â§3, 2026-11-05).
      * Handed out ONCE from the container's connection registry. Unlike the
      * per-view epochs above ([sessionViewEpoch], [modelSelection]) it must be
      * unique ACROSS ViewModels, because the registry compares it against
@@ -550,7 +554,7 @@ class ChatViewModel(
 
     /**
      * Set once when the registry says this VM's connection was superseded for
-     * its key (Gate-7 Â§3 reclaim). A stale VM logs ONE line and gives up
+     * its key (Gate-7 Ã‚Â§3 reclaim). A stale VM logs ONE line and gives up
      * observing permanently - its back-stack entry is gone and it must never
      * disturb (or resurrect a ladder against) the live reader.
      */
@@ -588,28 +592,6 @@ class ChatViewModel(
      * to kill the engine. That is the actual cause of B2, not the missing prompt.
      */
     private var keyBlocked: Boolean = false
-
-    /**
-     * Which workspace [sessionId] belongs to.
-     *
-     * Sessions die with their workspace, so a cached session id is only usable
-     * while it is paired with the workspace that created it. Without this the
-     * send path would reuse a session against a re-attached (different) workspace
-     * and 404 on the session instead of the workspace.
-     *
-     * OBSOLETE, and kept only so the assignments still compile.
-     *
-     * That comment stated the wrong model. Sessions do NOT die with their
-     * workspace: they are persistent engine state keyed by the workspace's cwd,
-     * and the workspace is an attachment handle that the ~30s reap takes away and
-     * hands back. The send path used to require `existingSessionWorkspace == ws`
-     * before reusing a session, so every re-attach failed that check and started
-     * a new chat - the "only 2-3 messages per session" bug. The path now reuses
-     * whatever session id it holds and detects a genuinely missing session from
-     * the server's own "session not found" response. Delete this field and its
-     * assignments once nothing references it.
-     */
-    private var existingSessionWorkspace: String? = null
 
     /**
      * Generation token for model picks (analysis R3). Incremented on every
@@ -708,7 +690,7 @@ class ChatViewModel(
         )
         val p = (engineState as? EngineState.Running)?.port
         if (p == null) {
-            // Flow.update, not read-modify-write (analysis Â§4 P2 on races):
+            // Flow.update, not read-modify-write (analysis Ã‚Â§4 P2 on races):
             // every `_state.value = _state.value.copy(...)` re-reads the state
             // in between and two writers can interleave, silently dropping one
             // side's fields. _state.update is a single atomic CAS loop.
@@ -999,7 +981,7 @@ class ChatViewModel(
             }
         }
 
-        // The bound engine's OWN version â€” EngineProtocol keys the permission
+        // The bound engine's OWN version Ã¢â‚¬â€ EngineProtocol keys the permission
         // wire family from it (v0.99.0: yolo bool + /permissions/skip;
         // v0.100.0+: permission_mode enum + /permissions/mode).
         val boundEngineVersion =
@@ -1388,7 +1370,7 @@ class ChatViewModel(
 
         // Bootstrap also retires any prompt from the session it left behind:
         // a permission or question addressed to a pre-restart run can never be
-        // validly answered after the workspace was rebuilt (analysis Â§4 P1-7).
+        // validly answered after the workspace was rebuilt (analysis Ã‚Â§4 P1-7).
         _state.update {
             it.copy(
                 phase = "ready",
@@ -1430,7 +1412,7 @@ class ChatViewModel(
      * id differs.
      */
     private fun attachEventStream(ws: String?, clientId: String) {
-        // Gate-7 Â§3 reclaim (2026-11-05): the stale-VM check FIRST, before
+        // Gate-7 Ã‚Â§3 reclaim (2026-11-05): the stale-VM check FIRST, before
         // anything else this method would do. If this VM's registration has
         // lost its key (round trips through the Projects surface create
         // overlapping chat entries), this reader must NOT re-enter the
@@ -1750,7 +1732,7 @@ class ChatViewModel(
         Providers.resolve(currentPersistedProvider()).id
 
     /**
-     * (retired 2026-11-01, 0.99.0 promotion) â€” replaced by provider-aware
+     * (retired 2026-11-01, 0.99.0 promotion) Ã¢â‚¬â€ replaced by provider-aware
      * construction of [ZenModelsApi] at its three call sites: the
      * OpenCode/Console family needs list-vs-chat split bases
      * ([Provider.modelsListBase], [Provider.chatBases]) which a single-base
@@ -2030,7 +2012,6 @@ class ChatViewModel(
             // CoroutineScope, and the sessionId PARAMETER shadows the property,
             // so `sessionId = sessionId` cannot resolve either way.
             this@ChatViewModel.sessionId = sessionId
-            existingSessionWorkspace = ws
             // First act after the session becomes the viewed one: report it,
             // so a permission prompt raised by THIS session can reach us. The
             // prompt can only arrive while the stream is attached and the
@@ -2049,7 +2030,7 @@ class ChatViewModel(
             // Switching chats also retires a prompt the OLD session raised:
             // an unanswered permission or question belongs to the run stream
             // that was being watched, and answering it from a different chat
-            // forwards the wrong session's context (analysis Â§4 P1-7).
+            // forwards the wrong session's context (analysis Ã‚Â§4 P1-7).
             // STATEFLOW RACE R1 (analysis 2026-10-31): between the history
             // fetch above and this write, the user can finish sending a turn -
             // send() claims isStreaming synchronously, so the window is real on
@@ -2170,7 +2151,6 @@ class ChatViewModel(
             }
             wsId = ws
             sessionId = sid
-            existingSessionWorkspace = ws
             // An empty-but-live session is a real viewing target: the first
             // turn can raise a permission prompt before there is any history
             // to replay, so report immediately.
@@ -2263,7 +2243,6 @@ class ChatViewModel(
                         sessionId == _state.value.activeSessionId
                     ) {
                         this@ChatViewModel.sessionId = null
-                        existingSessionWorkspace = null
                         // The deleted session's prompt dies with it (P1-7).
                         _state.update {
                             it.copy(
@@ -2290,7 +2269,7 @@ class ChatViewModel(
      * The whole request object is echoed back, not just its id - Crush matches on
      * tool_call_id, so sending only the id silently leaves the agent blocked.
      *
-     * LIFECYCLE (analysis Â§4 P1-7): the dialog previously closed BEFORE the
+     * LIFECYCLE (analysis Ã‚Â§4 P1-7): the dialog previously closed BEFORE the
      * grant POST, on failure paths re-attach/window included - so a grant that
      * never landed closed the dialog AND left the run blocked, invisible. It
      * now stays open until the grant POST itself resolves; only a successful
@@ -2345,11 +2324,8 @@ class ChatViewModel(
         }
     }
 
-    /** True when the agent is waiting on the user, so the UI can show a badge. */
-    val awaitingPermission: Boolean get() = _state.value.pendingPermission != null
-
     /**
-     * Cancels an agent blocked on a question batch (analysis Â§4 P0-3).
+     * Cancels an agent blocked on a question batch (analysis Ã‚Â§4 P0-3).
      *
      * A12 adds the answering path in [submitQuestion]; this function remains
      * the explicit release: the user declines to answer, the batch is
@@ -2512,7 +2488,7 @@ class ChatViewModel(
         // turn no longer belongs to the chat on screen - it is dropped BEFORE
         // any prompt is posted, the same policy the app already applies to a
         // permission prompt raised by the chat that was switched away from
-        // (analysis Â§4 P1-7).
+        // (analysis Ã‚Â§4 P1-7).
         val sendEpoch = sessionViewEpoch
         // Claim the send IMMEDIATELY. isStreaming was previously only set inside
         // streamSend, which runs after re-attach and newSession - two network
@@ -2628,12 +2604,11 @@ class ChatViewModel(
             // throwaway session per send was why there was never anything to
             // resume, list, or show in a history drawer - each turn was an
             // isolated conversation with its own auto-generated title.
-            // The guard used to be `existingSessionWorkspace == ws`, which looked
-            // defensive but caused the exact bug it was meant to prevent: every
-            // re-attach produces a NEW workspace id, so the comparison failed
-            // after roughly 30s of inactivity and a new session was minted. That
-            // is why the app appeared to hold only 2-3 messages - the 3rd landed
-            // in a fresh chat, the 4th in another.
+            // A past guard compared the session's minting workspace id with the
+            // current one; every re-attach mints a NEW workspace id, so the
+            // comparison failed after roughly 30s and a session was minted each
+            // time. That is why the app appeared to hold only 2-3 messages - the
+            // 3rd landed in a fresh chat, the 4th in another.
             // The workspace is an ATTACHMENT HANDLE that comes and goes with the
             // reap; the session is persistent engine state. A session id we
             // already hold stays valid across a re-attach, so the only question
@@ -2663,7 +2638,6 @@ class ChatViewModel(
 
             wsId = ws
             sessionId = sid
-            existingSessionWorkspace = ws
             // Same scoping contract as openSession: the run about to start in
             // [sid] may hit a permission ask before the stream shows anything,
             // and the ask only finds this client if the report landed first.
@@ -2919,7 +2893,7 @@ class ChatViewModel(
                 // coroutine, so an exception thrown by api.send() escapes the
                 // surrounding try/catch and kills the process. That is exactly
                 // how a 404 closed the app with no visible error.
-                // A2 slice 1, boundary 1â†’2: record the send attempt before the
+                // A2 slice 1, boundary 1Ã¢â€ â€™2: record the send attempt before the
                 // POST. If the marker cannot be written the POST is not made.
                 val marked = runCatchingNonCancellation { container.executionStore.markSent(execution.executionId) }
                 if (!ExecutionPersistenceGuard.committed(marked)) {
@@ -3061,7 +3035,6 @@ class ChatViewModel(
                     wsId = null
                     workspaces = null
                     sessionId = null
-                    existingSessionWorkspace = null
                     keyBlocked = false
                     bootstrap()
                 }
@@ -3253,7 +3226,7 @@ class ChatViewModel(
      * replayed message frames can arrive before the text part lands, and an
      * empty assistant bubble reads as "no reply" rather than "still loading".
      *
-     * TIMEOUTS (analysis Â§4 P0-2) - layered, all ending in a SERVER-SIDE
+     * TIMEOUTS (analysis Ã‚Â§4 P0-2) - layered, all ending in a SERVER-SIDE
      * cancel:
      *
      *  - STREAM_IDLE_MS per-frame idle: the previously single
@@ -3584,7 +3557,7 @@ class ChatViewModel(
                                         _state.update { st ->
                                             st.copy(
                                                 pendingPermission = req,
-                                                // P5 (Â§10): the small transfer hint -
+                                                // P5 (Ã‚Â§10): the small transfer hint -
                                                 // one system line per turn, not a
                                                 // fabricated assistant paragraph.
                                                 // See [turnDenialNote] for the
@@ -3611,7 +3584,7 @@ class ChatViewModel(
 
                             CrushEvent.PayloadType.QUESTION_REQUEST -> {
                                 // The agent is blocked on an ask-the-user question
-                                // batch (analysis Â§4 P0-3). The option vocabulary is
+                                // batch (analysis Ã‚Â§4 P0-3). The option vocabulary is
                                 // engine-versioned, so the raw body stays as a
                                 // fallback title while the parsed batch drives the
                                 // answer dialog. Never swapped out: like permissions,
@@ -3644,7 +3617,7 @@ class ChatViewModel(
                                     // on the frozen run id, so a late completion
                                     // for an older run cannot touch a newer lease.
                                     container.runLeases.onRunComplete(identity.instanceKey, runId)
-                                    // STRICT MATCH (analysis Â§4 P2): the old
+                                    // STRICT MATCH (analysis Ã‚Â§4 P2): the old
                                     // `|| rc.runId.isEmpty()` condition let an
                                     // empty/foreign run_complete finalise THIS
                                     // turn, but bubble ids are always minted as
@@ -3652,7 +3625,7 @@ class ChatViewModel(
                                     // run this client never posted. Count them
                                     // (bounded, not spammed) and keep waiting.
                                     // A finished run also implies its tools
-                                    // finished (Â§4 P2 live rows): flip only
+                                    // finished (Ã‚Â§4 P2 live rows): flip only
                                     // THIS bubble's RUNNING rows to COMPLETED,
                                     // never on timeout/stop, where the run did
                                     // not complete.
@@ -4086,12 +4059,6 @@ class ChatViewModel(
         }
     }
 
-    private fun updateAssistant(id: String, transform: (ChatMessage) -> ChatMessage) {
-        _state.update { st ->
-            st.copy(messages = st.messages.map { m -> if (m.id == id) transform(m) else m })
-        }
-    }
-
     private class StopStream : RuntimeException(null, null, false, false)
 
     class Factory(
@@ -4115,7 +4082,7 @@ class ChatViewModel(
             "Stop requested. The agent may still be finishing."
 
         /**
-         * Per-frame idle deadline (analysis Â§4 P0-2). A single
+         * Per-frame idle deadline (analysis Ã‚Â§4 P0-2). A single
          * withTimeoutOrNull(collect) around the whole collect treated ANY hung
          * moment as the whole budget: a turn that streamed steadily died at
          * exactly 180s, and a silent-but-alive agent wasted the window. Idle

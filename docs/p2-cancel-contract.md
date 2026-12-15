@@ -149,3 +149,53 @@ such — they are the only rows where the device adds nothing today.
 | Host-only rows | Add the debug-only cancel fault seam and run the four cases on API 29 + 35; otherwise keep them host-pinned with this note as the reason. |
 | Overflow row | Stays host-only (33 unresolved stops is a backstop, not a user path). |
 | What not to do | Do not require RUN_COMPLETE (b): the active-cancel path did not publish it, and Stop would become UNKNOWN by default. |
+
+## 7. Implementation — option (c) adopted (2026-12-15)
+
+Approved by the owner and implemented:
+
+- **`RunLeaseRegistry`** now requires a `confirmRunFinished(identity): Boolean`
+  probe. After a cancel POST succeeds it polls the probe once immediately and
+  then every `CONFIRM_POLL_INTERVAL_MS` (200 ms) up to `confirmDeadlineMs`
+  (default 5 s):
+  - probe answers idle → `CANCELLED ("cancel_confirmed_idle")`;
+  - still busy, throw, or budget expiry → `CANCELLATION_UNKNOWN
+    ("cancel_accepted_but_busy")`, which quarantines the session and keeps the
+    honest notice;
+  - a failed or timed-out cancel POST never probes the engine; its outcomes
+    (`cancel_timeout`, `cancel_failed:…`) are unchanged.
+- **`AppContainer`** wires the real probe (`isRunFinishedOnEngine`): it reads
+  `CrushApi.listSessions(workspaceId)` and returns `!session.isBusy` for the
+  frozen `identity.sessionId`. A missing session or unreadable list is **not**
+  proof of idle (returns false / throws, which the registry treats as not
+  proven). Test seams: `runCanceller` (existing) and `runFinishedProbe` (new).
+- **Tests:** `RunLeaseRegistryTest` 26 → **30** (accepted-but-busy is UNKNOWN +
+  quarantined; busy-then-idle within budget is CANCELLED; a throwing probe is
+  not proof; a failed POST never probes) and `AppContainerRunLeaseGuardTest`
+  5 → **6** (the container's real callback with a still-busy engine settles
+  UNKNOWN after the deadline). The test harness now runs the registry on a
+  FOREGROUND test context for both eager and queued modes, because
+  coroutines-test 1.11's `advanceUntilIdle()` skips background-marked work and
+  would otherwise never advance the confirm polling.
+- **Not implemented:** the debug-only cancel fault seam
+  (`arm_cancel_hang` / `arm_cancel_fail`) proposed in section 5 was not part of
+  this approval; the host-only rows stay host-pinned with the reason in §5.
+
+### Device re-check on API 29 (2026-12-15, after the gate)
+
+Same Redmi (`bbf8ca69`), updated in place (key and data preserved):
+
+- **Code-surface tool run, `bash sleep 120`** — the case that previously showed
+  no `RUN_COMPLETE`: `stop tapped 17:17:02.207` → `cancel requested
+  17:17:02.217` → **`CANCELLED (cancel_confirmed_idle)` `17:17:02.289`**
+  (72 ms after the request; the new `is_busy` probe path executed on device).
+- **Chat-surface text stream** — `stop tapped 16:56:30.912` → `cancel requested
+  16:56:30.919` → engine `RUN_COMPLETE` frame → **`CANCELLED (run_complete)`
+  `16:56:31.000`** (81 ms). When the engine publishes terminal proof itself,
+  that settles the lease first; the probe is the fallback that the tool-run case
+  exercises.
+
+Gate on the final source: 140 suites / 1265 tests / 0 failures / 0 errors / 0
+skipped, engine-inclusive debug APK, lint 0 errors / 1 pre-existing warning.
+
+

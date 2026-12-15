@@ -160,7 +160,7 @@ Fix (this evidence's commit):
 Re-run after the fix: section 3 (S1) and section 6 (S3) both show the cancel
 posted and confirmed.
 
-## 8. Open finding (not fixed): a cancel 200 does not prove the engine stopped
+## 8. Finding — resolved 2026-12-15 with option (c): a cancel 200 does not prove the engine stopped
 
 The engine log shows continued model calls in the stopped session after the
 cancels, e.g. (UTC):
@@ -184,6 +184,15 @@ not changed here (it is a product decision: requiring `run_complete` would make
 every Stop report UNKNOWN and quarantine the session). Candidate directions for
 the reviewer: wait for the engine's `RUN_COMPLETE` for that run before clearing
 the notice, or probe `is_busy` after the cancel and map a busy answer to UNKNOWN.
+
+**Resolution (2026-12-15, after approval): option (c).** `RunLeaseRegistry` now
+polls a `confirmRunFinished` probe after the cancel POST is accepted (one probe
+immediately, then every 200 ms for up to 5 s). Idle → `CANCELLED
+("cancel_confirmed_idle")`; still busy / unanswerable / budget expiry →
+`CANCELLATION_UNKNOWN ("cancel_accepted_but_busy")` + session quarantine. The
+container's probe reads the per-session `is_busy` from the sessions list
+(`CrushApi.listSessions`). Research and full rationale:
+`docs/p2-cancel-contract.md`. Device re-check: section 12.
 
 ## 9. Not performed / limitations
 
@@ -246,3 +255,21 @@ instrument.
 The API 35 results match API 29: same ordering in the logs, sub-100 ms cancel
 confirmations, one POST per Stop, and a fail-closed post-mortem reconcile. No
 API 33 device was attached, so that row stays NOT-PERFORMED.
+
+## 12. Option (c) device re-check — API 29, 2026-12-15
+
+After option (c) was approved and implemented (`confirmRunFinished` polling the
+per-session `is_busy` inside a bounded budget; see
+`docs/p2-cancel-contract.md` §7), the API 29 Redmi was updated in place (key
+and data preserved) and two Stops were checked. Both settled **CANCELLED**, by
+the two different proofs the registry accepts:
+
+| Surface | Log (device local) | Proof |
+|---|---|---|
+| Chat (no tools), 2000-word text stream stopped mid-stream | `16:56:30.912 stop tapped` → `16:56:30.919 cancel requested` → engine `RUN_COMPLETE` frame `16:56:30.993` → `16:56:31.000 lease … -> CANCELLED (run_complete)` | the engine's own terminal frame arrived first (81 ms after the request) |
+| Code (`crush-device-test`), `bash sleep 120` running after Allow once | `17:17:02.207 stop tapped` → `17:17:02.217 cancel requested` → `17:17:02.288 finalize stopped … confirmed=true` → `17:17:02.289 lease … -> CANCELLED (cancel_confirmed_idle)` | the new **`is_busy` probe path** executed on device: no `RUN_COMPLETE` frame; the engine reported the session idle 72 ms after the request |
+
+The second row is the case that previously read `CANCELLED (cancel_confirmed)`
+on a 2xx alone; it now requires engine proof. No `cancel_accepted_but_busy` was
+observed on this device — the run goroutine unwound inside the first probe, as
+expected from the engine source. Raw captures: `logs/applog-option-c-api29-*.txt`.

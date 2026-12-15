@@ -366,17 +366,27 @@ to the container, a natural turn end still releases it — plus refusal logging 
 2 regression pins (`RunLeaseRegistryTest` now 26). The fixed build passes the
 device cases above; the host gate is 140 suites / 1260 tests / 0 failures.
 
-**Open contract question (not changed).** Crush v0.100.0's cancel interrupts the
-current tool call, and the agent loop can then resume the run
+**Cancel contract — resolved 2026-12-15 (option c).** Crush v0.100.0's cancel
+interrupts the current tool call, and the agent loop can then resume the run
 (`settleToolCalls: Injecting synthetic tool result for orphaned tool call` →
-`ModelProvider called` in the engine log after a stop). The app treats the cancel
-endpoint's 2xx as `CANCELLED (cancel_confirmed)`, which is faster than proof.
-Requiring a `run_complete` (or probing `is_busy`) would change Stop into an
-UNKNOWN + quarantine outcome for ordinary stops, so the decision belongs to the
-reviewer rather than to this pass.
+`ModelProvider called` in the engine log after a stop); the engine source shows
+`Cancel` only cancels the active run's context and keeps `IsSessionBusy` true
+until the run goroutine finishes. The app therefore no longer treats the cancel
+endpoint's 2xx as proof: `RunLeaseRegistry` polls `confirmRunFinished`
+(per-session `is_busy`, one immediate probe then every 200 ms up to 5 s) and
+reports `CANCELLED ("cancel_confirmed_idle")` only when the engine says the
+session is idle, otherwise `CANCELLATION_UNKNOWN ("cancel_accepted_but_busy")`
+with the session quarantined. `AppContainer.isRunFinishedOnEngine` reads
+`CrushApi.listSessions` (missing session or failed read is not proof). Tests:
+`RunLeaseRegistryTest` 26 → 30, `AppContainerRunLeaseGuardTest` 5 → 6; host gate
+140 suites / 1265 tests / 0 failures. API 29 device re-check: tool-run Stop
+settled `cancel_confirmed_idle` (72 ms, probe path), Chat text-stream Stop
+settled `run_complete` (81 ms). Research/record: `docs/p2-cancel-contract.md`.
 
 **Still not performed:** API 33 cancellation lifecycle, a recreation inside the
 sub-100 ms CANCELLING window, a hung/failed cancel POST on hardware, tablet /
-spoken TalkBack, LMK.
+spoken TalkBack, LMK. The debug-only cancel fault seam (`arm_cancel_hang` /
+`arm_cancel_fail`) proposed for the host-only rows is not implemented (not part
+of the option-c approval).
 
 

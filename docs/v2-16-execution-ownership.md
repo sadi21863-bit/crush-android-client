@@ -34,9 +34,15 @@ ownership out of navigation entries without creating a second execution system.
    re-entry also re-ran observer launches and could re-register the long-lived
    reader while its registration had been revoked by a switch-away.
 5. **The chat switch veto was not a substitute.** `MainActivity.onSelectChat`
-   refuses the Chat tab while `engineRunInFlightFor == key`, but that guard
-   only protects the Chat tab; Projects navigation and back-stack replacement
-   bypass it.
+   originally refused the Chat tab while `engineRunInFlightFor == key`; that
+   protected the old lifecycle but also blocked the required Code → Chat
+   navigation. **Follow-up 2026-12-16:** with controller ownership now
+   container-scoped and `applyBinding` keeping an in-flight engine alive plus
+   deferring connection revocation, that veto was removed. Switching to Chat
+   during a project run is allowed and leaves the project controller/run/lease
+   untouched; only an unresolved cancellation still refuses the binding switch
+   fail-closed. `ChatControllerNavigationTest` already exercises the allowed
+   switch through the real shell.
 
 ## 2. Fix (application-scoped ownership)
 

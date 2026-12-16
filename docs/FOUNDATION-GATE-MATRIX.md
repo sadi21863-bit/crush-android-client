@@ -1,4 +1,4 @@
-# Foundation hardening — A–G gate matrix (2026-11-30; device updates 2026-12-13, 2026-12-15; P1–P4 reassessment 2026-12-14)
+# Foundation hardening — A–G gate matrix (2026-11-30; device updates 2026-12-13, 2026-12-15; P1–P4 reassessment 2026-12-14; master hardening 2026-12-16/17)
 
 Evidence archive commit: **`6403233`** on `v2-16-planning-baseline`.
 Corrective pass committed on `main` as **`0290844`** (2026-12-14); quarantine
@@ -24,6 +24,13 @@ INSTRUMENTED-TESTED, DEVICE-VERIFIED, CI-VERIFIED, NOT-PERFORMED, BLOCKED.
 > The previously claimed API 35 instrumented logs are absent from the archive
 > and are reclassified UNVERIFIED; A3/D3/D4 remain open owner decisions. Full
 > record: `docs/evidence/2026-12-16-v216-audit/REPORT.md`.
+>
+> **2026-12-16/17 master hardening pass.** A3/D3/D4 decisions are closed and
+> host-implemented (`docs/v2-16-architecture-decisions-2026-12-16.md`); the
+> production Chat-tab veto is removed; branch protection now requires check
+> `gate`; full gate **145 suites / 1297 tests / 0 failures** and branch CI run
+> `49874162011` SUCCESS on implementation commit `21eda1b`. Full record:
+> `docs/evidence/2026-12-16-v216-master-hardening/REPORT.md`.
 
 ## 1. Executable repository gate
 
@@ -33,7 +40,7 @@ The repository gate is the same four-task command the CI workflow runs:
 
 | Item | Result | Evidence class |
 |---|---|---|
-| JVM/Robolectric suites | **Latest: 143 suites / 1287 tests / 0 failures / 0 errors / 0 skipped** (2026-12-16, `v2-16-planning-baseline` + the V2.16 audit pass: D7 container-owned controllers, durable cancellation, destination policy, tool-result output) - first full gate 2026-11-29, re-proven 2026-11-30 after mutation probes, re-run through 2026-12-15 with counts 1194 → 1195 → 1248 → 1258 → 1260 → 1265 → 1274 on the successive passes, and re-run 2026-12-16 after the audit (+3 suites / +13 tests: `DestinationPolicyTest`, `ChatControllerNavigationTest`, `AppContainerChatControllerStoreTest`, +4 `ExecutionTerminalPersistenceTest`, +2 `ChatHistoryReplayTest`, +1 `RunHandleTest`, +1 `RunLeaseRegistryTest`) | JVM-TESTED / ROBOLECTRIC-TESTED |
+| JVM/Robolectric suites | **Latest: 145 suites / 1297 tests / 0 failures / 0 errors / 0 skipped** (2026-12-16/17 master hardening pass: A3/D3/D4 decisions, production Chat-tab switch regression) - first full gate 2026-11-29, re-proven 2026-11-30 after mutation probes, re-run through 2026-12-15 with counts 1194 → 1195 → 1248 → 1258 → 1260 → 1265 → 1274 on the successive passes, and re-run 2026-12-16 after the audit (+3 suites / +13 tests: `DestinationPolicyTest`, `ChatControllerNavigationTest`, `AppContainerChatControllerStoreTest`, +4 `ExecutionTerminalPersistenceTest`, +2 `ChatHistoryReplayTest`, +1 `RunHandleTest`, +1 `RunLeaseRegistryTest`), and re-run 2026-12-16/17 after the master hardening pass (+2 suites / +10 tests: `RunWaitPolicyTest` 4, `PromptIdentityTest` 4, +1 `AppContainerChatControllerStoreTest` production switch, +1 `ExecutionTerminalPersistenceTest` prompt_ref) → **145 suites / 1297 tests**; branch CI run `49874162011` SUCCESS on `21eda1b` | JVM-TESTED / ROBOLECTRIC-TESTED |
 | `assembleDebug` | APK produced (`app-debug.apk`, 130,558,488 bytes) | BUILD-VERIFIED |
 | `assembleDebugAndroidTest` | APK produced (`app-debug-androidTest.apk`, 377,009 bytes) | BUILD-VERIFIED |
 | `lintRelease` | 0 errors, 1 pre-existing warning (`NotShrinkingResources`, `build.gradle.kts:107`) | TOOL-VERIFIED |
@@ -137,6 +144,12 @@ option-(c) confirmation, hardened CONNECT destination policy, tool-result
 output/error parsing + history join, honest permission copy and the CI branch
 trigger/`workflow_dispatch`. Details:
 `docs/evidence/2026-12-16-v216-audit/REPORT.md`.
+Master hardening gate (2026-12-16/17): **145 suites / 1297 tests / 0 failures /
+0 errors / 0 skipped**; branch CI run `49874162011` on `21eda1b` SUCCESS;
+required check `gate` configured via branch protection. Carries A3/D3/D4
+decisions (`docs/v2-16-architecture-decisions-2026-12-16.md`), production
+Chat-tab switch allowed, prompt identity/provenance, per-class bounded wait
+policy; report `docs/evidence/2026-12-16-v216-master-hardening/REPORT.md`.
 
 ### Device instrumented gate (2026-12-05)
 
@@ -152,12 +165,12 @@ package; `app/build.gradle.kts` was reverted after the run.
 
 | Gate | Requirement | Status | Evidence | Open item |
 |---|---|---|---|---|
-| **A** Architecture correctness | Execution ownership, isolation, recovery seams | **PARTIAL** | Process-scoped `ExecutionController`, fail-closed explicit identity, single supervisor, pre-CONNECT proxy registration; 81 execution tests + 93 engine tests green; **D7 (2026-12-16):** run controllers are container-owned per engine instance (`AppContainer.chatControllerFor`), `ChatViewModel.onCleared` no longer abandons leases, `ChatControllerNavigationTest` proves Code→Chat→Settings→Code keeps the same run/lease with no cancel (`docs/v2-16-execution-ownership.md`) | A3 prompt identity/ambiguous-prompt policy and D3/X1 parked-prompt durability remain open owner decisions; D4 long-run clock contract open (P0-E3 measured healthy `sleep 260` cancelled at 240 s; no guessed timeout shipped) |
+| **A** Architecture correctness | Execution ownership, isolation, recovery seams | **PARTIAL (A3/D3/D4 decisions closed + host implemented 2026-12-16)** | Process-scoped `ExecutionController`, fail-closed explicit identity, single supervisor; **D7:** container-owned per-engine chat controllers, no lease abandon on clear, MainActivity Chat-tab veto removed, `ChatControllerNavigationTest` + production binding-switch lease test (`docs/v2-16-execution-ownership.md`); **A3/D3:** strict session+generation prompt ownership, visible ambiguous refusal, guarded `prompt_ref`, process-death fail-closed reconciler (`PromptIdentityTest`, `ExecutionTerminalPersistenceTest`, updated reconciler test); **D4:** named bounded per-tool-class waits replace 240s global budget, healthy `sleep 260` survives, awaiting status projected (`RunWaitPolicyTest`); decisions `docs/v2-16-architecture-decisions-2026-12-16.md` | Real-engine device navigation; post-impl X1 prompt-republish device matrix; A3 lost-ack/read-back residual; integrated fake-clock/device long-run task + A4 snapshot-budget split |
 | **B** Persistence / crash consistency | No invented or lost durable facts at crash boundaries | **PARTIAL (improved 2026-12-16)** | Commit-gated invalidation, bounded deferred replay, head-only removal, atomic buffer lifecycle, exact guarded writes; `FinalClosureRegressionTest`, `FoundationClosureTest`; R37 answer-post seam device-run; **durable cancel lifecycle added:** `CANCELLING` written before cancel POST, confirmed-idle → `COMPLETED cancel_*`, unconfirmed → `UNKNOWN` detail, expiry cancel uses option-(c) probe + durable writes; `ExecutionTerminalPersistenceTest` 4 new Room-backed cases + CANCELLING progress/recovery pins | No device crash-point cell for pre-ACK / pre-cancel-ack; no durable history probe for `SENT_UNCONFIRMED` (fail-closed AMBIGUOUS retained); `RecordingExecutionDao` tests still supplement Room |
 | **C** Security | Secrets masked; no unsafe POST replay; key handling unchanged | **PASS (host egress policy + API 29 Keystore evidence); PARTIAL overall** | `FinalClosureRegressionTest` logcat redaction, POST `retryOnConnectionFailure=false`; `DiagnosticsRecorderRedactionTest`; secret scan PASS; `EngineProxyConnectTest` (auth before DNS, token lifecycle, limits); destination special-use table + IPv6 ULA/documentation/Teredo/6to4/NAT64 refusals pinned by `DestinationPolicyTest` (2026-12-16); device `SecureKeyStoreInstrumentedTest` 3/3 on API 29 (archived manifest) | **API 30+ Keystore/StrongBox compatibility still unverified**: archived instrumented evidence exists for API 29 only (the API 35 instrumented logs previously claimed here are not in the archive; reclassified UNVERIFIED — see correction note). Tunnel slots are acquired before auth (unauthenticated peers can occupy them up to the 10 s handshake budget; accepted residual) |
-| **D** Regression | Full gate green; mutation evidence; V2-15 suites intact | **PASS (host gate); mutation evidence partial for new guards** | 132/1192 green twice (initial and post-restoration); latest **143/1287** green (2026-12-16 XML census after the V2.16 audit pass; 140/1274 before it; 140/1265 option-(c); 140/1260 device fix; 140/1258 quarantine correction; 139/1248 P1-P4 pass; 1194 handoff-removal rerun, 1195 epoch pin); 3 manual mutation probes (below); V2-15 suites included unchanged | Mutation probes are manual and cover 3 unchanged guards, not a mutation-testing framework; the new durable-cancel / destination-policy / controller-ownership guards have unit tests but no manual mutation run yet |
+| **D** Regression | Full gate green; mutation evidence; V2-15 suites intact | **PASS (host gate); mutation evidence partial for new guards** | 132/1192 green twice (initial and post-restoration); latest **145/1297** green (2026-12-16/17 master hardening pass; 143/1287 audit pass; 140/1274 before it; 140/1265 option-(c); 140/1260 device fix; 140/1258 quarantine correction; 139/1248 P1-P4 pass; 1194 handoff-removal rerun, 1195 epoch pin); 3 manual mutation probes (below); V2-15 suites included unchanged | Mutation probes are manual and cover 3 unchanged guards, not a mutation-testing framework; new guard tests use deterministic fault/policy injection but separate manual mutation probes are not run |
 | **E** Android device validation | Matrix row by row on supported hardware | **PARTIAL — API 29 rows PASS; API 35 R17 + P2 measured; API 35 instrumented UNVERIFIED** | API 29 device (`bbf8ca69`), 2026-12-05: 6 instrumented classes / **15 tests / 0 failures** (`docs/archive/v2/device-evidence-2026-12-05/MANIFEST.md`); **correction 2026-12-16:** earlier text here claimed API 35 instrumented **6 classes / 15 tests** with logs under `docs/archive/evidence/2026-12-09-r17-api35/instrumented/`, but that directory is absent from the archive — that claim is **UNVERIFIED** until re-run/archived; API 35 R17 background matrix (2026-12-09) and API 29+35 P2 cancellation lifecycle (2026-12-15, `docs/evidence/2026-12-15-p2-cancel-device/`) remain evidenced; six-cell recovery matrix C1–C6 attempted, all kills produced visible unknown/lost outcomes with no duplicate tool or answer; font 1.3×/2.0× and phone landscape PASS; post-FGS R17 (2026-12-08): screen-off, HOME, Doze and `am kill` **PASS**, force-stop control died - `docs/archive/evidence/2026-12-08-r17/`; API 29 cancel-fault seam + post-fix row-2 re-check PASS (2026-12-15/16) | tablet/spoken TalkBack NOT-PERFORMED; LMK NOT-PERFORMED; RTL ROM-blocked; C6's narrower POST-before-ack sub-case isolated (R37); API 35 instrumented logs absent; B0/B1 blocked for unavailable rows; API 33 cancellation NOT-PERFORMED; real-engine navigation continuity on hardware still to run |
-| **F** CI / release readiness | Engine-inclusive CI or accepted equivalent; branch run; Gate 7 authorized | **MET for `main` + branch CI; branch protection absent; Gate 7 deferred** | The workflow fetches the pinned engine (v0.100.0; tarball verified against Charm's SIGNED checksums.txt, AArch64-PIE checked) and asserts the APK contains `lib/arm64-v8a/libcrush.so` with sha256 `326206a5...97b78e`. Run `48368598266` on `main` @ `638a25f8` SUCCEEDED; latest pre-audit main run `49295170100` @ `0290844` SUCCEEDED. **Audit 2026-12-16:** branch had no runs/no PR/unprotected at baseline; workflow now triggers on `v2-16-planning-baseline` pushes + `workflow_dispatch`; **run `49853546722` on `096a866` SUCCESS (4m0s)** with engine fetch, four-task gate, engine-inclusive APK verify and provenance manifest all success | Gate 7 (signing/listing authorization) deferred by owner; branch protection/required status check still absent (API 404); runtime behavior remains the device gate (x86_64 runners cannot exec arm64 engine) |
+| **F** CI / release readiness | Engine-inclusive CI or accepted equivalent; branch run; Gate 7 authorized | **PARTIAL (CI + required check PASS; Gate 7 owner-deferred)** | The workflow fetches the pinned engine (v0.100.0; tarball verified against Charm's SIGNED checksums.txt, AArch64-PIE checked) and asserts the APK contains `lib/arm64-v8a/libcrush.so` with sha256 `326206a5...97b78e`. Main runs `48368598266` and `49295170100` succeeded. Branch push `096a866` run `49853546722` succeeded (4m0s); **implementation commit `21eda1b` run `49874162011` SUCCESS** with fetch, gate, engine-inclusive verify and provenance. **Branch protection configured + read-back verified:** `v2-16-planning-baseline` is `protected=true`, required status check context **`gate`**, strict, `enforce_admins=false`; actual check-run name is `gate` | Gate 7 (signing/listing/submission) remains owner-deferred; `main` protection left unchanged per do-not-modify-main; runtime behavior remains the device gate (x86_64 runners cannot exec arm64 engine) |
 | **G** Documentation integrity | Claims match evidence; no history rewritten | **PASS** | Dated addenda, traceability register, closure report, this matrix; all 132 XMLs archived | Historical reports preserved as written |
 
 ## 3. Mutation probes (Gate D)
@@ -232,8 +245,9 @@ convenience. Each reason is specific:
 
 ## 5. Verdict
 
-The executable gate is green on restored source (latest 143 suites / 1287 tests
-/ 0 failures, 2026-12-16 XML census after the V2.16 audit pass; 140/1274
+The executable gate is green on restored source (latest 145 suites / 1297 tests
+/ 0 failures, 2026-12-16/17 XML census after the master hardening pass; 143/1287
+after the V2.16 audit pass; 140/1274
 before it; 140/1265 after the option-(c) change; 140/1260 after the device-found
 Stop/unwind fix; 140/1258 on the quarantine-bound correction, 139/1248 on the
 P1-P4 corrective pass), the security

@@ -29,13 +29,13 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > release is **deferred by the owner**; the AFA-first submission package and
 > the import-flow review hardening are prepared, not submitted.
 
-> **Current gate status (2026-12-16, `v2-16-planning-baseline` + V2.16 audit pass):** host gate **143 suites /
-> 1287 tests / 0 failures / 0 errors / 0 skipped** (per-XML census of the local
-> 2026-12-16 gate; `gate-audit-2026-12-16c.log` reports `BUILD SUCCESSFUL in 17m 53s`,
-> and the same run built the engine-inclusive debug APK (103,794,000 bytes), the androidTest APK (316,701 bytes) and
-> release lint with 0 errors / 1 pre-existing warning); **6
-> instrumented classes / 15 tests / 0 failures** on both API 29 (2026-12-05) and
-> API 35 (2026-12-09), plus the six-cell recovery matrix (C1–C6, all visibly
+> **Current gate status (2026-12-16/17, `v2-16-planning-baseline` + master hardening pass):** host gate **145 suites /
+> 1297 tests / 0 failures / 0 errors / 0 skipped** (per-XML census of the local
+> gate; `gate-master-2026-12-16.log` reports `BUILD SUCCESSFUL in 36m 49s`,
+> and the same run built the engine-inclusive debug APK (103,817,160 bytes), the androidTest APK (316,701 bytes) and
+> release lint with 0 errors / 1 pre-existing warning); branch CI run **`49874162011`** on `21eda1b` SUCCESS;
+> **API 29 instrumented: 6 classes / 15 tests / 0 failures** (2026-12-05; API 35
+> instrumented claim UNVERIFIED — archived logs absent), plus the six-cell recovery matrix (C1–C6, all visibly
 > unknown/lost outcomes, no duplicates). R37 debug fault injection is
 > implemented, JVM-tested and device-run: on 2026-12-08 the C6 question and
 > permission answer-post cells each produced exactly one fail-closed unknown
@@ -414,7 +414,7 @@ See [`docs/toolchain.md`](docs/toolchain.md) for the contingency plan.
 
 > An external audit flagged the 2.4.10 / 2.4.20 split as a compatibility
 > hazard and suggested matching them. That is worth considering, but the build
-> is green across the full JVM suite (143 suites / 1287 tests, 2026-12-16) and
+> is green across the full JVM suite (145 suites / 1297 tests, 2026-12-16) and
 > repeated release builds, so it is a real risk to weigh rather than a
 > demonstrated fault. Aligning to 2.4.20 is the safer change if made
 > deliberately.
@@ -447,7 +447,7 @@ compiled into the binary but unreachable from Compose.
 ## Testing
 
 ```powershell
-./gradlew :app:testDebugUnitTest :app:assembleRelease   # 143 suites / 1287 tests (per-XML census 2026-12-16)
+./gradlew :app:testDebugUnitTest :app:assembleRelease   # 145 suites / 1297 tests (per-XML census 2026-12-16)
 ```
 
 Coverage is broad for pure logic — protocol details, model probing and pricing,
@@ -631,5 +631,5 @@ Spot-checked against the current tree; items not listed above were found accurat
   the rollback drill all passed; the post-merge gate was runner-verified at
   **689 tests across 74 suites**, and the **2026-11-14 census was 716 tests
   across 76 suites**. Those are historical records; the current count is in
-  the Status block above (**143 suites / 1287 tests**, 2026-12-16). See
+  the Status block above (**145 suites / 1297 tests**, 2026-12-16). See
   [docs/archive/root/v0100-ladder-plan-2026-11-12.md](docs/archive/root/v0100-ladder-plan-2026-11-12.md).

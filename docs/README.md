@@ -1,6 +1,6 @@
 # Documentation map
 
-Fifteen current documents are listed below. Everything else was moved to
+Sixteen current documents are listed below. Everything else was moved to
 [`archive/`](archive/) on 2026-12-08: it is kept as evidence, not guidance.
 Archived files keep their original relative links; some no longer resolve. The
 one entry point for dated evidence is
@@ -23,6 +23,7 @@ one entry point for dated evidence is
 | [v2-16-event-map.md](v2-16-event-map.md) | Engine v0.100.0 event → parser → consumer → persistence → UI map, discards and replay limits |
 | [v2-16-code-ux-gap-analysis.md](v2-16-code-ux-gap-analysis.md) | Crush Code coding-agent UX and basic-workflow gap analysis + priorities |
 | [v2-16-remaining-work-register.md](v2-16-remaining-work-register.md) | Gate dispositions, owners and acceptance criteria for remaining work |
+| [v2-16-architecture-decisions-2026-12-16.md](v2-16-architecture-decisions-2026-12-16.md) | A3/D3-X1 prompt identity/durability and D4 long-run clock decisions with implementation/tests |
 
 ## Evidence
 

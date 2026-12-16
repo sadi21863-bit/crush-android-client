@@ -3,7 +3,10 @@
 **Consolidated 2026-12-13 at HEAD `5209188`; updated 2026-12-14 at `main`
 `0290844`; updated 2026-12-16 with the V2.16 audit pass (D7 execution
 ownership, durable cancellation, destination policy; see
-[`2026-12-16-v216-audit/REPORT.md`](2026-12-16-v216-audit/REPORT.md)).**
+[`2026-12-16-v216-audit/REPORT.md`](2026-12-16-v216-audit/REPORT.md)); updated
+2026-12-17 with the master hardening pass (A3/D3/D4 decisions, Chat-tab switch,
+branch protection, gate 145/1297; see
+[`2026-12-16-v216-master-hardening/REPORT.md`](2026-12-16-v216-master-hardening/REPORT.md)).**
 This is the one readable index for the dated evidence under
 `docs/evidence/`. Raw captures stay intact; older sets were moved to
 [`docs/archive/evidence/`](../archive/evidence/) so the live folder means
@@ -39,7 +42,7 @@ Everything else is archived, with its original internal layout unchanged.
 
 | Gate | Current count | Measured | Evidence |
 |---|---|---|---|
-| Host JVM/Robolectric | **143 suites / 1287 tests / 0 failures / 0 errors / 0 skipped** | 2026-12-16, `v2-16-planning-baseline` + the V2.16 audit pass (D7 ownership, durable cancellation, destination policy, tool output) | Per-XML census of `app/build/test-results/testDebugUnitTest` after `gate-audit-2026-12-16c.log`: `BUILD SUCCESSFUL in 17m 53s`; debug APK 103,794,000 bytes (engine-inclusive), androidTest APK 316,701 bytes, lint 0 errors / 1 pre-existing warning (local, untracked build artifacts) |
+| Host JVM/Robolectric | **145 suites / 1297 tests / 0 failures / 0 errors / 0 skipped** | 2026-12-16/17, `v2-16-planning-baseline` + master hardening pass (A3/D3/D4, Chat-tab production switch) | Per-XML census of `app/build/test-results/testDebugUnitTest` after `gate-master-2026-12-16.log`: `BUILD SUCCESSFUL in 36m 49s`; branch CI run `49874162011` @ `21eda1b` SUCCESS; debug APK 103,817,160 bytes (engine-inclusive), androidTest 316,701 bytes, lint 0 errors / 1 pre-existing warning (details in master-hardening report) |
 | Android device (cancel lifecycle) | **3 scenarios PASS on API 29 and API 35** (real Stop, post-mortem reconcile, VM recreation) | 2026-12-15, `bbf8ca69` + `EYA6CIDQORSSN7HQ` | [`2026-12-15-p2-cancel-device/SUMMARY.md`](2026-12-15-p2-cancel-device/SUMMARY.md) |
 | Android instrumented | **6 classes / 15 tests / 0 failures (API 29, 2026-12-05)**; API 35 instrumented run previously claimed 2026-12-09 is **UNVERIFIED** (no instrumented logs in archive as of 2026-12-16 correction) | `docs/archive/v2/device-evidence-2026-12-05/MANIFEST.md` | API 35 re-run + archived logs; see `FOUNDATION-GATE-MATRIX.md` correction |
 
@@ -62,6 +65,13 @@ handle / keeper pins). The 2026-12-14 quarantine-bound correction added 1 suite 
 (1), `ExecutionTerminalPersistenceTest` +4 (15 total), `ChatHistoryReplayTest`
 +2 (15 total), `RunHandleTest` +1 (17 total), `RunLeaseRegistryTest` +1 (32
 total), plus async-settlement updates in `AppContainerRunLeaseGuardTest` (6).
+The 2026-12-16/17 master hardening pass added 2 suites / 10 tests:
+`RunWaitPolicyTest` (4), `PromptIdentityTest` (4),
+`AppContainerChatControllerStoreTest` 1→2 (production binding switch while a
+lease is held), `ExecutionTerminalPersistenceTest` 15→16 (guarded prompt_ref
+write) → **145 suites / 1297 tests**; branch CI run `49874162011` SUCCESS on
+implementation commit `21eda1b`; required check `gate` configured via branch
+protection.
 
 Gate caveat for the 2026-12-14 run (kept as history): that fresh worktree had no
 `app/src/main/jniLibs/arm64-v8a/libcrush.so`, so its APK was engine-less. The
@@ -73,7 +83,7 @@ engine-inclusive; `lintRelease` stayed at **0 errors, 1 warning**
 ```powershell
 # host tests in the working tree (Windows PowerShell)
 Select-String -Path (Get-ChildItem -Recurse app/src/test -Filter *.kt).FullName -Pattern '^\s*@Test' |
-  Measure-Object -Line                                                    # 1287
+  Measure-Object -Line                                                    # 1297
 # runner truth: sum testsuite tests= in app/build/test-results/testDebugUnitTest/TEST-*.xml
 # instrumented
 git grep -h '@Test' HEAD -- app/src/androidTest | Measure-Object -Line   # 15
@@ -138,6 +148,7 @@ docs-only. The repository has 446 commits in total.
 | P2 cancellation lifecycle (device) | 2026-12-15 | `3e9e4f3` + the device-fix commit + the option-c commit (branch `v2-16-planning-baseline`) | **PASS on API 29 and API 35** (engines v0.100.0 in the APK): real Stop → one cancel POST → `CANCELLED` in **71 ms / 82 ms**, follow-up send granted; app death after an engine kill → `A2 reconcile … unknown=14 / unknown=2, lost=0 completed=0`; Stop + forced Activity/ViewModel recreation → exactly one POST, new VM resumed with no stale notice (API 35: new Activity 261 ms after Stop). **Found and fixed** a P2 ordering defect: the inline `Main.immediate` unwind released the RUNNING lease before the cancel POST, so the first build never cancelled the engine (fixed with `releaseOnUnwind`, 2 new pins). **Cancel contract resolved (option c):** a 2xx only means accepted; the registry polls the engine's per-session `is_busy` (≤5 s) → `CANCELLED (cancel_confirmed_idle)`, still busy → `UNKNOWN (cancel_accepted_but_busy)` + quarantine; device re-check showed both the idle-probe and `run_complete` proofs | [`2026-12-15-p2-cancel-device/`](2026-12-15-p2-cancel-device/) |
 | P2 cancel fault seam (device) | 2026-12-15 | seam commit + stop-path fix commit (branch `v2-16-planning-baseline`) | **PASS on API 29** with the debug-only seam (`arm_cancel_hang`, `arm_cancel_fail`, `release_cancel_hang`, `arm_confirm_busy`): hung POST → 15.0 s → `cancel_timeout` → `CANCELLATION_UNKNOWN` + quarantine; cancel fail → `cancel_failed:IOException` → UNKNOWN in 19 ms; cross-project switch during CANCELLING deferred (`Projects error: Please wait - the previous turn is still being stopped on this agent.`, `Lifecycle: binding switch … deferred`) and replayed after release (`CANCELLED (run_complete)`, project B became Current); `CLEAR_TASK` recreation during CANCELLING → new Activity, `adopted container lease state CANCELLING`, one POST, release → `CANCELLED (cancel_confirmed_idle)`. **Found and fixed** two stop-path defects: the synchronous-outcome race in `stopStreaming` (notice overwritten) and a misleading "session quarantined" log after `RUN_COMPLETE` won. `arm_confirm_busy` row partial: `RUN_COMPLETE` settled CANCELLED at +1.1 s before the 5 s busy budget; `cancel_accepted_but_busy` as a final outcome stays host-pinned. Not run on API 35; **Post-fix row-2 re-check PASS (2026-12-16, API 29):** UI notice read "Stop requested. The agent may still be finishing." (`screens/row2-fail-notice-after-fix.png`, `logs/applog-row2-after-fix.txt`); the stale interim "Stopping the agent..." notice is gone. Not run on API 35 | [`2026-12-15-cancel-fault-seam/`](2026-12-15-cancel-fault-seam/) |
 | V2.16 audit pass — execution ownership + Gates B/C | 2026-12-16 | audit commit `096a866` on `v2-16-planning-baseline` | **PASS host (143 suites / 1287 tests / 0 failures, 0 errors, 0 skipped; `BUILD SUCCESSFUL in 17m 53s`)** and **branch CI run `49853546722` SUCCESS (4m0s, engine-inclusive verify)**; see [`2026-12-16-v216-audit/REPORT.md`](2026-12-16-v216-audit/REPORT.md) | [`2026-12-16-v216-audit/`](2026-12-16-v216-audit/) |
+| Master hardening pass — A3/D3/D4, production Chat switch, branch protection | 2026-12-16/17 | implementation `21eda1b` on `v2-16-planning-baseline` | **PARTIAL overall**: decisions resolved/host-implemented + **145 suites / 1297 tests / 0 failures** + branch CI run `49874162011` SUCCESS + required check `gate` configured/verified; real-engine device rows/StrongBox/etc remain unverified | [`2026-12-16-v216-master-hardening/`](2026-12-16-v216-master-hardening/) |
 
 ## Archive move map (2026-12-13)
 

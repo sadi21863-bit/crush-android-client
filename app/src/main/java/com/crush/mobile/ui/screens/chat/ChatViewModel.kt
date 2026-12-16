@@ -97,6 +97,16 @@ class ChatViewModel(
     private val apiFactory: (port: Int, instanceKey: String) -> CrushApi = { port, key ->
         CrushApi(port, socketPath = EngineSockets.socketPath(context, key))
     },
+    /**
+     * Test seams (Phase 0.4 of the split research). Production defaults keep
+     * the real wall clock and the measured timeouts unchanged; a deterministic
+     * test can drive the stream loop with virtual time.
+     */
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val sendTimeoutMs: Long = SEND_TIMEOUT_MS,
+    private val streamIdleMs: Long = STREAM_IDLE_MS,
+    private val idleExtensionsMax: Int = IDLE_EXTENSIONS_MAX,
+    private val promptWaitMs: Long = PROMPT_WAIT_MS,
 ) : ViewModel() {
 
     private val gson = Gson()
@@ -2698,7 +2708,7 @@ class ChatViewModel(
         // before-image and after-image alike - belongs to the directory the
         // run's engine was bound to at start, not to whatever the Projects
         // surface has active when the turn ENDS.
-        val capture = RunCapture(workspaceRoot(), System.currentTimeMillis())
+        val capture = RunCapture(workspaceRoot(), clock())
         // Review history (P4 v1): mark THIS scope's fly flag and retire its
         // older cards NOW, so the Review surface can refuse mid-run file
         // surgery and only ever offers that scope's latest completed turn.
@@ -2929,7 +2939,7 @@ class ChatViewModel(
                     failure = why
                     break
                 }
-                val sent = withTimeoutOrNull(SEND_TIMEOUT_MS) {
+                val sent = withTimeoutOrNull(sendTimeoutMs) {
                     // CAPTURE THE WORKSPACE JUST BEFORE THE PROMPT.
                     // The engine's filetracker names the files a session touched but
                     // carries no before-image, and the workspace is our own
@@ -3143,7 +3153,7 @@ class ChatViewModel(
                                     finishedAt = if (t.finishedAt > 0L) {
                                         t.finishedAt
                                     } else {
-                                        System.currentTimeMillis()
+                                        clock()
                                     }
                                 )
                             } else {
@@ -3333,14 +3343,14 @@ class ChatViewModel(
                     AppLog.w(TAG, "prompt-wait: entering (run ${handle.turnId})")
                     var promptStartMs = 0L
                     while (true) {
-                        val nowMs = System.currentTimeMillis()
+                        val nowMs = clock()
                         if (promptStartMs == 0L) promptStartMs = nowMs
-                        val remaining = PROMPT_WAIT_MS - (nowMs - promptStartMs)
+                        val remaining = promptWaitMs - (nowMs - promptStartMs)
                         if (remaining <= 0L) {
                             if (!handle.isStopped) {
                                 AppLog.w(
                                     TAG,
-                                    "prompt unanswered > ${PROMPT_WAIT_MS / 60000}min " +
+                                    "prompt unanswered > ${promptWaitMs / 60000}min " +
                                         "for run ${handle.turnId}; requesting engine cancel"
                                 )
                                 awaitServerCancel(handle, identity)
@@ -3372,7 +3382,7 @@ class ChatViewModel(
                                 _state.value.pendingQuestion != null
                         val got =
                             if (waitingOnPrompt) receiveWhilePromptOpen()
-                            else withTimeoutOrNull(STREAM_IDLE_MS) { frames.receiveCatching() }
+                            else withTimeoutOrNull(streamIdleMs) { frames.receiveCatching() }
                         if (got == null) {
                             // Idle deadline expired. Before declaring the turn
                             // dead, ASK THE ENGINE: a long provider call or a
@@ -3388,19 +3398,19 @@ class ChatViewModel(
                                 val busy = runCatchingNonCancellation {
                                     crushApi(identity.port).agentInfo(identity.workspaceId).isBusy
                                 }.getOrNull()
-                                if (busy == true && handle.idleExtensions < IDLE_EXTENSIONS_MAX) {
+                                if (busy == true && handle.idleExtensions < idleExtensionsMax) {
                                     handle.idleExtensions++
                                     AppLog.w(
                                         TAG,
-                                        "stream idle > ${STREAM_IDLE_MS / 1000}s for run " +
+                                        "stream idle > ${streamIdleMs / 1000}s for run " +
                                             "${handle.turnId}; engine reports busy - extending " +
-                                            "(${handle.idleExtensions}/$IDLE_EXTENSIONS_MAX)"
+                                            "(${handle.idleExtensions}/$idleExtensionsMax)"
                                     )
                                     continue
                                 }
                                 AppLog.w(
                                     TAG,
-                                    "stream idle > ${STREAM_IDLE_MS / 1000}s for run " +
+                                    "stream idle > ${streamIdleMs / 1000}s for run " +
                                         "${handle.turnId}" +
                                         if (busy == true) {
                                             " (extension budget spent); requesting engine cancel"
@@ -3653,7 +3663,7 @@ class ChatViewModel(
                                     // THIS bubble's RUNNING rows to COMPLETED,
                                     // never on timeout/stop, where the run did
                                     // not complete.
-                                    val nowMs = System.currentTimeMillis()
+                                    val nowMs = clock()
                                     updateStreaming(handle) {
                                         it.copy(
                                             isStreaming = false,

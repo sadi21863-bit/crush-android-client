@@ -7,6 +7,7 @@ import com.crush.mobile.data.local.KeySession
 import com.crush.mobile.data.local.LockState
 import com.crush.mobile.data.local.RecoveredAckStore
 import com.crush.mobile.data.local.SettingsDataStore
+import com.crush.mobile.debug.FaultHooks
 import com.crush.mobile.domain.file.ReviewHistory
 import com.crush.mobile.data.project.PendingProjectTrust
 import com.crush.mobile.data.project.ProjectTrustService
@@ -652,6 +653,11 @@ class AppContainer(
     )
 
     private suspend fun cancelRunOnServer(identity: RunIdentity) {
+        // Debug-only cancel fault seam (docs/cancel-fault-seam-research.md): a
+        // no-op unless the debug FaultBridgeActivity armed a fault. A hang
+        // suspends HERE, before the POST, so the registry's cancel deadline
+        // cancels the wait (`cancel_timeout`); a fail throws before the POST.
+        FaultHooks.beforeCancelPost()
         CrushApi(
             identity.port,
             socketPath = EngineSockets.socketPath(appContext, identity.instanceKey),
@@ -666,6 +672,10 @@ class AppContainer(
      * (returns false, which the registry reports as UNKNOWN).
      */
     private suspend fun isRunFinishedOnEngine(identity: RunIdentity): Boolean {
+        // Debug-only probe fault: an armed busy window makes the option-(c)
+        // confirm budget expire so `cancel_accepted_but_busy` is reachable on
+        // hardware. No-op in production.
+        if (FaultHooks.confirmBusyActive()) return false
         val sessions = CrushApi(
             identity.port,
             socketPath = EngineSockets.socketPath(appContext, identity.instanceKey),

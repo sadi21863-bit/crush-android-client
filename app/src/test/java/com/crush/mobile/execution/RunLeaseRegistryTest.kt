@@ -286,6 +286,31 @@ class RunLeaseRegistryTest {
     }
 
     @Test
+    fun `a run_complete during the confirm budget wins over a still-busy probe`() = runTest {
+        // Measured shape (2026-12-15, debug confirm-busy fault): the POST is
+        // accepted, the engine publishes RUN_COMPLETE while the confirm probes
+        // still answer busy. RUN_COMPLETE settles CANCELLED; the later expiry of
+        // the confirm budget must neither overwrite that nor quarantine.
+        val h = harness()
+        h.canceller.onConfirm = { false }
+        val ref = h.acquire()
+        h.registry.bindIdentity(ref, identity())
+
+        h.registry.requestCancellation(ref)
+        assertEquals(RunLeaseState.CANCELLING, h.registry.peek("pA").state)
+
+        assertTrue(h.registry.onRunComplete("pA", "run-1"))
+        advanceUntilIdle()
+
+        assertEquals(RunLeaseState.CANCELLED, h.registry.peek("pA").state)
+        assertEquals("run_complete", h.registry.peek("pA").detail)
+        assertFalse(
+            "a proven completion must not end up quarantined by a late busy expiry",
+            h.registry.isSessionQuarantined("pA", "sess-1"),
+        )
+    }
+
+    @Test
     fun `an unreachable engine becomes CANCELLATION_UNKNOWN and quarantines the session`() = runTest {
         val h = harness()
         h.canceller.onCancel = { throw IOException("engine unreachable") }

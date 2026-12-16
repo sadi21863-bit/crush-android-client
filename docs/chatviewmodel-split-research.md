@@ -1699,6 +1699,30 @@ Still open before Phase 4/5: **0.2** collapse `sessionId` vs
 the real function), and **0.4** inject the clock/timeouts into the stream loop.
 Both are behaviour-gated by a device pass, so they are not started here.
 
+### 12.4 Phase 0.4 result and latest-baseline merge (2026-12-16)
+
+Commit `441bd49` injects the clock and the stream deadlines into
+`ChatViewModel`:
+
+- constructor seams `clock`, `sendTimeoutMs`, `streamIdleMs`,
+  `idleExtensionsMax`, `promptWaitMs`, defaulting to the existing constants and
+  `System::currentTimeMillis`;
+- `System.currentTimeMillis()` and the timeout constants inside `streamSend` /
+  `awaitStream` now read those seams, so a deterministic test can drive the
+  frame loop with virtual time.
+
+The branch was then merged with `v2-16-planning-baseline` at `0bbafee` (option-c
+cancel contract, cancel fault seam, two stop-path fixes) in merge commit
+`49904cf` — clean, no conflicts. Merged-tree verification (`chat.*` +
+`RunLeaseRegistryTest` + `ProcessDeathRecoveryTest` + `FaultHooksTest` +
+`AppContainerRunLeaseGuardTest`): **38 classes / 396 tests / 0 failures**.
+`ChatViewModel.kt` is 4,211 display lines after the merge.
+
+Remaining before Phase 4/5: **0.2** collapse `sessionId` vs
+`_state.activeSessionId` into one binder (the field collapse is device-gated;
+only the pure-decision extraction lands without a device pass). 0.2 and the
+already-landed 0.4 unlock the session gateway and frame interpreter.
+
 ## 13. Sources
 
 ### Official Android documentation

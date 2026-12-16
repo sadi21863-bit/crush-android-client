@@ -169,6 +169,42 @@ class ChatHistoryReplayTest {
         assertEquals("call_1", m.toolResults[0].toolCallId)
         assertFalse(m.toolResults[0].failed)
         assertEquals(1L, m.toolResults[0].durationMs)
+        assertEquals("step-one", m.toolResults[0].output)
+        assertNull(m.toolResults[0].error)
+    }
+
+    @Test
+    fun `a failed tool result carries its text as the error and no duplicate output`() {
+        val failed = obj(
+            """{"type":"tool_result","data":{"tool_call_id":"call_2","content":"permission denied","is_error":true}}"""
+        )
+        val r = msg("t5", "tool", listOf(failed)).toolResults[0]
+        assertTrue(r.failed)
+        assertEquals("", r.output)
+        assertEquals("permission denied", r.error)
+    }
+
+    @Test
+    fun `history replay joins a tool result onto its assistant tool row`() {
+        val call = obj(
+            """{"type":"tool_call","data":{"id":"call_1","name":"bash","input":"{\"command\":\"echo hi\"}","finished":true}}"""
+        )
+        val result = obj(
+            """{"type":"tool_result","data":{"tool_call_id":"call_1","name":"bash","content":"hi\n","metadata":"{\"start_time\":1000,\"end_time\":1050}","is_error":false}}"""
+        )
+        val history = listOf(
+            msg("a1", "assistant", listOf(textPart("Running it"), call)),
+            msg("t1", "tool", listOf(result)),
+        )
+        val replayed = applyToolResultRows(
+            history.mapNotNull { replayRow(it) },
+            history,
+        )
+        val tool = replayed.single().tools.single()
+        assertEquals(ToolState.COMPLETED, tool.state)
+        assertEquals(50L, tool.durationMs)
+        assertEquals("hi\n", tool.output)
+        assertNull(tool.error)
     }
 
     @Test

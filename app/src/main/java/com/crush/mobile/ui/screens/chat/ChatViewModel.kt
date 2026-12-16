@@ -45,6 +45,7 @@ import com.crush.mobile.domain.file.FileChangeSet
 import com.crush.mobile.domain.file.WorkspaceSnapshotter
 import com.crush.mobile.data.crush.SetModelRequest
 import com.crush.mobile.data.crush.StreamMessage
+import com.crush.mobile.data.crush.ToolResult
 import com.crush.mobile.data.crush.WorkspaceLease
 import com.crush.mobile.data.crush.PermissionPolicyException
 import com.crush.mobile.data.crush.WorkspaceManager
@@ -131,6 +132,41 @@ internal fun replayRow(m: StreamMessage, keepReasoning: Boolean = true): ChatMes
                 unknownText = m.unknownText
             )
         else -> null
+    }
+}
+
+/**
+ * Gate Part 3: history replay joins each `role="tool"` result message to the
+ * assistant tool-call row it belongs to (by `tool_call_id`, never by position).
+ * Replayed rows therefore keep the engine's own duration, failure flag and
+ * real output/error text instead of showing a bare "completed" call.
+ */
+internal fun applyToolResultRows(
+    replayed: List<ChatMessage>,
+    history: List<StreamMessage>,
+): List<ChatMessage> {
+    val results = LinkedHashMap<String, ToolResult>()
+    history.forEach { m ->
+        if (m.role == "tool") {
+            m.toolResults.forEach { r ->
+                if (r.toolCallId.isNotBlank()) results[r.toolCallId] = r
+            }
+        }
+    }
+    if (results.isEmpty()) return replayed
+    return replayed.map { row ->
+        if (row.tools.isEmpty()) return@map row
+        row.copy(
+            tools = row.tools.map { tool ->
+                val r = results[tool.id] ?: return@map tool
+                tool.copy(
+                    state = if (r.failed) ToolState.FAILED else ToolState.COMPLETED,
+                    durationMs = if (r.durationMs > 0L) r.durationMs else tool.durationMs,
+                    output = if (r.failed) tool.output else r.output.ifBlank { tool.output },
+                    error = if (r.failed) r.error ?: tool.error else tool.error,
+                )
+            }
+        )
     }
 }
 
@@ -524,8 +560,26 @@ class ChatViewModel(
     // field holds the app context and outlives no Activity - the generic
     // Context parameter type is what trips the detector.
     @Suppress("StaticFieldLeak") private val context: Context,
-    private val container: AppContainer
+    private val container: AppContainer,
+    /**
+     * D7: the engine instance this controller is bound to. Production
+     * controllers are created per instance by [AppContainer.chatControllerFor]
+     * and live for the process, not for a navigation entry. Null keeps the
+     * legacy construction shape used by older tests/callers.
+     */
+    initialInstanceKey: String? = null
 ) : ViewModel() {
+
+    private val boundInstanceKey: String? = initialInstanceKey
+
+    /**
+     * The project this controller belongs to, captured once. A per-instance
+     * controller continues its run while another project is on screen; reading
+     * the container's mutable ACTIVE project in workspaceRoot()/send() would
+     * retarget that run to the newly visible project.
+     */
+    private val boundProject: ProjectRef? =
+        initialInstanceKey?.let { container.projectRefForInstance(it) }
 
     private val gson = Gson()
     private val secureKeys = SecureKeyStore(context)
@@ -553,12 +607,13 @@ class ChatViewModel(
      * death naturally: repoDir is re-read from the container, not stored as
      * ViewModel state).
      */
-    private var instanceKey: String = ""
+    private var instanceKey: String = initialInstanceKey ?: ""
 
     /** The workspace cwd handed to the engine for THIS instance. */
     private fun workspacePathFor(): String {
-        val ref = container.activeProjectRef
-        return ref?.repoDir?.absolutePath ?: File(context.filesDir, "workspace").absolutePath
+        val dir = boundProject?.repoDir
+            ?: if (boundInstanceKey == null) container.activeProjectRef?.repoDir else null
+        return dir?.absolutePath ?: File(context.filesDir, "workspace").absolutePath
     }
 
     /** The engine state dir for THIS instance (isolated per project). */
@@ -1086,7 +1141,14 @@ class ChatViewModel(
      * settings flow re-emits on every other preference change too and rebuilding
      * the workspace for a theme tweak would be absurd.
      */
+    @Volatile
+    private var providerObserverBound: Boolean = false
+    @Volatile
+    private var reasoningObserverBound: Boolean = false
+
     fun observeProviderChanges() {
+        if (providerObserverBound) return
+        providerObserverBound = true
         viewModelScope.launch {
             container.settingsRepository.settings
                 .map { it.providerId }
@@ -1114,6 +1176,8 @@ class ChatViewModel(
      * `OFF` has to discard reasoning at arrival rather than only at render.
      */
     fun observeReasoningDisplay() {
+        if (reasoningObserverBound) return
+        reasoningObserverBound = true
         viewModelScope.launch {
             container.settingsRepository.settings
                 .map { it.reasoningDisplay }
@@ -1196,6 +1260,18 @@ class ChatViewModel(
                 "" to "switching to the workspace..."
         }
         val (key, phaseText) = derivation
+        // A per-instance controller must never re-target itself on a stale
+        // composition: its run identity and workspace root are fixed to its
+        // own instance key. The screen swaps the controller when the binding
+        // changes, so mismatch here means a stale effect and is ignored.
+        if (boundInstanceKey != null && key != boundInstanceKey) {
+            AppLog.w(
+                TAG,
+                "bindProject ignored: controller is fixed to '$boundInstanceKey' " +
+                    "but active binding is '$key'"
+            )
+            return
+        }
         if (key == instanceKey) {
             // P2: same binding, but this screen may be a recreation that never
             // saw the stop. Adopting is idempotent.
@@ -1899,7 +1975,10 @@ class ChatViewModel(
         // live through per-run channels while the durable execution never gets
         // terminal evidence. Rebuild whenever the reader is not current.
         val current = eventConnection
+        val ownedByThisController =
+            container.connectionRegistry.isOwnedBy(instanceKey, connectionOwnerEpoch)
         if (current != null && identity == connectionIdentity &&
+            ownedByThisController &&
             container.executionEventAdapter.isConnectionCurrent(instanceKey)
         ) {
             container.executionEventAdapter.ensureAttached(instanceKey, ws, clientId)
@@ -1935,6 +2014,21 @@ class ChatViewModel(
         connectionIdentity = identity
         registeredConnectionKey = instanceKey
         AppLog.i(TAG, "long-lived event stream attached to $ws")
+    }
+
+    /**
+     * D7: called when the screen re-attaches to a still-live controller (for
+     * example returning to a project whose engine kept running in the
+     * background). Makes sure the long-lived event reader is registered and
+     * started again without touching any run or lease. A no-op until this
+     * controller has a ready workspace.
+     */
+    fun ensureEventStreamAttached() {
+        if (locked) return
+        if (!engineReadyNow()) return
+        val ws = wsId ?: return
+        val cid = workspaces?.clientId ?: return
+        attachEventStream(ws, cid)
     }
 
     /** The workspace we should be attached to right now, preferring the newest. */
@@ -2019,22 +2113,28 @@ class ChatViewModel(
     }
 
     override fun onCleared() {
-        AppLog.i(TAG, "A1 onCleared: detach only; process transport stays")
-        // A1: leaving a screen only detaches observation. The controller keeps
-        // the execution; no cancel, no engine stop, no prompt discard, and
-        // NO registry revoke: revoke stops the process-owned reader, and the
-        // registry's epoch-checked attach already supersedes stale observers.
+        AppLog.i(
+            TAG,
+            "controller cleared: observation detaches; execution belongs to the container"
+        )
+        // D7: the controller is container-scoped and cleared only when its
+        // instance/process goes away. A screen leaving never clears it and
+        // therefore never abandons a live lease or cancels the run coroutine.
+        // A run lease is settled by the registry (cancel / run_complete /
+        // onEngineStopped); a clear during shell shutdown is covered by that
+        // same path.
         container.executionController.unsubscribeOwner(connectionOwnerEpoch)
         registeredConnectionKey = null
-        // P2: the run's lease belongs to the container. A RUNNING run whose
-        // screen is gone can no longer prove it stopped - it is recorded as
-        // CANCELLATION_UNKNOWN and its session is quarantined. A CANCELLING
-        // lease is deliberately left alone: its cancel coroutine lives on the
-        // container's scope and must not be cancelled by this teardown.
-        activeRun?.lease?.let { container.runLeases.abandonOnDetach(it) }
         activeRun = null
         pendingCancellation = null
     }
+
+    /**
+     * D7 test seam: the controller's own lifecycle scope. Tests launch a
+     * deferred "run" through it to prove navigation never cancels the owner.
+     * Production code never calls this.
+     */
+    internal fun ownedScopeForTest(): kotlinx.coroutines.CoroutineScope = viewModelScope
 
     /**
      * Finds the newest session that actually has content, so a relaunch resumes
@@ -2445,12 +2545,15 @@ class ChatViewModel(
             // keeping: tool activity is replayed too, finish-error rows are
             // preserved (the audit's invisible failed turns - see [replayRow]),
             // and mid-stream empty snapshots stay dropped.
-            val replayed = history.mapNotNull { m ->
-                replayRow(
-                    m,
-                    keepReasoning = _state.value.reasoningDisplay != ReasoningDisplay.OFF
-                )
-            }
+            val replayed = applyToolResultRows(
+                history.mapNotNull { m ->
+                    replayRow(
+                        m,
+                        keepReasoning = _state.value.reasoningDisplay != ReasoningDisplay.OFF
+                    )
+                },
+                history,
+            )
 
             wsId = ws
             // Fully qualified: inside launch{} a bare `this` is the
@@ -2974,7 +3077,10 @@ class ChatViewModel(
         // rest (workspace/session/execution/run/port) is frozen later, exactly
         // once, immediately before the POST.
         val turnId = UUID.randomUUID().toString()
-        val projectId = container.activeProjectRef?.id?.toString()
+        val projectId = (
+            boundProject?.id
+                ?: if (boundInstanceKey == null) container.activeProjectRef?.id else null
+            )?.toString()
 
         // P2: the engine lease is acquired BEFORE any work starts and is the
         // ONLY gate for a new run. Fails closed while a previous run is
@@ -3663,8 +3769,11 @@ class ChatViewModel(
      * wrong tree and every engine-made file rendered as
      * "(unreadable, binary, or too large)" while the true folder held them.
      */
-    private fun workspaceRoot(): File =
-        container.activeProjectRef?.repoDir ?: EnginePaths(context).workspace
+    private fun workspaceRoot(): File {
+        val bound = boundProject?.repoDir
+            ?: if (boundInstanceKey == null) container.activeProjectRef?.repoDir else null
+        return bound ?: EnginePaths(context).workspace
+    }
 
     /**
      * Run-frozen capture root (S0/F02 acceptance): resolved ONCE at
@@ -4058,7 +4167,9 @@ class ChatViewModel(
                                             handle.completeTool(
                                                 callId = r.toolCallId,
                                                 failed = r.failed,
-                                                durationMs = r.durationMs
+                                                durationMs = r.durationMs,
+                                                output = r.output,
+                                                error = r.error,
                                             )
                                         ) {
                                             completedAny = true
@@ -4067,7 +4178,9 @@ class ChatViewModel(
                                                 "tool_result observed instance=$instanceKey " +
                                                     "call=${r.toolCallId.take(12)} " +
                                                     "failed=${r.failed} " +
-                                                    "duration=${r.durationMs}ms"
+                                                    "duration=${r.durationMs}ms " +
+                                                    "outputChars=${r.output.length} " +
+                                                    "errorChars=${r.error?.length ?: 0}"
                                             )
                                         }
                                     }
@@ -4255,6 +4368,18 @@ class ChatViewModel(
         ) {
             return
         }
+        // Gate B: persist the expiry cancel intent BEFORE the POST (mirrors
+        // RunLeaseRegistry.runCancellation's ordering for a user Stop).
+        runCatchingNonCancellation {
+            container.executionStore.markCancelling(
+                identity.executionId,
+                identity.runId,
+                identity.engineGeneration,
+                "expiry_cancel_requested",
+            )
+        }.onFailure {
+            AppLog.w(TAG, "durable expiry cancel start not recorded: ${it.message}")
+        }
         val result = try {
             runCatchingNonCancellation {
                 crushApi(identity.port).cancel(identity.workspaceId, identity.sessionId)
@@ -4267,11 +4392,47 @@ class ChatViewModel(
             // container would call the engine idle while a cancel was in flight.
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                 container.runLeases.markCancellationUnconfirmed(lease, "expiry_cancel_aborted")
+                runCatchingNonCancellation {
+                    container.executionStore.markCancelUnknown(
+                        identity.executionId,
+                        identity.runId,
+                        identity.engineGeneration,
+                        "expiry_cancel_aborted",
+                    )
+                }
             }
             throw c
         }
         if (result.isSuccess) {
-            container.runLeases.markServerCancelConfirmed(lease, "expiry_cancel_confirmed")
+            // Option (c) applied to the expiry clock: a 2xx only means the
+            // engine accepted the cancel. Only the engine's own per-session
+            // idle proof may settle this as CANCELLED.
+            val idle = container.runLeases.confirmRunFinishedForExpiry(identity)
+            if (idle) {
+                container.runLeases.markServerCancelConfirmed(lease, "cancel_confirmed_idle")
+                runCatchingNonCancellation {
+                    container.executionStore.markCancelConfirmed(
+                        identity.executionId,
+                        identity.runId,
+                        identity.engineGeneration,
+                        "cancel_confirmed_idle",
+                    )
+                }
+            } else {
+                container.runLeases.markCancellationUnconfirmed(
+                    lease,
+                    "cancel_accepted_but_busy",
+                )
+                runCatchingNonCancellation {
+                    container.executionStore.markCancelUnknown(
+                        identity.executionId,
+                        identity.runId,
+                        identity.engineGeneration,
+                        "cancel_accepted_but_busy",
+                    )
+                }
+                _state.update { it.copy(stopNotice = UNCONFIRMED_STOP_NOTICE) }
+            }
         } else {
             AppLog.w(
                 TAG,
@@ -4279,9 +4440,15 @@ class ChatViewModel(
                     "${result.exceptionOrNull()?.message}",
             )
             container.runLeases.markCancellationUnconfirmed(lease, "expiry_cancel_failed")
-            _state.update {
-                it.copy(stopNotice = "The agent did not confirm the stop. It may still be finishing.")
+            runCatchingNonCancellation {
+                container.executionStore.markCancelUnknown(
+                    identity.executionId,
+                    identity.runId,
+                    identity.engineGeneration,
+                    "expiry_cancel_failed",
+                )
             }
+            _state.update { it.copy(stopNotice = UNCONFIRMED_STOP_NOTICE) }
         }
     }
 
@@ -4387,12 +4554,15 @@ class ChatViewModel(
                 val history = runCatchingNonCancellation { crushApi(port).messages(ws, sid) }
                     .onFailure { AppLog.w(TAG, "late report refresh failed: ${it.message}") }
                     .getOrNull() ?: return@repeat
-                val replayed = history.mapNotNull { m ->
-                    replayRow(
-                        m,
-                        keepReasoning = _state.value.reasoningDisplay != ReasoningDisplay.OFF
-                    )
-                }
+                val replayed = applyToolResultRows(
+                    history.mapNotNull { m ->
+                        replayRow(
+                            m,
+                            keepReasoning = _state.value.reasoningDisplay != ReasoningDisplay.OFF
+                        )
+                    },
+                    history,
+                )
                 if (!lateReportRefreshDue(st.messages, replayed)) return@repeat
                 AppLog.i(
                     TAG,
@@ -4644,11 +4814,12 @@ class ChatViewModel(
 
     class Factory(
         private val context: Context,
-        private val container: AppContainer
+        private val container: AppContainer,
+        private val instanceKey: String? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            ChatViewModel(context.applicationContext, container) as T
+            ChatViewModel(context.applicationContext, container, instanceKey) as T
     }
 
     private companion object {

@@ -6,6 +6,7 @@ import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -223,9 +224,92 @@ class ExecutionTerminalPersistenceTest {
             ConfirmedApply.Conflict,
             b.applyConfirmedFailure("cancelled", "run-cancelled", 7L, "late error"),
         )
-        assertEquals(
-            "confirmed_cancelled",
-            storeAt().byId("cancelled")!!.terminalReason,
+        assertTrue(
+            "the cancelled reason must survive the late error",
+            storeAt().byId("cancelled")!!.terminalReason == "confirmed_cancelled",
         )
     }
+
+    @Test(timeout = 120_000)
+    fun `cancel lifecycle persists CANCELLING before the POST and a confirmed idle outcome`() =
+        runBlocking {
+            val store = storeAt()
+            seed(store, "c1", phase = ExecutionLifecycle.RUNNING.name)
+            assertEquals(1, store.markCancelling("c1", "run-c1", 7L))
+            assertEquals(ExecutionLifecycle.CANCELLING.name, storeAt().byId("c1")!!.phase)
+            assertEquals("cancel_requested", storeAt().byId("c1")!!.terminalReason)
+
+            assertEquals(1, store.markCancelConfirmed("c1", "run-c1", 7L, "cancel_confirmed_idle"))
+            val row = storeAt().byId("c1")!!
+            assertEquals(ExecutionLifecycle.COMPLETED.name, row.phase)
+            assertEquals("cancel_confirmed_idle", row.terminalReason)
+
+            // A late duplicate completion cannot rewrite the confirmed outcome.
+            assertEquals(
+                ConfirmedApply.AlreadyApplied,
+                store.applyConfirmedEvent(event("c1", detail = "confirmed_completion")),
+            )
+            assertEquals("cancel_confirmed_idle", storeAt().byId("c1")!!.terminalReason)
+        }
+
+    @Test(timeout = 120_000)
+    fun `an unconfirmed cancel persists UNKNOWN and a late completion never rewrites it`() =
+        runBlocking {
+            val store = storeAt()
+            seed(store, "c2", phase = ExecutionLifecycle.RUNNING.name)
+            assertEquals(1, store.markCancelling("c2", "run-c2", 7L))
+            assertEquals(
+                1,
+                store.markCancelUnknown("c2", "run-c2", 7L, "cancel_accepted_but_busy"),
+            )
+            val row = storeAt().byId("c2")!!
+            assertEquals(ExecutionLifecycle.UNKNOWN.name, row.phase)
+            assertEquals("cancel_accepted_but_busy", row.terminalReason)
+
+            assertEquals(
+                ConfirmedApply.AlreadyApplied,
+                store.applyConfirmedEvent(event("c2", detail = "confirmed_cancelled")),
+            )
+            assertEquals(ExecutionLifecycle.UNKNOWN.name, storeAt().byId("c2")!!.phase)
+            assertEquals("cancel_accepted_but_busy", storeAt().byId("c2")!!.terminalReason)
+        }
+
+    @Test(timeout = 120_000)
+    fun `progress during CANCELLING is harmless not a conflict`() = runBlocking {
+        val store = storeAt()
+        seed(store, "c3", phase = ExecutionLifecycle.RUNNING.name)
+        assertEquals(1, store.markCancelling("c3", "run-c3", 7L))
+        assertEquals(
+            ConfirmedApply.NotApplicable,
+            store.applyConfirmedEvent(
+                event("c3", type = ExecutionEvent.Type.MESSAGE, detail = "MESSAGE"),
+            ),
+        )
+        assertEquals(ExecutionLifecycle.CANCELLING.name, storeAt().byId("c3")!!.phase)
+    }
+
+    @Test(timeout = 120_000)
+    fun `a CANCELLING row left by process death reconciles fail-closed and stably`() =
+        runBlocking {
+            val store = storeAt()
+            seed(store, "c4", phase = ExecutionLifecycle.RUNNING.name)
+            assertEquals(1, store.markCancelling("c4", "run-c4", 7L))
+
+            val reconciler = ExecutionReconciler(
+                dao = RoomProjectStore(context, dbName).executionDao(),
+                evidence = UnavailableEngineEvidence,
+                clock = { 99L },
+            )
+            val first = reconciler.reconcile()
+            assertEquals(1, first.unknown)
+            assertEquals(ExecutionLifecycle.UNKNOWN.name, storeAt().byId("c4")!!.phase)
+            assertTrue(
+                "unconfirmed cancellation must not be recorded as stopped/completed",
+                storeAt().byId("c4")!!.terminalReason?.startsWith("recovery:evidence_") == true,
+            )
+
+            val second = reconciler.reconcile()
+            assertEquals(1, second.unknown)
+            assertEquals("recovery:evidence_unavailable", storeAt().byId("c4")!!.terminalReason)
+        }
 }

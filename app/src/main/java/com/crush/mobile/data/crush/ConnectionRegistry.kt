@@ -200,6 +200,11 @@ class ConnectionRegistry(
         return current.ownerEpoch != ownerEpoch
     }
 
+    /** True when [ownerEpoch]'s live connection is still registered for [key]. */
+    fun isOwnedBy(key: String, ownerEpoch: Long): Boolean = synchronized(lock) {
+        entries[key]?.ownerEpoch == ownerEpoch
+    }
+
     /**
      * L3 test seam: live entries plus connections pinned in deferred stops.
      * After a normal revoke this is 0; the registry keeps no per-connection

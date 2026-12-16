@@ -377,7 +377,8 @@ fun ChatContent(
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "The agent can only act inside this app's private storage.",
+                        "Approving lets the agent act in the configured workspace; an " +
+                            "imported project folder is edited in place.",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

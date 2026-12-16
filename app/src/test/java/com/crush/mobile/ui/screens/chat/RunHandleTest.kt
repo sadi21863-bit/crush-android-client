@@ -64,6 +64,26 @@ class RunHandleTest {
     }
 
     @Test
+    fun `completeTool carries engine output and failure text onto the row`() {
+        val handle = RunHandle(turnId = "t1")
+        handle.mergeTools(
+            listOf(
+                ToolActivity(
+                    id = "call_1", name = "bash", args = "{}",
+                    state = ToolState.COMPLETED, output = "",
+                )
+            ),
+            nowMs = 100L,
+        )
+        assertTrue(handle.completeTool("call_1", failed = false, durationMs = 42L, output = "hello", nowMs = 200L))
+        val done = handle.snapshotTools().single()
+        assertEquals(ToolState.COMPLETED, done.state)
+        assertEquals("hello", done.output)
+        assertEquals(42L, done.durationMs)
+        assertNull(done.error)
+    }
+
+    @Test
     fun `stop before the target is frozen forbids the POST and reports nothing posted`() {
         // This is the exact window the bug lived in: the user taps Stop while
         // the preflight is still attaching the workspace. Nothing has reached

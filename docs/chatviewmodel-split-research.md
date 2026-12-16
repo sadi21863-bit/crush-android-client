@@ -1748,6 +1748,30 @@ loader class, the `SessionGateway` (Phase 4), and the `RunFrameInterpreter`
 (Phase 5). Those change runtime ordering/identity behaviour and the owner asked
 to postpone device verification.
 
+### 12.6 Phase 4 stateless slice (session gateway)
+
+Commit `858b0f5` (Phase 4, stateless slice) adds `SessionGateway` to
+`ChatSessions.kt`:
+
+- `list(port, ws)` — the engine listing; a failed read degrades to empty
+  (the caller's honest-unavailable state is unchanged);
+- `report(port, ws, clientId, sid)` — the current-session POST with the proven
+  4-quick + 8-slower retry cadence, retrying ONLY the client-not-attached race;
+- `pickResumeSession(list)` — newest session with content, else newest, else
+  null.
+
+`findSessionToResume`, `reportCurrentSession` and `loadSessions` call the
+gateway; the ViewModel still owns session ids, `sessionViewEpoch` and every
+`_state` write. `SessionGatewayTest` pins the resume picker (4 tests).
+`ChatViewModel.kt`: 4,197 → **4,167 display lines**; chat suite **36 classes /
+352 tests / 0 failures**.
+
+Still deliberately not implemented without the device pass / characterization
+harness: the stateful `SessionBinder` and the full `sessionId` vs
+`activeSessionId` collapse (0.2), and the `RunFrameInterpreter` (Phase 5, the
+highest-risk change — it needs the 15 characterization scenarios and the
+six-cell P4 matrix before merge).
+
 ## 13. Sources
 
 ### Official Android documentation

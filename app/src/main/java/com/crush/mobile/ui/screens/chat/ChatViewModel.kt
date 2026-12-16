@@ -431,7 +431,15 @@ class ChatViewModel(
     private var pendingCancellation: RunHandle? = null
 
     private var wsId: String? = null
-    private var sessionId: String? = null
+    /**
+     * The viewed session — ONE truth: [ChatUiState.activeSessionId].
+     *
+     * A private mirror used to hold the same id and was kept in sync by call
+     * order; clear paths could write only one of the two (Phase 0.2 of the
+     * split research). Reads now go to the state and every writer updates the
+     * state, so the send target, the transcript and the drawer cannot drift.
+     */
+    private val sessionId: String? get() = _state.value.activeSessionId
 
     /**
      * Monotonic id of the chat VIEW. Every session switch bumps it; history
@@ -740,8 +748,8 @@ class ChatViewModel(
             bindGeneration = generation
             port = p
             wsId = null
-            sessionId = null
             workspaces = null
+            _state.update { it.copy(activeSessionId = null) }
         }
         if (wsId == null) bootstrap()
     }
@@ -786,7 +794,6 @@ class ChatViewModel(
         // replacement).
         port = null
         wsId = null
-        sessionId = null
         workspaces = null
         // This switch resets everything engine-derived anyway; record the
         // generation running NOW so the next bindEngine does not treat it as a
@@ -915,8 +922,8 @@ class ChatViewModel(
             instanceKey = boundKey
             port = null
             wsId = null
-            sessionId = null
             workspaces = null
+            _state.update { it.copy(activeSessionId = null) }
             bindEngine(container.runtimeFor(boundKey).supervisor.state.value)
         }
         val p = port ?: return
@@ -1364,7 +1371,7 @@ class ChatViewModel(
                 .getOrNull()
         }
 
-        sessionId = if (mintFresh) {
+        val nextSession: String? = if (mintFresh) {
             AppLog.i(TAG, "new chat: minting a fresh session on '$instanceKey'")
             runCatchingNonCancellation { mgr.newSession("chat").id }.getOrNull()
         } else {
@@ -1380,7 +1387,7 @@ class ChatViewModel(
 
         // Bootstrap also retires any prompt from the session it left behind:
         // a permission or question addressed to a pre-restart run can never be
-        // validly answered after the workspace was rebuilt (analysis Ã‚Â§4 P1-7).
+        // validly answered after the workspace was rebuilt (analysis Â§4 P1-7).
         _state.update {
             it.copy(
                 phase = "ready",
@@ -1391,7 +1398,7 @@ class ChatViewModel(
                 pendingPermission = null,
                 pendingQuestion = null,
                 messages = if (freshSession) emptyList() else it.messages,
-                activeSessionId = if (freshSession) sessionId else it.activeSessionId,
+                activeSessionId = nextSession,
                 fileChanges = if (freshSession) null else it.fileChanges
             )
         }
@@ -1784,9 +1791,9 @@ class ChatViewModel(
         // Force a clean re-bootstrap: drop the workspace and any connection so
         // nothing carries over from the previous provider.
         wsId = null
-        sessionId = null
         workspaces = null
         workspaceSnapshot = null
+        _state.update { it.copy(activeSessionId = null) }
         container.executionEventAdapter.stop(instanceKey)
         bootstrap()
     }
@@ -1978,15 +1985,9 @@ class ChatViewModel(
             }
 
             wsId = ws
-            // Fully qualified: inside launch{} a bare `this` is the
-            // CoroutineScope, and the sessionId PARAMETER shadows the property,
-            // so `sessionId = sessionId` cannot resolve either way.
-            this@ChatViewModel.sessionId = sessionId
-            // First act after the session becomes the viewed one: report it,
-            // so a permission prompt raised by THIS session can reach us. The
-            // prompt can only arrive while the stream is attached and the
-            // report is in - ordering this before any replayed UI settles
-            // costs nothing and cannot race a turn the user sends later.
+            // The state write below is the single place the viewed session
+            // changes; reportCurrentSession still runs before the replayed UI
+            // settles, so an early permission ask can reach us.
             reportCurrentSession(sessionId)
             // No streaming-id reset needed: a turn's bubble is identified by
             // its own RunHandle, and the replayed message list contains none
@@ -2120,7 +2121,6 @@ class ChatViewModel(
                 return@launch
             }
             wsId = ws
-            sessionId = sid
             // An empty-but-live session is a real viewing target: the first
             // turn can raise a permission prompt before there is any history
             // to replay, so report immediately.
@@ -2209,10 +2209,7 @@ class ChatViewModel(
                     // Confirmed gone, either by a successful delete or by a 404
                     // on a workspace we know is live.
                     AppLog.i(TAG, "deleteSession confirmed ($outcome) for $sessionId")
-                    if (sessionId == this@ChatViewModel.sessionId ||
-                        sessionId == _state.value.activeSessionId
-                    ) {
-                        this@ChatViewModel.sessionId = null
+                    if (sessionId == this@ChatViewModel.sessionId) {
                         // The deleted session's prompt dies with it (P1-7).
                         _state.update {
                             it.copy(
@@ -2624,10 +2621,8 @@ class ChatViewModel(
             }
 
             wsId = ws
-            sessionId = sid
-            // Same scoping contract as openSession: the run about to start in
-            // [sid] may hit a permission ask before the stream shows anything,
-            // and the ask only finds this client if the report landed first.
+            // The viewed session moves when streamSend publishes the turn; the
+            // run's target below is the local [sid], never a ViewModel field.
             reportCurrentSession(sid)
             // P3: the target is NOT frozen here any more. This preflight only
             // learned WHERE the turn would go; the POST has not happened, so a
@@ -3024,7 +3019,7 @@ class ChatViewModel(
                     AppLog.w(TAG, "workspace gone; re-bootstrapping")
                     wsId = null
                     workspaces = null
-                    sessionId = null
+                    _state.update { it.copy(activeSessionId = null) }
                     keyBlocked = false
                     bootstrap()
                 }
@@ -3252,420 +3247,114 @@ class ChatViewModel(
         executionId: String? = null,
         generation: Long? = null,
     ) {
-        coroutineScope {
-                // The two event sources have different shapes: the shared
-                // router hands over a Channel, the per-turn fallback is a
-                // callbackFlow. Funneling both into ONE local channel gives the
-                // frame loop a plain receiveCatching() that CAN be raced
-                // against the idle deadline - receiveAsFlow() itself has no
-                // "wait N seconds for the next frame" primitive, and
-                // transformWhile-style tricks drop the frame raced on.
-                val frames = Channel<CrushEvent>(Channel.BUFFERED)
-                // Catch-all, not rethrow: when the consumer exits (stop, idled
-                // out, thrown), the still-collecting feeder sees a closed or
-                // cancelled channel and that is NORMAL teardown, not an error
-                // to paint. The finally closes the channel so the feeder can
-                // never block forever.
-                val feeder = launch {
-                    try {
-                        events.collect { frames.send(it) }
-                    } catch (e: Exception) {
-                        // Teardown vs failure are distinguished: a cancelled or
-                        // already-closed channel is normal shutdown (stop,
-                        // consumer exit), but the flow itself failing (e.g. the
-                        // SSE socket dropped mid-turn) must stay an HONEST
-                        // error. Closing the channel with the cause delivers it
-                        // to the consumer, which rethrows it so it is painted
-                        // on the bubble exactly as the old events.collect
-                        // propagated it.
-                        if (!frames.isClosedForSend) frames.close(e)
-                    } finally {
-                        frames.close()
-                    }
+        val sink = object : RunStreamSink {
+            override fun isPromptOpen(): Boolean =
+                _state.value.pendingPermission != null || _state.value.pendingQuestion != null
+
+            override fun isReasoningOff(): Boolean =
+                _state.value.reasoningDisplay == ReasoningDisplay.OFF
+
+            override fun updateStreaming(transform: (ChatMessage) -> ChatMessage) =
+                this@ChatViewModel.updateStreaming(handle, transform)
+
+            override fun appendReport(message: StreamMessage) =
+                appendReportRow(handle, message)
+
+            override suspend fun probeBusy(): Boolean? =
+                runCatchingNonCancellation {
+                    crushApi(identity.port).agentInfo(identity.workspaceId).isBusy
+                }.getOrNull()
+
+            override suspend fun cancelOnExpiry() = awaitServerCancel(handle, identity)
+
+            override suspend fun applyFinishError(message: StreamMessage) {
+                val finishError = message.finishError ?: return
+                val execId = executionId ?: return
+                val gen = generation ?: return
+                val applied = runCatchingNonCancellation {
+                    container.executionStore.applyConfirmedFailure(
+                        execId,
+                        runId,
+                        gen,
+                        finishError,
+                    )
                 }
-                // While an ask/question dialog stands open the engine is
-                // PARKED, not silent, so the (then-20s, now-60s) idle race
-                // must not fire (z4, 2026-10-29). Parked receives race the remaining
-                // PROMPT_WAIT ceiling instead, so a prompt nobody answers
-                // still ends the turn with the same awaited server cancel
-                // the other expiries use; answering the dialog (or any
-                // stray frame) hands control back to the frame loop's
-                // normal idle regime.
-                suspend fun receiveWhilePromptOpen(): kotlinx.coroutines.channels.ChannelResult<CrushEvent> {
-                    // SOAK DIAGNOSTIC (2026-11-01): the backgrounding soak
-                    // measured the idle branch firing while a card should
-                    // have held this loop OPEN. Log entry/exit here so the
-                    // next run states the transition timeline directly.
-                    AppLog.w(TAG, "prompt-wait: entering (run ${handle.turnId})")
-                    var promptStartMs = 0L
-                    while (true) {
-                        val nowMs = clock()
-                        if (promptStartMs == 0L) promptStartMs = nowMs
-                        val remaining = promptWaitMs - (nowMs - promptStartMs)
-                        if (remaining <= 0L) {
-                            if (!handle.isStopped) {
-                                AppLog.w(
-                                    TAG,
-                                    "prompt unanswered > ${promptWaitMs / 60000}min " +
-                                        "for run ${handle.turnId}; requesting engine cancel"
-                                )
-                                awaitServerCancel(handle, identity)
-                            }
-                            throw StopStream()
-                        }
-                        val waiting = withTimeoutOrNull(remaining) { frames.receiveCatching() }
-                        if (waiting != null) {
-                            AppLog.w(TAG, "prompt-wait: frame received; loop resumes (run ${handle.turnId})")
-                            return waiting
-                        }
+                when (val result = applied.getOrNull()) {
+                    ConfirmedApply.Applied, ConfirmedApply.AlreadyApplied -> {
+                        container.executionController.markTerminal(
+                            execId,
+                            ExecutionLifecycle.FAILED,
+                            finishError,
+                        )
+                        container.executionEventAdapter.retireRun(instanceKey, runId)
                     }
-                }
-                try {
-                    var foreignRunCompletes = 0
-                    while (true) {
-                        // A pending permission/question is NOT engine silence:
-                        // in ASK mode the run parks ON the user's decision, so
-                        // racing the idle deadline cancels a healthy turn
-                        // exactly 20s after the dialog opens - the z4 probe
-                        // died this way on 2026-10-29 ("stream idle > 20s" 20s
-                        // after "permission requested") while its own dialog
-                        // stood open. Parked prompts wait in
-                        // [receiveWhilePromptOpen], which races the prompt
-                        // ceiling instead; the frame loop relies on the
-                        // per-frame idle race for everything else.
-                        val waitingOnPrompt =
-                            _state.value.pendingPermission != null ||
-                                _state.value.pendingQuestion != null
-                        val got =
-                            if (waitingOnPrompt) receiveWhilePromptOpen()
-                            else withTimeoutOrNull(streamIdleMs) { frames.receiveCatching() }
-                        if (got == null) {
-                            // Idle deadline expired. Before declaring the turn
-                            // dead, ASK THE ENGINE: a long provider call or a
-                            // server-side tool phase emits no SSE frames while
-                            // the run is demonstrably busy. The recorded
-                            // follow-up to the 60s retune (2026-11-10) was
-                            // "probe the run state first, cancel only when not
-                            // busy"; this is that probe. The extension budget
-                            // keeps a wedged-busy engine from hanging forever.
-                            if (!handle.isStopped) {
-                                // P3: the probe addresses the FROZEN identity,
-                                // never the view model's current fields.
-                                val busy = runCatchingNonCancellation {
-                                    crushApi(identity.port).agentInfo(identity.workspaceId).isBusy
-                                }.getOrNull()
-                                if (busy == true && handle.idleExtensions < idleExtensionsMax) {
-                                    handle.idleExtensions++
-                                    AppLog.w(
-                                        TAG,
-                                        "stream idle > ${streamIdleMs / 1000}s for run " +
-                                            "${handle.turnId}; engine reports busy - extending " +
-                                            "(${handle.idleExtensions}/$idleExtensionsMax)"
-                                    )
-                                    continue
-                                }
-                                AppLog.w(
-                                    TAG,
-                                    "stream idle > ${streamIdleMs / 1000}s for run " +
-                                        "${handle.turnId}" +
-                                        if (busy == true) {
-                                            " (extension budget spent); requesting engine cancel"
-                                        } else {
-                                            "; requesting engine cancel"
-                                        }
-                                )
-                                awaitServerCancel(handle, identity)
-                            }
-                            throw StopStream()
+                    ConfirmedApply.NotApplicable -> Unit
+                    ConfirmedApply.Deferred, is ConfirmedApply.Unavailable -> Unit
+                    ConfirmedApply.Stale, ConfirmedApply.Conflict,
+                    ConfirmedApply.IntegrityFailure -> {
+                        val reason = "recovery:finish_error_${result.toString().lowercase()}"
+                        runCatchingNonCancellation {
+                            container.executionStore.markUnknown(execId, reason)
                         }
-                        // Source flow ENDED without a run_complete (per-turn
-                        // stream closed): a quiet end of turn exactly like the
-                        // old events.collect returning, UNLESS the flow FAILED
-                        // - in which case the close carried the failure and it
-                        // is rethrown so the bubble still tells the truth.
-                        val failure = got.exceptionOrNull()
-                        val ev = got.getOrNull()
-                        if (ev == null) {
-                            if (failure != null) throw failure
-                            break
-                        }
-                        when (ev.type) {
-                            CrushEvent.PayloadType.MESSAGE -> {
-                                val m = gson.fromJson(ev.body, StreamMessage::class.java)
-                                // W2: the per-turn stream already owns the exact
-                                // execution/run/generation identity. A MESSAGE
-                                // has no wire run id, so this is the ONLY safe
-                                // path for a confirmed finish(error) write.
-                                val finishError = m.finishError
-                                if (finishError != null && executionId != null && generation != null) {
-                                    val applied = runCatchingNonCancellation {
-                                        container.executionStore.applyConfirmedFailure(
-                                            executionId,
-                                            runId,
-                                            generation,
-                                            finishError,
-                                        )
-                                    }
-                                    when (val result = applied.getOrNull()) {
-                                        ConfirmedApply.Applied, ConfirmedApply.AlreadyApplied -> {
-                                            // A duplicate durable failure still
-                                            // has to reach the in-memory view.
-                                            container.executionController.markTerminal(
-                                                executionId,
-                                                ExecutionLifecycle.FAILED,
-                                                finishError,
-                                            )
-                                            container.executionEventAdapter.retireRun(instanceKey, runId)
-                                        }
-                                        ConfirmedApply.NotApplicable -> Unit
-                                        ConfirmedApply.Deferred, is ConfirmedApply.Unavailable -> {
-                                            // The bubble already carries finishError;
-                                            // keep it visible without claiming a
-                                            // durable terminal state.
-                                        }
-                                        ConfirmedApply.Stale, ConfirmedApply.Conflict,
-                                        ConfirmedApply.IntegrityFailure -> {
-                                            val reason = "recovery:finish_error_${result.toString().lowercase()}"
-                                            runCatchingNonCancellation {
-                                                container.executionStore.markUnknown(executionId, reason)
-                                            }
-                                            container.executionController.markTerminal(
-                                                executionId,
-                                                ExecutionLifecycle.UNKNOWN,
-                                                reason,
-                                            )
-                                        }
-                                        null -> Unit
-                                    }
-                                }
-                                if (m.role == "assistant") {
-                                    // Crush republishes the WHOLE message, so a
-                                    // single frame's tool list REPLACES itself.
-                                    // Across frames it must not replace the
-                                    // turn's earlier steps: the engine starts a
-                                    // new assistant message per LLM step, so
-                                    // step 2's first tool would erase step 1's
-                                    // rows. [RunHandle.mergeTools] accumulates
-                                    // by call id and stamps app-observed times.
-                                    val merge = handle.mergeTools(
-                                        m.toolCalls.mapNotNull(ToolActivityParser::from)
-                                    )
-                                    // Rail 3 needs CALL evidence, not shape
-                                    // evidence: the parser logs a shape once,
-                                    // which cannot prove "a second bash call
-                                    // never executed". Content-free by design.
-                                    merge.added.forEach { t ->
-                                        if (t.name in DELEGATION_TOOLS) {
-                                            handle.dispatchedSubAgent = true
-                                        }
-                                        AppLog.i(
-                                            TAG,
-                                            "tool_call observed instance=$instanceKey " +
-                                                "name=${t.name} run=${handle.turnId.take(8)}"
-                                        )
-                                    }
-                                    updateStreaming(handle) {
-                                        it.copy(
-                                            text = m.text.ifBlank { it.text },
-                                            thinking = if (
-                                                _state.value.reasoningDisplay ==
-                                                ReasoningDisplay.OFF
-                                            ) {
-                                                ""
-                                            } else {
-                                                m.thinking.ifBlank { it.thinking }
-                                            },
-                                            tools = merge.tools.ifEmpty { it.tools },
-                                            unknownText = m.unknownText,
-                                            error = m.finishError ?: it.error
-                                        )
-                                    }
-                                } else if (m.role == "tool" && m.toolResults.isNotEmpty()) {
-                                    // The engine's REAL completion signal: a
-                                    // role="tool" message carries the result,
-                                    // its is_error flag, and the engine's own
-                                    // start/end metadata. Live rows stay
-                                    // RUNNING until this lands because the
-                                    // assistant frame's `finished` flag is
-                                    // only part-final (device finding
-                                    // 2026-11-14: sleep-8 "finished" in
-                                    // 274 ms, executed 2m20s later).
-                                    var completedAny = false
-                                    m.toolResults.forEach { r ->
-                                        if (r.toolCallId.isNotBlank() &&
-                                            handle.completeTool(
-                                                callId = r.toolCallId,
-                                                failed = r.failed,
-                                                durationMs = r.durationMs
-                                            )
-                                        ) {
-                                            completedAny = true
-                                            AppLog.i(
-                                                TAG,
-                                                "tool_result observed instance=$instanceKey " +
-                                                    "call=${r.toolCallId.take(12)} " +
-                                                    "failed=${r.failed} " +
-                                                    "duration=${r.durationMs}ms"
-                                            )
-                                        }
-                                    }
-                                    if (completedAny) {
-                                        updateStreaming(handle) {
-                                            it.copy(tools = handle.snapshotTools())
-                                        }
-                                    }
-                                } else if (m.subAgentReports.isNotEmpty()) {
-                                    // v0.100.0 reports are user-role messages
-                                    // with no text part. They used to be
-                                    // ignored here and dropped on replay.
-                                    appendReportRow(handle, m)
-                                }
-                            }
-
-                            // In ASK mode the agent BLOCKS here until answered, so the
-                            // request must reach the UI or the turn hangs silently. In
-                            // AUTO_APPROVE the engine never emits this.
-                            CrushEvent.PayloadType.PERMISSION_REQUEST -> {
-                                val req = gson.fromJson(ev.body, PermissionRequest::class.java)
-                                if (req.id.isNotBlank()) {
-                                    if (instanceKey == EnginePaths.CHAT_INSTANCE_KEY) {
-                                        // S4 DEFENSE LAYER (Q2): Chat is
-                                        // conversation-only. The spawn-time
-                                        // disabled_tools list hides the built-ins
-                                        // (S1-verified), so a grant request here can
-                                        // only come from a surface that list cannot
-                                        // see (e.g. an MCP server name). Auto-DENY -
-                                        // we NEVER park an approval dialog on a
-                                        // chat session - and say WHY in the
-                                        // transcript: the take-this-to-Code
-                                        // affordance the user asked for at
-                                        // decision time.
-                                        AppLog.i(
-                                            TAG,
-                                            "chat deny-all: ${req.toolName} auto-denied on the pool"
-                                        )
-                                        _state.update { st ->
-                                            st.copy(
-                                                pendingPermission = req,
-                                                // P5 (Ã‚Â§10): the small transfer hint -
-                                                // one system line per turn, not a
-                                                // fabricated assistant paragraph.
-                                                // See [turnDenialNote] for the
-                                                // render-only persistence and the
-                                                // engine-signal finding.
-                                                messages = appendDenialNote(
-                                                    st.messages,
-                                                    turnDenialNote(handle.turnId, req.toolName)
-                                                )
-                                            )
-                                        }
-                                        resolvePermission(allow = false)
-                                    } else {
-                                        AppLog.i(
-                                            TAG,
-                                            "permission requested: ${req.toolName} (id=${req.id.take(8)}); pendingPermission SET for run $runId"
-                                        )
-                                        _state.update { it.copy(pendingPermission = req) }
-                                    }
-                                } else {
-                                    AppLog.w(TAG, "permission request with BLANK id dropped; pendingPermission NOT set")
-                                }
-                            }
-
-                            CrushEvent.PayloadType.QUESTION_REQUEST -> {
-                                // The agent is blocked on an ask-the-user question
-                                // batch (analysis Ã‚Â§4 P0-3). The option vocabulary is
-                                // engine-versioned, so the raw body stays as a
-                                // fallback title while the parsed batch drives the
-                                // answer dialog. Never swapped out: like permissions,
-                                // a question must reach this client or the run blocks
-                                // invisibly until the idle timeout cancels it. (A12,
-                                // 2026-11-23.)
-                                val parsed = QuestionBatchParser.parse(ev.body)
-                                val q = PendingQuestion(
-                                    id = ev.body.firstText(QUESTION_ID_KEYS)
-                                        ?: parsed?.batchId.orEmpty(),
-                                    raw = ev.body,
-                                    batch = parsed,
-                                )
-                                AppLog.i(TAG, "question batch requested (raw ${ev.body})")
-                                _state.update {
-                                    it.copy(
-                                        pendingQuestion = q,
-                                        questionError = null,
-                                        questionOperation = null,
-                                    )
-                                }
-                            }
-
-                            CrushEvent.PayloadType.RUN_COMPLETE -> {
-                                val rc = gson.fromJson(ev.body, RunComplete::class.java)
-                                if (rc.runId == runId) {
-                                    // P2/P3: the engine's own terminal evidence
-                                    // for THIS run settles a pending cancellation
-                                    // without waiting for the cancel POST. Matched
-                                    // on the frozen run id, so a late completion
-                                    // for an older run cannot touch a newer lease.
-                                    container.runLeases.onRunComplete(identity.instanceKey, runId)
-                                    // STRICT MATCH (analysis Ã‚Â§4 P2): the old
-                                    // `|| rc.runId.isEmpty()` condition let an
-                                    // empty/foreign run_complete finalise THIS
-                                    // turn, but bubble ids are always minted as
-                                    // UUIDs, so an empty id can only belong to a
-                                    // run this client never posted. Count them
-                                    // (bounded, not spammed) and keep waiting.
-                                    // A finished run also implies its tools
-                                    // finished (Ã‚Â§4 P2 live rows): flip only
-                                    // THIS bubble's RUNNING rows to COMPLETED,
-                                    // never on timeout/stop, where the run did
-                                    // not complete.
-                                    val nowMs = clock()
-                                    updateStreaming(handle) {
-                                        it.copy(
-                                            isStreaming = false,
-                                            text = rc.text.ifBlank { it.text },
-                                            // C18: a cancelled completion is not
-                                            // a successful answer. Keep the
-                                            // truthful label on the live bubble.
-                                            error = if (rc.cancelled) "Cancelled" else it.error,
-                                            tools = it.tools.map { t ->
-                                                if (t.isRunning) {
-                                                    t.copy(
-                                                        state = ToolState.COMPLETED,
-                                                        finishedAt = if (t.finishedAt > 0L) {
-                                                            t.finishedAt
-                                                        } else {
-                                                            nowMs
-                                                        }
-                                                    )
-                                                } else {
-                                                    t
-                                                }
-                                            }
-                                        )
-                                    }
-                                    throw StopStream()
-                                } else {
-                                    foreignRunCompletes++
-                                    if (foreignRunCompletes <= 3) {
-                                        AppLog.w(
-                                            TAG,
-                                            "run_complete ignored: runId='${rc.runId}' " +
-                                                "while waiting for '$runId' (turn ${handle.turnId}, " +
-                                                "foreign #$foreignRunCompletes)"
-                                        )
-                                    }
-                                }
-                            }
-
-                            else -> Unit
-                        }
+                        container.executionController.markTerminal(
+                            execId,
+                            ExecutionLifecycle.UNKNOWN,
+                            reason,
+                        )
                     }
-                } finally {
-                    frames.close()
-                    feeder.cancel()
+                    null -> Unit
                 }
+            }
+
+            override fun onPermission(request: PermissionRequest) {
+                if (instanceKey == EnginePaths.CHAT_INSTANCE_KEY) {
+                    // S4 DEFENSE LAYER (Q2): Chat is conversation-only. Never
+                    // park an approval dialog on a chat session; auto-deny and
+                    // append the one-per-turn transfer hint.
+                    AppLog.i(TAG, "chat deny-all: ${request.toolName} auto-denied on the pool")
+                    _state.update { st ->
+                        st.copy(
+                            pendingPermission = request,
+                            messages = appendDenialNote(
+                                st.messages,
+                                turnDenialNote(handle.turnId, request.toolName),
+                            ),
+                        )
+                    }
+                    resolvePermission(allow = false)
+                } else {
+                    AppLog.i(
+                        TAG,
+                        "permission requested: ${request.toolName} (id=${request.id.take(8)}); " +
+                            "pendingPermission SET for run $runId",
+                    )
+                    _state.update { it.copy(pendingPermission = request) }
+                }
+            }
+
+            override fun onQuestion(question: PendingQuestion) {
+                AppLog.i(TAG, "question batch requested (raw ${question.raw})")
+                _state.update {
+                    it.copy(
+                        pendingQuestion = question,
+                        questionError = null,
+                        questionOperation = null,
+                    )
+                }
+            }
+
+            override fun onRunComplete() {
+                container.runLeases.onRunComplete(identity.instanceKey, runId)
+            }
         }
+        RunFrameInterpreter(
+            gson = gson,
+            sink = sink,
+            clock = clock,
+            streamIdleMs = streamIdleMs,
+            idleExtensionsMax = idleExtensionsMax,
+            promptWaitMs = promptWaitMs,
+        ).interpret(events, runId, handle, identity)
     }
 
     /**
@@ -4072,7 +3761,6 @@ class ChatViewModel(
         }
     }
 
-    private class StopStream : RuntimeException(null, null, false, false)
 
     class Factory(
         private val context: Context,

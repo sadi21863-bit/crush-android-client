@@ -140,6 +140,13 @@ Cost: a small debug-only hook (no production path change), 2 device runs. If a
 debug seam is not acceptable, these rows stay host-pinned and are documented as
 such — they are the only rows where the device adds nothing today.
 
+**Update (2026-12-15):** the debug seam was approved and implemented —
+`arm_cancel_hang`, `arm_cancel_fail`, `release_cancel_hang` (+ `arm_confirm_busy`
+for the option-(c) busy branch). Rows 1, 3 and 4 above were then exercised on
+the API 29 Redmi and passed; full design, results and the two stop-path defects
+the run exposed are in `docs/cancel-fault-seam-research.md` §10 and
+`docs/evidence/2026-12-15-cancel-fault-seam/SUMMARY.md`.
+
 ## 6. Decision summary
 
 | Question | Recommendation |
@@ -195,7 +202,8 @@ Same Redmi (`bbf8ca69`), updated in place (key and data preserved):
   that settles the lease first; the probe is the fallback that the tool-run case
   exercises.
 
-Gate on the final source: 140 suites / 1265 tests / 0 failures / 0 errors / 0
-skipped, engine-inclusive debug APK, lint 0 errors / 1 pre-existing warning.
+Gate on the final source (after the cancel fault seam and its two stop-path fixes):
+140 suites / 1274 tests / 0 failures / 0 errors / 0 skipped, engine-inclusive
+debug APK, lint 0 errors / 1 pre-existing warning (`gate-seam-2.log`, local).
 
 

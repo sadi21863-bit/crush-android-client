@@ -383,14 +383,18 @@ class RunLeaseRegistry(
                 RunLeaseState.CANCELLATION_UNKNOWN to "cancel_accepted_but_busy"
             }
         }
-        if (terminal == RunLeaseState.CANCELLATION_UNKNOWN) {
+        val settledNow = settle(ref, terminal, detail)
+        if (settledNow && terminal == RunLeaseState.CANCELLATION_UNKNOWN) {
+            // Only when THIS transition won: a run_complete that arrived during
+            // the confirm budget already settled the lease CANCELLED, and
+            // claiming a quarantine that was never applied would be a lie
+            // (measured 2026-12-15 with the debug confirm-busy fault).
             AppLog.w(
                 TAG,
                 "cancel NOT confirmed for run=${identity.runId.take(8)} ($detail); " +
                     "session quarantined, outcome UNKNOWN"
             )
         }
-        settle(ref, terminal, detail)
     }
 
     /**

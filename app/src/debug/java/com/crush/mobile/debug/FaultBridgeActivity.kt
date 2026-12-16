@@ -78,6 +78,26 @@ class FaultBridgeActivity : ComponentActivity() {
                 Log.i(TAG, "armed permission answer-post crash")
                 finish()
             }
+            FaultHooks.ARM_CANCEL_HANG -> {
+                FaultHooks.armCancelHang()
+                Log.i(TAG, "armed cancel hang (next cancel POST held until release)")
+                finish()
+            }
+            FaultHooks.ARM_CANCEL_FAIL -> {
+                FaultHooks.armCancelFail()
+                Log.i(TAG, "armed cancel fail (next cancel POST throws)")
+                finish()
+            }
+            FaultHooks.RELEASE_CANCEL_HANG -> {
+                FaultHooks.releaseCancelHang()
+                Log.i(TAG, "released cancel hang")
+                finish()
+            }
+            FaultHooks.ARM_CONFIRM_BUSY -> {
+                FaultHooks.armConfirmBusy()
+                Log.i(TAG, "armed confirm busy (next probes report busy)")
+                finish()
+            }
         }
     }
 

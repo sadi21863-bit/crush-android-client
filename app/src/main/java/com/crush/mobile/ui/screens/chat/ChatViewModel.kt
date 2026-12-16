@@ -3965,19 +3965,14 @@ class ChatViewModel(
                     finalizeStoppedRun(handle, requestConfirmed = false)
                     return
                 }
-                // The container owns the POST (its scope outlives this VM) and
-                // keeps the engine held until the outcome is known.
-                val started = container.runLeases.requestCancellation(lease)
-                if (!started) {
-                    // Duplicate Stop, or a newer event already settled it.
-                    // Adopt the known outcome; never fire a second cancel.
-                    val known = container.runLeases.peek(lease.instanceKey)
-                    finalizeStoppedRun(
-                        handle,
-                        requestConfirmed = known.state == RunLeaseState.CANCELLED,
-                    )
-                    return
-                }
+                // Register the pending handle and the interim notice BEFORE
+                // asking the container to cancel. The cancel coroutine runs on
+                // Main.immediate, and a cancel that fails with no suspension
+                // point settles and emits its outcome INLINE inside
+                // requestCancellation (measured 2026-12-15 with the debug
+                // cancel-fail fault). onCancellationOutcome must see this
+                // handle, and the interim "Stopping..." notice must not
+                // overwrite the final notice afterwards.
                 pendingCancellation = handle
                 // The answer to this prompt can no longer be consumed by the
                 // stream being stopped here; retire it now (P1-7) rather than
@@ -3991,6 +3986,20 @@ class ChatViewModel(
                         // Honest while the outcome is unknown: not "stopped".
                         stopNotice = "Stopping the agent...",
                     )
+                }
+                // The container owns the POST (its scope outlives this VM) and
+                // keeps the engine held until the outcome is known.
+                val started = container.runLeases.requestCancellation(lease)
+                if (!started) {
+                    // Duplicate Stop, or a newer event already settled it.
+                    // Adopt the known outcome; never fire a second cancel.
+                    if (pendingCancellation === handle) pendingCancellation = null
+                    val known = container.runLeases.peek(lease.instanceKey)
+                    finalizeStoppedRun(
+                        handle,
+                        requestConfirmed = known.state == RunLeaseState.CANCELLED,
+                    )
+                    return
                 }
                 // Deliberately NO abandonRun here: the lease is CANCELLING and
                 // must stay held. The identity in [action] is the frozen target

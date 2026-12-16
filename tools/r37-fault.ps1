@@ -12,6 +12,8 @@
 .EXAMPLE
   powershell -File tools/r37-fault.ps1 -Fault kill_engine
   powershell -File tools/r37-fault.ps1 -Fault arm_question_answer_crash
+  powershell -File tools/r37-fault.ps1 -Fault arm_cancel_hang
+  powershell -File tools/r37-fault.ps1 -Fault release_cancel_hang
 #>
 param(
     [Parameter(Mandatory = $true)]
@@ -19,7 +21,11 @@ param(
         'kill_engine',
         'crash_app',
         'arm_question_answer_crash',
-        'arm_permission_answer_crash'
+        'arm_permission_answer_crash',
+        'arm_cancel_hang',
+        'arm_cancel_fail',
+        'release_cancel_hang',
+        'arm_confirm_busy'
     )]
     [string]$Fault,
     [string]$Instance = "",
@@ -30,8 +36,13 @@ $ErrorActionPreference = "Stop"
 $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 $component = "com.crush.mobile/.debug.FaultBridgeActivity"
 
+# NO -W here: measured 2026-12-15 on the API 29 Redmi while the app was
+# streaming, `am start -W` of this instantly-finishing translucent bridge hung
+# the adb shell for 256 s (and wedged the server for later commands). Plain
+# `am start` returns in ~1.7 s and the activity runs; the script's output check
+# accepts "Starting: Intent".
 $args = @(
-    "-s", $Serial, "shell", "am", "start", "-W",
+    "-s", $Serial, "shell", "am", "start",
     "-n", $component,
     "-a", "com.crush.mobile.FAULT",
     "--es", "fault", $Fault

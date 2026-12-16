@@ -237,3 +237,73 @@ for both phones; docs ~20 min.
    command costs ~5 lines and makes rows 3–4 finish in ~1 s. Recommended.
 3. **Keep `FaultBridgeActivity` exported (as today)?** It is debug-only and
    allowlisted; changing its exposure is out of scope for this seam.
+
+## 10. Implemented and run on device (2026-12-15)
+
+Built as designed in §5, plus the two fixes the run surfaced:
+
+- `FaultHooks`: `ARM_CANCEL_HANG`, `ARM_CANCEL_FAIL`, `RELEASE_CANCEL_HANG`,
+  `ARM_CONFIRM_BUSY` added to `ALLOWED_COMMANDS`; locked cancel-fault state;
+  `beforeCancelPost()` (one-shot; hang awaits a `CompletableDeferred`, re-arm
+  releases an old waiter; fail throws `IOException`); `armConfirmBusy()` +
+  `confirmBusyActive()` (10 s window, injectable monotonic clock for tests);
+  `resetForTest()` clears all of it.
+- `AppContainer.cancelRunOnServer`: `FaultHooks.beforeCancelPost()` before the
+  POST. `AppContainer.isRunFinishedOnEngine`: returns false while
+  `confirmBusyActive()`.
+- `FaultBridgeActivity` branches + `tools/r37-fault.ps1` ValidateSet.
+- `FaultHooksTest` 4 → 12; `RunLeaseRegistryTest` 30 → 31 (run_complete during
+  the confirm budget wins, below); full gate recorded in `GATE-REPORT.md`.
+
+Device run (Redmi, API 29, debug build with the seam) — full evidence in
+`docs/evidence/2026-12-15-cancel-fault-seam/SUMMARY.md`:
+
+| Row | Result |
+|---|---|
+| 1 — `arm_cancel_hang` → Stop → 15 s deadline | **PASS**: `cancel_timeout` → `CANCELLATION_UNKNOWN` (15.0 s) |
+| 2 — `arm_cancel_fail` → Stop | **PASS**: `cancel_failed:IOException` → UNKNOWN in 19 ms |
+| 3 — project A → project B switch during CANCELLING | **PASS**: deferred + `Projects error: Please wait - the previous turn is still being stopped on this agent.`; after `release_cancel_hang` → `CANCELLED (run_complete)` → B became Current |
+| 4 — `CLEAR_TASK` recreation during CANCELLING | **PASS**: new Activity created while CANCELLING; recreated VM logged `adopted container lease state CANCELLING`; one POST; release → `CANCELLED (cancel_confirmed_idle)` |
+| 5 — `arm_confirm_busy` | **PARTIAL**: the busy window stayed active for the whole 5 s confirm budget, but the engine's `RUN_COMPLETE` settled CANCELLED at +1.1 s (proof outranks the busy expiry); `cancel_accepted_but_busy` as a final outcome stays host-pinned; the pre-fix build's misleading "quarantined" log at budget expiry was fixed (below) |
+
+**Defects the seam exposed (fixed):**
+
+- `ChatViewModel.stopStreaming`: the pending handle and the interim
+  "Stopping the agent…" notice were registered *after* `requestCancellation`.
+  A cancel that fails synchronously (no suspension point) emits its outcome
+  inline inside that call, so `onCancellationOutcome` took the no-handle branch
+  and the real notice was then overwritten by the stale interim one. Now both
+  are set before the call; the `!started` branch clears the handle and adopts
+  the known outcome.
+- `RunLeaseRegistry.runCancellation`: logged `cancel NOT confirmed … session
+  quarantined, outcome UNKNOWN` even when `settle()` refused because
+  `RUN_COMPLETE` had already settled the lease CANCELLED. The warning is now
+  emitted only when `settle()` returned true; pinned by
+  `a run_complete during the confirm budget wins over a still-busy probe`.
+
+**Post-fix re-check (2026-12-16, API 29):** the gated post-fix build
+(`gate-seam-2.log`, 140 suites / 1274 tests) was reinstalled in place and row 2
+repeated (`arm_cancel_fail` before Allow once, then Stop at 15:01:57.201). Log
+(`screens`/`logs` in the evidence folder): FAIL firing 15:01:57.210 →
+`CANCELLATION_UNKNOWN (cancel_failed:IOException)` 15:01:57.212 → `finalize
+stopped … confirmed=false` 15:01:57.220. UI at +1.0 s shows **"Stop requested.
+The agent may still be finishing."** — the stale interim "Stopping the agent..."
+notice is gone. Evidence:
+`docs/evidence/2026-12-15-cancel-fault-seam/screens/row2-fail-notice-after-fix.png`
+and `.../logs/applog-row2-after-fix.txt`.
+
+**Tooling findings:**
+
+- `am start -W` on the instantly-finishing fault bridge wedged adb for 256 s
+  while the app was streaming (and left the adb server unresponsive until
+  restarted). `tools/r37-fault.ps1` no longer passes `-W`; plain `am start`
+  returns in ~1.7 s.
+- `tools/device_ui.py` costs ~3.5–4.6 s per call (fresh process + connect); a
+  timed row needs one connected script (used for rows 3–4).
+- The model ends a bash-tool turn ~2.5 s after the grant when the tool
+  backgrounds itself, so the hang is armed **before** tapping Allow once.
+
+Not run on API 35 this pass (the phone is clean/uninstalled); the seam is
+debug-only and ships in the debug APK, so a future API 35 run is the same
+script once the APK is installed.
+

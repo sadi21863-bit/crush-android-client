@@ -30,14 +30,13 @@ import org.junit.Test
 class SessionContinuityTest {
 
     /**
-     * Mirrors the decision now used by ChatViewModel.send(). Kept here as a pure
-     * function so the rule is testable without an engine, a device, or a
-     * coroutine.
+     * Mirrors the decision now used by ChatViewModel.send(): the reuse half
+     * calls the production [heldSessionId] rule so a regression there fails
+     * this test; the server-gone branch is the engine's "session not found"
+     * replacement path.
      */
-    fun chooseSessionId(existing: String?, serverSaysSessionGone: Boolean): String? {
-        if (serverSaysSessionGone) return "NEW"
-        return existing ?: "NEW"
-    }
+    fun chooseSessionId(existing: String?, serverSaysSessionGone: Boolean): String? =
+        if (serverSaysSessionGone) "NEW" else heldSessionId(existing) { "NEW" }
 
     @Test
     fun `a held session is reused even after the workspace id changes`() {

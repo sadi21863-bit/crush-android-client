@@ -1183,29 +1183,20 @@ class ChatViewModel(
             val retried = runCatchingNonCancellation { zen.fetch() }.getOrNull()
             if (retried?.models.isNullOrEmpty()) catalogue else retried
         } else catalogue
-        val models = usable?.models.orEmpty().let { listed ->
-            if (visibleEngineIds.isEmpty()) {
-                if (listed.isNotEmpty()) {
-                    AppLog.w(
-                        TAG,
-                        "engine /providers returned no models for '$providerId'; " +
-                            "keeping the raw list (filter would hide everything)"
-                    )
-                }
-                listed
-            } else {
-                val dropped = listed.filter { it.id !in visibleEngineIds }.map { it.id }
-                if (dropped.isNotEmpty()) {
-                    AppLog.w(
-                        TAG,
-                        "hiding ${dropped.size} model(s) the engine no longer knows: " +
-                            dropped.joinToString(",")
-                    )
-                }
-                // Preserve catalogue order probe-shortlist assumptions.
-                listed.filter { it.id in visibleEngineIds }
-            }
-        }.map { m -> m.copy(supportsImages = m.id in visionIds) }
+        val listed = usable?.models.orEmpty()
+        if (visibleEngineIds.isEmpty() && listed.isNotEmpty()) {
+            AppLog.w(
+                TAG,
+                "engine /providers returned no models for '$providerId'; " +
+                    "keeping the raw list (filter would hide everything)"
+            )
+        }
+        val models = filterEngineCatalogue(
+            models = listed,
+            visibleIds = visibleEngineIds.takeIf { it.isNotEmpty() },
+            visionIds = visionIds,
+            label = "bootstrap",
+        )
         // Count only: the claim is checkable on device without logging ids.
         AppLog.i(
             TAG,
@@ -1685,19 +1676,12 @@ class ChatViewModel(
                 val vision = engineVisionIdsCache
                     .takeIf { engineVisionProviderId == providerId }
                     .orEmpty()
-                val models = (if (visible == null) {
-                    r.models
-                } else {
-                    val dropped = r.models.filter { it.id !in visible }.map { it.id }
-                    if (dropped.isNotEmpty()) {
-                        AppLog.w(
-                            TAG,
-                            "picker: hiding ${dropped.size} model(s) the engine no longer knows: " +
-                                dropped.joinToString(",")
-                        )
-                    }
-                    r.models.filter { it.id in visible }
-                }).map { m -> m.copy(supportsImages = m.id in vision) }
+                val models = filterEngineCatalogue(
+                    models = r.models,
+                    visibleIds = visible,
+                    visionIds = vision,
+                    label = "picker",
+                )
                 _state.update {
                     it.copy(
                         models = models,
@@ -2646,7 +2630,9 @@ class ChatViewModel(
             // is whether we have one. If the server has genuinely lost it, the
             // send path detects "session not found" and starts a new one there.
             val existing = sessionId
-            val sid = existing ?: runCatchingNonCancellation { mgr.newSession("chat").id }.getOrNull()
+            val sid = heldSessionId(existing) {
+                runCatchingNonCancellation { mgr.newSession("chat").id }.getOrNull()
+            }
             if (sid == null) {
                 AppLog.w(TAG, "could not obtain a session; re-bootstrapping")
                 abandonRun(handle)

@@ -289,6 +289,26 @@ class ExecutionTerminalPersistenceTest {
     }
 
     @Test(timeout = 120_000)
+    fun `prompt provenance records tool call id only on the exact live row`() = runBlocking {
+        val store = storeAt()
+        seed(store, "p1")
+        assertEquals(1, store.recordPromptRef("p1", "run-p1", 7L, "call_abc"))
+        assertEquals("call_abc", storeAt().byId("p1")!!.promptRef)
+
+        // A stale generation cannot write the prompt reference.
+        assertEquals(0, store.recordPromptRef("p1", "run-p1", 8L, "call_stale"))
+        assertEquals("call_abc", storeAt().byId("p1")!!.promptRef)
+
+        // A terminal row is read-only for late prompt provenance.
+        assertEquals(
+            ConfirmedApply.Applied,
+            store.applyConfirmedEvent(event("p1", detail = "confirmed_cancelled")),
+        )
+        assertEquals(0, store.recordPromptRef("p1", "run-p1", 7L, "call_late"))
+        assertEquals("call_abc", storeAt().byId("p1")!!.promptRef)
+    }
+
+    @Test(timeout = 120_000)
     fun `a CANCELLING row left by process death reconciles fail-closed and stably`() =
         runBlocking {
             val store = storeAt()

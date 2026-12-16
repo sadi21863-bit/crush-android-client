@@ -118,6 +118,25 @@ interface ExecutionDao {
      * RUNNING row. First-write-wins guards prevent a stale cancel clobbering a
      * newer terminal state.
      */
+    /**
+     * A3/X1 provenance: record the correlated prompt's `tool_call_id` as the
+     * read-back key on the exact live run row. Guarded like every other write;
+     * a stale generation or terminal row is untouched.
+     */
+    @Query(
+        "UPDATE executions SET prompt_ref = :promptRef, updated_at_ms = :at " +
+            "WHERE execution_id = :executionId AND run_id = :runId " +
+            "AND phase IN ('SUBMISSION_ACKNOWLEDGED','RUNNING','CANCELLING') " +
+            "AND ack_state = 'ACKED' AND engine_generation IS :generation"
+    )
+    suspend fun recordPromptRef(
+        executionId: String,
+        runId: String,
+        generation: Long,
+        promptRef: String,
+        at: Long,
+    ): Int
+
     @Query(
         "UPDATE executions SET phase = 'CANCELLING', terminal_reason = :reason, " +
             "updated_at_ms = :at WHERE execution_id = :executionId AND run_id = :runId " +

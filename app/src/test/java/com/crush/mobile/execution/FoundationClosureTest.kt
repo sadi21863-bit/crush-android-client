@@ -145,6 +145,9 @@ class FoundationClosureTest {
             rows[executionId] = row.copy(phase = ExecutionLifecycle.RUNNING.name, updatedAtMs = at)
             return 1
         }
+        override suspend fun recordPromptRef(
+            executionId: String, runId: String, generation: Long, promptRef: String, at: Long,
+        ) = 0
         override suspend fun markCancellingExact(
             executionId: String, runId: String, generation: Long, reason: String, at: Long,
         ): Int {

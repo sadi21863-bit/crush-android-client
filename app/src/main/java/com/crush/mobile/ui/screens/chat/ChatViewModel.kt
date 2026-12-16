@@ -7,6 +7,11 @@ import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.crush.mobile.debug.FaultHooks
 import com.crush.mobile.execution.ConfirmedApply
+import com.crush.mobile.execution.PromptIdentity
+import com.crush.mobile.execution.PromptOwner
+import com.crush.mobile.execution.PromptVerdict
+import com.crush.mobile.execution.RunWaitPolicy
+import com.crush.mobile.execution.WaitDecision
 import com.crush.mobile.execution.EventConnectionPort
 import com.crush.mobile.execution.CancellationOutcome
 import com.crush.mobile.execution.ExecutionLifecycle
@@ -377,6 +382,10 @@ data class PendingQuestion(
     val raw: JsonElement,
     /** A12: sanitized prompts/choices; null when the payload is unparseable. */
     val batch: AskBatch? = null,
+    /** A3/X1 provenance: frame's session id; blank when the engine omitted it. */
+    val sessionId: String = "",
+    /** A3/X1 provenance: read-back key (`tool_call_id`) observed on the frame. */
+    val toolCallId: String = "",
 )
 
 /** Where a human-readable ask MOST LIKELY lives, ordered by confidence. */
@@ -456,6 +465,10 @@ data class ChatUiState(
      * is a false claim about work still happening.
      */
     val stopNotice: String? = null,
+    /** D4: named "awaiting under policy" status while a busy engine is silent. */
+    val waitingNote: String? = null,
+    /** A3/D3: visible state for a prompt that could not be matched to this run. */
+    val ambiguousPrompt: String? = null,
     /**
      * Non-null when a delete could not be confirmed. The session may still
      * exist, and the chat is deliberately left bound rather than optimistically
@@ -1317,6 +1330,8 @@ class ChatViewModel(
                 pendingPermission = null,
                 pendingQuestion = null,
                 isStreaming = false,
+                waitingNote = null,
+                ambiguousPrompt = null,
             )
         }
         // Re-drive the target instance immediately: if it is already Running
@@ -3065,7 +3080,14 @@ class ChatViewModel(
         // whole window, so a double-tap started two runs; both wrote to the same
         // streamingId and the replies interleaved into one bubble.
         // Clear any stale stop notice from a previous run.
-        _state.update { it.copy(isStreaming = true, stopNotice = null) }
+        _state.update {
+            it.copy(
+                isStreaming = true,
+                stopNotice = null,
+                waitingNote = null,
+                ambiguousPrompt = null,
+            )
+        }
         val p = port ?: run { _state.update { it.copy(isStreaming = false) }; return }
         val mgr = workspaces ?: run {
             _state.update { it.copy(isStreaming = false) }
@@ -3662,12 +3684,18 @@ class ChatViewModel(
                     it.copy(
                         isStreaming = false,
                         pendingPermission = null,
-                        pendingQuestion = null
+                        pendingQuestion = null,
+                        waitingNote = null,
+                        ambiguousPrompt = null,
                     )
                 }
             } else {
                 _state.update {
-                    it.copy(pendingPermission = null, pendingQuestion = null)
+                    it.copy(
+                        pendingPermission = null,
+                        pendingQuestion = null,
+                        waitingNote = null,
+                    )
                 }
             }
             // Finalise the live bubble no matter how the turn ended.
@@ -3915,6 +3943,37 @@ class ChatViewModel(
      * what keeps the hang detector honest until the engine acknowledged it
      * (CANCEL-01). On StopStream and CancellationException nothing changed.
      */
+    /** A3/D3: the single live execution allowed to own a prompt on this run. */
+    private fun activePromptOwners(identity: RunIdentity): List<PromptOwner> {
+        val lease = container.runLeases.peek(identity.instanceKey)
+        if (lease.state != RunLeaseState.RUNNING) return emptyList()
+        if (lease.identity?.runId != identity.runId) return emptyList()
+        return listOf(
+            PromptOwner(
+                sessionId = identity.sessionId,
+                runId = identity.runId,
+                generation = identity.engineGeneration,
+                executionId = identity.executionId,
+            )
+        )
+    }
+
+    /** A3/X1: persist the correlated prompt's tool_call_id as read-back key. */
+    private suspend fun recordPromptProvenance(identity: RunIdentity, toolCallId: String?) {
+        val ref = toolCallId?.trim().orEmpty()
+        if (ref.isEmpty()) return
+        runCatchingNonCancellation {
+            container.executionStore.recordPromptRef(
+                identity.executionId,
+                identity.runId,
+                identity.engineGeneration,
+                ref,
+            )
+        }.onFailure {
+            AppLog.w(TAG, "prompt provenance not recorded for run=${identity.runId.take(8)}: ${it.message}")
+        }
+    }
+
     private suspend fun awaitStream(
         events: kotlinx.coroutines.flow.Flow<CrushEvent>,
         runId: String,
@@ -3993,6 +4052,7 @@ class ChatViewModel(
                 }
                 try {
                     var foreignRunCompletes = 0
+                    var silenceStartedAtMs = System.currentTimeMillis()
                     while (true) {
                         // A pending permission/question is NOT engine silence:
                         // in ASK mode the run parks ON the user's decision, so
@@ -4007,47 +4067,82 @@ class ChatViewModel(
                         val waitingOnPrompt =
                             _state.value.pendingPermission != null ||
                                 _state.value.pendingQuestion != null
+                        // D4 (2026-12-16): one named bounded wait per tool class.
+                        // A busy-but-silent bash tool is AWAITING under its
+                        // class policy, not stalled at a global 240s wall.
+                        val activeTool = handle.snapshotTools().lastOrNull { it.isRunning }
+                        val waitClass = if (waitingOnPrompt) {
+                            null
+                        } else {
+                            RunWaitPolicy.classify(activeTool?.name, activeTool?.args)
+                        }
+                        val silentForMs =
+                            (System.currentTimeMillis() - silenceStartedAtMs).coerceAtLeast(0L)
+                        val waitWindow = if (waitClass == null) {
+                            STREAM_IDLE_MS
+                        } else {
+                            minOf(
+                                RunWaitPolicy.PROBE_INTERVAL_MS,
+                                (waitClass.budgetMs - silentForMs).coerceAtLeast(1L),
+                            )
+                        }
                         val got =
                             if (waitingOnPrompt) receiveWhilePromptOpen()
-                            else withTimeoutOrNull(STREAM_IDLE_MS) { frames.receiveCatching() }
+                            else withTimeoutOrNull(waitWindow) { frames.receiveCatching() }
                         if (got == null) {
-                            // Idle deadline expired. Before declaring the turn
-                            // dead, ASK THE ENGINE: a long provider call or a
-                            // server-side tool phase emits no SSE frames while
-                            // the run is demonstrably busy. The recorded
-                            // follow-up to the 60s retune (2026-11-10) was
-                            // "probe the run state first, cancel only when not
-                            // busy"; this is that probe. The extension budget
-                            // keeps a wedged-busy engine from hanging forever.
                             if (!handle.isStopped) {
                                 // P3: the probe addresses the FROZEN identity,
                                 // never the view model's current fields.
                                 val busy = runCatchingNonCancellation {
                                     crushApi(identity.port).agentInfo(identity.workspaceId).isBusy
                                 }.getOrNull()
-                                if (busy == true && handle.idleExtensions < IDLE_EXTENSIONS_MAX) {
-                                    handle.idleExtensions++
-                                    AppLog.w(
-                                        TAG,
-                                        "stream idle > ${STREAM_IDLE_MS / 1000}s for run " +
-                                            "${handle.turnId}; engine reports busy - extending " +
-                                            "(${handle.idleExtensions}/$IDLE_EXTENSIONS_MAX)"
-                                    )
-                                    continue
-                                }
-                                AppLog.w(
-                                    TAG,
-                                    "stream idle > ${STREAM_IDLE_MS / 1000}s for run " +
-                                        "${handle.turnId}" +
-                                        if (busy == true) {
-                                            " (extension budget spent); requesting engine cancel"
-                                        } else {
-                                            "; requesting engine cancel"
-                                        }
+                                val elapsedMs =
+                                    (System.currentTimeMillis() - silenceStartedAtMs)
+                                        .coerceAtLeast(0L)
+                                val cls = waitClass ?: RunWaitPolicy.classify(
+                                    activeTool?.name, activeTool?.args
                                 )
-                                awaitServerCancel(handle, identity)
+                                when (val decision = RunWaitPolicy.decide(cls, elapsedMs, busy)) {
+                                    WaitDecision.KeepWaiting -> {
+                                        handle.idleExtensions++
+                                        val label = RunWaitPolicy.awaitingLabel(cls)
+                                        AppLog.w(
+                                            TAG,
+                                            "stream silent ${elapsedMs / 1000}s for run " +
+                                                "${handle.turnId}; engine reports busy - $label " +
+                                                "(budget ${cls.budgetMs / 60_000}m)",
+                                        )
+                                        if (_state.value.waitingNote != label) {
+                                            _state.update { it.copy(waitingNote = label) }
+                                        }
+                                        continue
+                                    }
+                                    is WaitDecision.Cancel -> {
+                                        AppLog.w(
+                                            TAG,
+                                            "wait policy ended run ${handle.turnId}: " +
+                                                "${decision.reason} after ${elapsedMs / 1000}s",
+                                        )
+                                        _state.update { st ->
+                                            if (st.waitingNote == null) st
+                                            else st.copy(waitingNote = null)
+                                        }
+                                        // Name the reason on the bubble itself: a
+                                        // silent StopStream would be a silent end.
+                                        updateStreaming(handle) { m ->
+                                            m.copy(error = decision.notice)
+                                        }
+                                        awaitServerCancel(handle, identity)
+                                    }
+                                }
                             }
                             throw StopStream()
+                        }
+                        // Any frame restarts the silence window and ends the
+                        // awaiting notice; class is recomputed on next wait.
+                        silenceStartedAtMs = System.currentTimeMillis()
+                        if (_state.value.waitingNote != null) {
+                            _state.update { it.copy(waitingNote = null) }
                         }
                         // Source flow ENDED without a run_complete (per-turn
                         // stream closed): a quiet end of turn exactly like the
@@ -4203,44 +4298,69 @@ class ChatViewModel(
                             CrushEvent.PayloadType.PERMISSION_REQUEST -> {
                                 val req = gson.fromJson(ev.body, PermissionRequest::class.java)
                                 if (req.id.isNotBlank()) {
-                                    if (instanceKey == EnginePaths.CHAT_INSTANCE_KEY) {
-                                        // S4 DEFENSE LAYER (Q2): Chat is
-                                        // conversation-only. The spawn-time
-                                        // disabled_tools list hides the built-ins
-                                        // (S1-verified), so a grant request here can
-                                        // only come from a surface that list cannot
-                                        // see (e.g. an MCP server name). Auto-DENY -
-                                        // we NEVER park an approval dialog on a
-                                        // chat session - and say WHY in the
-                                        // transcript: the take-this-to-Code
-                                        // affordance the user asked for at
-                                        // decision time.
-                                        AppLog.i(
+                                    val verdict = PromptIdentity.resolve(
+                                        frameSessionId = req.sessionId,
+                                        toolCallId = req.toolCallId,
+                                        active = activePromptOwners(identity),
+                                        currentGeneration = container.engineGenerationOf(identity.instanceKey),
+                                    )
+                                    if (verdict !is PromptVerdict.Owned) {
+                                        val reason = (verdict as? PromptVerdict.Ambiguous)?.reason
+                                            ?: "unowned"
+                                        AppLog.w(
                                             TAG,
-                                            "chat deny-all: ${req.toolName} auto-denied on the pool"
+                                            "permission prompt AMBIGUOUS ($reason); not attached or " +
+                                                "answered for run $runId",
                                         )
-                                        _state.update { st ->
-                                            st.copy(
-                                                pendingPermission = req,
-                                                // P5 (§10): the small transfer hint -
-                                                // one system line per turn, not a
-                                                // fabricated assistant paragraph.
-                                                // See [turnDenialNote] for the
-                                                // render-only persistence and the
-                                                // engine-signal finding.
-                                                messages = appendDenialNote(
-                                                    st.messages,
-                                                    turnDenialNote(handle.turnId, req.toolName)
-                                                )
+                                        _state.update {
+                                            it.copy(
+                                                ambiguousPrompt =
+                                                    "An approval request could not be matched to " +
+                                                    "this active run ($reason). It was not answered " +
+                                                    "here; stop the run or leave it to the engine.",
                                             )
                                         }
-                                        resolvePermission(allow = false)
                                     } else {
-                                        AppLog.i(
-                                            TAG,
-                                            "permission requested: ${req.toolName} (id=${req.id.take(8)}); pendingPermission SET for run $runId"
-                                        )
-                                        _state.update { it.copy(pendingPermission = req) }
+                                        recordPromptProvenance(identity, req.toolCallId)
+                                        if (instanceKey == EnginePaths.CHAT_INSTANCE_KEY) {
+                                            // S4 DEFENSE LAYER (Q2): Chat is
+                                            // conversation-only. The spawn-time
+                                            // disabled_tools list hides the built-ins
+                                            // (S1-verified), so a grant request here can
+                                            // only come from a surface that list cannot
+                                            // see (e.g. an MCP server name). Auto-DENY -
+                                            // we NEVER park an approval dialog on a
+                                            // chat session - and say WHY in the
+                                            // transcript: the take-this-to-Code
+                                            // affordance the user asked for at
+                                            // decision time.
+                                            AppLog.i(
+                                                TAG,
+                                                "chat deny-all: ${req.toolName} auto-denied on the pool"
+                                            )
+                                            _state.update { st ->
+                                                st.copy(
+                                                    pendingPermission = req,
+                                                    // P5 (§10): the small transfer hint -
+                                                    // one system line per turn, not a
+                                                    // fabricated assistant paragraph.
+                                                    // See [turnDenialNote] for the
+                                                    // render-only persistence and the
+                                                    // engine-signal finding.
+                                                    messages = appendDenialNote(
+                                                        st.messages,
+                                                        turnDenialNote(handle.turnId, req.toolName)
+                                                    )
+                                                )
+                                            }
+                                            resolvePermission(allow = false)
+                                        } else {
+                                            AppLog.i(
+                                                TAG,
+                                                "permission requested: ${req.toolName} (id=${req.id.take(8)}); pendingPermission SET for run $runId"
+                                            )
+                                            _state.update { it.copy(pendingPermission = req) }
+                                        }
                                     }
                                 } else {
                                     AppLog.w(TAG, "permission request with BLANK id dropped; pendingPermission NOT set")
@@ -4249,27 +4369,53 @@ class ChatViewModel(
 
                             CrushEvent.PayloadType.QUESTION_REQUEST -> {
                                 // The agent is blocked on an ask-the-user question
-                                // batch (analysis §4 P0-3). The option vocabulary is
-                                // engine-versioned, so the raw body stays as a
-                                // fallback title while the parsed batch drives the
-                                // answer dialog. Never swapped out: like permissions,
-                                // a question must reach this client or the run blocks
-                                // invisibly until the idle timeout cancels it. (A12,
-                                // 2026-11-23.)
+                                // batch (analysis §4 P0-3). Strict A3 correlation:
+                                // only an exact live session owner may answer it;
+                                // anything else is visible ambiguous state and is
+                                // never auto-answered.
                                 val parsed = QuestionBatchParser.parse(ev.body)
-                                val q = PendingQuestion(
-                                    id = ev.body.firstText(QUESTION_ID_KEYS)
-                                        ?: parsed?.batchId.orEmpty(),
-                                    raw = ev.body,
-                                    batch = parsed,
+                                val qSession = ev.body.firstText(listOf("session_id")).orEmpty()
+                                val qTool = ev.body.firstText(listOf("tool_call_id")).orEmpty()
+                                val verdict = PromptIdentity.resolve(
+                                    frameSessionId = qSession,
+                                    toolCallId = qTool,
+                                    active = activePromptOwners(identity),
+                                    currentGeneration = container.engineGenerationOf(identity.instanceKey),
                                 )
-                                AppLog.i(TAG, "question batch requested (raw ${ev.body})")
-                                _state.update {
-                                    it.copy(
-                                        pendingQuestion = q,
-                                        questionError = null,
-                                        questionOperation = null,
+                                if (verdict !is PromptVerdict.Owned) {
+                                    val reason = (verdict as? PromptVerdict.Ambiguous)?.reason
+                                        ?: "unowned"
+                                    AppLog.w(
+                                        TAG,
+                                        "question batch AMBIGUOUS ($reason); not attached or " +
+                                            "answerable for run $runId",
                                     )
+                                    _state.update {
+                                        it.copy(
+                                            ambiguousPrompt =
+                                                "The agent asked a question that could not be " +
+                                                "matched to this active run ($reason). It was not " +
+                                                "answered here; stop the run or leave it to the engine.",
+                                        )
+                                    }
+                                } else {
+                                    recordPromptProvenance(identity, verdict.toolCallId ?: qTool)
+                                    val q = PendingQuestion(
+                                        id = ev.body.firstText(QUESTION_ID_KEYS)
+                                            ?: parsed?.batchId.orEmpty(),
+                                        raw = ev.body,
+                                        batch = parsed,
+                                        sessionId = qSession,
+                                        toolCallId = qTool,
+                                    )
+                                    AppLog.i(TAG, "question batch requested (raw ${ev.body})")
+                                    _state.update {
+                                        it.copy(
+                                            pendingQuestion = q,
+                                            questionError = null,
+                                            questionOperation = null,
+                                        )
+                                    }
                                 }
                             }
 
@@ -4339,6 +4485,9 @@ class ChatViewModel(
                 } finally {
                     frames.close()
                     feeder.cancel()
+                    if (_state.value.waitingNote != null) {
+                        _state.update { it.copy(waitingNote = null) }
+                    }
                 }
         }
     }

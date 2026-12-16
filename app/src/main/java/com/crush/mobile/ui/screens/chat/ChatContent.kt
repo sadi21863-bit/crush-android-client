@@ -117,6 +117,9 @@ fun ChatContent(
     LaunchedEffect(state.run.stopNotice) {
         state.run.stopNotice?.let { snackbarHostState.showSnackbar(it) }
     }
+    LaunchedEffect(state.notice.ambiguousPrompt) {
+        state.notice.ambiguousPrompt?.let { snackbarHostState.showSnackbar(it) }
+    }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },

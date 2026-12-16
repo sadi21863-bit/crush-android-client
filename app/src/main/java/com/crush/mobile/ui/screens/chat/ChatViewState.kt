@@ -77,6 +77,8 @@ data class RunView(
     val readiness: EngineReadiness,
     val streaming: Boolean,
     val stopNotice: String?,
+    /** D4: named awaiting-under-policy status while a busy engine is silent. */
+    val waitingNote: String? = null,
     /**
      * Phase 2b.1 additive fact: Retry's enabled gate and the empty-state copy
      * need the raw engineReady flag, and `readiness == Ready` is NOT equivalent
@@ -109,7 +111,7 @@ data class RunView(
  * readiness has already constrained that case.
  */
 fun RunView.statusLabel(kind: BindingKind): String {
-    val status = when (readiness) {
+    val status = waitingNote?.takeIf { it.isNotBlank() } ?: when (readiness) {
         EngineReadiness.Switching -> "switching agent"
         EngineReadiness.Ready -> "ready"
         EngineReadiness.Recoverable -> "agent not ready - send to retry"
@@ -279,6 +281,8 @@ data class NoticeView(
     val deleteError: String?,
     /** V2-16 A2 remediation: run-side startup outcomes only, display-only. */
     val recovered: List<RecoveredOutcomeView> = emptyList(),
+    /** A3/D3: a prompt that could not be matched to the active run. */
+    val ambiguousPrompt: String? = null,
 )
 
 /**
@@ -387,6 +391,7 @@ fun ChatUiState.toViewState(inputs: ChatHostInputs): ChatViewState {
             readiness = readiness,
             streaming = isStreaming,
             stopNotice = stopNotice,
+            waitingNote = waitingNote,
             engineReady = engineReady,
             engineStartable = inputs.snapshotReady &&
                 !(inputs.engineStateKey == inputs.instanceKey &&
@@ -441,6 +446,7 @@ fun ChatUiState.toViewState(inputs: ChatHostInputs): ChatViewState {
         notice = NoticeView(
             deleteError = deleteError,
             recovered = inputs.recoveredOutcomes,
+            ambiguousPrompt = ambiguousPrompt,
         ),
         reasoningDisplay = inputs.reasoningDisplay,
     )

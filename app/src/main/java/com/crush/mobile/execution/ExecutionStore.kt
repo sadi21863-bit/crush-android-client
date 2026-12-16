@@ -99,6 +99,14 @@ class ExecutionStore(
         detail: String,
     ) = dao.markCancelUnknownExact(executionId, runId, generation, detail, clock())
 
+    /** A3/X1: persist the correlated prompt's tool_call_id as read-back key. */
+    suspend fun recordPromptRef(
+        executionId: String,
+        runId: String,
+        generation: Long,
+        promptRef: String,
+    ) = dao.recordPromptRef(executionId, runId, generation, promptRef, clock())
+
     /**
      * Confirmed wire frames identify a run, not an execution. Called from the
      * production adapter callback; the DAO guard makes repeat events harmless.

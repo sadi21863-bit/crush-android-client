@@ -23,9 +23,11 @@ import androidx.navigation.compose.rememberNavController
 import com.crush.mobile.execution.RunIdentity
 import com.crush.mobile.execution.RunLeaseGrant
 import com.crush.mobile.execution.RunLeaseState
+import com.crush.mobile.project.ProjectRef
 import com.crush.mobile.ui.screens.chat.ChatViewModel
 import com.crush.mobile.ui.navigation.CrushShell
 import com.crush.mobile.ui.theme.CrushMobileTheme
+import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
@@ -242,5 +244,58 @@ class AppContainerChatControllerStoreTest {
         assertNotSame("release clears the old controller explicitly", project, fresh)
         assertEquals("", fresh.state.value.input)
         assertSame("the legacy controller is independent", legacy, container.chatControllerFor(""))
+    }
+
+    @Test
+    fun `switching to chat and back during a running project lease keeps controller lease and hold`() {
+        val container = AppContainer(RuntimeEnvironment.getApplication())
+        val project = ProjectRef(UUID.randomUUID(), "Nav project", File("/tmp/nav-project"))
+        assertTrue(container.setActiveProject(project))
+        val key = container.instanceKeyFor(project.id)
+        container.runtimeFor(key)
+        val controller = container.chatControllerFor(key)
+        controller.setInput("live-run")
+
+        val grant = container.runLeases.acquire(key, "turn-nav")
+        assertTrue(grant is RunLeaseGrant.Granted)
+        val lease = (grant as RunLeaseGrant.Granted).ref
+        assertTrue(
+            container.runLeases.bindIdentity(
+                lease,
+                RunIdentity(
+                    projectId = project.id.toString(),
+                    instanceKey = key,
+                    engineGeneration = container.engineGenerationOf(key),
+                    workspaceId = "ws-1",
+                    sessionId = "sess-1",
+                    turnId = "turn-nav",
+                    executionId = "exec-nav",
+                    runId = "run-nav",
+                    port = 1,
+                ),
+            ),
+        )
+        assertEquals(key, container.engineRunInFlightFor)
+
+        // The production Chat-tab action now calls exactly this instead of
+        // vetoing: binding switches to legacy while the project run stays held.
+        assertTrue(container.setActiveProject(null))
+        assertEquals("", container.activeInstanceKey.value)
+        assertEquals(key, container.engineRunInFlightFor)
+        assertEquals(RunLeaseState.RUNNING, container.runLeases.peek(key).state)
+        assertEquals(lease.leaseId, container.runLeases.peek(key).leaseId)
+        assertSame("project controller survives the Chat switch", controller, container.chatControllerFor(key))
+        assertNotSame("legacy Chat gets its own controller", controller, container.chatControllerFor(""))
+        assertEquals("live-run", container.chatControllerFor(key).state.value.input)
+
+        // Reopening the project restores the SAME controller and run lease.
+        assertTrue(container.setActiveProject(project))
+        assertSame(controller, container.chatControllerFor(key))
+        assertEquals("live-run", container.chatControllerFor(key).state.value.input)
+        assertEquals(lease.leaseId, container.runLeases.peek(key).leaseId)
+        assertEquals(RunLeaseState.RUNNING, container.runLeases.peek(key).state)
+
+        assertTrue(container.runLeases.release(lease, "test_turn_end"))
+        assertNull(container.engineRunInFlightFor)
     }
 }

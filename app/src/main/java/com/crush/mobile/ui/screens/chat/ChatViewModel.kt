@@ -112,6 +112,9 @@ class ChatViewModel(
     private val gson = Gson()
     private val secureKeys = SecureKeyStore(context)
 
+    /** Phase 4 split: the stateless session wire calls; ids/state stay here. */
+    private val sessionGateway = SessionGateway { p -> crushApi(p) }
+
     /**
      * Engine client bound to the UDS socket path **at call time** (P1 pivot).
      *
@@ -1520,33 +1523,7 @@ class ChatViewModel(
         val p = port ?: return
         val ws = wsId ?: mgr.currentWorkspaceId ?: return
         viewModelScope.launch {
-            // The engine requires the SSE attach (same client id) to be KNOWN
-            // before current-session, and on a FRESH engine the attach
-            // registration lands slower than this POST - measured 22:18
-            // (test-project's first ever boot: HTTP 409 "client not attached"
-            // on the very first call, repeated on the next boot). After an
-            // engine RESTART the reconnect ladder can take several seconds
-            // (cap 10s), and the original 4x500ms window (2s) expired first.
-            // Keep firing-and-forgetting, but give the attach a realistic
-            // window: 4 quick attempts, then 8 slower ones (~12s total). Only
-            // THAT race is retried; a genuinely different failure (missing
-            // route on old engines) still fails fast.
-            val attempts = 12
-            var lastFailure: String? = null
-            for (n in 1..attempts) {
-                val outcome = runCatchingNonCancellation { crushApi(p).currentSession(ws, mgr.clientId, sid.orEmpty()) }
-                if (outcome.isSuccess) {
-                    AppLog.i(TAG, "current-session reported: ${sid?.take(8) ?: "(cleared)"}")
-                    return@launch
-                }
-                lastFailure = outcome.exceptionOrNull()?.message
-                if (lastFailure?.contains("client not attached") != true) break
-                if (n < attempts) delay(if (n < 4) 500 else 1500)
-            }
-            AppLog.w(
-                TAG,
-                "current-session report failed after $attempts attempts: $lastFailure"
-            )
+            sessionGateway.report(p, ws, mgr.clientId, sid)
         }
     }
 
@@ -1610,9 +1587,7 @@ class ChatViewModel(
      */
     private suspend fun findSessionToResume(ws: String): String? {
         val p = port ?: return null
-        val list = runCatchingNonCancellation { crushApi(p).listSessions(ws) }
-            .onFailure { AppLog.w(TAG, "listSessions failed: ${it.message}") }
-            .getOrDefault(emptyList())
+        val list = sessionGateway.list(p, ws)
         if (list.isEmpty()) return null
 
         // Publish the list so the drawer is populated before we pick. A live
@@ -1626,10 +1601,7 @@ class ChatViewModel(
             )
         }
 
-        val withMessages = list.filter { it.messageCount > 0 }
-        val target = withMessages.maxByOrNull { it.updatedAt }
-            ?: list.maxByOrNull { it.updatedAt }
-            ?: return null
+        val target = SessionGateway.pickResumeSession(list) ?: return null
         AppLog.i(TAG, "resuming session ${target.id} (${target.messageCount} msgs)")
         return target.id
     }
@@ -1953,9 +1925,7 @@ class ChatViewModel(
             val list = if (ws == null) {
                 emptyList()
             } else {
-                runCatchingNonCancellation { crushApi(p).listSessions(ws) }
-                    .onFailure { AppLog.w(TAG, "listSessions failed: ${it.message}") }
-                    .getOrDefault(emptyList())
+                sessionGateway.list(p, ws)
             }
             _state.update {
                 it.copy(

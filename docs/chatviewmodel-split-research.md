@@ -1772,6 +1772,36 @@ harness: the stateful `SessionBinder` and the full `sessionId` vs
 highest-risk change — it needs the 15 characterization scenarios and the
 six-cell P4 matrix before merge).
 
+### 12.7 Phase 0.2 full + Phase 5 (run frame interpreter)
+
+Commit `f38afda` completes the remaining code phases:
+
+- **0.2 full:** `sessionId` is a read-only getter over
+  `ChatUiState.activeSessionId`. Every former private-field write became a
+  state write: engine/binding resets, provider switch and workspace-gone clear
+  `activeSessionId`; bootstrap now publishes the minted or resumed session as
+  `activeSessionId` (previously the resumed branch kept the old state value);
+  `openSession`/`newThread`/send publish through their existing state updates;
+  `deleteSession` compares against the single truth. The duplicate private copy
+  is gone.
+- **Phase 5:** `ChatRunStream.kt` (284 lines) holds `RunFrameInterpreter`,
+  `RunStreamSink` and `StopStream`. `awaitStream` in the ViewModel is a thin
+  per-run sink wrapper (auto-deny/project permission handling, question state,
+  finish-error evidence, expiry cancel, lease `onRunComplete`). The frame loop,
+  tool accumulation, prompt parking, idle/prompt deadlines and terminal frame
+  interpretation moved out. `RunFrameInterpreterTest` adds 4 characterization
+  pins (assistant+complete, foreign complete ignored, finish-error routing,
+  idle-expiry cancel).
+
+`ChatViewModel.kt`: 4,167 → **3,855 display lines** (4,725 before the split).
+Chat suite: **37 classes / 356 tests / 0 failures**.
+
+Device verification is deliberately pending owner approval: 0.2 changes when
+`activeSessionId` is cleared/published in reset/bootstrap paths, and Phase 5
+moves the run loop, so the project-switch/new/delete pass and the six-cell P4
+matrix are required before merge. Phase 6 (bootstrap step extraction) remains
+optional and is not started.
+
 ## 13. Sources
 
 ### Official Android documentation

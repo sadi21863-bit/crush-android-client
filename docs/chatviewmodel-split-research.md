@@ -1723,6 +1723,31 @@ Remaining before Phase 4/5: **0.2** collapse `sessionId` vs
 only the pure-decision extraction lands without a device pass). 0.2 and the
 already-landed 0.4 unlock the session gateway and frame interpreter.
 
+### 12.5 Phase 3 (partial) + Phase 0.2 safe slice
+
+Commit `aa879c5`:
+
+- **Phase 3, shared catalogue filter:** `ChatCatalogue.kt` adds
+  `filterEngineCatalogue(models, visibleIds, visionIds, label)`, used by both
+  `doBootstrap` and `loadModels`. It replaces the duplicated hide-retired-ids +
+  vision-mapping blocks; an empty/absent visible set keeps the raw list and
+  catalogue order is preserved. `ChatCatalogueTest` pins drop/order, vision
+  mapping, empty and absent visible sets (4 tests).
+- **Phase 0.2, safe slice:** `ChatSessions.kt` adds inline
+  `heldSessionId(existing, mint)`; the send preflight calls it, and
+  `SessionContinuityTest`'s reuse half now calls the production function rather
+  than a private mirror.
+
+`ChatViewModel.kt`: 4,211 → **4,197 display lines**. Verification:
+`:app:testDebugUnitTest --tests "com.crush.mobile.ui.screens.chat.*"` —
+**35 classes / 348 tests / 0 failures**.
+
+Deliberately NOT done without a device pass: the full `sessionId` vs
+`_state.activeSessionId` field collapse (remaining 0.2), a `ProviderCatalogue`
+loader class, the `SessionGateway` (Phase 4), and the `RunFrameInterpreter`
+(Phase 5). Those change runtime ordering/identity behaviour and the owner asked
+to postpone device verification.
+
 ## 13. Sources
 
 ### Official Android documentation

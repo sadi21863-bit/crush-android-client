@@ -13,7 +13,7 @@ real defects in the stop path along the way.
 | App | debug build with the seam (`tools/r37-fault.ps1` commands), installed in place over the existing install (key/data kept) |
 | Source | `v2-16-planning-baseline` + the seam commit + the stop-path fix commit (this evidence's subject) |
 | Engine | Crush v0.100.0 (bundled) |
-| Projects | `crush-device-test` and `logscan` (a second project was imported only for Row 3's cross-project switch; removal was pending — the phone disconnected before cleanup) |
+| Projects | `crush-device-test` and `logscan` (a second project was imported only for Row 3's cross-project switch; both were removed afterwards via the Projects surface, 2026-12-16) |
 | Model | deepseek-v4.1-flash via opencode-go |
 
 Commands added to `FaultHooks` / `FaultBridgeActivity` / `tools/r37-fault.ps1`:
@@ -27,7 +27,7 @@ The seam is a no-op unless the debug bridge enabled it; every arm is one-shot
 | Row | Scenario | Result |
 |---|---|---|
 | 1 | Armed hang → Stop → POST never sent → 15 s registry deadline | **PASS** — `cancel_timeout` → `CANCELLATION_UNKNOWN` + quarantine (15.0 s measured) |
-| 2 | `arm_cancel_fail` → Stop | **PASS** — `cancel_failed:IOException` → `CANCELLATION_UNKNOWN` + quarantine in **19 ms**; no idle probe |
+| 2 | `arm_cancel_fail` → Stop | **PASS** — `cancel_failed:IOException` → `CANCELLATION_UNKNOWN` + quarantine in **19 ms**; no idle probe. Re-checked on the post-fix build on 2026-12-16: the notice now reads "Stop requested. The agent may still be finishing." (§3a, `screens/row2-fail-notice-after-fix.png`). |
 | 3 | Project switch (A → B) while the lease is `CANCELLING` | **PASS** — switch deferred + `Projects error: Please wait - the previous turn is still being stopped on this agent.`; after `release_cancel_hang` the POST ran, settled `CANCELLED`, the old engine stopped and project B became Current |
 | 4 | Activity/ViewModel recreated (`CLEAR_TASK`) while `CANCELLING` | **PASS** — new `MainActivity` created while the lease was still CANCELLING; the recreated VM logged `adopted container lease state CANCELLING` (twice); one `cancel requested`; after release → `CANCELLED (cancel_confirmed_idle)` (probe path) |
 | 5 | `arm_confirm_busy` → accepted cancel + busy probes | **PARTIAL** — the busy window stayed active for the whole 5 s confirm budget, but the engine's `RUN_COMPLETE` settled `CANCELLED` at +1.1 s (proof outranks the busy expiry). At budget expiry the pre-fix build logged a misleading "cancel NOT confirmed … quarantined" although `settle` was refused — fixed (see §3). The `cancel_accepted_but_busy` *final outcome* stays host-pinned (`RunLeaseRegistryTest`, `AppContainerRunLeaseGuardTest`). |
@@ -44,12 +44,18 @@ be finishing."), and then `stopStreaming` overwrote it with the interim
 the stale interim notice and skipping `finalizeStoppedRun`. Fix: register
 `pendingCancellation = handle` and set the interim "Stopping the agent…" notice
 **before** calling `requestCancellation`; in the `!started` branch clear the
-handle if still ours and adopt the known outcome. **Post-fix device re-run
-pending:** the phone was disconnected before row 2 could be repeated on the fixed
-build; the fix is in the gated source (140 suites / 1274 tests) and should be
-re-checked on the next device pass (expect the row-2 screenshot to show "Stop
-requested. The agent may still be finishing." instead of the stale
-"Stopping the agent…" notice).
+handle if still ours and adopt the known outcome.
+
+**Post-fix re-check — PASS (2026-12-16, API 29).** Reinstalled the gated
+post-fix build (`app-debug.apk` from `gate-seam-2.log`) in place, reopened the
+`logscan` session, sent "run the bash command sleep 120", armed `arm_cancel_fail`
+before tapping Allow once, then tapped Stop (15:01:57.201). The log excerpt
+(`logs/applog-row2-after-fix.txt`) shows the fail firing at 15:01:57.210,
+`CANCELLATION_UNKNOWN (cancel_failed:IOException)` at 15:01:57.212, and
+`finalize stopped run=31a0e7a8 confirmed=false` at 15:01:57.220. At +1.0 s the
+UI shows exactly the final notice **"Stop requested. The agent may still be
+finishing."** (`screens/row2-fail-notice-after-fix.png`) — the stale interim
+"Stopping the agent..." notice is gone.
 
 **(b) Misleading "session quarantined" log after `RUN_COMPLETE` won (rows 3, 5).**
 When `RUN_COMPLETE` settled the lease `CANCELLED` during the 5 s confirm budget,
@@ -156,17 +162,27 @@ Row 5 — confirm-busy attempt (pre-fix log):
   the engine's `RUN_COMPLETE` settled first (row 5). The branch remains pinned by
   `RunLeaseRegistryTest` (accepted-but-busy, throw, busy-then-idle) and
   `AppContainerRunLeaseGuardTest` (container deadline test).
-- The post-fix row 2 re-run (notice check, §3a) is pending: the phone was
-  disconnected right after the final gate; the fixed APK was not installed.
 - Quarantine-overflow row stays host-only (33 unresolved stops is a backstop).
 - Host gate on the finished source: **140 suites / 1274 tests / 0 failures / 0
   errors / 0 skipped**, engine-inclusive debug APK, lint 0 errors / 1
   pre-existing warning (log `gate-seam-2.log`, local).
 
-## 7. Files
+## 7. Device cleanup (2026-12-16)
 
-- `screens/row2-fail-notice.png`, `row3-switch-deferred.png`,
+After the post-fix re-check: both test projects removed in the app's Projects
+surface (`No Code projects yet`), `READ_EXTERNAL_STORAGE` and
+`WRITE_EXTERNAL_STORAGE` revoked (`granted=false`), `/sdcard/seam3.png` and
+`/sdcard/seam5.png` deleted. App relaunched at the lock prompt, left installed
+with the stored key untouched (`shared_prefs/secure_api_keys.xml` present).
+
+## 8. Files
+
+- `screens/row2-fail-notice.png` (pre-fix, stale interim notice),
+  `row2-fail-notice-after-fix.png` (post-fix 2026-12-16, "Stop requested. The
+  agent may still be finishing."), `row3-switch-deferred.png`,
   `row3-switch-after-release.png`, `row4-recreated-cancelling.png`,
   `row4-after-release.png`, `row5-confirm-busy.png`.
 - `logs/applog-seam-device-run.txt` — the full `files/app.log` from the device
   run (19:40–22:10 local).
+- `logs/applog-row2-after-fix.txt` — 2026-12-16 post-fix row 2 excerpt
+  (15:01:44–15:01:59 device local time).

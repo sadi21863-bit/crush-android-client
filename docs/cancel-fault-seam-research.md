@@ -281,6 +281,17 @@ Device run (Redmi, API 29, debug build with the seam) — full evidence in
   emitted only when `settle()` returned true; pinned by
   `a run_complete during the confirm budget wins over a still-busy probe`.
 
+**Post-fix re-check (2026-12-16, API 29):** the gated post-fix build
+(`gate-seam-2.log`, 140 suites / 1274 tests) was reinstalled in place and row 2
+repeated (`arm_cancel_fail` before Allow once, then Stop at 15:01:57.201). Log
+(`screens`/`logs` in the evidence folder): FAIL firing 15:01:57.210 →
+`CANCELLATION_UNKNOWN (cancel_failed:IOException)` 15:01:57.212 → `finalize
+stopped … confirmed=false` 15:01:57.220. UI at +1.0 s shows **"Stop requested.
+The agent may still be finishing."** — the stale interim "Stopping the agent..."
+notice is gone. Evidence:
+`docs/evidence/2026-12-15-cancel-fault-seam/screens/row2-fail-notice-after-fix.png`
+and `.../logs/applog-row2-after-fix.txt`.
+
 **Tooling findings:**
 
 - `am start -W` on the instantly-finishing fault bridge wedged adb for 256 s

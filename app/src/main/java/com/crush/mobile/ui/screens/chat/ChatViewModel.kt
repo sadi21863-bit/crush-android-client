@@ -561,6 +561,11 @@ val selectedModel: String = "",
     }
 }
 
+/** A3/X1 mixed outcome: the answer may or may not have reached the agent. */
+internal const val ANSWER_AMBIGUOUS_NOTICE =
+    "Could not confirm whether the answer was applied. It may or may not " +
+        "have reached the agent; check the conversation before trying again."
+
 /**
  * Phase 4 chat: real sessions, real streaming, a live model picker.
  *
@@ -606,8 +611,103 @@ class ChatViewModel(
      * The URL host/port are shape-only - CrushApi routes them through
      * junixsocket's factory onto the socket file.
      */
+    /**
+     * Host-test seam for the api factory (MockWebServer via
+     * `CrushApi(baseUrlOverride = ...)`). Production leaves this null and uses
+     * the per-instance UDS path only.
+     */
+    @Volatile
+    internal var apiFactoryForTest: ((Int) -> CrushApi)? = null
+
+    /**
+     * Test seams for the D4/A4 clock and busy probe. Production leaves both
+     * null; the loop then uses the system clock and the real `agentInfo` probe.
+     */
+    @Volatile
+    internal var nowMsForTest: (() -> Long)? = null
+
+    @Volatile
+    internal var busyProbeForTest: (suspend (RunIdentity) -> Boolean?)? = null
+
+    /**
+     * Host crash-point harness seam (deterministic, test-only). Production
+     * leaves it null; a test arms one boundary and throws to simulate process
+     * death without killing the test JVM. The durable writes at each boundary
+     * are the real send-kernel writes, not a test double.
+     */
+    @Volatile
+    internal var sendCrashPointHookForTest: ((String) -> Unit)? = null
+
+    private fun clockNow(): Long = nowMsForTest?.invoke() ?: System.currentTimeMillis()
+
+    private suspend fun probeEngineBusy(identity: RunIdentity): Boolean? {
+        // A test override that returns null means "unprobeable" — do not let
+        // the elvis operator fall through to the real engine probe.
+        busyProbeForTest?.let { return it(identity) }
+        return runCatchingNonCancellation {
+            crushApi(identity.port).agentInfo(identity.workspaceId).isBusy
+        }.getOrNull()
+    }
+
+    /**
+     * Host-test seam: binds a prepared session without bootstrapping an engine.
+     * Used only by deterministic send/crash and question-readback harnesses.
+     */
+    internal fun prepareBoundSessionForTest(
+        manager: WorkspaceManager,
+        port: Int,
+        workspaceId: String,
+        sessionId: String,
+        apiFactory: (Int) -> CrushApi,
+    ) {
+        apiFactoryForTest = apiFactory
+        this.workspaces = manager
+        this.port = port
+        this.wsId = workspaceId
+        this.sessionId = sessionId
+        this.existingSessionWorkspace = workspaceId
+        _state.update {
+            it.copy(
+                phase = "ready",
+                engineReady = true,
+                selectedModel = "",
+                input = "test prompt",
+            )
+        }
+    }
+
+    /** Host-test seam: seed the live bubble `awaitStream` finalises. */
+    internal fun seedStreamingBubbleForTest(id: String = "test-bubble"): String {
+        _state.update {
+            it.copy(
+                isStreaming = true,
+                messages = it.messages + ChatMessage(
+                    id = id,
+                    role = "assistant",
+                    text = "",
+                    isStreaming = true,
+                ),
+            )
+        }
+        return id
+    }
+
+    /** Host-test seam: seed a prompt for the parked-prompt ceiling test. */
+    internal fun seedPendingQuestionForTest(question: PendingQuestion) {
+        _state.update { it.copy(pendingQuestion = question) }
+    }
+
+    /** Host-test seam: drive the real awaitStream loop in a test scope. */
+    internal suspend fun awaitStreamForTest(
+        events: kotlinx.coroutines.flow.Flow<CrushEvent>,
+        runId: String,
+        handle: RunHandle,
+        identity: RunIdentity,
+    ) = awaitStream(events, runId, handle, identity)
+
     private fun crushApi(port: Int, key: String = instanceKey): CrushApi =
-        CrushApi(port, socketPath = EngineSockets.socketPath(context, key))
+        apiFactoryForTest?.invoke(port)
+            ?: CrushApi(port, socketPath = EngineSockets.socketPath(context, key))
 
     /**
      * The engine INSTANCE this session binds to (ADR-0001 accepted shape,
@@ -2915,6 +3015,49 @@ class ChatViewModel(
         }
     }
 
+    /**
+     * A3/X1: bounded history read-back after an ambiguous answer POST.
+     *
+     * Only proven shapes can confirm; a fetch failure/timeout is simply not
+     * confirmed (the caller reports the answer as ambiguous, never as success
+     * or failure). Never logs the raw tool_call_id.
+     */
+    private suspend fun readBackQuestionAnswer(
+        q: PendingQuestion,
+        batch: AskBatch,
+        answers: List<AskAnswerDraft>,
+        ws: String,
+        portNow: Int,
+    ): QuestionReadbackOutcome {
+        if (q.toolCallId.isBlank()) return QuestionReadbackOutcome.Unsupported
+        // Shape check before any history fetch: unsupported batches must not
+        // even query (and can never confirm) the X1-proven text shape.
+        if (QuestionReadback.check(batch, answers, q.toolCallId, emptyList()) ==
+            QuestionReadbackOutcome.Unsupported
+        ) {
+            return QuestionReadbackOutcome.Unsupported
+        }
+        val sid = q.sessionId.ifBlank { sessionId.orEmpty() }
+        if (sid.isBlank()) return QuestionReadbackOutcome.Unsupported
+        val fetched = withTimeoutOrNull(QUESTION_READBACK_TIMEOUT_MS) {
+            runCatchingNonCancellation { crushApi(portNow).messages(ws, sid) }
+        }
+        if (fetched == null) {
+            AppLog.w(TAG, "question answer read-back timed out after ${QUESTION_READBACK_TIMEOUT_MS}ms")
+            return QuestionReadbackOutcome.NotConfirmed
+        }
+        val history = fetched.getOrNull()
+        if (history == null) {
+            AppLog.w(
+                TAG,
+                "question answer read-back failed: " +
+                    (fetched.exceptionOrNull()?.message ?: "empty result"),
+            )
+            return QuestionReadbackOutcome.NotConfirmed
+        }
+        return QuestionReadback.check(batch, answers, q.toolCallId, history)
+    }
+
     /** True when the agent is waiting on the user, so the UI can show a badge. */
     val awaitingPermission: Boolean get() = _state.value.pendingPermission != null
 
@@ -3025,14 +3168,11 @@ class ChatViewModel(
                             batchId = batch.batchId.ifBlank { q.id },
                             answers = answers,
                         )
-                        val sent = runCatchingNonCancellation { crushApi(portNow).answerQuestions(ws, payload) }
-                            .onFailure {
-                                AppLog.w(TAG, "question answer failed: ${it.message}; dialog kept open")
-                            }
-                            .isSuccess
-                        if (!sent) {
-                            "Could not send the answer. The question is still open."
-                        } else {
+                        val attempted = runCatchingNonCancellation {
+                            crushApi(portNow).answerQuestions(ws, payload)
+                        }
+                        val resolution = attempted.getOrNull()
+                        if (attempted.isSuccess && resolution?.resolved == true) {
                             // R37 C6: the POST resolved, but the ack is not
                             // recorded yet. A debug-armed hook can crash here.
                             FaultHooks.afterQuestionAnswerPost()
@@ -3042,6 +3182,35 @@ class ChatViewModel(
                                     "(${answers.size} responses)"
                             )
                             null
+                        } else {
+                            val reason = when {
+                                attempted.isFailure -> "post_failed:" +
+                                    (attempted.exceptionOrNull()?.javaClass?.simpleName ?: "error")
+                                else -> "resolved_false"
+                            }
+                            // A3/X1 lost-ack follow-through: a failed POST or
+                            // `resolved=false` is NOT proof the answer did not
+                            // land. Try the proven textual history read-back
+                            // before deciding; an unproven shape stays an
+                            // explicit ambiguous submission (never auto-retried).
+                            val readback = readBackQuestionAnswer(q, batch, answers, ws, portNow)
+                            if (readback == QuestionReadbackOutcome.Confirmed) {
+                                FaultHooks.afterQuestionAnswerPost()
+                                AppLog.w(
+                                    TAG,
+                                    "question batch ${batch.batchId.take(12)} answer " +
+                                        "confirmed by history read-back ($reason)"
+                                )
+                                null
+                            } else {
+                                AppLog.w(
+                                    TAG,
+                                    "question batch ${batch.batchId.take(12)} answer " +
+                                        "AMBIGUOUS ($reason, readback=${readback.name.lowercase()}); " +
+                                        "dialog kept open, not auto-retried"
+                                )
+                                ANSWER_AMBIGUOUS_NOTICE
+                            }
                         }
                     }
                 },
@@ -3475,6 +3644,7 @@ class ChatViewModel(
                     failure = why
                     break
                 }
+                sendCrashPointHookForTest?.invoke("AFTER_INTENT_PERSISTED")
                 // Let the adapter recognize this run's real frames as CONFIRMED
                 // and record this screen as an observer (detach is separate).
                 // P3: the declaration carries the per-instance generation and
@@ -3531,22 +3701,33 @@ class ChatViewModel(
                     failure = why
                     break
                 }
-                val sent = withTimeoutOrNull(SEND_TIMEOUT_MS) {
-                    // CAPTURE THE WORKSPACE JUST BEFORE THE PROMPT.
-                    // The engine's filetracker names the files a session touched but
-                    // carries no before-image, and the workspace is our own
-                    // filesDir/workspace. So the before side has to be read now: this
-                    // is the only moment the file exists in its pre-edit state.
-                    // Snapshotting AFTER the turn would capture the after-image twice
-                    // and every touched file would render as "+N -0", telling the user
-                    // the agent rewrote a file when it changed one line. Clearing any
-                    // stale rows first means a failed turn leaves no phantom diff.
-                    workspaceSnapshot = collector.captureBefore(
-                        runFileRoot ?: workspaceRoot(),
-                        workspaceSnapshot
+                sendCrashPointHookForTest?.invoke("AFTER_SENT_MARKED")
+                // A4: the snapshot has its own bounded budget and completes
+                // BEFORE the dedicated send budget starts. It runs off the main
+                // thread so a pathological tree cannot block UI; a timeout is
+                // an honest "not measured" snapshot (null), never an abort of
+                // the prompt POST itself.
+                val captured = SendBudget.snapshot {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        collector.captureBefore(
+                            runFileRoot ?: workspaceRoot(),
+                            workspaceSnapshot,
+                        )
+                    }
+                }
+                workspaceSnapshot = captured
+                if (captured == null) {
+                    AppLog.w(
+                        TAG,
+                        "pre-turn snapshot unavailable after " +
+                            "${SendBudget.SNAPSHOT_TIMEOUT_MS}ms; send keeps its own budget",
                     )
-                    _state.update { it.copy(fileChanges = null) }
-                    runCatchingNonCancellation { api.send(targetWs, AgentMessageRequest(targetSid, text, runId)) }
+                }
+                _state.update { it.copy(fileChanges = null) }
+                val sent = SendBudget.send {
+                    runCatchingNonCancellation {
+                        api.send(targetWs, AgentMessageRequest(targetSid, text, runId))
+                    }
                 }
                 val msg = when {
                     sent == null -> "send timed out"
@@ -3580,6 +3761,7 @@ class ChatViewModel(
                 if (msg == null) {
                     accepted = true
                     failure = null
+                    sendCrashPointHookForTest?.invoke("AFTER_POST_BEFORE_ACK")
                     // A2 remediation: the durable ack must COMMIT before the
                     // in-memory controller is allowed to claim acknowledgement.
                     // A refused (0-row) or failed write leaves an honest
@@ -3604,6 +3786,7 @@ class ChatViewModel(
                         failure = why
                         break
                     }
+                    sendCrashPointHookForTest?.invoke("AFTER_ACK_PERSISTED")
                     // 202 is NOT running/completed; only now advance in memory.
                     container.executionController.markSubmissionAcknowledged(execution.executionId)
                     // A confirmed frame may have beaten the durable ack; replay
@@ -4052,11 +4235,11 @@ class ChatViewModel(
                     // have held this loop OPEN. Log entry/exit here so the
                     // next run states the transition timeline directly.
                     AppLog.w(TAG, "prompt-wait: entering (run ${handle.turnId})")
-                    var promptStartMs = 0L
+                    var promptStartMs: Long? = null
                     while (true) {
-                        val nowMs = System.currentTimeMillis()
-                        if (promptStartMs == 0L) promptStartMs = nowMs
-                        val remaining = PROMPT_WAIT_MS - (nowMs - promptStartMs)
+                        val nowMs = clockNow()
+                        val start = promptStartMs ?: nowMs.also { promptStartMs = it }
+                        val remaining = PROMPT_WAIT_MS - (nowMs - start)
                         if (remaining <= 0L) {
                             if (!handle.isStopped) {
                                 AppLog.w(
@@ -4077,7 +4260,7 @@ class ChatViewModel(
                 }
                 try {
                     var foreignRunCompletes = 0
-                    var silenceStartedAtMs = System.currentTimeMillis()
+                    var silenceStartedAtMs = clockNow()
                     while (true) {
                         // A pending permission/question is NOT engine silence:
                         // in ASK mode the run parks ON the user's decision, so
@@ -4102,7 +4285,7 @@ class ChatViewModel(
                             RunWaitPolicy.classify(activeTool?.name, activeTool?.args)
                         }
                         val silentForMs =
-                            (System.currentTimeMillis() - silenceStartedAtMs).coerceAtLeast(0L)
+                            (clockNow() - silenceStartedAtMs).coerceAtLeast(0L)
                         val waitWindow = if (waitClass == null) {
                             STREAM_IDLE_MS
                         } else {
@@ -4118,11 +4301,9 @@ class ChatViewModel(
                             if (!handle.isStopped) {
                                 // P3: the probe addresses the FROZEN identity,
                                 // never the view model's current fields.
-                                val busy = runCatchingNonCancellation {
-                                    crushApi(identity.port).agentInfo(identity.workspaceId).isBusy
-                                }.getOrNull()
+                                val busy = probeEngineBusy(identity)
                                 val elapsedMs =
-                                    (System.currentTimeMillis() - silenceStartedAtMs)
+                                    (clockNow() - silenceStartedAtMs)
                                         .coerceAtLeast(0L)
                                 val cls = waitClass ?: RunWaitPolicy.classify(
                                     activeTool?.name, activeTool?.args
@@ -4165,7 +4346,7 @@ class ChatViewModel(
                         }
                         // Any frame restarts the silence window and ends the
                         // awaiting notice; class is recomputed on next wait.
-                        silenceStartedAtMs = System.currentTimeMillis()
+                        silenceStartedAtMs = clockNow()
                         if (_state.value.waitingNote != null) {
                             _state.update { it.copy(waitingNote = null) }
                         }
@@ -4465,7 +4646,7 @@ class ChatViewModel(
                                     // THIS bubble's RUNNING rows to COMPLETED,
                                     // never on timeout/stop, where the run did
                                     // not complete.
-                                    val nowMs = System.currentTimeMillis()
+                                    val nowMs = clockNow()
                                     updateStreaming(handle) {
                                         it.copy(
                                             isStreaming = false,
@@ -4998,7 +5179,10 @@ class ChatViewModel(
 
     private companion object {
         const val TAG = "ChatViewModel"
-        const val SEND_TIMEOUT_MS = 30_000L
+        const val SEND_TIMEOUT_MS = SendBudget.SEND_TIMEOUT_MS
+
+        /** A3/X1: bound for the lost-ack history read-back fetch. */
+        const val QUESTION_READBACK_TIMEOUT_MS = 5_000L
 
         /**
          * P2: the only wording allowed after a cancellation whose server-side

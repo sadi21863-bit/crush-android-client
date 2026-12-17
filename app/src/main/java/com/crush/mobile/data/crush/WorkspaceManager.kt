@@ -95,6 +95,28 @@ class WorkspaceManager(
         resolveEngineClock(dataDir)
 
     /**
+     * Host-test seam: installs a fresh workspace lease on a provided clock
+     * without performing HTTP. Production never calls this.
+     */
+    internal fun seedFreshWorkspaceForTest(
+        workspaceId: String,
+        path: String = "/tmp/ws-test",
+        dataDir: String = "/tmp/ws-test-state",
+        attachedAtMs: Long = System.currentTimeMillis(),
+    ) {
+        val clock = engineGeneration
+            ?: EngineRunGeneration(EngineInstanceId("test-${UUID.randomUUID()}"))
+                .also { engineGeneration = it }
+        workspacePath = path
+        workspaceDataDir = dataDir
+        this.workspaceId = workspaceId
+        workspaceLease = WorkspaceLeaseToken(
+            engine = clock.current(),
+            attachedAtMs = attachedAtMs,
+        )
+    }
+
+    /**
      * The clock for an open: explicit if supplied, otherwise the one OWNED by
      * the engine whose state directory this is. The identity derivation is
      * deliberately from [EnginePaths.dataDir]'s layout, not from a process

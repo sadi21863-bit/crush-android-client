@@ -29,8 +29,8 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > release is **deferred by the owner**; the AFA-first submission package and
 > the import-flow review hardening are prepared, not submitted.
 
-> **Current gate status (2026-12-17 host-code pass; device verification
-> deferred at owner request):** host gate **152 suites / 1331 tests /
+> **Current gate status (2026-12-17 host-code pass + API 33 device follow-up):**
+> host gate **152 suites / 1331 tests /
 > 0 failures / 0 errors / 0 skipped** (per-XML census; 2026-12-17 host-code
 > pass added +7 suites / +29 tests: A3 lost-ack read-back + explicit ambiguous
 > answer, D4 fake-clock `awaitStream` loop tests, A4 split snapshot/send
@@ -40,16 +40,22 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > `b4c56ba`, `49874162011` on `21eda1b` SUCCESS). Full gate log
 > `gate-host-code2-2026-12-17.log` `BUILD SUCCESSFUL in 41m 40s`; debug APK
 > 104,119,160 bytes engine-inclusive sha256 `2B1962…323E8`, androidTest
-> 316,701 bytes, release lint 0 errors / 1 pre-existing warning. **No new
-> device runs were performed for the host-code pass.** Existing latest device
-> evidence remains from 2026-12-17 pre-follow-up builds: API 29 real-engine navigation PASS (12 s; 130 s run
-> exposed and fixed a reattach defect — post-fix durable
-> `COMPLETED/confirmed_completion`, 0 invalidation/close, `LONG_NAV_DONE2`);
-> current-build Stop re-check PASS; **API 29 instrumented: 6 classes / 15
-> tests / 0 failures** (2026-12-05; API 35 instrumented claim UNVERIFIED —
-> archived logs absent); API 30+, tablet/foldable, spoken TalkBack, RTL, real
-> LMK, API 33 cancel, device crash-point cells and 20-minute/ASK-park rows are
-> deferred; Gate 7 remains deferred. Evidence:
+> 316,701 bytes, release lint 0 errors / 1 pre-existing warning. **API 33
+> device follow-up (same APK, Samsung SM-G770F `RF8N11X2BCH`, Android 13,
+> ASK mode, data/key preserved): PASS 3/3** — 75 s real-engine run + tab
+> navigation → durable `COMPLETED/confirmed_completion`; Stop/cancellation →
+> `CANCELLED (run_complete)` + `COMPLETED/confirmed_cancelled`, late file
+> absent; yes/no question dialog + answer → `COMPLETED/confirmed_completion`
+> with `prompt_ref` saved. Prior API 29 device evidence remains: real-engine
+> navigation PASS (12 s; 130 s run exposed/fixed reattach defect — post-fix
+> `COMPLETED/confirmed_completion`, `LONG_NAV_DONE2`) and current-build Stop
+> re-check PASS; **API 29 instrumented: 6 classes / 15 tests / 0 failures**
+> (2026-12-05; API 35 instrumented claim UNVERIFIED — archived logs absent).
+> Still deferred: API 35 recheck/instrumented logs, StrongBox/API 30+,
+> tablet/foldable, spoken TalkBack, RTL, real LMK, 20-minute/ASK-park,
+> device lost-ack/pre-ACK/cancel-ack injection cells; Gate 7 remains deferred.
+> Evidence:
+> [docs/evidence/2026-12-17-api33-device-verification/](docs/evidence/2026-12-17-api33-device-verification/),
 > [docs/evidence/2026-12-17-host-code-hardening/REPORT.md](docs/evidence/2026-12-17-host-code-hardening/REPORT.md);
 > full disposition: [docs/FOUNDATION-GATE-MATRIX.md](docs/FOUNDATION-GATE-MATRIX.md);
 > consolidated evidence: [docs/evidence/GATE-REPORT.md](docs/evidence/GATE-REPORT.md).

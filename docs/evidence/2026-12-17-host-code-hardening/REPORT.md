@@ -120,7 +120,7 @@ pre-follow-up code except where stated.
 | **B — Persistence** | **PARTIAL** | Host crash-point harness PASS for send pre-ACK/ACK and cancel pre-outcome boundaries (`SendCrashPointHarnessTest`, `CancelCrashPointHarnessTest`); Room/guarded tests intact. | Device crash-point injection cells remain device-deferred; no durable history probe for `SENT_UNCONFIRMED` (fail-closed AMBIGUOUS retained). |
 | **C — Security** | **PARTIAL** | Unchanged: host egress policy tests + archived API 29 Keystore; accepted 10 s pre-auth tunnel residual. | API 30+/StrongBox hardware, API 35 cross-UID — device-deferred. |
 | **D — Regression** | **PASS** | Full host gate run below: **152 suites / 1331 tests / 0 failures / 0 errors / 0 skipped**; +29 new tests; historical 3 mutation probes retained. | New-guard manual mutation probes not rerun in this pass. |
-| **E — Device validation** | **PARTIAL** | Latest device evidence remains 2026-12-17 pre-follow-up rows (API 29 12 s/130 s navigation, current-build Stop; prior API 35 R17/P2); no new device runs this pass at owner request. | All device rows below deferred per user: API33 cancel, API33/35 recheck of new code, API35 instrumented logs, StrongBox/API30+, tablet/foldable, spoken TalkBack, RTL, real LMK, device crash-point cells, 20-minute/ASK-park. |
+| **E — Device validation** | **PARTIAL** | API 29 and API 33 rows PASS; API 29 prior rows on pre-follow-up builds; **API 33 follow-up 2026-12-17 PASS 3/3 on same host-code APK** (Samsung SM-G770F `RF8N11X2BCH`, Android 13, ASK mode): 75 s navigation → `COMPLETED/confirmed_completion`; Stop → `CANCELLED (run_complete)` / `COMPLETED/confirmed_cancelled`, late file absent; yes/no question answer → `COMPLETED/confirmed_completion` with `prompt_ref` (`docs/evidence/2026-12-17-api33-device-verification/`). | Still deferred: API 35 recheck/instrumented logs, StrongBox/API 30+, tablet/foldable, spoken TalkBack, RTL, real LMK, 20-minute/ASK-park, device lost-ack/pre-ACK/cancel-ack injection cells. |
 | **F — CI / release** | **PARTIAL** | Host gate + branch CI **run `50109612316` SUCCESS on implementation commit `e4040c8`** (pinned engine fetch/verify, four-task gate, engine-inclusive APK verify, provenance); branch protection `gate` remains configured. | Gate 7 owner-deferred. |
 | **G — Documentation** | **PASS** | This report + matrix/GATE-REPORT/register/README/CLAUDE/decision doc updated; device-deferred items explicitly marked. | Keep CI run/counts aligned with final commit. |
 
@@ -157,12 +157,21 @@ pre-follow-up code except where stated.
 
 ## E. Device verification explicitly deferred (later)
 
-1. API 29/33/35 real-engine smoke of this code: prompt answer loss/read-back
-   scenarios (multi-choice/free-text ambiguity must stay ambiguous); 20-minute
-   task + ASK prompt-park; re-run 12 s/130 s navigation & Stop.
+**Update 2026-12-17 (after initial writing): API 33 follow-up DONE on the same
+host-code APK — 3/3 PASS** (Samsung SM-G770F `RF8N11X2BCH`, Android 13, ASK
+mode, data/key preserved): 75 s navigation run + proof + durable
+`COMPLETED/confirmed_completion`; Stop/cancel → `CANCELLED (run_complete)` /
+durable `COMPLETED/confirmed_cancelled`, late file absent; yes/no question
+dialog + answer → durable `COMPLETED/confirmed_completion` with `prompt_ref`.
+Evidence:
+`docs/evidence/2026-12-17-api33-device-verification/SUMMARY.md`.
+That **closes the API 33 device rows** (normal question success path; lost-ack
+failure injection still not device-faulted). Remaining deferred rows:
+
+1. API 29/35 real-engine recheck of this host-code APK (especially lost-ack
+   prompt/answer fault injection, 20-minute task, ASK prompt-park timing).
 2. Device pre-ACK / pre-cancel-ack process-death fault injection cells on
-   API 29/33/35 (fault bridge / kill app; confirm durable UNSENT/AMBIGUOUS/
-   UNKNOWN, no duplicate send/cancel).
-3. API 33 cancellation lifecycle; API 35 instrumented logs (re-run/attach);
-   StrongBox/API 30+ Keystore; tablet/foldable; spoken TalkBack; RTL; real LMK.
+   API 29/33/35 (host harness now exists; device fault campaign later).
+3. API 35 instrumented logs (re-run/archive); StrongBox/API 30+ Keystore;
+   tablet/foldable; spoken TalkBack; RTL; real LMK.
 4. Gate 7 release signing/listing/submission remains owner-deferred.

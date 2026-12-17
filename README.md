@@ -29,11 +29,14 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > release is **deferred by the owner**; the AFA-first submission package and
 > the import-flow review hardening are prepared, not submitted.
 
-> **Current gate status (2026-12-16/17, `v2-16-planning-baseline` + master hardening pass):** host gate **145 suites /
-> 1297 tests / 0 failures / 0 errors / 0 skipped** (per-XML census of the local
-> gate; `gate-master-2026-12-16.log` reports `BUILD SUCCESSFUL in 36m 49s`,
-> and the same run built the engine-inclusive debug APK (103,817,160 bytes), the androidTest APK (316,701 bytes) and
-> release lint with 0 errors / 1 pre-existing warning); branch CI run **`49874162011`** on `21eda1b` SUCCESS;
+> **Current gate status (2026-12-17, `v2-16-planning-baseline` + reattach/reclaim fix):** host gate **145 suites /
+> 1302 tests / 0 failures / 0 errors / 0 skipped** (per-XML census; the 2026-12-16/17 master hardening pass was
+> 145/1297, +5 tests pin the 2026-12-17 live-reattach fix; `gate-reattach4-2026-12-17.log` reports `BUILD SUCCESSFUL in 26m 16s` for the
+> same four-task gate including the engine-inclusive debug APK (103,818,116 bytes, sha256 `0DF5DA56…2918D`),
+> androidTest APK (316,701 bytes) and release lint with 0 errors / 1 pre-existing warning); implementation commit **`b4c56ba`**, branch CI run **`50065036187`** SUCCESS on that exact SHA (prior run **`49874162011`** on `21eda1b` SUCCESS);
+> **API 29 device:** real-engine navigation continuity PASS (12 s run on `21eda1b`; 130 s run exposed and fixed a
+> deferred-revocation/reattach invalidation — post-fix durable `COMPLETED/confirmed_completion`, 0 invalidation/close,
+> `LONG_NAV_DONE2`; `docs/evidence/2026-12-17-device-nav-long-run/`), current-build Stop re-check PASS;
 > **API 29 instrumented: 6 classes / 15 tests / 0 failures** (2026-12-05; API 35
 > instrumented claim UNVERIFIED — archived logs absent), plus the six-cell recovery matrix (C1–C6, all visibly
 > unknown/lost outcomes, no duplicates). R37 debug fault injection is
@@ -414,7 +417,7 @@ See [`docs/toolchain.md`](docs/toolchain.md) for the contingency plan.
 
 > An external audit flagged the 2.4.10 / 2.4.20 split as a compatibility
 > hazard and suggested matching them. That is worth considering, but the build
-> is green across the full JVM suite (145 suites / 1297 tests, 2026-12-16) and
+> is green across the full JVM suite (145 suites / 1302 tests, 2026-12-17) and
 > repeated release builds, so it is a real risk to weigh rather than a
 > demonstrated fault. Aligning to 2.4.20 is the safer change if made
 > deliberately.
@@ -447,7 +450,7 @@ compiled into the binary but unreachable from Compose.
 ## Testing
 
 ```powershell
-./gradlew :app:testDebugUnitTest :app:assembleRelease   # 145 suites / 1297 tests (per-XML census 2026-12-16)
+./gradlew :app:testDebugUnitTest :app:assembleRelease   # 145 suites / 1302 tests (per-XML census 2026-12-17)
 ```
 
 Coverage is broad for pure logic — protocol details, model probing and pricing,
@@ -631,5 +634,5 @@ Spot-checked against the current tree; items not listed above were found accurat
   the rollback drill all passed; the post-merge gate was runner-verified at
   **689 tests across 74 suites**, and the **2026-11-14 census was 716 tests
   across 76 suites**. Those are historical records; the current count is in
-  the Status block above (**145 suites / 1297 tests**, 2026-12-16). See
+  the Status block above (**145 suites / 1302 tests**, 2026-12-17). See
   [docs/archive/root/v0100-ladder-plan-2026-11-12.md](docs/archive/root/v0100-ladder-plan-2026-11-12.md).

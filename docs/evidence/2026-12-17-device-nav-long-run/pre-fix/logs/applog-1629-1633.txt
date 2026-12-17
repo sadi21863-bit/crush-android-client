@@ -1,0 +1,48 @@
+16:29:03.496 D/App: alive t=930397ms
+16:29:25.755 D/WorkspaceManager: open: permissionWire=yolo (null = v0.99 skip family) yolo=true
+16:29:25.987 I/ExecutionEventAdapter: declare key=p317750f6 run=edf59c63-e4c1-484a-8879-e2f080ad64c4 exec=a64edb35-994e-4ed6-bbd8-ee9f14f0d683 generation=1 identityGeneration=1 session=02495cb5
+16:29:26.060 D/EngineProxy: CONNECT api.github.com:443 ok
+16:29:26.328 D/EngineProxy: CONNECT opencode.ai:443 ok
+16:29:26.547 I/ChatViewModel: current-session reported: 02495cb5
+16:29:30.789 I/ChatViewModel: tool_call observed instance=p317750f6 name=bash run=c8e7b5a7
+16:29:32.221 I/ChatViewModel: tool_result observed instance=p317750f6 call=call_858f087 failed=false duration=1001ms outputChars=99 errorChars=0
+16:29:33.503 D/App: alive t=960404ms
+16:29:34.871 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[id,input,name] name=job_output
+16:29:34.875 I/ChatViewModel: tool_call observed instance=p317750f6 name=job_output run=c8e7b5a7
+16:29:35.081 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[finished,id,input,name] name=job_output
+16:30:03.511 D/App: alive t=990412ms
+16:30:19.685 I/Main: launch route: startWithChat=true
+16:30:19.802 I/Chat: starting supervisor for instance '' (prewarm on)
+16:30:19.802 I/EngineSupervisor: [] start() activeJob=true
+16:30:19.803 D/ChatViewModel: bindEngine state=Running(pid=-1, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+16:30:19.804 D/WorkspaceManager: open: permissionWire=yolo (null = v0.99 skip family) yolo=true
+16:30:19.869 W/CrushConnection: events: unknown engine event type "permission_mode_changed"; frame skipped, further frames of this type drop silently
+16:30:23.586 I/Main: launch route: startWithChat=true
+16:30:23.751 I/Chat: starting supervisor for instance 'p317750f6' (prewarm on)
+16:30:23.752 I/EngineSupervisor: [p317750f6] start() activeJob=true
+16:30:23.753 I/ChatViewModel: event transport identity change -> <datadir>/com.crush.mobile/files/crush-p317750f6.sock; rebuilding connection
+16:30:23.753 I/ExecutionController: invalidated key=p317750f6 source=adapter.close epoch=2
+16:30:23.756 I/ChatViewModel: long-lived event stream attached to cd09f729-1781-4b3c-a08d-efba59c6df2f
+16:30:23.757 D/ChatViewModel: bindEngine state=Running(pid=-1, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+16:30:23.769 I/CrushConnection: connected to workspace cd09f729-1781-4b3c-a08d-efba59c6df2f
+16:30:33.515 D/App: alive t=1020415ms
+16:30:35.132 W/ChatViewModel: stream silent 60s for run c8e7b5a7-ac8a-4faa-9437-5e9779fcab4c; engine reports busy - Awaiting tool execution (engine busy) (budget 10m)
+16:31:03.522 D/App: alive t=1050423ms
+16:31:33.528 D/App: alive t=1080430ms
+16:31:35.174 W/ChatViewModel: stream silent 120s for run c8e7b5a7-ac8a-4faa-9437-5e9779fcab4c; engine reports busy - Awaiting tool execution (engine busy) (budget 10m)
+16:31:41.265 I/ChatViewModel: tool_result observed instance=p317750f6 call=call_47aafac failed=false duration=0ms outputChars=33 errorChars=0
+16:31:41.277 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+16:31:41.280 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=2
+16:31:41.281 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+16:31:41.283 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+16:31:41.416 D/EngineProxy: CONNECT opencode.ai:443 ok
+16:31:44.245 I/ExecutionEventAdapter: feed key=p317750f6 type=RUN_COMPLETE attribution=CONFIRMED epoch=2
+16:31:44.251 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=2
+16:31:44.253 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=2
+16:31:44.255 I/ExecutionEventAdapter: feed key=p317750f6 type=AGENT_EVENT attribution=UNATTRIBUTED epoch=2
+16:31:44.302 W/A2: replay Stale for run=edf59c63-e4c1-484a-8879-e2f080ad64c4; evidence invalidated
+16:31:44.313 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+16:32:03.533 D/App: alive t=1110434ms
+16:32:33.537 D/App: alive t=1140437ms
+16:33:03.541 D/App: alive t=1170442ms
+16:33:33.551 D/App: alive t=1200452ms

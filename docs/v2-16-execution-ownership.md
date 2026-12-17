@@ -90,24 +90,45 @@ instance**, not per navigation entry:
   duplicate, progress emitted while hidden is present on return, and the final
   result lands with the lease released and no stop notice. (Engine binary cannot
   execute on Robolectric, so the run body is a deterministic deferred task; the
-  real-engine navigation matrix remains a device gate row.)
+  real-engine navigation row is device-verified on API 29 — see below and
+  `docs/evidence/2026-12-17-device-nav-continuity/`.)
 - `AppContainerChatControllerStoreTest`: per-instance reuse, legacy/project
   isolation, explicit release only.
 - `RoutingSheetsTest`/`ShellNavigationTest` unchanged pass.
+- **2026-12-17 live reattach/reclaim regression (`ConnectionRegistryTest`
+  +2, `ExecutionEventAdapterTest` +3):** a 130 s device navigation run found
+  that returning to a project could treat a stale registry entry as an engine
+  invalidation (`adapter.close`) and turn a real completion into durable
+  `UNKNOWN / recovery:replay_stale`. `ConnectionRegistry.attach` now cancels
+  its own pending deferred revocation when the same registration is reclaimed;
+  `ExecutionEventAdapter.attach` reuses a current same-socket reader and
+  reclaims registry ownership without firing `EngineInvalidationProbe`, while
+  a stale-epoch replacement retires old declarations without a new probe;
+  `ChatViewModel.attachEventStream` reclaims instead of closing. Device
+  rerun (API 29, same 130 s navigation task) is **PASS**:
+  `phase=COMPLETED / confirmed_completion`, zero `adapter.close`/invalidated
+  lines, proof `LONG_NAV_DONE2` (evidence
+  `docs/evidence/2026-12-17-device-nav-long-run/`).
 
 ## 4. Residual limits / remaining validation
 
 - **Rotation/activity recreation** is covered by controller staying in the
-  container (host test under Robolectric; device rotation with a live run not
-  repeated this pass).
+  container (host test under Robolectric; on API 29 device, a live
+  CANCELLING-state recreation was exercised in the 2026-12-15 seam rows and
+  the 2026-12-17 navigation rows return to a live task without losing it;
+  rotation with a live run was not repeated this pass).
 - **Background/foreground** continues through the existing FGS
   `BackgroundRunKeeper`; its lease-count path is unchanged.
 - **Process death** is separate: controllers disappear with the process; durable
   run rows reconcile fail-closed to UNKNOWN (existing P4 evidence + new
   CANCELLING-row test).
-- **Real-engine navigation matrix on hardware** (Code -> Chat -> Settings ->
-  Code with an actual 2+ minute tool) remains to run on the API 29 Redmi before
-  claiming DEVICE-VERIFIED for this specific path.
+- **Real-engine navigation on hardware** is now **device-verified on API 29**
+  (`bbf8ca69`, 2026-12-17): the 12 s row (same-day, commit `21eda1b`) passed
+  end-to-end; a 130 s row exposed and then re-verified the deferred-revocation
+  / reattach-reclaim fix (`phase=COMPLETED / confirmed_completion`, no
+  invalidation, `LONG_NAV_DONE2` written and displayed). The 20-minute task,
+  ASK-mode prompt parking, and API 33/35 device rows remain separate
+  unverified rows; see `docs/evidence/2026-12-17-device-nav-long-run/`.
 - Multi-step assistant text accumulation (new engine assistant message per
   step replacing the single bubble's prose) remains a documented residual, not
   part of ownership.

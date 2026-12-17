@@ -132,6 +132,10 @@ unprobeable reasons, and the absence of any unbounded class. Existing
 `RunHandleTest` idle-extension field contract remains compatible.
 
 **Residual:** the new class policy is host-tested with pure decision tests;
-the real-engine 20-minute device task and the app-side snapshot-budget split
-(A4's separate send-budget item) remain device/follow-up rows, not claimed as
+a real 130 s bash run on the API 29 device on 2026-12-17 survived navigation,
+logged the 60 s/120 s busy-probe `Awaiting tool execution (engine busy)
+(budget 10m)` messages without cancelling, and completed
+(`docs/evidence/2026-12-17-device-nav-long-run/post-fix/`); the real-engine
+20-minute device task and the app-side snapshot-budget split (A4's separate
+send-budget item) remain device/follow-up rows, not claimed as
 device-verified here.

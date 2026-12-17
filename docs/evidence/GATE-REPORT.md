@@ -6,7 +6,14 @@ ownership, durable cancellation, destination policy; see
 [`2026-12-16-v216-audit/REPORT.md`](2026-12-16-v216-audit/REPORT.md)); updated
 2026-12-17 with the master hardening pass (A3/D3/D4 decisions, Chat-tab switch,
 branch protection, gate 145/1297; see
-[`2026-12-16-v216-master-hardening/REPORT.md`](2026-12-16-v216-master-hardening/REPORT.md)).**
+[`2026-12-16-v216-master-hardening/REPORT.md`](2026-12-16-v216-master-hardening/REPORT.md))
+and the API 29 device validation rows (real-engine navigation continuity +
+current-build Stop/cancellation; see
+[`2026-12-17-device-nav-continuity/`](2026-12-17-device-nav-continuity/) and
+[`2026-12-17-device-cancel-recheck/`](2026-12-17-device-cancel-recheck/));
+a 130 s navigation run then found and fixed a deferred-revocation/reattach
+invalidation defect ([`2026-12-17-device-nav-long-run/`](2026-12-17-device-nav-long-run/); implementation
+of the fix is commit `b4c56ba`, CI run `50065036187` SUCCESS).**
 This is the one readable index for the dated evidence under
 `docs/evidence/`. Raw captures stay intact; older sets were moved to
 [`docs/archive/evidence/`](../archive/evidence/) so the live folder means
@@ -42,8 +49,10 @@ Everything else is archived, with its original internal layout unchanged.
 
 | Gate | Current count | Measured | Evidence |
 |---|---|---|---|
-| Host JVM/Robolectric | **145 suites / 1297 tests / 0 failures / 0 errors / 0 skipped** | 2026-12-16/17, `v2-16-planning-baseline` + master hardening pass (A3/D3/D4, Chat-tab production switch) | Per-XML census of `app/build/test-results/testDebugUnitTest` after `gate-master-2026-12-16.log`: `BUILD SUCCESSFUL in 36m 49s`; branch CI run `49874162011` @ `21eda1b` SUCCESS; debug APK 103,817,160 bytes (engine-inclusive), androidTest 316,701 bytes, lint 0 errors / 1 pre-existing warning (details in master-hardening report) |
+| Host JVM/Robolectric | **145 suites / 1302 tests / 0 failures / 0 errors / 0 skipped** | 2026-12-17, `v2-16-planning-baseline` reattach/reclaim fix (on top of the 2026-12-16/17 master hardening pass 145/1297) | Per-XML census of `app/build/test-results/testDebugUnitTest` after `gate-reattach4-2026-12-17.log` (`BUILD SUCCESSFUL in 26m 16s`, 95 tasks; census saved at [`gate-reattach4-census-2026-12-17.txt`](2026-12-17-device-nav-long-run/gate-reattach4-census-2026-12-17.txt)); new +5 tests: `ConnectionRegistryTest` 26→28, `ExecutionEventAdapterTest` 12→15; `AppContainerRunLeaseGuardTest` async wait budget 5→10 s; branch CI run **`50065036187` SUCCESS on `b4c56ba`** (prior run `49874162011` on `21eda1b`); debug APK 103,818,116 bytes (engine-inclusive, sha256 `0DF5DA56…2918D`), androidTest 316,701 bytes, lint 0 errors / 1 pre-existing warning |
 | Android device (cancel lifecycle) | **3 scenarios PASS on API 29 and API 35** (real Stop, post-mortem reconcile, VM recreation) | 2026-12-15, `bbf8ca69` + `EYA6CIDQORSSN7HQ` | [`2026-12-15-p2-cancel-device/SUMMARY.md`](2026-12-15-p2-cancel-device/SUMMARY.md) |
+| Android device (real-engine nav + current-build Stop) | **API 29 PASS** on current-code APK from `21eda1b` (rerun on `bbf8ca69`, 2026-12-17) | 2026-12-17, `bbf8ca69` | [`2026-12-17-device-nav-continuity/SUMMARY.md`](2026-12-17-device-nav-continuity/SUMMARY.md), [`2026-12-17-device-cancel-recheck/SUMMARY.md`](2026-12-17-device-cancel-recheck/SUMMARY.md) |
+| Android device (130 s nav — defect found + post-fix PASS) | **API 29: pre-fix `UNKNOWN/recovery:replay_stale`; post-fix `COMPLETED/confirmed_completion`** | 2026-12-17, `bbf8ca69`; fixed APK sha256 `0DF5DA56…2918D` | [`2026-12-17-device-nav-long-run/pre-fix/SUMMARY.md`](2026-12-17-device-nav-long-run/pre-fix/SUMMARY.md), [`post-fix/SUMMARY.md`](2026-12-17-device-nav-long-run/post-fix/SUMMARY.md) |
 | Android instrumented | **6 classes / 15 tests / 0 failures (API 29, 2026-12-05)**; API 35 instrumented run previously claimed 2026-12-09 is **UNVERIFIED** (no instrumented logs in archive as of 2026-12-16 correction) | `docs/archive/v2/device-evidence-2026-12-05/MANIFEST.md` | API 35 re-run + archived logs; see `FOUNDATION-GATE-MATRIX.md` correction |
 
 How the host count was taken: `@Test` occurrences and `class …Test` declarations
@@ -71,7 +80,9 @@ The 2026-12-16/17 master hardening pass added 2 suites / 10 tests:
 lease is held), `ExecutionTerminalPersistenceTest` 15→16 (guarded prompt_ref
 write) → **145 suites / 1297 tests**; branch CI run `49874162011` SUCCESS on
 implementation commit `21eda1b`; required check `gate` configured via branch
-protection.
+protection. The 2026-12-17 reattach/reclaim fix added +5 tests in existing
+suites (`ConnectionRegistryTest` 26→28, `ExecutionEventAdapterTest` 12→15) →
+**145 suites / 1302 tests**; the full gate rerun is recorded above.
 
 Gate caveat for the 2026-12-14 run (kept as history): that fresh worktree had no
 `app/src/main/jniLibs/arm64-v8a/libcrush.so`, so its APK was engine-less. The
@@ -83,7 +94,7 @@ engine-inclusive; `lintRelease` stayed at **0 errors, 1 warning**
 ```powershell
 # host tests in the working tree (Windows PowerShell)
 Select-String -Path (Get-ChildItem -Recurse app/src/test -Filter *.kt).FullName -Pattern '^\s*@Test' |
-  Measure-Object -Line                                                    # 1297
+  Measure-Object -Line                                                    # 1302
 # runner truth: sum testsuite tests= in app/build/test-results/testDebugUnitTest/TEST-*.xml
 # instrumented
 git grep -h '@Test' HEAD -- app/src/androidTest | Measure-Object -Line   # 15
@@ -148,7 +159,8 @@ docs-only. The repository has 446 commits in total.
 | P2 cancellation lifecycle (device) | 2026-12-15 | `3e9e4f3` + the device-fix commit + the option-c commit (branch `v2-16-planning-baseline`) | **PASS on API 29 and API 35** (engines v0.100.0 in the APK): real Stop → one cancel POST → `CANCELLED` in **71 ms / 82 ms**, follow-up send granted; app death after an engine kill → `A2 reconcile … unknown=14 / unknown=2, lost=0 completed=0`; Stop + forced Activity/ViewModel recreation → exactly one POST, new VM resumed with no stale notice (API 35: new Activity 261 ms after Stop). **Found and fixed** a P2 ordering defect: the inline `Main.immediate` unwind released the RUNNING lease before the cancel POST, so the first build never cancelled the engine (fixed with `releaseOnUnwind`, 2 new pins). **Cancel contract resolved (option c):** a 2xx only means accepted; the registry polls the engine's per-session `is_busy` (≤5 s) → `CANCELLED (cancel_confirmed_idle)`, still busy → `UNKNOWN (cancel_accepted_but_busy)` + quarantine; device re-check showed both the idle-probe and `run_complete` proofs | [`2026-12-15-p2-cancel-device/`](2026-12-15-p2-cancel-device/) |
 | P2 cancel fault seam (device) | 2026-12-15 | seam commit + stop-path fix commit (branch `v2-16-planning-baseline`) | **PASS on API 29** with the debug-only seam (`arm_cancel_hang`, `arm_cancel_fail`, `release_cancel_hang`, `arm_confirm_busy`): hung POST → 15.0 s → `cancel_timeout` → `CANCELLATION_UNKNOWN` + quarantine; cancel fail → `cancel_failed:IOException` → UNKNOWN in 19 ms; cross-project switch during CANCELLING deferred (`Projects error: Please wait - the previous turn is still being stopped on this agent.`, `Lifecycle: binding switch … deferred`) and replayed after release (`CANCELLED (run_complete)`, project B became Current); `CLEAR_TASK` recreation during CANCELLING → new Activity, `adopted container lease state CANCELLING`, one POST, release → `CANCELLED (cancel_confirmed_idle)`. **Found and fixed** two stop-path defects: the synchronous-outcome race in `stopStreaming` (notice overwritten) and a misleading "session quarantined" log after `RUN_COMPLETE` won. `arm_confirm_busy` row partial: `RUN_COMPLETE` settled CANCELLED at +1.1 s before the 5 s busy budget; `cancel_accepted_but_busy` as a final outcome stays host-pinned. Not run on API 35; **Post-fix row-2 re-check PASS (2026-12-16, API 29):** UI notice read "Stop requested. The agent may still be finishing." (`screens/row2-fail-notice-after-fix.png`, `logs/applog-row2-after-fix.txt`); the stale interim "Stopping the agent..." notice is gone. Not run on API 35 | [`2026-12-15-cancel-fault-seam/`](2026-12-15-cancel-fault-seam/) |
 | V2.16 audit pass — execution ownership + Gates B/C | 2026-12-16 | audit commit `096a866` on `v2-16-planning-baseline` | **PASS host (143 suites / 1287 tests / 0 failures, 0 errors, 0 skipped; `BUILD SUCCESSFUL in 17m 53s`)** and **branch CI run `49853546722` SUCCESS (4m0s, engine-inclusive verify)**; see [`2026-12-16-v216-audit/REPORT.md`](2026-12-16-v216-audit/REPORT.md) | [`2026-12-16-v216-audit/`](2026-12-16-v216-audit/) |
-| Master hardening pass — A3/D3/D4, production Chat switch, branch protection | 2026-12-16/17 | implementation `21eda1b` on `v2-16-planning-baseline` | **PARTIAL overall**: decisions resolved/host-implemented + **145 suites / 1297 tests / 0 failures** + branch CI run `49874162011` SUCCESS + required check `gate` configured/verified; real-engine device rows/StrongBox/etc remain unverified | [`2026-12-16-v216-master-hardening/`](2026-12-16-v216-master-hardening/) |
+| Master hardening pass — A3/D3/D4, production Chat switch, branch protection | 2026-12-16/17 | implementation `21eda1b` + reattach-fix `b4c56ba` on `v2-16-planning-baseline` | **PARTIAL overall**: decisions resolved/host-implemented + **145 suites / 1297 tests / 0 failures** (pre-fix) / **1302 tests** after the 2026-12-17 reattach-fix regression tests + branch CI run `49874162011` SUCCESS on `21eda1b` and **`50065036187` SUCCESS on `b4c56ba`** + required check `gate` configured/verified + **API 29 device rows PASS 2026-12-17** (12 s navigation, current-build Stop, 130 s navigation post-fix `COMPLETED/confirmed_completion`); API 35 instrumental/StrongBox/etc remain unverified | [`2026-12-16-v216-master-hardening/`](2026-12-16-v216-master-hardening/) |
+| 2026-12-17 device validation + reattach/reclaim fix | 2026-12-17 | `b4c56ba` on `v2-16-planning-baseline` | **API 29 PASS**: 12 s engine navigation + current-build Stop; 130 s run found defect (`UNKNOWN/recovery:replay_stale`), fixed (+5 tests, gate 145/1302), post-fix device run `COMPLETED/confirmed_completion` with 0 invalidation/close; full gate `BUILD SUCCESSFUL in 26m 16s`; APK sha256 `0DF5DA56…2918D` matches device artifact; CI run `50065036187` SUCCESS | [`2026-12-17-device-nav-continuity/`](2026-12-17-device-nav-continuity/), [`2026-12-17-device-cancel-recheck/`](2026-12-17-device-cancel-recheck/), [`2026-12-17-device-nav-long-run/`](2026-12-17-device-nav-long-run/) |
 
 ## Archive move map (2026-12-13)
 

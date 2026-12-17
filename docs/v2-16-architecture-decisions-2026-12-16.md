@@ -63,11 +63,17 @@ Implemented in `execution/PromptIdentity.kt`:
   branch is removed. An `AMBIGUOUS` row with a prompt reference stays visibly
   `AMBIGUOUS` across restarts (`recovery:send_ambiguous_prompt_unrecoverable`);
   no prompt is reconstructed or answered from persistence.
-- Lost-ack answer semantics remain the existing manual retry surface: a failed
-  answer POST keeps the dialog open with an error and the operation guard
-  prevents concurrent duplicates; the app does not auto-retry or claim the
-  answer landed. Read-back confirmation/lost-ack fault injection for multi-
-  choice/free-text remains a documented residual (see remaining-work register).
+- Lost-ack follow-through implemented host-side 2026-12-17:
+  `CrushApi.answerQuestions` returns the engine's `{"resolved":bool}`
+  (`QuestionResolution`); a POST failure or `resolved=false` triggers
+  `QuestionReadback` over session history for the X1-proven shape only (one
+  `yes_no` prompt, exact matching `tool_call_id`, exact
+  `User answered: yes|no`). Confirmed read-back clears the dialog; every
+  unconfirmed/unsupported shape leaves the dialog open with
+  `ANSWER_AMBIGUOUS_NOTICE`, logs the ambiguous outcome and never auto-retries.
+  Tests: `QuestionReadbackTest` (4), `QuestionAnswerApiTest` (3),
+  `QuestionLostAckHarnessTest` (6). The X1 real-device matrix for
+  multi-choice/free-text remains device-deferred.
 
 Tests: `PromptIdentityTest` (owned, missing session, zero/multiple owners,
 stale generation, orphan after process death); `ExecutionTerminalPersistenceTest`
@@ -131,11 +137,17 @@ each class's named bounded budget and cancel reason, distinct not-busy /
 unprobeable reasons, and the absence of any unbounded class. Existing
 `RunHandleTest` idle-extension field contract remains compatible.
 
-**Residual:** the new class policy is host-tested with pure decision tests;
-a real 130 s bash run on the API 29 device on 2026-12-17 survived navigation,
-logged the 60 s/120 s busy-probe `Awaiting tool execution (engine busy)
-(budget 10m)` messages without cancelling, and completed
+**Residual:** the new class policy is host-tested with pure decision tests and
+now fake-clock tests at the real `ChatViewModel.awaitStream` boundary
+(`ChatViewModelAwaitLoopTest`: healthy busy long shell past 240 s, 30-minute
+class budget notice, idle/unprobeable distinct reasons, frame reset, 10-minute
+parked-prompt ceiling). **A4 send split implemented 2026-12-17:** `SendBudget`
+gives the pre-turn capped snapshot its own 10 s bound on `Dispatchers.IO`
+(timeout = honest unavailable snapshot) and keeps the full 30 s POST budget
+(`SendBudgetTest` 4, including a 400-file capped tree). A real 130 s bash run on
+the API 29 device on 2026-12-17 survived navigation, logged the 60 s/120 s
+busy-probe `Awaiting tool execution (engine busy) (budget 10m)` messages
+without cancelling, and completed
 (`docs/evidence/2026-12-17-device-nav-long-run/post-fix/`); the real-engine
-20-minute device task and the app-side snapshot-budget split (A4's separate
-send-budget item) remain device/follow-up rows, not claimed as
-device-verified here.
+20-minute device task and post-implementation device re-checks remain
+device-deferred at the owner's request.

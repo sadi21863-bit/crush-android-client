@@ -29,23 +29,30 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > release is **deferred by the owner**; the AFA-first submission package and
 > the import-flow review hardening are prepared, not submitted.
 
-> **Current gate status (2026-12-17, `v2-16-planning-baseline` + reattach/reclaim fix):** host gate **145 suites /
-> 1302 tests / 0 failures / 0 errors / 0 skipped** (per-XML census; the 2026-12-16/17 master hardening pass was
-> 145/1297, +5 tests pin the 2026-12-17 live-reattach fix; `gate-reattach4-2026-12-17.log` reports `BUILD SUCCESSFUL in 26m 16s` for the
-> same four-task gate including the engine-inclusive debug APK (103,818,116 bytes, sha256 `0DF5DA56…2918D`),
-> androidTest APK (316,701 bytes) and release lint with 0 errors / 1 pre-existing warning); implementation commit **`b4c56ba`**, branch CI run **`50065036187`** SUCCESS on that exact SHA (prior run **`49874162011`** on `21eda1b` SUCCESS);
-> **API 29 device:** real-engine navigation continuity PASS (12 s run on `21eda1b`; 130 s run exposed and fixed a
-> deferred-revocation/reattach invalidation — post-fix durable `COMPLETED/confirmed_completion`, 0 invalidation/close,
-> `LONG_NAV_DONE2`; `docs/evidence/2026-12-17-device-nav-long-run/`), current-build Stop re-check PASS;
-> **API 29 instrumented: 6 classes / 15 tests / 0 failures** (2026-12-05; API 35
-> instrumented claim UNVERIFIED — archived logs absent), plus the six-cell recovery matrix (C1–C6, all visibly
-> unknown/lost outcomes, no duplicates). R37 debug fault injection is
-> implemented, JVM-tested and device-run: on 2026-12-08 the C6 question and
-> permission answer-post cells each produced exactly one fail-closed unknown
-> record. API 30+, tablet/foldable and spoken TalkBack are deferred; RTL is
-> ROM-blocked; Gate 7 remains deferred. Full disposition:
-> [docs/FOUNDATION-GATE-MATRIX.md](docs/FOUNDATION-GATE-MATRIX.md); consolidated
-> evidence: [docs/evidence/GATE-REPORT.md](docs/evidence/GATE-REPORT.md).
+> **Current gate status (2026-12-17 host-code pass; device verification
+> deferred at owner request):** host gate **152 suites / 1331 tests /
+> 0 failures / 0 errors / 0 skipped** (per-XML census; 2026-12-17 host-code
+> pass added +7 suites / +29 tests: A3 lost-ack read-back + explicit ambiguous
+> answer, D4 fake-clock `awaitStream` loop tests, A4 split snapshot/send
+> budgets, host send/cancel crash-point harness; prior 145/1302 reattach fix;
+> 145/1297 master hardening). Implementation commit **`e4040c8`**, branch CI
+> run **`50109612316`** SUCCESS on that exact SHA (prior runs `50065036187` on
+> `b4c56ba`, `49874162011` on `21eda1b` SUCCESS). Full gate log
+> `gate-host-code2-2026-12-17.log` `BUILD SUCCESSFUL in 41m 40s`; debug APK
+> 104,119,160 bytes engine-inclusive sha256 `2B1962…323E8`, androidTest
+> 316,701 bytes, release lint 0 errors / 1 pre-existing warning. **No new
+> device runs were performed for the host-code pass.** Existing latest device
+> evidence remains from 2026-12-17 pre-follow-up builds: API 29 real-engine navigation PASS (12 s; 130 s run
+> exposed and fixed a reattach defect — post-fix durable
+> `COMPLETED/confirmed_completion`, 0 invalidation/close, `LONG_NAV_DONE2`);
+> current-build Stop re-check PASS; **API 29 instrumented: 6 classes / 15
+> tests / 0 failures** (2026-12-05; API 35 instrumented claim UNVERIFIED —
+> archived logs absent); API 30+, tablet/foldable, spoken TalkBack, RTL, real
+> LMK, API 33 cancel, device crash-point cells and 20-minute/ASK-park rows are
+> deferred; Gate 7 remains deferred. Evidence:
+> [docs/evidence/2026-12-17-host-code-hardening/REPORT.md](docs/evidence/2026-12-17-host-code-hardening/REPORT.md);
+> full disposition: [docs/FOUNDATION-GATE-MATRIX.md](docs/FOUNDATION-GATE-MATRIX.md);
+> consolidated evidence: [docs/evidence/GATE-REPORT.md](docs/evidence/GATE-REPORT.md).
 
 Verified end-to-end on a physical arm64 device (Redmi Note 7 Pro, Android 10 / API 29):
 
@@ -417,7 +424,7 @@ See [`docs/toolchain.md`](docs/toolchain.md) for the contingency plan.
 
 > An external audit flagged the 2.4.10 / 2.4.20 split as a compatibility
 > hazard and suggested matching them. That is worth considering, but the build
-> is green across the full JVM suite (145 suites / 1302 tests, 2026-12-17) and
+> is green across the full JVM suite (152 suites / 1331 tests, 2026-12-17) and
 > repeated release builds, so it is a real risk to weigh rather than a
 > demonstrated fault. Aligning to 2.4.20 is the safer change if made
 > deliberately.
@@ -450,7 +457,7 @@ compiled into the binary but unreachable from Compose.
 ## Testing
 
 ```powershell
-./gradlew :app:testDebugUnitTest :app:assembleRelease   # 145 suites / 1302 tests (per-XML census 2026-12-17)
+./gradlew :app:testDebugUnitTest :app:assembleRelease   # 152 suites / 1331 tests (per-XML census 2026-12-17)
 ```
 
 Coverage is broad for pure logic — protocol details, model probing and pricing,
@@ -634,5 +641,5 @@ Spot-checked against the current tree; items not listed above were found accurat
   the rollback drill all passed; the post-merge gate was runner-verified at
   **689 tests across 74 suites**, and the **2026-11-14 census was 716 tests
   across 76 suites**. Those are historical records; the current count is in
-  the Status block above (**145 suites / 1302 tests**, 2026-12-17). See
+  the Status block above (**152 suites / 1331 tests**, 2026-12-17). See
   [docs/archive/root/v0100-ladder-plan-2026-11-12.md](docs/archive/root/v0100-ladder-plan-2026-11-12.md).

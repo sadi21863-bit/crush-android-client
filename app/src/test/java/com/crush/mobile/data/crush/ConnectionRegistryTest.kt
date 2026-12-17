@@ -197,6 +197,42 @@ class ConnectionRegistryTest {
         assertEquals(2, stops.size)
     }
 
+    @Test
+    fun `reclaiming the same registration cancels only its own deferred revocation`() {
+        val reg = newRegistry()
+        val conn = freshConnection()
+        reg.attach("pA", conn, 1) { false }
+        reg.revoke("pA", "instance switched away") { true }
+        assertTrue("deferred while the run is in flight", stops.isEmpty())
+
+        // The owner returns during the run and re-registers the same live
+        // reader. That must cancel the pending stop of THIS registration.
+        reg.attach("pA", conn, 1) { true }
+        reg.flushDeferredRevocation("pA")
+        assertFalse("the reclaimed live reader is not stopped at run end", stopped(conn))
+        assertTrue("the registration is still owned", reg.isOwnedBy("pA", 1))
+        assertFalse("nothing newer claims supersession", reg.isSuperseded("pA", 1))
+        assertEquals(1, reg.retainedRegistrationCountForTest())
+    }
+
+    @Test
+    fun `reclaim leaves an older reader's pending stop intact`() {
+        val reg = newRegistry()
+        val older = freshConnection()
+        val current = freshConnection()
+        reg.attach("pA", older, 1) { false }
+        reg.attach("pA", current, 2) { true }
+        reg.revoke("pA", "instance switched away") { true }
+        assertTrue("stops are pinned while the run streams", stops.isEmpty())
+
+        reg.attach("pA", current, 2) { true }
+        reg.flushDeferredRevocation("pA")
+        assertTrue("the superseded older reader still stops", stopped(older))
+        assertFalse("the current reclaimed reader survives", stopped(current))
+        assertTrue("the current owner keeps the key", reg.isOwnedBy("pA", 2))
+        assertEquals(1, stops.size)
+    }
+
     // ------------------------------------------------------------------
     // isSuperseded: the reclaim predicate cases (key + ownerEpoch)
     // ------------------------------------------------------------------

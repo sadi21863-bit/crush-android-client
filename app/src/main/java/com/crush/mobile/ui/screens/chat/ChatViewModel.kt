@@ -1990,14 +1990,47 @@ class ChatViewModel(
         // live through per-run channels while the durable execution never gets
         // terminal evidence. Rebuild whenever the reader is not current.
         val current = eventConnection
-        val ownedByThisController =
-            container.connectionRegistry.isOwnedBy(instanceKey, connectionOwnerEpoch)
-        if (current != null && identity == connectionIdentity &&
-            ownedByThisController &&
-            container.executionEventAdapter.isConnectionCurrent(instanceKey)
-        ) {
-            container.executionEventAdapter.ensureAttached(instanceKey, ws, clientId)
+        val adapter = container.executionEventAdapter
+        val sseBase = OkHttpClient.Builder()
+            .connectTimeout(5, TimeUnit.SECONDS)
+            .readTimeout(0, TimeUnit.SECONDS)
+            .writeTimeout(10, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .build()
+        // Same socket identity with a CURRENT adapter epoch is a reclaim, not
+        // an engine invalidation. This covers both a returning controller whose
+        // registry entry was revoked while idle and a new controller adopting
+        // the live process-scoped reader. Re-register ownership (clearing any
+        // deferred revocation for this same connection) and restart a stopped
+        // reader; NEVER call adapter.close/EngineInvalidationProbe here, which
+        // would mark a live run UNKNOWN and retire its declaration (device
+        // 2026-12-17).
+        val reusable = (current != null && identity == connectionIdentity &&
+            adapter.isConnectionCurrent(instanceKey)) ||
+            adapter.isConnectionCurrentFor(instanceKey, socketFile)
+        if (reusable) {
+            adapter.attach(
+                instanceKey,
+                ws,
+                clientId,
+                p,
+                socketFile,
+                connectionOwnerEpoch,
+                runInFlightOnKey = { container.engineRunInFlightFor == instanceKey },
+                clientSource = { file -> EngineSockets.okClient(file, sseBase) },
+            )
+            eventRouter = adapter.router(instanceKey) ?: return
+            eventConnection = adapter.connection(instanceKey)
+            connectionIdentity = identity
+            registeredConnectionKey = instanceKey
             return
+        }
+        // Only a genuine transport identity change (not a same-socket reclaim)
+        // fires the invalidation probe; a stale epoch was already invalidated
+        // by its engine lifecycle source and adapter.attach replaces the reader
+        // and retires its old declarations without a second bump.
+        if (connectionIdentity != null && connectionIdentity != identity) {
+            adapter.close(instanceKey)
         }
         AppLog.i(
             TAG,
@@ -2006,14 +2039,6 @@ class ChatViewModel(
         // A1: the process-scoped adapter now owns the CrushConnection and
         // CrushEventRouter. The VM keeps references only for per-turn
         // register/complete/unregister; it no longer constructs or stops them.
-        val adapter = container.executionEventAdapter
-        adapter.close(instanceKey)
-        val sseBase = OkHttpClient.Builder()
-            .connectTimeout(5, TimeUnit.SECONDS)
-            .readTimeout(0, TimeUnit.SECONDS)
-            .writeTimeout(10, TimeUnit.SECONDS)
-            .retryOnConnectionFailure(true)
-            .build()
         adapter.attach(
             instanceKey,
             ws,

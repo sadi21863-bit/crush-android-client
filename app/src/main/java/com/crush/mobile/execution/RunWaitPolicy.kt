@@ -10,6 +10,10 @@ package com.crush.mobile.execution
  * a named, bounded wait; a busy-but-silent run is shown as "awaiting" under
  * that policy, and the engine admitting the run is no longer active cancels
  * immediately. No class is unbounded.
+ *
+ * Long shell commands are backgrounded by the engine and the model's blocking
+ * wait arrives as `job_output`, not `bash`, so that wait shares the
+ * long-running-shell class rather than the generic 10-minute tool budget.
  */
 enum class WaitClass(val label: String, val budgetMs: Long) {
     MODEL_RESPONSE("model response", 5 * 60_000L),
@@ -45,6 +49,11 @@ object RunWaitPolicy {
     fun classify(toolName: String?, args: String?): WaitClass {
         val name = toolName.orEmpty().lowercase()
         if (name.isBlank()) return WaitClass.MODEL_RESPONSE
+        // The engine backgrounds long shell commands (at its 60 s foreground
+        // cap) and the model then blocks on `job_output`. That active wait is
+        // the long shell's wait, so it must not fall into the 10-minute
+        // generic TOOL class and cancel a healthy 20-minute job.
+        if (name in SHELL_JOB_WAIT_TOOLS) return WaitClass.LONG_SHELL
         if (name in NETWORK_TOOLS) return WaitClass.NETWORK
         if (name in CODE_TOOLS) return WaitClass.CODE_EDIT
         if (name in SHELL_TOOLS) {
@@ -98,4 +107,5 @@ object RunWaitPolicy {
     )
     private val CODE_TOOLS = setOf("write", "edit", "patch", "multiedit", "apply_patch")
     private val SHELL_TOOLS = setOf("bash", "shell", "exec", "exec_command", "run_command")
+    private val SHELL_JOB_WAIT_TOOLS = setOf("job_output")
 }

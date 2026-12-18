@@ -21,6 +21,19 @@ class RunWaitPolicyTest {
     }
 
     @Test
+    fun `job_output waiting on a backgrounded shell uses the long shell budget`() {
+        val cls = RunWaitPolicy.classify("job_output", """{"job_id":"job_1"}""")
+        assertEquals(WaitClass.LONG_SHELL, cls)
+        assertTrue(RunWaitPolicy.decide(cls, 20 * 60_000L, true) is WaitDecision.KeepWaiting)
+        val cancel = RunWaitPolicy.decide(cls, WaitClass.LONG_SHELL.budgetMs, true)
+            as WaitDecision.Cancel
+        assertEquals("wait_budget_exceeded:long_shell", cancel.reason)
+        assertTrue(cancel.notice.contains(WaitClass.LONG_SHELL.label))
+        // Killing a job is not a long wait; it keeps the generic tool budget.
+        assertEquals(WaitClass.TOOL, RunWaitPolicy.classify("job_kill", """{"job_id":"job_1"}"""))
+    }
+
+    @Test
     fun `each class has a named bounded wait and cancels at its own ceiling`() {
         val cases = listOf(
             Triple(null, null, WaitClass.MODEL_RESPONSE),

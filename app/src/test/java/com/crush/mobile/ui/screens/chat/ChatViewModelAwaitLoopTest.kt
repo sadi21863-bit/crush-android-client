@@ -73,6 +73,15 @@ class ChatViewModelAwaitLoopTest {
         )
     }
 
+    private fun jobOutputToolFrame(): CrushEvent {
+        val input = "{\\\"job_id\\\":\\\"job_1\\\"}"
+        return event(
+            CrushEvent.PayloadType.MESSAGE,
+            """{"role":"assistant","parts":[{"type":"tool_call","data":{
+                "id":"call_job","name":"job_output","input":"$input"}}]}""",
+        )
+    }
+
     private fun textFrame(text: String): CrushEvent =
         event(
             CrushEvent.PayloadType.MESSAGE,
@@ -140,6 +149,52 @@ class ChatViewModelAwaitLoopTest {
                 "no cancellation error on healthy completion",
                 vm.state.value.messages.first { it.id == "bubble-1" }.error,
             )
+        }
+
+    @Test
+    fun `job_output wait survives the old generic 10 minute tool budget and cancels at 30 minutes`() =
+        runTest {
+            vm.nowMsForTest = { testScheduler.currentTime }
+            vm.busyProbeForTest = { true }
+            val handle = seedHandle()
+            val ch = Channel<CrushEvent>(Channel.UNLIMITED)
+            val job = launch {
+                runCatching { vm.awaitStreamForTest(ch.receiveAsFlow(), "run-1", handle, identity()) }
+            }
+            runCurrent()
+            ch.send(jobOutputToolFrame())
+            runCurrent()
+
+            // The engine backgrounded a long shell command; the model is
+            // blocking on job_output. At the old 10-minute generic TOOL
+            // budget a healthy 20-minute job must still be running.
+            advanceTimeBy(WaitClass.TOOL.budgetMs)
+            runCurrent()
+            assertFalse("generic 10m TOOL budget must not cancel job_output", job.isCompleted)
+            assertEquals(
+                RunWaitPolicy.awaitingLabel(WaitClass.LONG_SHELL),
+                vm.state.value.waitingNote,
+            )
+            val atTenMinutes = logText()
+            assertTrue(atTenMinutes.contains("Awaiting long-running shell (engine busy)"))
+            assertFalse(atTenMinutes.contains("wait_budget_exceeded:tool"))
+
+            advanceTimeBy(10 * 60_000L)
+            runCurrent()
+            assertFalse("healthy 20-minute job still within the 30m class budget", job.isCompleted)
+            assertFalse(logText().contains("wait_budget_exceeded:long_shell"))
+
+            advanceTimeBy(10 * 60_000L)
+            runCurrent()
+            assertTrue(job.isCompleted)
+            val expected = RunWaitPolicy.decide(WaitClass.LONG_SHELL, WaitClass.LONG_SHELL.budgetMs, true)
+                as WaitDecision.Cancel
+            assertEquals("wait_budget_exceeded:long_shell", expected.reason)
+            assertEquals(
+                expected.notice,
+                vm.state.value.messages.first { it.id == "bubble-1" }.error,
+            )
+            assertTrue(logText().contains("wait_budget_exceeded:long_shell"))
         }
 
     @Test

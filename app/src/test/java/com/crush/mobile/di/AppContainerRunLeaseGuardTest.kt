@@ -77,10 +77,11 @@ class AppContainerRunLeaseGuardTest {
      * looper, so a test must pump both main and let that IO finish rather than
      * assuming the cancel coroutine settles inside one idle().
      */
-    // 10 s: Robolectric tests in the full suite have measured up to ~4–8 s of
+    // 20 s: Robolectric tests in the full suite have measured up to ~4–8 s of
     // scheduling/Room latency; 5 s produced a load-only failure on 2026-12-17
-    // (class alone passed; same assertion, no production change).
-    private fun awaitCondition(message: String, timeoutMs: Long = 10_000, cond: () -> Boolean) {
+    // and 10 s still timed out once in the 1335-test full suite on 2026-12-18
+    // (the class passed alone each time; same assertion, no production change).
+    private fun awaitCondition(message: String, timeoutMs: Long = 20_000, cond: () -> Boolean) {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
             idleMain()

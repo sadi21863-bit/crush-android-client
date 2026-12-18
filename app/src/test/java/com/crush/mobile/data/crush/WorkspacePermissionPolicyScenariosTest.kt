@@ -124,24 +124,24 @@ class WorkspacePermissionPolicyScenariosTest {
     private fun hasSkip(): Boolean = seen.any { it.path.endsWith("/permissions/skip") }
 
     @Test
-    fun `accepted mode applies policy before init and sends no credentials`() {
+    fun `accepted mode applies policy before any credential use and does not init`() {
         val manager = WorkspaceManager(api)
         val workspace = openSync(manager, "ask")
 
         val paths = seen.map { it.path }
         val create = paths.indexOfFirst { it.endsWith("/workspaces") }
         val policy = paths.indexOfFirst { it.endsWith("/permissions/mode") }
-        val init = paths.indexOfFirst { it.endsWith("/agent/init") }
-        assertTrue("create must be first: $paths", create >= 0 && policy > create)
-        assertTrue("policy must precede init: $paths", init > policy)
+        assertTrue("create must precede policy: $paths", create >= 0 && policy > create)
         assertFalse("no legacy skip call on the mode family", hasSkip())
+        assertFalse("open must not initialize the agent", hasInit())
         assertFalse("WorkspaceManager must never read/send the key", hasKey())
         assertEquals("ws-scenario", workspace.id)
         assertEquals("ws-scenario", manager.currentWorkspaceId)
         assertNotNull("a successful apply establishes the lease", manager.lastAttachedAtMs)
 
         // A successful policy now permits credentials. The policy must still be
-        // on the wire before the first provider-key request.
+        // on the wire before the first provider-key request, and only the
+        // explicit ensureAgentReady may initialise the coordinator.
         runBlocking {
             CrushSession(api, manager).ensureAgentReady(
                 apiKey = "secret-key",
@@ -151,9 +151,14 @@ class WorkspacePermissionPolicyScenariosTest {
         }
         val modeIndex = seen.indexOfFirst { it.path.endsWith("/permissions/mode") }
         val keyIndex = seen.indexOfFirst { it.path.endsWith("/config/provider-key") }
+        val initIndex = seen.indexOfFirst { it.path.endsWith("/agent/init") }
         assertTrue(
             "policy must precede credential use; saw ${seen.map { it.path }}",
             modeIndex >= 0 && keyIndex > modeIndex,
+        )
+        assertTrue(
+            "explicit ensureAgentReady must initialize after the key; saw ${seen.map { it.path }}",
+            initIndex > keyIndex,
         )
         assertFalse("no legacy skip call on the mode family", hasSkip())
     }
@@ -266,13 +271,13 @@ class WorkspacePermissionPolicyScenariosTest {
         seen.clear()
         assertTrue(runBlocking { manager.reattachIfStale(force = true) })
         assertTrue("recovery must re-apply the policy", hasMode())
-        assertTrue("recovery must initialise", hasInit())
+        assertFalse("reattach must not replace the coordinator", hasInit())
         assertFalse(hasKey())
         assertEquals("ws-scenario", manager.currentWorkspaceId)
     }
 
     @Test
-    fun `repeated open after a rejection creates and applies again`() {
+    fun `repeated open after a rejection creates and applies again without initialising`() {
         val manager = WorkspaceManager(api)
         failures["/permissions/mode"] = Failure(500, """{"message":"rejected"}""")
 
@@ -294,8 +299,8 @@ class WorkspacePermissionPolicyScenariosTest {
             2, seen.count { it.path.endsWith("/permissions/mode") },
         )
         assertEquals(
-            "only the successful open may init",
-            1, seen.count { it.path.endsWith("/agent/init") },
+            "open must never initialise the coordinator",
+            0, seen.count { it.path.endsWith("/agent/init") },
         )
         assertFalse(hasKey())
         assertEquals("ws-scenario", second.id)
@@ -303,13 +308,13 @@ class WorkspacePermissionPolicyScenariosTest {
     }
 
     @Test
-    fun `engine restart between policy and init invalidates the id before key use`() {
+    fun `engine restart between policy and ensureAgentReady invalidates the id before key use`() {
         val run = EngineRunGeneration(EngineInstanceId("scenario-policy-init"))
         val manager = WorkspaceManager(api, run)
         onRequest = { request ->
             if (request.path.endsWith("/permissions/mode")) {
                 // Simulate the supervisor announcing a new engine run after the
-                // policy was accepted but before agent/init.
+                // policy was accepted, before explicit ensureAgentReady.
                 run.beginRun()
             }
         }
@@ -351,7 +356,7 @@ class WorkspacePermissionPolicyScenariosTest {
         assertTrue(runBlocking { manager.reattachIfStale(force = true) })
         assertTrue("the reattach must create a new workspace", seen.any { it.path.endsWith("/workspaces") })
         assertTrue("the reattach must re-apply the policy", hasMode())
-        assertTrue("the reattach must init", hasInit())
+        assertFalse("the reattach must not initialize the coordinator", hasInit())
         assertNotNull(manager.currentWorkspaceId)
         assertFalse(hasKey())
 

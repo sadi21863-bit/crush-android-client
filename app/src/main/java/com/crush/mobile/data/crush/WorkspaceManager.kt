@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap
  * A7/A7b (2026-11-23): the engine accepted the workspace but rejected the
  * requested permission policy. This is a hard open failure: the app must not
  * run an agent under an unknown effective mode, so [WorkspaceManager.open]
- * throws this before `agent/init` and flushes the workspace id.
+ * throws this and flushes the workspace id before any agent initialization.
  */
 class PermissionPolicyException(
     val requestedMode: String,
@@ -361,7 +361,7 @@ class WorkspaceManager(
         //
         // A7/A7b (2026-11-23): this is a HARD PREREQUISITE, not a logged
         // best-effort. A rejected policy throws [PermissionPolicyException],
-        // flushes the id, and skips `agent/init` below - the app never runs an
+        // flushes the id, and skips the rest of open - the app never runs an
         // agent whose effective mode it cannot trust.
         try {
             applyPermissionPolicy(id, yolo, permissionModeWire)
@@ -386,33 +386,26 @@ class WorkspaceManager(
             )
         }
 
-        // The coordinator must exist before a prompt is accepted, otherwise
-        // POST .../agent returns 400 "agent coordinator not initialized".
-        // Idempotent, so calling it on every attach is safe.
-        //
-        // The failure is logged, not just swallowed into lastInitError: this
-        // exact call failing on 2026-10-27 (stale opencode-zen model slots
-        // left by an older provider config) produced no visible trace for the
-        // whole session until a send surfaced "large model provider not
-        // configured" minutes later.
-        val ready = runCatchingNonCancellation { api.initAgent(id, interactive = true) }
-            .onFailure {
-                lastInitError = it.message
-                AppLog.w("WorkspaceManager", "agent/init failed on open(): ${it.message?.take(160)}")
-            }
-            .isSuccess
-
+        // NEVER call `agent/init` here. In Crush v0.100.0 that endpoint is NOT
+        // idempotent for a live workspace: it builds a NEW coordinator and
+        // replaces `app.AgentCoordinator`. A permission/question answer after
+        // the workspace lease ages calls reattach while a run is active; that
+        // replaced the coordinator under the live run, making `/agent` and the
+        // session list report idle, making Cancel a no-op, and letting the
+        // wait-probe cancel a healthy turn (device 2026-12-18). Agent
+        // initialization belongs exclusively to CrushSession.ensureAgentReady,
+        // which refuses when the engine reports busy.
         return ws.copy(id = id)
     }
 
     /**
      * Applies the requested policy and FAILS CLOSED (A7/A7b).
      *
-     * The old code logged a failure and continued into `agent/init`, so the UI
-     * could say ASK while the engine kept an earlier auto-approve policy. A
-     * rejection now flushes the workspace id (so a later `newSession()`/send()
-     * cannot use the half-configured workspace) and throws
-     * [PermissionPolicyException]; the caller surfaces the named mode.
+     * The old code logged a failure and continued as if the policy had been
+     * applied, so the UI could say ASK while the engine kept an earlier
+     * auto-approve policy. A rejection now flushes the workspace id (so a later
+     * `newSession()`/send() cannot use the half-configured workspace) and
+     * throws [PermissionPolicyException]; the caller surfaces the named mode.
      *
      * `runCatchingNonCancellation`, not plain runCatching: a cancelled caller
      * must abort, not be converted into a policy failure.
@@ -484,10 +477,6 @@ class WorkspaceManager(
             }
         }
     }
-
-    @Volatile
-    var lastInitError: String? = null
-        private set
 
     /**
      * Creates a session. Surfaces the failure rather than swallowing it - a

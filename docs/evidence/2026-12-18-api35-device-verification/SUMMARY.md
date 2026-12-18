@@ -159,9 +159,11 @@ Prompt:
   measured 2026-12-09 on the HyperOS device and remains recorded at
   `docs/archive/evidence/2026-12-09-r17-api35/SUMMARY.md`; it was not repeated in
   this pass (background-service code unchanged).
-- **Real LMK will not be performed** by project decision — see
-  `docs/FOUNDATION-GATE-MATRIX.md` § "Why real LMK will not be performed
+- **Real LMK is cancelled permanently by owner (2026-12-18) — NOT PERFORMED**
+  — see `docs/FOUNDATION-GATE-MATRIX.md` § "Why real LMK will not be performed
   (decision 2026-12-18)".
-- Still not performed: tablet/foldable, spoken TalkBack, RTL, exact 10-minute
+- **Owner-cancelled exclusions (2026-12-18, never PASS):** tablet/foldable,
+  spoken TalkBack, real LMK. Still open/not performed: RTL, exact 10-minute
   parked-prompt ceiling wait, device lost-ack/pre-ACK/cancel-ack fault
-  injection, new-guard manual mutation probes, Gate 7.
+  injection, new-guard manual mutation probes, API 35 R17 current-code
+  recheck, Gate 7.

@@ -1,0 +1,51 @@
+14:29:00.133 I/ChatViewModel: lock released; resuming
+14:29:00.152 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+14:29:03.178 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = deepseek-v4.1-flash; model[small] = deepseek-v4.1-flash; agent/init ok; is_ready=true is_busy=false
+14:30:12.923 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+14:30:15.922 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = deepseek-v4.1-flash; model[small] = deepseek-v4.1-flash; agent/init ok; is_ready=true is_busy=false
+14:30:39.449 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+14:30:48.915 I/ChatViewModel: tool_call observed instance=p317750f6 name=bash run=cc50f6f5
+14:30:49.789 I/ChatViewModel: permission requested: bash (id=b92e60a2); pendingPermission SET for run bb3aacf0-5ab6-4b5f-8140-6e6276b4cee1
+14:30:49.791 W/ChatViewModel: prompt-wait: entering (run cc50f6f5-f147-4a3e-97b1-97dabf2be9bb)
+14:31:57.514 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+14:31:57.576 W/ChatViewModel: prompt CLOSED (grant ok; id=b92e60a2); pendingPermission cleared
+14:31:57.578 W/ChatViewModel: prompt-wait: frame received; loop resumes (run cc50f6f5-f147-4a3e-97b1-97dabf2be9bb)
+14:31:58.590 I/ChatViewModel: tool_result observed instance=p317750f6 call=call_02ebb3f failed=false duration=1002ms outputChars=160 errorChars=0
+14:32:00.337 I/ChatViewModel: tool_call observed instance=p317750f6 name=job_output run=cc50f6f5
+14:33:00.650 W/ChatViewModel: stream silent 60s for run cc50f6f5-f147-4a3e-97b1-97dabf2be9bb; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:33:37.728 I/ChatViewModel: tool_result observed instance=p317750f6 call=call_23bc5fb failed=false duration=0ms outputChars=44 errorChars=0
+14:33:40.042 I/ExecutionEventAdapter: feed key=p317750f6 type=RUN_COMPLETE attribution=CONFIRMED epoch=0
+14:33:40.152 I/ExecutionController: confirmed key=p317750f6 id=7d59dcd0-c98e-4ff4-8249-bb534700a60c run=bb3aacf0-5ab6-4b5f-8140-6e6276b4cee1 type=RUN_COMPLETE
+14:34:41.932 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+14:34:48.351 I/ChatViewModel: tool_call observed instance=p317750f6 name=bash run=98146098
+14:34:48.692 I/ChatViewModel: permission requested: bash (id=587d0524); pendingPermission SET for run 98463c70-4f6a-43c1-97d7-28ac1043d642
+14:34:48.694 W/ChatViewModel: prompt-wait: entering (run 98146098-92be-4fc1-bd96-1f6e70807f79)
+14:35:34.959 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+14:35:35.016 W/ChatViewModel: prompt CLOSED (grant ok; id=587d0524); pendingPermission cleared
+14:35:35.047 W/ChatViewModel: prompt-wait: frame received; loop resumes (run 98146098-92be-4fc1-bd96-1f6e70807f79)
+14:35:36.027 I/ChatViewModel: tool_result observed instance=p317750f6 call=call_968e024 failed=false duration=1001ms outputChars=160 errorChars=0
+14:35:37.255 I/ChatViewModel: tool_call observed instance=p317750f6 name=job_output run=98146098
+14:36:08.893 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+14:36:37.476 W/ChatViewModel: stream silent 60s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:37:37.575 W/ChatViewModel: stream silent 120s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:38:37.602 W/ChatViewModel: stream silent 180s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:39:37.636 W/ChatViewModel: stream silent 240s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:40:37.674 W/ChatViewModel: stream silent 300s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:41:37.723 W/ChatViewModel: stream silent 360s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:42:37.754 W/ChatViewModel: stream silent 420s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:43:37.774 W/ChatViewModel: stream silent 480s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:44:37.809 W/ChatViewModel: stream silent 540s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:45:37.843 W/ChatViewModel: stream silent 600s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:46:37.875 W/ChatViewModel: stream silent 660s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:47:37.906 W/ChatViewModel: stream silent 720s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:48:37.952 W/ChatViewModel: stream silent 780s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:49:37.977 W/ChatViewModel: stream silent 840s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:50:38.005 W/ChatViewModel: stream silent 900s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:51:38.039 W/ChatViewModel: stream silent 960s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:52:38.261 W/ChatViewModel: stream silent 1020s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:53:38.476 W/ChatViewModel: stream silent 1081s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:54:38.514 W/ChatViewModel: stream silent 1141s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:55:38.549 W/ChatViewModel: stream silent 1201s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:55:45.300 I/ChatViewModel: tool_result observed instance=p317750f6 call=call_818bbd0 failed=false duration=0ms outputChars=36 errorChars=0
+14:55:46.930 I/ExecutionEventAdapter: feed key=p317750f6 type=RUN_COMPLETE attribution=CONFIRMED epoch=0
+14:55:47.071 I/ExecutionController: confirmed key=p317750f6 id=5421c935-1218-494f-87a1-e7fa7c87a3ad run=98463c70-4f6a-43c1-97d7-28ac1043d642 type=RUN_COMPLETE

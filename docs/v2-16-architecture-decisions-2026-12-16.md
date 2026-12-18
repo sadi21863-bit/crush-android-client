@@ -105,7 +105,7 @@ Implemented in `execution/RunWaitPolicy.kt` and wired into `ChatViewModel.awaitS
 | `CODE_EDIT` | write/edit/patch tools | 10 min |
 | `TOOL` | other tools | 10 min |
 | `BUILD_TEST` | bash commands matching install/package/test/build/compile | 25 min |
-| `LONG_SHELL` | bash/shell command not matching the build/test/install families (covers `sleep 260`) | 30 min |
+| `LONG_SHELL` | bash/shell command not matching the build/test/install families (covers `sleep 260`), **and `job_output`** waits after the engine backgrounds a long shell | 30 min |
 
 Contract distinctions:
 
@@ -113,11 +113,21 @@ Contract distinctions:
   engine still reports busy; cancel is named
   `wait_budget_exceeded:<class>` and the bubble records a user-visible reason
   (`Cancelled: <label> exceeded its <N>-minute wait limit.`). No class is
-  unbounded, and a 20-minute task fits the 25/30-minute classes.
+  unbounded, and a 20-minute task fits the 25/30-minute classes. The engine
+  backgrounds long bash commands and the model blocks on `job_output`; that
+  active wait shares `LONG_SHELL` (30 m) instead of falling into generic
+  `TOOL` (10 m) and cancelling a healthy 20-minute job.
 - **Silent stream with engine not busy / unprobeable:** cancel immediately with
   `engine_idle_while_stream_silent` or
   `engine_state_unavailable_while_stream_silent` (distinct named reasons, no
-  ambiguous guessing).
+  ambiguous guessing) **only while the probed coordinator is the one running
+  the turn**. Device 2026-12-18: tapping Allow after a permission dialog parked
+  longer than the workspace lease called `reattachIfStale()`; engine
+  v0.100.0 `/agent/init` replaces the coordinator rather than refreshing it,
+  orphaning the live run from `/agent.is_busy`, session `is_busy`, and Cancel.
+  Fixed by removing `agent/init` from all open/reattach paths and making
+  `CrushSession.ensureAgentReady` refuse init while `/agent` reports busy
+  (`BootstrapOrderTest` stale-reattach + busy-guard pins).
 - **Parked prompt:** retains the separate 10-minute `PROMPT_WAIT_MS` ceiling
   and is not governed by the tool wait budget.
 - **User cancellation:** unchanged explicit Stop path through the container
@@ -138,9 +148,10 @@ unprobeable reasons, and the absence of any unbounded class. Existing
 `RunHandleTest` idle-extension field contract remains compatible.
 
 **Residual:** the new class policy is host-tested with pure decision tests and
-now fake-clock tests at the real `ChatViewModel.awaitStream` boundary
+fake-clock tests at the real `ChatViewModel.awaitStream` boundary
 (`ChatViewModelAwaitLoopTest`: healthy busy long shell past 240 s, 30-minute
-class budget notice, idle/unprobeable distinct reasons, frame reset, 10-minute
+class budget notice, `job_output` wait past the old 10-minute TOOL budget and
+cancel at 30 minutes, idle/unprobeable distinct reasons, frame reset, 10-minute
 parked-prompt ceiling). **A4 send split implemented 2026-12-17:** `SendBudget`
 gives the pre-turn capped snapshot its own 10 s bound on `Dispatchers.IO`
 (timeout = honest unavailable snapshot) and keeps the full 30 s POST budget
@@ -148,6 +159,13 @@ gives the pre-turn capped snapshot its own 10 s bound on `Dispatchers.IO`
 the API 29 device on 2026-12-17 survived navigation, logged the 60 s/120 s
 busy-probe `Awaiting tool execution (engine busy) (budget 10m)` messages
 without cancelling, and completed
-(`docs/evidence/2026-12-17-device-nav-long-run/post-fix/`); the real-engine
-20-minute device task and post-implementation device re-checks remain
-device-deferred at the owner's request.
+(`docs/evidence/2026-12-17-device-nav-long-run/post-fix/`). On 2026-12-18 the
+API 29 host-code APK passed a 120 s navigation run, Stop, and question answer
+(`docs/evidence/2026-12-18-api29-hostcode-recheck/`). A subsequent ASK-park +
+`job_output` run on `d7c9142` exposed the stale-reattach coordinator replacement
+above (false cancel at 60 s, job actually completed; evidence
+`docs/evidence/2026-12-18-reattach-joboutput-defect/`). That defect is fixed in
+`8855785`; the fixed-APK device verification then PASSED both the F1 ASK-park +
+`job_output` row and the real 20-minute task with live navigation and durable
+`COMPLETED/confirmed_completion` (`docs/evidence/2026-12-18-api29-fixed-device-verification/`).
+Still deferred: exact 10-minute prompt-ceiling wait and API 35 recheck.

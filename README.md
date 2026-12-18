@@ -29,34 +29,38 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > release is **deferred by the owner**; the AFA-first submission package and
 > the import-flow review hardening are prepared, not submitted.
 
-> **Current gate status (2026-12-17 host-code pass + API 33 device follow-up):**
-> host gate **152 suites / 1331 tests /
-> 0 failures / 0 errors / 0 skipped** (per-XML census; 2026-12-17 host-code
-> pass added +7 suites / +29 tests: A3 lost-ack read-back + explicit ambiguous
-> answer, D4 fake-clock `awaitStream` loop tests, A4 split snapshot/send
-> budgets, host send/cancel crash-point harness; prior 145/1302 reattach fix;
-> 145/1297 master hardening). Implementation commit **`e4040c8`**, branch CI
-> run **`50109612316`** SUCCESS on that exact SHA (prior runs `50065036187` on
-> `b4c56ba`, `49874162011` on `21eda1b` SUCCESS). Full gate log
-> `gate-host-code2-2026-12-17.log` `BUILD SUCCESSFUL in 41m 40s`; debug APK
-> 104,119,160 bytes engine-inclusive sha256 `2B1962…323E8`, androidTest
-> 316,701 bytes, release lint 0 errors / 1 pre-existing warning. **API 33
-> device follow-up (same APK, Samsung SM-G770F `RF8N11X2BCH`, Android 13,
-> ASK mode, data/key preserved): PASS 3/3** — 75 s real-engine run + tab
-> navigation → durable `COMPLETED/confirmed_completion`; Stop/cancellation →
-> `CANCELLED (run_complete)` + `COMPLETED/confirmed_cancelled`, late file
-> absent; yes/no question dialog + answer → `COMPLETED/confirmed_completion`
-> with `prompt_ref` saved. Prior API 29 device evidence remains: real-engine
-> navigation PASS (12 s; 130 s run exposed/fixed reattach defect — post-fix
-> `COMPLETED/confirmed_completion`, `LONG_NAV_DONE2`) and current-build Stop
-> re-check PASS; **API 29 instrumented: 6 classes / 15 tests / 0 failures**
-> (2026-12-05; API 35 instrumented claim UNVERIFIED — archived logs absent).
-> Still deferred: API 35 recheck/instrumented logs, StrongBox/API 30+,
-> tablet/foldable, spoken TalkBack, RTL, real LMK, 20-minute/ASK-park,
-> device lost-ack/pre-ACK/cancel-ack injection cells; Gate 7 remains deferred.
-> Evidence:
-> [docs/evidence/2026-12-17-api33-device-verification/](docs/evidence/2026-12-17-api33-device-verification/),
-> [docs/evidence/2026-12-17-host-code-hardening/REPORT.md](docs/evidence/2026-12-17-host-code-hardening/REPORT.md);
+> **Current gate status (2026-12-18):** host gate **152 suites / 1,335 tests /
+> 0 failures / 0 errors / 0 skipped** (per-XML census; 2026-12-18 fixes added
+> +4 tests over 1,331: `job_output` → `LONG_SHELL`, no `/agent/init` on
+> open/reattach + `ensureAgentReady` busy guard, stale-reattach/busy regression
+> pins; prior 2026-12-17 host-code pass +7 suites / +29 tests: A3 lost-ack
+> read-back, D4/A4 fake-clock/budget/crash harness). Final commits **`d7c9142`**,
+> **`8855785`**, **`c9c6d13`**; branch CI runs **`50256837378`** on `c9c6d13`,
+> `50251876509` on `8855785`, `50207687030` on `d7c9142` SUCCESS (prior
+> `50109612316` on `e4040c8`, `50065036187` on `b4c56ba`, `49874162011` on
+> `21eda1b`). Full gate `gate-reattachfix2-2026-12-18.log`
+> `BUILD SUCCESSFUL in 17m 38s`; debug APK 104,119,160 bytes engine-inclusive
+> sha256 `a1e05fee…c2cd` (verified on device via pulled `base.apk`), androidTest
+> 316,701 bytes, release lint 0 errors / 1 pre-existing warning.
+> **API 29 device 2026-12-18:** host-code APK `e4040c8` recheck PASS 3/3
+> (120 s navigation, Stop, question answer); ASK-park/`job_output` found a
+> coordinator-replacement defect on `d7c9142` (reattach called `/agent/init`
+> after a parked permission; false `engine_idle_while_stream_silent` cancel at
+> 60 s) — fixed and verified on the final APK: F1 ASK-park/`job_output`
+> completed and a real **20-minute task** (`sleep 1210`) survived 20 busy
+> probes incl. the old 600 s boundary with live navigation, durable
+> `COMPLETED/confirmed_completion`. **API 33 host-code follow-up PASS 3/3**
+> (75 s navigation, Stop, question). Prior API 29 evidence (12 s/130 s
+> navigation, Stop, instrumented 6 classes/15 tests) retained; API 35
+> instrumented claim remains UNVERIFIED (archived logs absent). Still deferred:
+> API 35 recheck/instrumented logs, StrongBox/API 30+, tablet/foldable, spoken
+> TalkBack, RTL, real LMK, exact 10-min parked-prompt wait, device
+> lost-ack/pre-ACK/cancel-ack injection cells, new-guard mutation probes; Gate 7
+> deferred. Evidence:
+> [docs/evidence/2026-12-18-api29-fixed-device-verification/](docs/evidence/2026-12-18-api29-fixed-device-verification/),
+> [docs/evidence/2026-12-18-api29-hostcode-recheck/](docs/evidence/2026-12-18-api29-hostcode-recheck/),
+> [docs/evidence/2026-12-18-reattach-joboutput-defect/](docs/evidence/2026-12-18-reattach-joboutput-defect/),
+> [docs/evidence/2026-12-17-api33-device-verification/](docs/evidence/2026-12-17-api33-device-verification/);
 > full disposition: [docs/FOUNDATION-GATE-MATRIX.md](docs/FOUNDATION-GATE-MATRIX.md);
 > consolidated evidence: [docs/evidence/GATE-REPORT.md](docs/evidence/GATE-REPORT.md).
 

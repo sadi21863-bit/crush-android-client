@@ -21,6 +21,12 @@ harness; see
 followed by **API 33 device verification** on the same APK (Samsung SM-G770F
 `RF8N11X2BCH`; 75 s navigation + Stop/cancellation + question answer; see
 [`2026-12-17-api33-device-verification/SUMMARY.md`](2026-12-17-api33-device-verification/SUMMARY.md)).**
+Updated 2026-12-18 with API 29 host-code recheck 3/3
+([`2026-12-18-api29-hostcode-recheck/`](2026-12-18-api29-hostcode-recheck/)),
+the ASK-park/`job_output` coordinator defect + fix
+([`2026-12-18-reattach-joboutput-defect/`](2026-12-18-reattach-joboutput-defect/))
+and fixed-APK verification of that row plus the real **20-minute task**
+([`2026-12-18-api29-fixed-device-verification/`](2026-12-18-api29-fixed-device-verification/)).
 This is the one readable index for the dated evidence under
 `docs/evidence/`. Raw captures stay intact; older sets were moved to
 [`docs/archive/evidence/`](../archive/evidence/) so the live folder means
@@ -56,7 +62,7 @@ Everything else is archived, with its original internal layout unchanged.
 
 | Gate | Current count | Measured | Evidence |
 |---|---|---|---|
-| Host JVM/Robolectric | **152 suites / 1331 tests / 0 failures / 0 errors / 0 skipped** | 2026-12-17 host-code hardening pass (+7 suites / +29 tests on 145/1302; device verification deferred) | Per-XML census of `app/build/test-results/testDebugUnitTest` after `gate-host-code2-2026-12-17.log` (`BUILD SUCCESSFUL in 41m 40s`, 95 tasks; census saved at [`gate-host-code2-census-2026-12-17.txt`](2026-12-17-host-code-hardening/gate-host-code2-census-2026-12-17.txt)); new tests: `QuestionReadbackTest` 4, `QuestionAnswerApiTest` 3, `SendBudgetTest` 4, `ChatViewModelAwaitLoopTest` 6, `SendCrashPointHarnessTest` 4, `QuestionLostAckHarnessTest` 6, `CancelCrashPointHarnessTest` 2; debug APK 104,119,160 bytes engine-inclusive sha256 `2B1962…323E8`, androidTest 316,701 bytes, lint 0 errors / 1 pre-existing warning; branch CI run **`50109612316` SUCCESS on `e4040c8`** (prior `50065036187` on `b4c56ba`, `49874162011` on `21eda1b`); **no device verification run in this pass (owner deferred)**; logs/evidence under `docs/evidence/2026-12-17-host-code-hardening/` |
+| Host JVM/Robolectric | **152 suites / 1,335 tests / 0 failures / 0 errors / 0 skipped** | 2026-12-18 fixes (`d7c9142` `job_output` → `LONG_SHELL` + `8855785` no init on reattach/busy guard + `c9c6d13` test-only 20 s await; +4 tests over 1331 / +48 since baseline 143/1287) | Per-XML census after `gate-reattachfix2-2026-12-18.log` (`BUILD SUCCESSFUL in 17m 38s`, 95 tasks) at [`2026-12-18-reattach-joboutput-defect/logs/gate-reattachfix2-census-2026-12-18.txt`](2026-12-18-reattach-joboutput-defect/logs/gate-reattachfix2-census-2026-12-18.txt); new tests: `RunWaitPolicyTest` +1, `ChatViewModelAwaitLoopTest` +1, `BootstrapOrderTest` +2 (stale-reattach + busy guard), plus updated existing wire/permission tests; debug APK 104,119,160 bytes sha256 `a1e05fee…c2cd`, androidTest 316,701 bytes, lint 0 errors / 1 pre-existing warning; branch CI runs `50207687030` @ `d7c9142`, `50251876509` @ `8855785`, **`50256837378` @ `c9c6d13` SUCCESS**; API 29 device verification on fixed APK PASS (F1 ASK-park/`job_output` + 20-minute task) |
 | Android device (cancel lifecycle) | **3 scenarios PASS on API 29 and API 35** (real Stop, post-mortem reconcile, VM recreation) | 2026-12-15, `bbf8ca69` + `EYA6CIDQORSSN7HQ` | [`2026-12-15-p2-cancel-device/SUMMARY.md`](2026-12-15-p2-cancel-device/SUMMARY.md) |
 | Android device (real-engine nav + current-build Stop) | **API 29 PASS** on current-code APK from `21eda1b` (rerun on `bbf8ca69`, 2026-12-17) | 2026-12-17, `bbf8ca69` | [`2026-12-17-device-nav-continuity/SUMMARY.md`](2026-12-17-device-nav-continuity/SUMMARY.md), [`2026-12-17-device-cancel-recheck/SUMMARY.md`](2026-12-17-device-cancel-recheck/SUMMARY.md) |
 | Android device (130 s nav — defect found + post-fix PASS) | **API 29: pre-fix `UNKNOWN/recovery:replay_stale`; post-fix `COMPLETED/confirmed_completion`** | 2026-12-17, `bbf8ca69`; fixed APK sha256 `0DF5DA56…2918D` | [`2026-12-17-device-nav-long-run/pre-fix/SUMMARY.md`](2026-12-17-device-nav-long-run/pre-fix/SUMMARY.md), [`post-fix/SUMMARY.md`](2026-12-17-device-nav-long-run/post-fix/SUMMARY.md) |
@@ -93,8 +99,13 @@ added +5 tests in existing suites (`ConnectionRegistryTest` 26→28,
 (`QuestionReadbackTest` 4, `QuestionAnswerApiTest` 3, `SendBudgetTest` 4,
 `ChatViewModelAwaitLoopTest` 6, `SendCrashPointHarnessTest` 4,
 `QuestionLostAckHarnessTest` 6, `CancelCrashPointHarnessTest` 2) →
-**152 suites / 1331 tests**; the clean full gate rerun is recorded above.
-**No device verification was run in the host-code pass (owner deferred).**
+**152 suites / 1331 tests**; the 2026-12-18 fixes added +4 tests
+(`RunWaitPolicyTest` +1 `job_output` class, `ChatViewModelAwaitLoopTest` +1
+`job_output` fake-clock boundary, `BootstrapOrderTest` +2 stale-reattach/busy
+guard) → **152 suites / 1335 tests**, and the full gate/CI record above
+supersedes the earlier count. Device verification 2026-12-18: API 29 host-code
+recheck 3/3 PASS; ASK-park/`job_output` defect found on `d7c9142` and fixed;
+fixed APK PASS for F1 and the real 20-minute task.
 
 Gate caveat for the 2026-12-14 run (kept as history): that fresh worktree had no
 `app/src/main/jniLibs/arm64-v8a/libcrush.so`, so its APK was engine-less. The
@@ -106,7 +117,7 @@ engine-inclusive; `lintRelease` stayed at **0 errors, 1 warning**
 ```powershell
 # host tests in the working tree (Windows PowerShell)
 Select-String -Path (Get-ChildItem -Recurse app/src/test -Filter *.kt).FullName -Pattern '^\s*@Test' |
-  Measure-Object -Line                                                    # 1302
+  Measure-Object -Line                                                    # 1335
 # runner truth: sum testsuite tests= in app/build/test-results/testDebugUnitTest/TEST-*.xml
 # instrumented
 git grep -h '@Test' HEAD -- app/src/androidTest | Measure-Object -Line   # 15
@@ -174,6 +185,9 @@ docs-only. The repository has 446 commits in total.
 | Master hardening pass — A3/D3/D4, production Chat switch, branch protection | 2026-12-16/17 | implementation `21eda1b` + reattach-fix `b4c56ba` on `v2-16-planning-baseline` | **PARTIAL overall**: decisions resolved/host-implemented + **145 suites / 1297 tests / 0 failures** (pre-fix) / **1302 tests** after the 2026-12-17 reattach-fix regression tests + branch CI run `49874162011` SUCCESS on `21eda1b` and **`50065036187` SUCCESS on `b4c56ba`** + required check `gate` configured/verified + **API 29 device rows PASS 2026-12-17** (12 s navigation, current-build Stop, 130 s navigation post-fix `COMPLETED/confirmed_completion`); API 35 instrumental/StrongBox/etc remain unverified | [`2026-12-16-v216-master-hardening/`](2026-12-16-v216-master-hardening/) |
 | 2026-12-17 host-code hardening pass + API 33 device follow-up | 2026-12-17 | `e4040c8` on `v2-16-planning-baseline` | **HOST CODE DONE + API 33 PASS; other devices deferred**: A3 lost-ack read-back + explicit ambiguous answer, D4 fake-clock `awaitStream` loop tests, A4 split snapshot/send budgets, host send/cancel crash-point harness; full gate **152 suites / 1331 tests / 0 failures / 0 errors / 0 skipped** (`BUILD SUCCESSFUL in 41m 40s`); debug APK 104,119,160 bytes sha256 `2B1962…323E8`; branch CI run `50109612316` SUCCESS on exact SHA; **API 33 (same APK): 3/3 PASS** — 75 s navigation, Stop/cancel, question answer; other device rows remain deferred | [`2026-12-17-host-code-hardening/`](2026-12-17-host-code-hardening/), [`2026-12-17-api33-device-verification/`](2026-12-17-api33-device-verification/) |
 | 2026-12-17 device validation + reattach/reclaim fix | 2026-12-17 | `b4c56ba` on `v2-16-planning-baseline` | **API 29 PASS**: 12 s engine navigation + current-build Stop; 130 s run found defect (`UNKNOWN/recovery:replay_stale`), fixed (+5 tests, gate 145/1302), post-fix device run `COMPLETED/confirmed_completion` with 0 invalidation/close; full gate `BUILD SUCCESSFUL in 26m 16s`; APK sha256 `0DF5DA56…2918D` matches device artifact; CI run `50065036187` SUCCESS | [`2026-12-17-device-nav-continuity/`](2026-12-17-device-nav-continuity/), [`2026-12-17-device-cancel-recheck/`](2026-12-17-device-cancel-recheck/), [`2026-12-17-device-nav-long-run/`](2026-12-17-device-nav-long-run/) |
+| API 29 host-code APK recheck | 2026-12-18 | `e4040c8` APK `2B196269…323E8` | **PASS 3/3**: 120 s navigation + proof `COMPLETED/confirmed_completion`; Stop `COMPLETED/confirmed_cancelled` late file absent; yes/no question + `prompt_ref` `COMPLETED/confirmed_completion`. AUTO_APPROVE; API 29 only | [`2026-12-18-api29-hostcode-recheck/`](2026-12-18-api29-hostcode-recheck/) |
+| ASK-park/`job_output` coordinator defect + fix | 2026-12-18 | `d7c9142`, `8855785`, `c9c6d13` | **FAIL found → FIXED**: after a 73 s parked permission, reattach called `/agent/init` which replaced the live coordinator; 60 s probe falsely cancelled (`engine_idle_while_stream_silent`) while the `sleep 100` job completed; `d7c9142` moved `job_output` to `LONG_SHELL`; `8855785` removed init from open/reattach + busy guard; `c9c6d13` full gate **152/1335** + CI `50256837378` | [`2026-12-18-reattach-joboutput-defect/`](2026-12-18-reattach-joboutput-defect/) |
+| API 29 fixed-APK F1 + 20-minute device verification | 2026-12-18 | `c9c6d13` / APK sha256 `a1e05fee…c2cd` | **PASS**: ASK dialog parked 68 s → reattach without `/agent/init` → `job_output` busy at 60 s → `FIXED_API29_JOBWAIT_DONE` durable `COMPLETED/confirmed_completion`; real 20-minute `sleep 1210` with 20 busy probes (60–1201 s incl. 600 s old-TOOL boundary), live navigation, `API29_20MIN_DONE`, durable `COMPLETED/confirmed_completion`; device `base.apk` hash matched gate artifact; 0 idle-cancel/0 invalidation/0 ensureAgentReady during runs | [`2026-12-18-api29-fixed-device-verification/`](2026-12-18-api29-fixed-device-verification/) |
 
 ## Archive move map (2026-12-13)
 

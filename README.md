@@ -51,12 +51,18 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > probes incl. the old 600 s boundary with live navigation, durable
 > `COMPLETED/confirmed_completion`. **API 33 host-code follow-up PASS 3/3**
 > (75 s navigation, Stop, question). Prior API 29 evidence (12 s/130 s
-> navigation, Stop, instrumented 6 classes/15 tests) retained; API 35
-> instrumented claim remains UNVERIFIED (archived logs absent). Still deferred:
-> API 35 recheck/instrumented logs, StrongBox/API 30+, tablet/foldable, spoken
-> TalkBack, RTL, real LMK, exact 10-min parked-prompt wait, device
-> lost-ack/pre-ACK/cancel-ack injection cells, new-guard mutation probes; Gate 7
-> deferred. Evidence:
+> navigation, Stop, instrumented 6 classes/15 tests) retained. **API 35 full
+> rerun PASS 2026-12-18** (Xiaomi 2508CPC2BI, Android 15, same APK):
+> instrumented **15/15** (`OK (15 tests)`, 128.927 s), F1 ASK-park/`job_output`
+> + live navigation, Stop, question answer, real **20-minute task**, cross-UID
+> proxy **407**, standard Keystore 3/3 (`strongbox=false`; no StrongBox
+> feature); durable rows `COMPLETED/confirmed_completion` and
+> `confirmed_cancelled`. Still deferred: StrongBox-backed hardware (absent),
+> tablet/foldable, spoken TalkBack, RTL, exact 10-min parked-prompt wait, device
+> lost-ack/pre-ACK/cancel-ack fault injection, new-guard mutation probes, API 35
+> R17 current-code recheck; **real LMK is NOT-PERFORMED by decision** (see
+> [matrix LMK rationale](docs/FOUNDATION-GATE-MATRIX.md#why-real-lmk-will-not-be-performed-decision-2026-12-18)); Gate 7 deferred. Evidence:
+> [docs/evidence/2026-12-18-api35-device-verification/](docs/evidence/2026-12-18-api35-device-verification/),
 > [docs/evidence/2026-12-18-api29-fixed-device-verification/](docs/evidence/2026-12-18-api29-fixed-device-verification/),
 > [docs/evidence/2026-12-18-api29-hostcode-recheck/](docs/evidence/2026-12-18-api29-hostcode-recheck/),
 > [docs/evidence/2026-12-18-reattach-joboutput-defect/](docs/evidence/2026-12-18-reattach-joboutput-defect/),
@@ -74,7 +80,7 @@ Verified end-to-end on a physical arm64 device (Redmi Note 7 Pro, Android 10 / A
 | Session history, resume, delete | ✅ verified — a failed delete no longer reports success |
 | Markdown rendering | ✅ verified — code blocks, inline code, emphasis, lists |
 | Live model discovery with probing | ✅ verified — never hardcoded |
-| Background execution (FGS) | ✅ verified 2026-12-08: `specialUse` foreground service kept the app/engine alive through screen-off, HOME, forced Doze and `am kill`; force-stop still ends everything. API 30+ and LMK not performed ([docs/background-execution.md](docs/background-execution.md)) |
+| Background execution (FGS) | ✅ verified 2026-12-08: `specialUse` foreground service kept the app/engine alive through screen-off, HOME, forced Doze and `am kill`; force-stop still ends everything. API 30+ not performed; real LMK **will not be performed** by decision ([rationale](docs/FOUNDATION-GATE-MATRIX.md#why-real-lmk-will-not-be-performed-decision-2026-12-18)) — see [docs/background-execution.md](docs/background-execution.md) |
 | Long-lived workspace SSE | ✅ verified — no ~30s reap between turns |
 | Tool-call visibility | ✅ built — wire format CONFIRMED 2026-10-25 (D3): tool_call parts carry data {id, name, input (args as a JSON string), finished (bool)}; parser reads data first, pinned by unit tests. Completion is **not** `finished:true` (part-final): rows complete on the live `role=tool` result (or run/turn end) and show engine-supplied durations (`metadata.start_time` → `end_time`), device-proven 2026-11-14 (`b7b4ae5`) |
 | File diffs | ✅ built and JVM-tested — a real edited-file turn rendered on device 2026-10-29 (z6/z7: `diff-created(+1/-0)`, diff-edit routes, `snapKeys=[4 files]`, `0 unreadable` after the `readNBytes` API-33 defect was fixed); the multi-file, real-code-edit prong is device-proven in the P4 Gate-2 drives (2026-11-07: two files edited in one turn, hunks on screen, byte-identical revert) |

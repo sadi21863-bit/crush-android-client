@@ -27,6 +27,11 @@ the ASK-park/`job_output` coordinator defect + fix
 ([`2026-12-18-reattach-joboutput-defect/`](2026-12-18-reattach-joboutput-defect/))
 and fixed-APK verification of that row plus the real **20-minute task**
 ([`2026-12-18-api29-fixed-device-verification/`](2026-12-18-api29-fixed-device-verification/)).
+Also on 2026-12-18: **API 35 full verification** — instrumented 15/15 PASS (archived
+log), F1 ASK-park/`job_output` + navigation, Stop, question answer, real
+20-minute task, cross-UID 407, standard Keystore 3/3
+([`2026-12-18-api35-device-verification/`](2026-12-18-api35-device-verification/));
+**real LMK decided NOT-PERFORMED** (rationale below).
 This is the one readable index for the dated evidence under
 `docs/evidence/`. Raw captures stay intact; older sets were moved to
 [`docs/archive/evidence/`](../archive/evidence/) so the live folder means
@@ -188,6 +193,18 @@ docs-only. The repository has 446 commits in total.
 | API 29 host-code APK recheck | 2026-12-18 | `e4040c8` APK `2B196269…323E8` | **PASS 3/3**: 120 s navigation + proof `COMPLETED/confirmed_completion`; Stop `COMPLETED/confirmed_cancelled` late file absent; yes/no question + `prompt_ref` `COMPLETED/confirmed_completion`. AUTO_APPROVE; API 29 only | [`2026-12-18-api29-hostcode-recheck/`](2026-12-18-api29-hostcode-recheck/) |
 | ASK-park/`job_output` coordinator defect + fix | 2026-12-18 | `d7c9142`, `8855785`, `c9c6d13` | **FAIL found → FIXED**: after a 73 s parked permission, reattach called `/agent/init` which replaced the live coordinator; 60 s probe falsely cancelled (`engine_idle_while_stream_silent`) while the `sleep 100` job completed; `d7c9142` moved `job_output` to `LONG_SHELL`; `8855785` removed init from open/reattach + busy guard; `c9c6d13` full gate **152/1335** + CI `50256837378` | [`2026-12-18-reattach-joboutput-defect/`](2026-12-18-reattach-joboutput-defect/) |
 | API 29 fixed-APK F1 + 20-minute device verification | 2026-12-18 | `c9c6d13` / APK sha256 `a1e05fee…c2cd` | **PASS**: ASK dialog parked 68 s → reattach without `/agent/init` → `job_output` busy at 60 s → `FIXED_API29_JOBWAIT_DONE` durable `COMPLETED/confirmed_completion`; real 20-minute `sleep 1210` with 20 busy probes (60–1201 s incl. 600 s old-TOOL boundary), live navigation, `API29_20MIN_DONE`, durable `COMPLETED/confirmed_completion`; device `base.apk` hash matched gate artifact; 0 idle-cancel/0 invalidation/0 ensureAgentReady during runs | [`2026-12-18-api29-fixed-device-verification/`](2026-12-18-api29-fixed-device-verification/) |
+| API 35 full device verification | 2026-12-18 | `EYA6CIDQORSSN7HQ` (Xiaomi 2508CPC2BI, Android 15); `c9c6d13` APK sha256 `a1e05fee…c2cd`, manual install | **PASS**: instrumented **15/15** (`OK (15 tests)`, 128.927 s; HyperOS foreground nudge required for ActivityScenario tests); F1 ASK-park/`job_output` + Settings/Projects navigation → `API35_JOBWAIT_DONE` durable `COMPLETED/confirmed_completion`; Stop → `CANCELLED (run_complete)` + durable `COMPLETED/confirmed_cancelled`, late file absent; question dialog + answer → `COMPLETED/confirmed_completion` with `prompt_ref`; real **20-minute task** (20 busy probes 60–1200 s incl. 600 s boundary, live UI, `API35_20MIN_DONE`, durable `COMPLETED/confirmed_completion`); cross-UID shell CONNECT → `HTTP/1.1 407 Proxy Authentication Required`; standard Android Keystore 3/3 (`strongbox=false`, device has no StrongBox feature); zero idle-cancel/invalidation/ensureAgentReady during runs | [`2026-12-18-api35-device-verification/`](2026-12-18-api35-device-verification/) |
+
+> **LMK decision (2026-12-18).** Real Low Memory Killer is **NOT-PERFORMED by
+> project decision**, never recorded as PASS: no safe deterministic adb trigger
+> exists without root/lab memory control; pressure injection can destabilise the
+> device and kill System UI/adb/other apps with non-reproducible, unattributable
+> results; and the measured `oom_score_adj` asymmetry (API 29 app 200/engine
+> 100; API 33 app 200/50, engine 0) means LMK can kill the app while leaving the
+> engine orphaned. Deterministic proxies (`am kill` with FGS, screen-off, HOME,
+> forced Doze, force-stop control, debug `kill_engine`/`crash_app`, host
+> crash-point harnesses) are used instead. Full rationale:
+> [`FOUNDATION-GATE-MATRIX.md` § "Why real LMK will not be performed (decision 2026-12-18)"](../FOUNDATION-GATE-MATRIX.md#why-real-lmk-will-not-be-performed-decision-2026-12-18).
 
 ## Archive move map (2026-12-13)
 

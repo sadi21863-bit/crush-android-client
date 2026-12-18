@@ -168,4 +168,8 @@ above (false cancel at 60 s, job actually completed; evidence
 `8855785`; the fixed-APK device verification then PASSED both the F1 ASK-park +
 `job_output` row and the real 20-minute task with live navigation and durable
 `COMPLETED/confirmed_completion` (`docs/evidence/2026-12-18-api29-fixed-device-verification/`).
-Still deferred: exact 10-minute prompt-ceiling wait and API 35 recheck.
+Still deferred: exact 10-minute prompt-ceiling wait; API 35 full rerun
+completed 2026-12-18 (customary A/D4 rows + instrumented 15/15 PASS, evidence
+`docs/evidence/2026-12-18-api35-device-verification/`); remaining hardware rows
+(tablet/foldable, spoken TalkBack, RTL, StrongBox-backed hardware) and LMK
+policy are recorded in `FOUNDATION-GATE-MATRIX.md` §4.

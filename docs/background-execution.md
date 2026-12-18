@@ -136,6 +136,17 @@ spawning cleanly. Neither the adj gap nor an orphan has been reproduced.
 This section records a risk to check, not a diagnosed defect, and it does not
 claim a fix.
 
+**Decision (2026-12-18): real LMK will not be performed.** It is permanently
+`NOT-PERFORMED`, never a `PASS`. There is no safe deterministic adb trigger
+without root/lab memory control; forcing memory pressure can destabilise the
+phone (System UI, launcher, adb, VPN/proxy, other apps, thermal/reboot) and
+loses reproducibility/attribution; the measured adj gap above means LMK can
+kill the app/UI while leaving the engine child orphaned (exactly the partial
+death the tests need to control). Deterministic proxies are used instead:
+`am kill` with FGS, screen-off, HOME, forced Doze, force-stop control, debug
+`kill_engine`/`crash_app`, and host crash-point harnesses. Full rationale:
+[matrix § "Why real LMK will not be performed (decision 2026-12-18)"](FOUNDATION-GATE-MATRIX.md#why-real-lmk-will-not-be-performed-decision-2026-12-18).
+
 Exact check, captured by the harness at every snapshot:
 
 ```text
@@ -180,7 +191,7 @@ snapshot, the action, T+30 and T+min(`WaitSeconds`, 180).
 | **doze** | `dumpsys deviceidle force-idle`, released after the final snapshot | Doze reported `mState=IDLE` at T0 and at the final snapshot, then the same survival conditions | FAIL on survival; NOT-PERFORMED if Doze never engaged or left IDLE before the final snapshot. Turn completion is **not** asserted: Doze suspends network |
 | **kill** | `KEYCODE_HOME`, then `am kill` | same app pid and FGS survive while the app is backgrounded | FAIL if killed; NOT-PERFORMED if the app remained in the foreground. This is **FGS protection, not process-death recovery**; engine survival is reported separately |
 | **force-stop** | `am force-stop` | n/a | `CONTROL-DIED-AS-EXPECTED` is the expected result and not a survival pass; a surviving package is FAIL |
-| **LMK** | none | n/a | **NOT-PERFORMED**: no LMK mechanism; a trim request is not an LMK test |
+| **LMK** | none | n/a | **WILL NOT BE PERFORMED**: no safe/deterministic trigger on a retail phone; pressure injection risks the device and cannot control app-vs-engine kill order. A trim request is not an LMK test. See [LMK decision](FOUNDATION-GATE-MATRIX.md#why-real-lmk-will-not-be-performed-decision-2026-12-18) |
 | **API 34/35 rules** | none | n/a | **API 34 enforcement PASS** (API 35 device: service `types=0x40000000`, notification posted). The API 35 `dataSync` cap does not apply to `specialUse`; API 36 is unmeasured. |
 
 HOME precedes `am kill` because `am kill` only targets background processes. A
@@ -212,7 +223,8 @@ now exist: the API 29 run (`bbf8ca69`) and an API 33 run
 background-start rule and the API 33 notification permission, prompt and denial
 paths. It does **not** cover API 34 `foregroundServiceType`/permission
 enforcement or the API 35 `dataSync` cap - those need Android 14/15 hardware.
-LMK remains **NOT-PERFORMED** in every run.
+LMK remains **NOT-PERFORMED** in every run (by project decision, see
+[the LMK rationale](FOUNDATION-GATE-MATRIX.md#why-real-lmk-will-not-be-performed-decision-2026-12-18)).
 
 The harness refuses a non-API-29 serial unless `-AllowApi30Plus` is passed for a
 deliberate run, and its summary records the actual API.

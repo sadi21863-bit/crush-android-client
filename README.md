@@ -29,7 +29,13 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > release is **deferred by the owner**; the AFA-first submission package and
 > the import-flow review hardening are prepared, not submitted.
 
-> **Current gate status (2026-12-18):** host gate **152 suites / 1,335 tests /
+> **Current gate status (2026-12-21):** code fix commit **`6ab7093`** (keyed
+> overlapping-run in-flight guards; +2 tests; targeted 8/8 + 1/1 PASS). Branch
+> CI run **`50849389449` SUCCESS on `6ab7093`** (gate 4m48s; four-task full
+> suite, engine-inclusive APK 102,867,470 bytes sha256 `40b0367a...c343`; suite
+> count 152 / 1,337 = prior 1,335 + 2 new tests; CI does not export per-test XML
+> on success).
+> **Prior gate (2026-12-18):** host gate **152 suites / 1,335 tests /
 > 0 failures / 0 errors / 0 skipped** (per-XML census; 2026-12-18 fixes added
 > +4 tests over 1,331: `job_output` → `LONG_SHELL`, no `/agent/init` on
 > open/reattach + `ensureAgentReady` busy guard, stale-reattach/busy regression
@@ -70,6 +76,8 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > [docs/evidence/2026-12-18-api35-device-verification/](docs/evidence/2026-12-18-api35-device-verification/),
 > [docs/evidence/2026-12-18-api35-rtl-verification/](docs/evidence/2026-12-18-api35-rtl-verification/),
 > [docs/evidence/2026-12-21-mutation-probes/](docs/evidence/2026-12-21-mutation-probes/),
+> [docs/evidence/2026-12-21-release-hardening/](docs/evidence/2026-12-21-release-hardening/),
+> [docs/v2-16-release-readiness-2026-12-21.md](docs/v2-16-release-readiness-2026-12-21.md),
 > [docs/evidence/2026-12-18-api29-fixed-device-verification/](docs/evidence/2026-12-18-api29-fixed-device-verification/),
 > [docs/evidence/2026-12-18-api29-hostcode-recheck/](docs/evidence/2026-12-18-api29-hostcode-recheck/),
 > [docs/evidence/2026-12-18-reattach-joboutput-defect/](docs/evidence/2026-12-18-reattach-joboutput-defect/),

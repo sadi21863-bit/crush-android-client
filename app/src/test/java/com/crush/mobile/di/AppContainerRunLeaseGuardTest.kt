@@ -16,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -241,13 +242,92 @@ class AppContainerRunLeaseGuardTest {
         container.runtimeFor(key)
         cancellingLease(key)
 
-        container.forgetProjectEngine(id)
+        assertFalse(container.forgetProjectEngine(id))
 
         assertTrue(
             "the engine must not be stopped while its cancel is unresolved",
             probeLabels.none { it.first == "registry.stop" && it.second == key },
         )
         assertEquals(RunLeaseState.CANCELLING, container.runLeases.peek(key).state)
+    }
+
+    @Test
+    fun `overlapping runs on two instances keep keyed in-flight guards`() {
+        val project = ProjectRef(UUID.randomUUID(), "Alpha", File("/tmp/alpha"))
+        assertTrue(container.setActiveProject(project))
+        val key = container.instanceKeyFor(project.id)
+        container.runtimeFor(key)
+        val controller = container.chatControllerFor(key)
+
+        val projectGrant = container.runLeases.acquire(key, "turn-project")
+        assertTrue(projectGrant is RunLeaseGrant.Granted)
+        val projectRef = (projectGrant as RunLeaseGrant.Granted).ref
+        assertTrue(container.isRunInFlight(key))
+
+        // Switching to Chat while the project run is live keeps the project engine.
+        assertTrue(container.setActiveProject(null))
+        val chatGrant = container.runLeases.acquire("", "turn-chat")
+        assertTrue(chatGrant is RunLeaseGrant.Granted)
+        val chatRef = (chatGrant as RunLeaseGrant.Granted).ref
+        assertTrue(container.isRunInFlight(key))
+        assertTrue(container.isRunInFlight(""))
+
+        // The chat run ends first. The project run is still live and must stay
+        // protected even though the old single-key marker was overwritten/cleared.
+        assertTrue(container.runLeases.release(chatRef, "chat_done"))
+        assertFalse(container.isRunInFlight(""))
+        assertTrue(container.isRunInFlight(key))
+
+        assertTrue(container.setActiveProject(project))
+        assertTrue(container.setActiveProject(null))
+
+        assertTrue(
+            "the live project engine must not be stopped by switching away",
+            probeLabels.none { it.first == "registry.stop" && it.second == key },
+        )
+        assertEquals(RunLeaseState.RUNNING, container.runLeases.peek(key).state)
+        assertEquals(projectRef.leaseId, container.runLeases.peek(key).leaseId)
+        assertSame(
+            "the live project controller must not be released",
+            controller,
+            container.chatControllerFor(key),
+        )
+
+        assertTrue(container.runLeases.release(projectRef, "project_done"))
+        assertFalse(container.isRunInFlight(key))
+    }
+
+    @Test
+    fun `forgetting a project with an active run is refused while another instance runs`() {
+        val project = ProjectRef(UUID.randomUUID(), "Beta", File("/tmp/beta"))
+        assertTrue(container.setActiveProject(project))
+        val key = container.instanceKeyFor(project.id)
+        container.runtimeFor(key)
+
+        val projectGrant = container.runLeases.acquire(key, "turn-project")
+        assertTrue(projectGrant is RunLeaseGrant.Granted)
+        val projectRef = (projectGrant as RunLeaseGrant.Granted).ref
+        assertTrue(container.setActiveProject(null))
+
+        val chatGrant = container.runLeases.acquire("", "turn-chat")
+        assertTrue(chatGrant is RunLeaseGrant.Granted)
+        val chatRef = (chatGrant as RunLeaseGrant.Granted).ref
+
+        assertFalse(
+            "active project run must block removal even when Chat has its own run",
+            container.forgetProjectEngine(project.id),
+        )
+        assertTrue(container.isRunInFlight(key))
+        assertEquals(RunLeaseState.RUNNING, container.runLeases.peek(key).state)
+        assertEquals(projectRef.leaseId, container.runLeases.peek(key).leaseId)
+        assertTrue(
+            "the active project engine must not be stopped",
+            probeLabels.none { it.first == "registry.stop" && it.second == key },
+        )
+
+        assertTrue(container.runLeases.release(chatRef, "chat_done"))
+        assertTrue(container.runLeases.release(projectRef, "project_done"))
+        assertTrue("an idle project engine can be forgotten", container.forgetProjectEngine(project.id))
     }
 
     @Test

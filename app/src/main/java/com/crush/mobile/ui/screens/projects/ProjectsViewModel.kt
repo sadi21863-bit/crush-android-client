@@ -164,11 +164,16 @@ class ProjectsViewModel(
             _state.value = _state.value.copy(busy = true)
             try {
                 withContext(Dispatchers.IO) {
-                    check(container.engineRunInFlightFor != key) {
+                    check(
+                        !container.isRunInFlight(key) &&
+                            !container.runLeases.hasUnresolvedCancellation(key)
+                    ) {
                         "a run is active on this project's engine - remove it " +
                             "after the run finishes"
                     }
-                    container.forgetProjectEngine(ref.id)
+                    check(container.forgetProjectEngine(ref.id)) {
+                        "could not safely stop this project's engine; nothing was removed"
+                    }
                     store.remove(ref.id)
                     if (isInternal) {
                         // Delete the whole minted SLOT

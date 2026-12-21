@@ -110,7 +110,53 @@ instance**, not per navigation entry:
   lines, proof `LONG_NAV_DONE2` (evidence
   `docs/evidence/2026-12-17-device-nav-long-run/`).
 
-## 4. Residual limits / remaining validation
+## 4. 2026-12-21 hardening follow-up — overlapping instances
+
+While auditing release readiness, a second ownership guard was found to rely on
+the legacy **single-key** `engineRunInFlightFor` marker while the product allows
+two engine instances to have runs in flight during a Code ↔ Chat switch:
+
+- Start a project run A (`engineRunInFlightFor = pA`).
+- Switch to Chat; send a Chat run (`engineRunInFlightFor = ""`).
+- When the Chat run ends, the old single-key marker becomes null even though
+  project run A is still RUNNING.
+- Switching away from project A then sees `engineRunInFlightFor != pA` and
+  stops A's engine, releasing its lease; `ProjectsViewModel.removeProject` had
+  the same single-marker check and could then delete/release an active project.
+  Deferred connection revocation also flushed only for the single marker, not
+  for every key whose hold ended.
+
+**Fix:** keyed guards now use `AppContainer.isRunInFlight(instanceKey)` over the
+authoritative `runInFlight: StateFlow<Set<String>>`:
+
+- `applyBinding` stops an outgoing project engine and revokes its connection
+  only when **that key** has no run in flight.
+- `setEngineHold` flushes the deferred connection revocation for the key whose
+  hold actually ended, and keeps the legacy projection pointing at a remaining
+  held key (or null).
+- `releaseChatController` refuses to clear a controller while its lease is held
+  or its key is in flight.
+- `forgetProjectEngine` returns `Boolean` and refuses while the key has an
+  active/unresolved run; `ProjectsViewModel.removeProject` aborts before
+  removing the row or deleting engine state when that refusal occurs.
+- `ChatViewModel.attachEventStream` passes the keyed predicate to the
+  connection registry.
+- Regression pins in `AppContainerRunLeaseGuardTest`: overlapping project +
+  Chat runs survive a finish/switch sequence with lease, engine and controller
+  intact; forgetting the project with an active run is refused even while the
+  other instance's run has replaced the legacy marker. Existing single-key
+  navigation tests continue to pass.
+
+**Verification (2026-12-21):** targeted local test run
+(`AppContainerRunLeaseGuardTest` + `ChatControllerNavigationTest`) passed
+**8/8 and 1/1** (`BUILD SUCCESSFUL in 15m 4s`; raw log/XML in
+`docs/evidence/2026-12-21-release-hardening/`). Full four-task gate in branch CI
+run **`50849389449` SUCCESS on `6ab7093`** (4m48s; engine-inclusive APK
+102,867,470 bytes sha256 `40b0367a...c343`). Production files touched only the
+keyed guards; see `docs/v2-16-release-readiness-2026-12-21.md` for the release
+verdict and risk register.
+
+## 5. Residual limits / remaining validation
 
 - **Rotation/activity recreation** is covered by controller staying in the
   container (host test under Robolectric; on API 29 device, a live

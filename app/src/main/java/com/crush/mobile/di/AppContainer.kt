@@ -1,5 +1,16 @@
 package com.crush.mobile.di
 
+import com.crush.mobile.core.binding.BINDING_BLOCKED_MESSAGE
+import com.crush.mobile.core.binding.BindingSnapshot
+import com.crush.mobile.core.binding.EngineBinding
+import com.crush.mobile.core.binding.EngineRuntime
+import com.crush.mobile.core.binding.EngineStateSample
+import com.crush.mobile.core.binding.TOKEN_CHAT
+import com.crush.mobile.core.binding.TOKEN_LEGACY
+import com.crush.mobile.core.binding.bindingToToken
+import com.crush.mobile.core.binding.instanceKeyForToken
+import com.crush.mobile.core.binding.tokenToProjectId
+
 import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModelProvider
@@ -550,34 +561,6 @@ class AppContainer(
     // ----------------------------------------------------------------
 
     /**
-     * One RUNTIME BUNDLE per bound engine instance: the engine child, its own
-     * supervisor loop, and the instance key that isolates its socket file
-     * (`filesDir/crush-<key>.sock`) and its whole engine state tree — the
-     * measured isolation unit ("TwoEngineInstancesPerProjectTest": per-project
-     * engine instances hold exactly their own sessions).
-     *
-     * The legacy instance ("") stays the process-single
-     * [crushEngine]/[engineSupervisor] pair: today's behavior, byte-for-byte.
-     *
-     * The two-loops-for-one-engine hazard documented above does NOT apply
-     * here: that guard exists because a supervisor per CALL would make two
-     * loops race on the SAME engine. Distinct instances own distinct engine
-     * processes and distinct loops - which is the design, the same way two
-     * real crush desktops run two engines.
-     *
-     * Restart-pressure wiring is per instance: the P1-11 flush bumps
-     * WorkspaceManager's generation counter, which deliberately
-     * over-invalidates ACROSS instances - re-attach is path-derived and
-     * idempotent, so an over-invalidated id costs one extra POST per bound
-     * instance and never an isolation breach.
-     */
-    data class EngineRuntime(
-        val instanceKey: String,
-        val engine: CrushEngine,
-        val supervisor: EngineSupervisor,
-    )
-
-    /**
      * §1 of the Gate-7 design memo (2026-11-05): the single
      * `projectRuntime: EngineRuntime?` slot it replaces was a silent
      * eviction hazard - a projects->chat round trip could leave
@@ -837,20 +820,6 @@ class AppContainer(
 
     /** Keys the notification's Stop action asked to stop, one per active run. */
     val backgroundRunStopRequests: SharedFlow<String> get() = backgroundRuns.stopRequests
-
-    /**
-     * S3: WHICH surface the chat layer is bound to. The derived
-     * [activeInstanceKey] stays the single engine selector ("" legacy /
-     * [EnginePaths.CHAT_INSTANCE_KEY] chat pool / "p<uuid8>" project row);
-     * the binding itself carries the SEMANTICS (a ChatPool session is
-     * conversation-only and has no project identity), which the chat
-     * ViewModel replays honestly in its phase text and routing.
-     */
-    sealed interface EngineBinding {
-        data object Legacy : EngineBinding
-        data object ChatPool : EngineBinding
-        data class Project(val ref: com.crush.mobile.project.ProjectRef) : EngineBinding
-    }
 
     private val _activeBinding =
         MutableStateFlow<EngineBinding>(EngineBinding.Legacy)
@@ -1119,52 +1088,6 @@ class AppContainer(
         private const val REPLAY_MAX_DEFERRED_CYCLES = 2
         private const val REPLAY_DEFERRED_DELAY_MS = 30_000L
 
-        const val TOKEN_LEGACY = "legacy"
-        const val TOKEN_CHAT = "chat"
-        private const val TOKEN_PROJECT_PREFIX = "proj:"
-
-        /**
-         * P2: what the chat surface says when a binding change had to wait for
-         * an unresolved cancellation. Same wording family as the send/stop
-         * refusals so the user reads one story.
-         */
-        const val BINDING_BLOCKED_MESSAGE =
-            "Please wait - the previous turn is still being stopped on this agent."
-
-        /**
-         * A2 remediation: convert a PERSISTED binding token back to the REAL
-         * engine instance key. The two vocabularies are not interchangeable:
-         * tokens are "legacy"/"chat"/"proj:<full uuid>"; instance keys are
-         * ""/"chat"/"p<first8>". Never feed a token straight into
-         * [ExecutionTarget.instanceKey].
-         */
-        fun instanceKeyForToken(token: String): String = when (token) {
-            TOKEN_LEGACY, "" -> ""
-            TOKEN_CHAT -> EnginePaths.CHAT_INSTANCE_KEY
-            // Same derivation as the instance helper; the companion cannot
-            // call it because that one is instance-scoped.
-            else -> tokenToProjectId(token)?.let { "p" + it.toString().substring(0, 8) } ?: ""
-        }
-
-        /** The persisted form of a binding. Never null - legacy has a token. */
-        fun bindingToToken(binding: EngineBinding): String = when (binding) {
-            is EngineBinding.Legacy -> TOKEN_LEGACY
-            is EngineBinding.ChatPool -> TOKEN_CHAT
-            is EngineBinding.Project -> "$TOKEN_PROJECT_PREFIX${binding.ref.id}"
-        }
-
-        /**
-         * The full project uuid inside a project token, or null for legacy /
-         * chat / malformed tokens (nulls are the caller's signal that no row
-         * lookup is needed - and illegal uuid bytes fail-safe to null via the
-         * runCatching, never throwing).
-         */
-        fun tokenToProjectId(token: String): java.util.UUID? =
-            if (token.startsWith(TOKEN_PROJECT_PREFIX))
-                runCatchingNonCancellation {
-                    java.util.UUID.fromString(token.removePrefix(TOKEN_PROJECT_PREFIX))
-                }.getOrNull()
-            else null
     }
 
     /**
@@ -1726,20 +1649,3 @@ class AppContainer(
         )
     }
 }
-
-/**
- * Phase 2a: a binding and the exact key it resolved to, published together.
- *
- * Top-level (not nested) so the pure projection tests can use it without
- * constructing the Android container.
- */
-data class BindingSnapshot(
-    val binding: AppContainer.EngineBinding,
-    val instanceKey: String,
-)
-
-/** Phase 2a: an engine state carrying the instance key it belongs to. */
-data class EngineStateSample(
-    val instanceKey: String,
-    val state: EngineState,
-)

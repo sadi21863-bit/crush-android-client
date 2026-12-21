@@ -39,7 +39,7 @@ import com.crush.mobile.ui.components.CrushBanner
 import com.crush.mobile.ui.components.CrushCard
 import com.crush.mobile.ui.components.CrushEmptyState
 import com.crush.mobile.ui.components.CrushTone
-import com.crush.mobile.ui.screens.chat.FileDiffRow
+import com.crush.mobile.ui.components.FileDiffRow
 import com.crush.mobile.ui.theme.CrushSpacing
 import com.crush.mobile.ui.theme.CrushType
 import com.crush.mobile.ui.theme.LocalCrushColors

@@ -1,5 +1,13 @@
 package com.crush.mobile.ui.screens.chat
 
+import com.crush.mobile.execution.toRecoveredOutcomes
+import com.crush.mobile.execution.withoutAcknowledged
+
+import com.crush.mobile.domain.model.ToolState
+
+import com.crush.mobile.core.binding.EngineBinding
+import com.crush.mobile.core.binding.bindingToToken
+
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -378,9 +386,9 @@ class ChatViewModel(
      */
     val surfaceLabel: StateFlow<String> = container.activeBinding.map { binding ->
         when (binding) {
-            is AppContainer.EngineBinding.ChatPool -> "Chats - conversation only"
-            is AppContainer.EngineBinding.Project -> "Project - ${binding.ref.label}"
-            is AppContainer.EngineBinding.Legacy -> "Workspace (legacy)"
+            is EngineBinding.ChatPool -> "Chats - conversation only"
+            is EngineBinding.Project -> "Project - ${binding.ref.label}"
+            is EngineBinding.Legacy -> "Workspace (legacy)"
         }
     }.stateIn(
         viewModelScope,
@@ -414,7 +422,7 @@ class ChatViewModel(
             chat = chat,
             inputs = ChatHostInputs(
                 binding = binding.toBindingKind(),
-                projectLabel = (binding as? AppContainer.EngineBinding.Project)?.ref?.label,
+                projectLabel = (binding as? EngineBinding.Project)?.ref?.label,
                 instanceKey = snapshot.instanceKey,
                 engineStateKey = engine.instanceKey,
                 engineState = engine.state,
@@ -454,10 +462,10 @@ class ChatViewModel(
             ChatHostState.initial(),
         )
 
-    private fun AppContainer.EngineBinding.toBindingKind(): BindingKind = when (this) {
-        is AppContainer.EngineBinding.Legacy -> BindingKind.Legacy
-        is AppContainer.EngineBinding.ChatPool -> BindingKind.ChatPool
-        is AppContainer.EngineBinding.Project -> BindingKind.Project
+    private fun EngineBinding.toBindingKind(): BindingKind = when (this) {
+        is EngineBinding.Legacy -> BindingKind.Legacy
+        is EngineBinding.ChatPool -> BindingKind.ChatPool
+        is EngineBinding.Project -> BindingKind.Project
     }
 
     /**
@@ -897,11 +905,11 @@ class ChatViewModel(
         // method name predates modes; it re-targets everything engine-derived
         // for whatever surface the user is on (legacy / chat pool / project).
         val derivation = when (val binding = container.activeBinding.value) {
-            is AppContainer.EngineBinding.Project ->
+            is EngineBinding.Project ->
                 container.instanceKeyFor(binding.ref.id) to "switching to ${binding.ref.label}..."
-            is AppContainer.EngineBinding.ChatPool ->
+            is EngineBinding.ChatPool ->
                 EnginePaths.CHAT_INSTANCE_KEY to "switching to the chat pool..."
-            is AppContainer.EngineBinding.Legacy ->
+            is EngineBinding.Legacy ->
                 "" to "switching to the workspace..."
         }
         val (key, phaseText) = derivation
@@ -2252,7 +2260,7 @@ class ChatViewModel(
         // project must instead mint a session on that project's engine (the
         // sketch: every project has its own chats/sessions).
         val active = container.activeBinding.value
-        if (active is com.crush.mobile.di.AppContainer.EngineBinding.Project) {
+        if (active is EngineBinding.Project) {
             // A fresh Code session stays on this project's engine. If the
             // project engine is cold (prewarm off), start it here; the pending
             // mint is consumed by bootstrap once the port lands.
@@ -3096,7 +3104,7 @@ class ChatViewModel(
                         executionId = execution.executionId,
                         runId = runId,
                         target = ExecutionTarget(instanceKey, targetWs, targetSid),
-                        engineKeyToken = AppContainer.bindingToToken(container.activeBinding.value),
+                        engineKeyToken = bindingToToken(container.activeBinding.value),
                         workspacePath = workspacePathFor(),
                         generation = generation,
                         leaseEpochMs = mgr.lastAttachedAtMs,

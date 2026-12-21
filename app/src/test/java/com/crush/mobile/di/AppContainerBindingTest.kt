@@ -1,5 +1,8 @@
 package com.crush.mobile.di
 
+import com.crush.mobile.core.binding.EngineBinding
+import com.crush.mobile.core.binding.BindingSnapshot
+
 import android.app.Application
 import android.os.Looper
 import com.crush.mobile.project.ProjectRef
@@ -57,20 +60,20 @@ class AppContainerBindingTest {
         shadowOf(Looper.getMainLooper()).idle()
     }
 
-    private fun expectedKey(binding: AppContainer.EngineBinding): String = when (binding) {
-        is AppContainer.EngineBinding.Legacy -> ""
-        is AppContainer.EngineBinding.ChatPool -> "chat"
-        is AppContainer.EngineBinding.Project -> container.instanceKeyFor(binding.ref.id)
+    private fun expectedKey(binding: EngineBinding): String = when (binding) {
+        is EngineBinding.Legacy -> ""
+        is EngineBinding.ChatPool -> "chat"
+        is EngineBinding.Project -> container.instanceKeyFor(binding.ref.id)
     }
 
     @Test
     fun `the initial snapshot is the legacy pair`() {
         val snapshot = container.bindingSnapshot.value
 
-        assertEquals(AppContainer.EngineBinding.Legacy, snapshot.binding)
+        assertEquals(EngineBinding.Legacy, snapshot.binding)
         assertEquals("", snapshot.instanceKey)
         assertEquals("", container.activeInstanceKey.value)
-        assertEquals(AppContainer.EngineBinding.Legacy, container.activeBinding.value)
+        assertEquals(EngineBinding.Legacy, container.activeBinding.value)
     }
 
     @Test
@@ -78,10 +81,10 @@ class AppContainerBindingTest {
         container.setActiveChatPool()
 
         val snapshot = container.bindingSnapshot.value
-        assertEquals(AppContainer.EngineBinding.ChatPool, snapshot.binding)
+        assertEquals(EngineBinding.ChatPool, snapshot.binding)
         assertEquals("chat", snapshot.instanceKey)
         assertEquals("chat", container.activeInstanceKey.value)
-        assertEquals(AppContainer.EngineBinding.ChatPool, container.activeBinding.value)
+        assertEquals(EngineBinding.ChatPool, container.activeBinding.value)
     }
 
     @Test
@@ -107,8 +110,8 @@ class AppContainerBindingTest {
 
         val snapshot = container.bindingSnapshot.value
         assertEquals(container.instanceKeyFor(secondId), snapshot.instanceKey)
-        assertEquals(secondId, (snapshot.binding as AppContainer.EngineBinding.Project).ref.id)
-        assertEquals(secondId, (container.activeBinding.value as AppContainer.EngineBinding.Project).ref.id)
+        assertEquals(secondId, (snapshot.binding as EngineBinding.Project).ref.id)
+        assertEquals(secondId, (container.activeBinding.value as EngineBinding.Project).ref.id)
     }
 
     @Test
@@ -129,7 +132,7 @@ class AppContainerBindingTest {
         assertEquals(container.instanceKeyFor(id), second.instanceKey)
         assertTrue(
             "the snapshot must carry the new label",
-            (second.binding as AppContainer.EngineBinding.Project).ref.label == "Alpha renamed",
+            (second.binding as EngineBinding.Project).ref.label == "Alpha renamed",
         )
         assertEquals(container.instanceKeyFor(id), container.activeInstanceKey.value)
     }
@@ -157,7 +160,7 @@ class AppContainerBindingTest {
                 snapshot.instanceKey,
             )
         }
-        assertEquals(AppContainer.EngineBinding.Legacy, container.bindingSnapshot.value.binding)
+        assertEquals(EngineBinding.Legacy, container.bindingSnapshot.value.binding)
         assertEquals("", container.bindingSnapshot.value.instanceKey)
     }
 }

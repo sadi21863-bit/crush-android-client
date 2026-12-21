@@ -1,5 +1,9 @@
 package com.crush.mobile.di
 
+import com.crush.mobile.core.binding.EngineBinding
+import com.crush.mobile.core.binding.bindingToToken
+import com.crush.mobile.core.binding.tokenToProjectId
+
 import com.crush.mobile.project.ProjectRef
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -24,15 +28,15 @@ class EngineBindingTokenTest {
 
     @Test
     fun `legacy and chat have stable tokens`() {
-        assertEquals("legacy", AppContainer.bindingToToken(AppContainer.EngineBinding.Legacy))
-        assertEquals("chat", AppContainer.bindingToToken(AppContainer.EngineBinding.ChatPool))
+        assertEquals("legacy", bindingToToken(EngineBinding.Legacy))
+        assertEquals("chat", bindingToToken(EngineBinding.ChatPool))
     }
 
     @Test
     fun `a project token carries the FULL uuid not the lossy instance key`() {
         val id = UUID.fromString("536fa26e-0000-0000-0000-000000000000")
         val ref = ProjectRef(id, "Test project folder", File("/storage/emulated/0/Test project folder"))
-        val token = AppContainer.bindingToToken(AppContainer.EngineBinding.Project(ref))
+        val token = bindingToToken(EngineBinding.Project(ref))
 
         assertEquals("536fa26e-0000-0000-0000-000000000000", token.removePrefix("proj:"))
         // The first8 instance key form would NOT round-trip; the token must.
@@ -43,22 +47,22 @@ class EngineBindingTokenTest {
     fun `a project token decodes back to the same row id`() {
         val id = UUID.randomUUID()
         val ref = ProjectRef(id, "any", File("/tmp/any"))
-        val token = AppContainer.bindingToToken(AppContainer.EngineBinding.Project(ref))
+        val token = bindingToToken(EngineBinding.Project(ref))
 
-        assertEquals(id, AppContainer.tokenToProjectId(token))
+        assertEquals(id, tokenToProjectId(token))
     }
 
     @Test
     fun `non-project tokens decode to null`() {
-        assertNull(AppContainer.tokenToProjectId("legacy"))
-        assertNull(AppContainer.tokenToProjectId("chat"))
-        assertNull(AppContainer.tokenToProjectId(""))
-        assertNull(AppContainer.tokenToProjectId("p536fa26e"))
+        assertNull(tokenToProjectId("legacy"))
+        assertNull(tokenToProjectId("chat"))
+        assertNull(tokenToProjectId(""))
+        assertNull(tokenToProjectId("p536fa26e"))
     }
 
     @Test
     fun `a malformed uuid inside a project token fails safe to null`() {
-        assertNull(AppContainer.tokenToProjectId("proj:not-a-uuid"))
-        assertNull(AppContainer.tokenToProjectId("proj:"))
+        assertNull(tokenToProjectId("proj:not-a-uuid"))
+        assertNull(tokenToProjectId("proj:"))
     }
 }

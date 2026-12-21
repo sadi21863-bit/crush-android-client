@@ -1,4 +1,4 @@
-package com.crush.mobile.ui
+package com.crush.mobile.ui.components
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text

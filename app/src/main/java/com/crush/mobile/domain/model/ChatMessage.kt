@@ -1,6 +1,5 @@
 package com.crush.mobile.domain.model
 
-import com.crush.mobile.ui.screens.chat.ToolActivity
 
 data class ChatMessage(
     val id: String,

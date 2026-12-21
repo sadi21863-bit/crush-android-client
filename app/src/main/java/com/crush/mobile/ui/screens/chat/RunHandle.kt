@@ -1,5 +1,8 @@
 package com.crush.mobile.ui.screens.chat
 
+import com.crush.mobile.domain.model.ToolActivity
+import com.crush.mobile.domain.model.ToolState
+
 import com.crush.mobile.execution.RunIdentity
 import com.crush.mobile.execution.RunLeaseRef
 import java.util.concurrent.atomic.AtomicBoolean

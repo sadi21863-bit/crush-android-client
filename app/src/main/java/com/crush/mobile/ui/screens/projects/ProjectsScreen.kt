@@ -24,7 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crush.mobile.CrushMobileApp
 import com.crush.mobile.data.project.PendingProjectTrust
-import com.crush.mobile.di.AppContainer.EngineBinding
+import com.crush.mobile.core.binding.EngineBinding
 import com.crush.mobile.project.FolderUriDecoder
 import com.crush.mobile.project.ProjectRef
 import java.io.File

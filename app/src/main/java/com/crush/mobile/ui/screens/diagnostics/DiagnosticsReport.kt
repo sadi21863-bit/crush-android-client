@@ -6,8 +6,8 @@ import androidx.core.app.NotificationManagerCompat
 import com.crush.mobile.CrushMobileApp
 import com.crush.mobile.engine.EngineSockets
 import com.crush.mobile.engine.EngineState
-import com.crush.mobile.ui.screens.chat.displayLine
-import com.crush.mobile.ui.screens.chat.toRecoveredOutcomes
+import com.crush.mobile.execution.displayLine
+import com.crush.mobile.execution.toRecoveredOutcomes
 import com.crush.mobile.util.AppLog
 import com.crush.mobile.data.crush.runCatchingNonCancellation
 import kotlinx.coroutines.Dispatchers

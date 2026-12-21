@@ -1,5 +1,10 @@
 package com.crush.mobile.ui.screens.chat
 
+import com.crush.mobile.execution.RecoveredOutcomeView
+
+import com.crush.mobile.domain.model.ToolActivity
+import com.crush.mobile.domain.model.ToolState
+
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule

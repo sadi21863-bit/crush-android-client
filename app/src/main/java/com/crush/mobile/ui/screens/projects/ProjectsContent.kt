@@ -41,14 +41,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.crush.mobile.data.project.PendingProjectTrust
 import com.crush.mobile.project.ProjectRef
-import com.crush.mobile.ui.CrushrcTrustDialog
+import com.crush.mobile.ui.components.CrushrcTrustDialog
 import com.crush.mobile.ui.components.CrushBanner
 import com.crush.mobile.ui.components.CrushCard
 import com.crush.mobile.ui.components.CrushEmptyState
 import com.crush.mobile.ui.components.CrushLoadingRow
 import com.crush.mobile.ui.components.CrushStatusLabel
 import com.crush.mobile.ui.components.CrushTone
-import com.crush.mobile.ui.crushrcTrustNote
+import com.crush.mobile.ui.components.crushrcTrustNote
 import com.crush.mobile.ui.theme.CrushSpacing
 import com.crush.mobile.ui.theme.CrushType
 import com.crush.mobile.ui.theme.LocalCrushColors

@@ -1,5 +1,7 @@
 package com.crush.mobile.ui.screens.chat
 
+import com.crush.mobile.execution.RecoveredOutcomeView
+
 import com.crush.mobile.engine.EngineState
 import com.crush.mobile.domain.model.ReasoningDisplay
 

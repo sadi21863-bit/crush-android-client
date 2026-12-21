@@ -1,5 +1,9 @@
 package com.crush.mobile.ui.screens.chat
 
+import com.crush.mobile.domain.model.ToolActivityParser
+import com.crush.mobile.domain.model.ToolActivity
+import com.crush.mobile.domain.model.ToolState
+
 import com.google.gson.JsonParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

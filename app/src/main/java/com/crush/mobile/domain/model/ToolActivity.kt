@@ -1,4 +1,4 @@
-package com.crush.mobile.ui.screens.chat
+package com.crush.mobile.domain.model
 
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder

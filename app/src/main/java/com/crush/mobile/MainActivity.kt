@@ -1,5 +1,7 @@
 package com.crush.mobile
 
+import com.crush.mobile.core.binding.EngineBinding
+
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -36,8 +38,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.crush.mobile.engine.EngineCompatibility
-import com.crush.mobile.ui.CrushrcTrustDialog
-import com.crush.mobile.ui.crushrcTrustNote
+import com.crush.mobile.ui.components.CrushrcTrustDialog
+import com.crush.mobile.ui.components.crushrcTrustNote
 import com.crush.mobile.ui.navigation.CrushShell
 import com.crush.mobile.ui.navigation.NavGraph
 import com.crush.mobile.ui.navigation.Screen
@@ -345,7 +347,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                 CrushShell(
                     navController = navController,
                     fallbackRoute = startDestination,
-                    codeActive = activeBinding is com.crush.mobile.di.AppContainer.EngineBinding.Project,
+                    codeActive = activeBinding is EngineBinding.Project,
                     onSelectChat = {
                         // D7 (2026-12-16): an active project run belongs to the
                         // container-owned controller and its engine stays alive

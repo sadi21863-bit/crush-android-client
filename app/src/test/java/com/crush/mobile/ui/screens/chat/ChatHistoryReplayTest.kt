@@ -1,5 +1,7 @@
 package com.crush.mobile.ui.screens.chat
 
+import com.crush.mobile.domain.model.ToolState
+
 import com.crush.mobile.data.crush.StreamMessage
 import com.google.gson.JsonParser
 import com.google.gson.JsonObject

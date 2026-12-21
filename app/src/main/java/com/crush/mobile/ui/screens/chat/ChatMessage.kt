@@ -1,5 +1,7 @@
 package com.crush.mobile.ui.screens.chat
 
+import com.crush.mobile.domain.model.ToolActivity
+
 import androidx.compose.runtime.Immutable
 import com.crush.mobile.data.crush.SubAgentReport
 import com.google.gson.JsonArray

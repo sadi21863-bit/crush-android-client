@@ -1,5 +1,6 @@
 package com.crush.mobile.data.crush
 
+import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 
@@ -206,10 +207,19 @@ data class StreamMessage(
         get() = parts.filter { it.optString("type") == "tool_result" }
             .mapNotNull { part ->
                 val d = part.data() ?: return@mapNotNull null
+                val failed = d.optBoolean("is_error") ?: false
+                val meta = parseResultMetadata(d.get("metadata"))
+                val content = d.optString("content").orEmpty()
+                val metaOutput = meta?.let { it.optString("output") }.orEmpty()
+                val text = content.ifBlank { metaOutput }
                 ToolResult(
                     toolCallId = d.optString("tool_call_id").orEmpty(),
-                    failed = d.optBoolean("is_error") ?: false,
-                    durationMs = parseResultDurationMs(d.optString("metadata"))
+                    failed = failed,
+                    durationMs = parseResultDurationMs(meta),
+                    // A failed result's text is its error; keep the two slots
+                    // disjoint so the expandable row never renders it twice.
+                    output = if (failed) "" else boundToolOutput(text),
+                    error = if (failed) boundToolOutput(text).takeIf { it.isNotBlank() } else null,
                 )
             }
 
@@ -260,20 +270,40 @@ data class SubAgentReport(
 data class ToolResult(
     val toolCallId: String = "",
     val failed: Boolean = false,
-    val durationMs: Long = 0L
+    val durationMs: Long = 0L,
+    /** Engine result text (bounded); empty on failure, where [error] holds it. */
+    val output: String = "",
+    /** Failure text from `is_error` results; null on success or blank result. */
+    val error: String? = null
 )
 
+/** Shared display cap for tool output/error text; full text is never kept. */
+internal const val MAX_TOOL_OUTPUT_CHARS = 4000
+
+/** Truncate with an explicit marker rather than silently cutting text. */
+internal fun boundToolOutput(s: String): String =
+    if (s.length <= MAX_TOOL_OUTPUT_CHARS) s else s.take(MAX_TOOL_OUTPUT_CHARS) + "\n… (truncated)"
+
 /**
- * Extracts `end_time - start_time` (epoch ms) from a tool result's `metadata`.
- *
- * The field is a JSON STRING on the wire, not an object, so it needs a second
- * parse. Anything unexpected yields 0: a wrong duration is worse than none.
+ * Reads `tool_result.metadata` as an object. v0.100.0 encodes it as a JSON
+ * STRING; a few fixtures/history shapes send an object directly. Anything
+ * malformed yields null - never throws and never invents fields.
  */
-private fun parseResultDurationMs(metadata: String?): Long {
-    if (metadata.isNullOrBlank()) return 0L
-    val root = runCatching { JsonParser.parseString(metadata) }.getOrNull() ?: return 0L
-    if (!root.isJsonObject) return 0L
-    val obj = root.asJsonObject
+private fun parseResultMetadata(raw: JsonElement?): JsonObject? {
+    if (raw == null || raw.isJsonNull) return null
+    if (raw.isJsonObject) return runCatching { raw.asJsonObject }.getOrNull()
+    if (!raw.isJsonPrimitive) return null
+    val text = runCatching { raw.asString }.getOrNull()?.takeIf { it.isNotBlank() } ?: return null
+    val root = runCatching { JsonParser.parseString(text) }.getOrNull() ?: return null
+    return if (root.isJsonObject) runCatching { root.asJsonObject }.getOrNull() else null
+}
+
+/**
+ * Extracts `end_time - start_time` (epoch ms) from a tool result's metadata.
+ * Anything unexpected yields 0: a wrong duration is worse than none.
+ */
+private fun parseResultDurationMs(obj: JsonObject?): Long {
+    if (obj == null) return 0L
     val start = obj.optLongOrNull("start_time") ?: return 0L
     val end = obj.optLongOrNull("end_time") ?: return 0L
     return if (end >= start) end - start else 0L

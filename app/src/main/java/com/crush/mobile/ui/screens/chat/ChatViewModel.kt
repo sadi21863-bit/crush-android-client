@@ -7,6 +7,11 @@ import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.crush.mobile.debug.FaultHooks
 import com.crush.mobile.execution.ConfirmedApply
+import com.crush.mobile.execution.PromptIdentity
+import com.crush.mobile.execution.PromptOwner
+import com.crush.mobile.execution.PromptVerdict
+import com.crush.mobile.execution.RunWaitPolicy
+import com.crush.mobile.execution.WaitDecision
 import com.crush.mobile.execution.EventConnectionPort
 import com.crush.mobile.execution.CancellationOutcome
 import com.crush.mobile.execution.ExecutionLifecycle
@@ -44,6 +49,7 @@ import com.crush.mobile.domain.provider.Providers
 import com.crush.mobile.domain.file.WorkspaceSnapshotter
 import com.crush.mobile.data.crush.SetModelRequest
 import com.crush.mobile.data.crush.StreamMessage
+import com.crush.mobile.data.crush.ToolResult
 import com.crush.mobile.data.crush.WorkspaceLease
 import com.crush.mobile.data.crush.PermissionPolicyException
 import com.crush.mobile.data.crush.WorkspaceManager
@@ -90,6 +96,13 @@ class ChatViewModel(
     @Suppress("StaticFieldLeak") private val context: Context,
     private val container: AppContainer,
     /**
+     * D7: the engine instance this controller is bound to. Production
+     * controllers are created per instance by [AppContainer.chatControllerFor]
+     * and live for the process, not for a navigation entry. Null keeps the
+     * legacy construction shape used by older tests/callers.
+     */
+    initialInstanceKey: String? = null,
+    /**
      * Test seam (Phase 0 of the split research): production defaults to the
      * real UDS client. A Robolectric/JVM test can inject a MockWebServer-backed
      * factory without changing any behaviour on the default path.
@@ -109,6 +122,17 @@ class ChatViewModel(
     private val promptWaitMs: Long = PROMPT_WAIT_MS,
 ) : ViewModel() {
 
+    private val boundInstanceKey: String? = initialInstanceKey
+
+    /**
+     * The project this controller belongs to, captured once. A per-instance
+     * controller continues its run while another project is on screen; reading
+     * the container's mutable ACTIVE project in workspaceRoot()/send() would
+     * retarget that run to the newly visible project.
+     */
+    private val boundProject: ProjectRef? =
+        initialInstanceKey?.let { container.projectRefForInstance(it) }
+
     private val gson = Gson()
     private val secureKeys = SecureKeyStore(context)
 
@@ -124,8 +148,101 @@ class ChatViewModel(
      * The URL host/port are shape-only - CrushApi routes them through
      * junixsocket's factory onto the socket file.
      */
+    /**
+     * Host-test seam for the api factory (MockWebServer via
+     * `CrushApi(baseUrlOverride = ...)`). Production leaves this null and uses
+     * the per-instance UDS path only.
+     */
+    @Volatile
+    internal var apiFactoryForTest: ((Int) -> CrushApi)? = null
+
+    /**
+     * Test seams for the D4/A4 clock and busy probe. Production leaves both
+     * null; the loop then uses the system clock and the real `agentInfo` probe.
+     */
+    @Volatile
+    internal var nowMsForTest: (() -> Long)? = null
+
+    @Volatile
+    internal var busyProbeForTest: (suspend (RunIdentity) -> Boolean?)? = null
+
+    /**
+     * Host crash-point harness seam (deterministic, test-only). Production
+     * leaves it null; a test arms one boundary and throws to simulate process
+     * death without killing the test JVM. The durable writes at each boundary
+     * are the real send-kernel writes, not a test double.
+     */
+    @Volatile
+    internal var sendCrashPointHookForTest: ((String) -> Unit)? = null
+
+    private fun clockNow(): Long = nowMsForTest?.invoke() ?: clock()
+
+    private suspend fun probeEngineBusy(identity: RunIdentity): Boolean? {
+        // A test override that returns null means "unprobeable" — do not let
+        // the elvis operator fall through to the real engine probe.
+        busyProbeForTest?.let { return it(identity) }
+        return runCatchingNonCancellation {
+            crushApi(identity.port).agentInfo(identity.workspaceId).isBusy
+        }.getOrNull()
+    }
+
+    /**
+     * Host-test seam: binds a prepared session without bootstrapping an engine.
+     * Used only by deterministic send/crash and question-readback harnesses.
+     */
+    internal fun prepareBoundSessionForTest(
+        manager: WorkspaceManager,
+        port: Int,
+        workspaceId: String,
+        sessionId: String,
+        apiFactory: (Int) -> CrushApi,
+    ) {
+        apiFactoryForTest = apiFactory
+        this.workspaces = manager
+        this.port = port
+        this.wsId = workspaceId
+        _state.update {
+            it.copy(
+                activeSessionId = sessionId,
+                phase = "ready",
+                engineReady = true,
+                selectedModel = "",
+                input = "test prompt",
+            )
+        }
+    }
+
+    /** Host-test seam: seed the live bubble `awaitStream` finalises. */
+    internal fun seedStreamingBubbleForTest(id: String = "test-bubble"): String {
+        _state.update {
+            it.copy(
+                isStreaming = true,
+                messages = it.messages + ChatMessage(
+                    id = id,
+                    role = "assistant",
+                    text = "",
+                    isStreaming = true,
+                ),
+            )
+        }
+        return id
+    }
+
+    /** Host-test seam: seed a prompt for the parked-prompt ceiling test. */
+    internal fun seedPendingQuestionForTest(question: PendingQuestion) {
+        _state.update { it.copy(pendingQuestion = question) }
+    }
+
+    /** Host-test seam: drive the real awaitStream loop in a test scope. */
+    internal suspend fun awaitStreamForTest(
+        events: kotlinx.coroutines.flow.Flow<CrushEvent>,
+        runId: String,
+        handle: RunHandle,
+        identity: RunIdentity,
+    ) = awaitStream(events, runId, handle, identity)
+
     private fun crushApi(port: Int, key: String = instanceKey): CrushApi =
-        apiFactory(port, key)
+        apiFactoryForTest?.invoke(port) ?: apiFactory(port, key)
 
     /**
      * The engine INSTANCE this session binds to (ADR-0001 accepted shape,
@@ -138,12 +255,13 @@ class ChatViewModel(
      * death naturally: repoDir is re-read from the container, not stored as
      * ViewModel state).
      */
-    private var instanceKey: String = ""
+    private var instanceKey: String = initialInstanceKey ?: ""
 
     /** The workspace cwd handed to the engine for THIS instance. */
     private fun workspacePathFor(): String {
-        val ref = container.activeProjectRef
-        return ref?.repoDir?.absolutePath ?: File(context.filesDir, "workspace").absolutePath
+        val dir = boundProject?.repoDir
+            ?: if (boundInstanceKey == null) container.activeProjectRef?.repoDir else null
+        return dir?.absolutePath ?: File(context.filesDir, "workspace").absolutePath
     }
 
     /** The engine state dir for THIS instance (isolated per project). */
@@ -668,7 +786,14 @@ class ChatViewModel(
      * settings flow re-emits on every other preference change too and rebuilding
      * the workspace for a theme tweak would be absurd.
      */
+    @Volatile
+    private var providerObserverBound: Boolean = false
+    @Volatile
+    private var reasoningObserverBound: Boolean = false
+
     fun observeProviderChanges() {
+        if (providerObserverBound) return
+        providerObserverBound = true
         viewModelScope.launch {
             container.settingsRepository.settings
                 .map { it.providerId }
@@ -696,6 +821,8 @@ class ChatViewModel(
      * `OFF` has to discard reasoning at arrival rather than only at render.
      */
     fun observeReasoningDisplay() {
+        if (reasoningObserverBound) return
+        reasoningObserverBound = true
         viewModelScope.launch {
             container.settingsRepository.settings
                 .map { it.reasoningDisplay }
@@ -778,6 +905,18 @@ class ChatViewModel(
                 "" to "switching to the workspace..."
         }
         val (key, phaseText) = derivation
+        // A per-instance controller must never re-target itself on a stale
+        // composition: its run identity and workspace root are fixed to its
+        // own instance key. The screen swaps the controller when the binding
+        // changes, so mismatch here means a stale effect and is ignored.
+        if (boundInstanceKey != null && key != boundInstanceKey) {
+            AppLog.w(
+                TAG,
+                "bindProject ignored: controller is fixed to '$boundInstanceKey' " +
+                    "but active binding is '$key'"
+            )
+            return
+        }
         if (key == instanceKey) {
             // P2: same binding, but this screen may be a recreation that never
             // saw the stop. Adopting is idempotent.
@@ -822,6 +961,8 @@ class ChatViewModel(
                 pendingPermission = null,
                 pendingQuestion = null,
                 isStreaming = false,
+                waitingNote = null,
+                ambiguousPrompt = null,
             )
         }
         // Re-drive the target instance immediately: if it is already Running
@@ -1471,11 +1612,47 @@ class ChatViewModel(
         // live through per-run channels while the durable execution never gets
         // terminal evidence. Rebuild whenever the reader is not current.
         val current = eventConnection
-        if (current != null && identity == connectionIdentity &&
-            container.executionEventAdapter.isConnectionCurrent(instanceKey)
-        ) {
-            container.executionEventAdapter.ensureAttached(instanceKey, ws, clientId)
+        val adapter = container.executionEventAdapter
+        val sseBase = OkHttpClient.Builder()
+            .connectTimeout(5, TimeUnit.SECONDS)
+            .readTimeout(0, TimeUnit.SECONDS)
+            .writeTimeout(10, TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .build()
+        // Same socket identity with a CURRENT adapter epoch is a reclaim, not
+        // an engine invalidation. This covers both a returning controller whose
+        // registry entry was revoked while idle and a new controller adopting
+        // the live process-scoped reader. Re-register ownership (clearing any
+        // deferred revocation for this same connection) and restart a stopped
+        // reader; NEVER call adapter.close/EngineInvalidationProbe here, which
+        // would mark a live run UNKNOWN and retire its declaration (device
+        // 2026-12-17).
+        val reusable = (current != null && identity == connectionIdentity &&
+            adapter.isConnectionCurrent(instanceKey)) ||
+            adapter.isConnectionCurrentFor(instanceKey, socketFile)
+        if (reusable) {
+            adapter.attach(
+                instanceKey,
+                ws,
+                clientId,
+                p,
+                socketFile,
+                connectionOwnerEpoch,
+                runInFlightOnKey = { container.engineRunInFlightFor == instanceKey },
+                clientSource = { file -> EngineSockets.okClient(file, sseBase) },
+            )
+            eventRouter = adapter.router(instanceKey) ?: return
+            eventConnection = adapter.connection(instanceKey)
+            connectionIdentity = identity
+            registeredConnectionKey = instanceKey
             return
+        }
+        // Only a genuine transport identity change (not a same-socket reclaim)
+        // fires the invalidation probe; a stale epoch was already invalidated
+        // by its engine lifecycle source and adapter.attach replaces the reader
+        // and retires its old declarations without a second bump.
+        if (connectionIdentity != null && connectionIdentity != identity) {
+            adapter.close(instanceKey)
         }
         AppLog.i(
             TAG,
@@ -1484,14 +1661,6 @@ class ChatViewModel(
         // A1: the process-scoped adapter now owns the CrushConnection and
         // CrushEventRouter. The VM keeps references only for per-turn
         // register/complete/unregister; it no longer constructs or stops them.
-        val adapter = container.executionEventAdapter
-        adapter.close(instanceKey)
-        val sseBase = OkHttpClient.Builder()
-            .connectTimeout(5, TimeUnit.SECONDS)
-            .readTimeout(0, TimeUnit.SECONDS)
-            .writeTimeout(10, TimeUnit.SECONDS)
-            .retryOnConnectionFailure(true)
-            .build()
         adapter.attach(
             instanceKey,
             ws,
@@ -1507,6 +1676,21 @@ class ChatViewModel(
         connectionIdentity = identity
         registeredConnectionKey = instanceKey
         AppLog.i(TAG, "long-lived event stream attached to $ws")
+    }
+
+    /**
+     * D7: called when the screen re-attaches to a still-live controller (for
+     * example returning to a project whose engine kept running in the
+     * background). Makes sure the long-lived event reader is registered and
+     * started again without touching any run or lease. A no-op until this
+     * controller has a ready workspace.
+     */
+    fun ensureEventStreamAttached() {
+        if (locked) return
+        if (!engineReadyNow()) return
+        val ws = wsId ?: return
+        val cid = workspaces?.clientId ?: return
+        attachEventStream(ws, cid)
     }
 
     /** The workspace we should be attached to right now, preferring the newest. */
@@ -1565,22 +1749,28 @@ class ChatViewModel(
     }
 
     override fun onCleared() {
-        AppLog.i(TAG, "A1 onCleared: detach only; process transport stays")
-        // A1: leaving a screen only detaches observation. The controller keeps
-        // the execution; no cancel, no engine stop, no prompt discard, and
-        // NO registry revoke: revoke stops the process-owned reader, and the
-        // registry's epoch-checked attach already supersedes stale observers.
+        AppLog.i(
+            TAG,
+            "controller cleared: observation detaches; execution belongs to the container"
+        )
+        // D7: the controller is container-scoped and cleared only when its
+        // instance/process goes away. A screen leaving never clears it and
+        // therefore never abandons a live lease or cancels the run coroutine.
+        // A run lease is settled by the registry (cancel / run_complete /
+        // onEngineStopped); a clear during shell shutdown is covered by that
+        // same path.
         container.executionController.unsubscribeOwner(connectionOwnerEpoch)
         registeredConnectionKey = null
-        // P2: the run's lease belongs to the container. A RUNNING run whose
-        // screen is gone can no longer prove it stopped - it is recorded as
-        // CANCELLATION_UNKNOWN and its session is quarantined. A CANCELLING
-        // lease is deliberately left alone: its cancel coroutine lives on the
-        // container's scope and must not be cancelled by this teardown.
-        activeRun?.lease?.let { container.runLeases.abandonOnDetach(it) }
         activeRun = null
         pendingCancellation = null
     }
+
+    /**
+     * D7 test seam: the controller's own lifecycle scope. Tests launch a
+     * deferred "run" through it to prove navigation never cancels the owner.
+     * Production code never calls this.
+     */
+    internal fun ownedScopeForTest(): kotlinx.coroutines.CoroutineScope = viewModelScope
 
     /**
      * Finds the newest session that actually has content, so a relaunch resumes
@@ -1977,12 +2167,15 @@ class ChatViewModel(
             // keeping: tool activity is replayed too, finish-error rows are
             // preserved (the audit's invisible failed turns - see [replayRow]),
             // and mid-stream empty snapshots stay dropped.
-            val replayed = history.mapNotNull { m ->
-                replayRow(
-                    m,
-                    keepReasoning = _state.value.reasoningDisplay != ReasoningDisplay.OFF
-                )
-            }
+            val replayed = applyToolResultRows(
+                history.mapNotNull { m ->
+                    replayRow(
+                        m,
+                        keepReasoning = _state.value.reasoningDisplay != ReasoningDisplay.OFF
+                    )
+                },
+                history,
+            )
 
             wsId = ws
             // The state write below is the single place the viewed session
@@ -2292,6 +2485,52 @@ class ChatViewModel(
     }
 
     /**
+     * A3/X1: bounded history read-back after an ambiguous answer POST.
+     *
+     * Only proven shapes can confirm; a fetch failure/timeout is simply not
+     * confirmed (the caller reports the answer as ambiguous, never as success
+     * or failure). Never logs the raw tool_call_id.
+     */
+    private suspend fun readBackQuestionAnswer(
+        q: PendingQuestion,
+        batch: AskBatch,
+        answers: List<AskAnswerDraft>,
+        ws: String,
+        portNow: Int,
+    ): QuestionReadbackOutcome {
+        if (q.toolCallId.isBlank()) return QuestionReadbackOutcome.Unsupported
+        // Shape check before any history fetch: unsupported batches must not
+        // even query (and can never confirm) the X1-proven text shape.
+        if (QuestionReadback.check(batch, answers, q.toolCallId, emptyList()) ==
+            QuestionReadbackOutcome.Unsupported
+        ) {
+            return QuestionReadbackOutcome.Unsupported
+        }
+        val sid = q.sessionId.ifBlank { sessionId.orEmpty() }
+        if (sid.isBlank()) return QuestionReadbackOutcome.Unsupported
+        val fetched = withTimeoutOrNull(QUESTION_READBACK_TIMEOUT_MS) {
+            runCatchingNonCancellation { crushApi(portNow).messages(ws, sid) }
+        }
+        if (fetched == null) {
+            AppLog.w(TAG, "question answer read-back timed out after ${QUESTION_READBACK_TIMEOUT_MS}ms")
+            return QuestionReadbackOutcome.NotConfirmed
+        }
+        val history = fetched.getOrNull()
+        if (history == null) {
+            AppLog.w(
+                TAG,
+                "question answer read-back failed: " +
+                    (fetched.exceptionOrNull()?.message ?: "empty result"),
+            )
+            return QuestionReadbackOutcome.NotConfirmed
+        }
+        return QuestionReadback.check(batch, answers, q.toolCallId, history)
+    }
+
+    /** True when the agent is waiting on the user, so the UI can show a badge. */
+    val awaitingPermission: Boolean get() = _state.value.pendingPermission != null
+
+    /**
      * Cancels an agent blocked on a question batch (analysis Ã‚Â§4 P0-3).
      *
      * A12 adds the answering path in [submitQuestion]; this function remains
@@ -2398,14 +2637,11 @@ class ChatViewModel(
                             batchId = batch.batchId.ifBlank { q.id },
                             answers = answers,
                         )
-                        val sent = runCatchingNonCancellation { crushApi(portNow).answerQuestions(ws, payload) }
-                            .onFailure {
-                                AppLog.w(TAG, "question answer failed: ${it.message}; dialog kept open")
-                            }
-                            .isSuccess
-                        if (!sent) {
-                            "Could not send the answer. The question is still open."
-                        } else {
+                        val attempted = runCatchingNonCancellation {
+                            crushApi(portNow).answerQuestions(ws, payload)
+                        }
+                        val resolution = attempted.getOrNull()
+                        if (attempted.isSuccess && resolution?.resolved == true) {
                             // R37 C6: the POST resolved, but the ack is not
                             // recorded yet. A debug-armed hook can crash here.
                             FaultHooks.afterQuestionAnswerPost()
@@ -2415,6 +2651,35 @@ class ChatViewModel(
                                     "(${answers.size} responses)"
                             )
                             null
+                        } else {
+                            val reason = when {
+                                attempted.isFailure -> "post_failed:" +
+                                    (attempted.exceptionOrNull()?.javaClass?.simpleName ?: "error")
+                                else -> "resolved_false"
+                            }
+                            // A3/X1 lost-ack follow-through: a failed POST or
+                            // `resolved=false` is NOT proof the answer did not
+                            // land. Try the proven textual history read-back
+                            // before deciding; an unproven shape stays an
+                            // explicit ambiguous submission (never auto-retried).
+                            val readback = readBackQuestionAnswer(q, batch, answers, ws, portNow)
+                            if (readback == QuestionReadbackOutcome.Confirmed) {
+                                FaultHooks.afterQuestionAnswerPost()
+                                AppLog.w(
+                                    TAG,
+                                    "question batch ${batch.batchId.take(12)} answer " +
+                                        "confirmed by history read-back ($reason)"
+                                )
+                                null
+                            } else {
+                                AppLog.w(
+                                    TAG,
+                                    "question batch ${batch.batchId.take(12)} answer " +
+                                        "AMBIGUOUS ($reason, readback=${readback.name.lowercase()}); " +
+                                        "dialog kept open, not auto-retried"
+                                )
+                                ANSWER_AMBIGUOUS_NOTICE
+                            }
                         }
                     }
                 },
@@ -2478,7 +2743,14 @@ class ChatViewModel(
         // whole window, so a double-tap started two runs; both wrote to the same
         // streamingId and the replies interleaved into one bubble.
         // Clear any stale stop notice from a previous run.
-        _state.update { it.copy(isStreaming = true, stopNotice = null) }
+        _state.update {
+            it.copy(
+                isStreaming = true,
+                stopNotice = null,
+                waitingNote = null,
+                ambiguousPrompt = null,
+            )
+        }
         val p = port ?: run { _state.update { it.copy(isStreaming = false) }; return }
         val mgr = workspaces ?: run {
             _state.update { it.copy(isStreaming = false) }
@@ -2490,7 +2762,10 @@ class ChatViewModel(
         // rest (workspace/session/execution/run/port) is frozen later, exactly
         // once, immediately before the POST.
         val turnId = UUID.randomUUID().toString()
-        val projectId = container.activeProjectRef?.id?.toString()
+        val projectId = (
+            boundProject?.id
+                ?: if (boundInstanceKey == null) container.activeProjectRef?.id else null
+            )?.toString()
 
         // P2: the engine lease is acquired BEFORE any work starts and is the
         // ONLY gate for a new run. Fails closed while a previous run is
@@ -2834,6 +3109,7 @@ class ChatViewModel(
                     failure = why
                     break
                 }
+                sendCrashPointHookForTest?.invoke("AFTER_INTENT_PERSISTED")
                 // Let the adapter recognize this run's real frames as CONFIRMED
                 // and record this screen as an observer (detach is separate).
                 // P3: the declaration carries the per-instance generation and
@@ -2890,22 +3166,39 @@ class ChatViewModel(
                     failure = why
                     break
                 }
-                val sent = withTimeoutOrNull(sendTimeoutMs) {
-                    // CAPTURE THE WORKSPACE JUST BEFORE THE PROMPT.
-                    // The engine's filetracker names the files a session touched but
-                    // carries no before-image, and the workspace is our own
-                    // filesDir/workspace. So the before side has to be read now: this
-                    // is the only moment the file exists in its pre-edit state.
-                    // Snapshotting AFTER the turn would capture the after-image twice
-                    // and every touched file would render as "+N -0", telling the user
-                    // the agent rewrote a file when it changed one line. Clearing any
-                    // stale rows first means a failed turn leaves no phantom diff.
-                    workspaceSnapshot = fileChangeProjector.captureBefore(
-                        capture,
-                        workspaceSnapshot
+                sendCrashPointHookForTest?.invoke("AFTER_SENT_MARKED")
+                // A4: the snapshot has its own bounded budget and completes
+                // BEFORE the dedicated send budget starts. It runs off the main
+                // thread so a pathological tree cannot block UI; a timeout is
+                // an honest "not measured" snapshot (null), never an abort of
+                // the prompt POST itself.
+                val captured = SendBudget.snapshot {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        // CAPTURE THE WORKSPACE JUST BEFORE THE PROMPT.
+                        // The engine's filetracker names the files a session touched but
+                        // carries no before-image, and the workspace is our own
+                        // filesDir/workspace. So the before side has to be read now: this
+                        // is the only moment the file exists in its pre-edit state.
+                        // Snapshotting AFTER the turn would capture the after-image twice
+                        // and every touched file would render as "+N -0", telling the user
+                        // the agent rewrote a file when it changed one line. Clearing any
+                        // stale rows first means a failed turn leaves no phantom diff.
+                        fileChangeProjector.captureBefore(capture, workspaceSnapshot)
+                    }
+                }
+                workspaceSnapshot = captured
+                if (captured == null) {
+                    AppLog.w(
+                        TAG,
+                        "pre-turn snapshot unavailable after " +
+                            "${SendBudget.SNAPSHOT_TIMEOUT_MS}ms; send keeps its own budget",
                     )
-                    _state.update { it.copy(fileChanges = null) }
-                    runCatchingNonCancellation { api.send(targetWs, AgentMessageRequest(targetSid, text, runId)) }
+                }
+                _state.update { it.copy(fileChanges = null) }
+                val sent = SendBudget.send(sendTimeoutMs) {
+                    runCatchingNonCancellation {
+                        api.send(targetWs, AgentMessageRequest(targetSid, text, runId))
+                    }
                 }
                 val msg = when {
                     sent == null -> "send timed out"
@@ -2939,6 +3232,7 @@ class ChatViewModel(
                 if (msg == null) {
                     accepted = true
                     failure = null
+                    sendCrashPointHookForTest?.invoke("AFTER_POST_BEFORE_ACK")
                     // A2 remediation: the durable ack must COMMIT before the
                     // in-memory controller is allowed to claim acknowledgement.
                     // A refused (0-row) or failed write leaves an honest
@@ -2963,6 +3257,7 @@ class ChatViewModel(
                         failure = why
                         break
                     }
+                    sendCrashPointHookForTest?.invoke("AFTER_ACK_PERSISTED")
                     // 202 is NOT running/completed; only now advance in memory.
                     container.executionController.markSubmissionAcknowledged(execution.executionId)
                     // A confirmed frame may have beaten the durable ack; replay
@@ -3067,12 +3362,18 @@ class ChatViewModel(
                     it.copy(
                         isStreaming = false,
                         pendingPermission = null,
-                        pendingQuestion = null
+                        pendingQuestion = null,
+                        waitingNote = null,
+                        ambiguousPrompt = null,
                     )
                 }
             } else {
                 _state.update {
-                    it.copy(pendingPermission = null, pendingQuestion = null)
+                    it.copy(
+                        pendingPermission = null,
+                        pendingQuestion = null,
+                        waitingNote = null,
+                    )
                 }
             }
             // Finalise the live bubble no matter how the turn ended.
@@ -3171,8 +3472,11 @@ class ChatViewModel(
      * wrong tree and every engine-made file rendered as
      * "(unreadable, binary, or too large)" while the true folder held them.
      */
-    private fun workspaceRoot(): File =
-        container.activeProjectRef?.repoDir ?: EnginePaths(context).workspace
+    private fun workspaceRoot(): File {
+        val bound = boundProject?.repoDir
+            ?: if (boundInstanceKey == null) container.activeProjectRef?.repoDir else null
+        return bound ?: EnginePaths(context).workspace
+    }
 
     /**
      * Applies the projector's outcome to the rail.
@@ -3239,6 +3543,37 @@ class ChatViewModel(
      * what keeps the hang detector honest until the engine acknowledged it
      * (CANCEL-01). On StopStream and CancellationException nothing changed.
      */
+    /** A3/D3: the single live execution allowed to own a prompt on this run. */
+    private fun activePromptOwners(identity: RunIdentity): List<PromptOwner> {
+        val lease = container.runLeases.peek(identity.instanceKey)
+        if (lease.state != RunLeaseState.RUNNING) return emptyList()
+        if (lease.identity?.runId != identity.runId) return emptyList()
+        return listOf(
+            PromptOwner(
+                sessionId = identity.sessionId,
+                runId = identity.runId,
+                generation = identity.engineGeneration,
+                executionId = identity.executionId,
+            )
+        )
+    }
+
+    /** A3/X1: persist the correlated prompt's tool_call_id as read-back key. */
+    private suspend fun recordPromptProvenance(identity: RunIdentity, toolCallId: String?) {
+        val ref = toolCallId?.trim().orEmpty()
+        if (ref.isEmpty()) return
+        runCatchingNonCancellation {
+            container.executionStore.recordPromptRef(
+                identity.executionId,
+                identity.runId,
+                identity.engineGeneration,
+                ref,
+            )
+        }.onFailure {
+            AppLog.w(TAG, "prompt provenance not recorded for run=${identity.runId.take(8)}: ${it.message}")
+        }
+    }
+
     private suspend fun awaitStream(
         events: kotlinx.coroutines.flow.Flow<CrushEvent>,
         runId: String,
@@ -3260,12 +3595,15 @@ class ChatViewModel(
             override fun appendReport(message: StreamMessage) =
                 appendReportRow(handle, message)
 
-            override suspend fun probeBusy(): Boolean? =
-                runCatchingNonCancellation {
-                    crushApi(identity.port).agentInfo(identity.workspaceId).isBusy
-                }.getOrNull()
+            override suspend fun probeBusy(): Boolean? = probeEngineBusy(identity)
 
             override suspend fun cancelOnExpiry() = awaitServerCancel(handle, identity)
+
+            override fun setWaitingNote(note: String?) {
+                _state.update { st ->
+                    if (st.waitingNote == note) st else st.copy(waitingNote = note)
+                }
+            }
 
             override suspend fun applyFinishError(message: StreamMessage) {
                 val finishError = message.finishError ?: return
@@ -3306,40 +3644,90 @@ class ChatViewModel(
                 }
             }
 
-            override fun onPermission(request: PermissionRequest) {
-                if (instanceKey == EnginePaths.CHAT_INSTANCE_KEY) {
-                    // S4 DEFENSE LAYER (Q2): Chat is conversation-only. Never
-                    // park an approval dialog on a chat session; auto-deny and
-                    // append the one-per-turn transfer hint.
-                    AppLog.i(TAG, "chat deny-all: ${request.toolName} auto-denied on the pool")
-                    _state.update { st ->
-                        st.copy(
-                            pendingPermission = request,
-                            messages = appendDenialNote(
-                                st.messages,
-                                turnDenialNote(handle.turnId, request.toolName),
-                            ),
+            override suspend fun onPermission(request: PermissionRequest) {
+                val verdict = PromptIdentity.resolve(
+                    frameSessionId = request.sessionId,
+                    toolCallId = request.toolCallId,
+                    active = activePromptOwners(identity),
+                    currentGeneration = container.engineGenerationOf(identity.instanceKey),
+                )
+                if (verdict !is PromptVerdict.Owned) {
+                    val reason = (verdict as? PromptVerdict.Ambiguous)?.reason
+                        ?: "unowned"
+                    AppLog.w(
+                        TAG,
+                        "permission prompt AMBIGUOUS ($reason); not attached or " +
+                            "answered for run $runId",
+                    )
+                    _state.update {
+                        it.copy(
+                            ambiguousPrompt =
+                                "An approval request could not be matched to " +
+                                "this active run ($reason). It was not answered " +
+                                "here; stop the run or leave it to the engine.",
                         )
                     }
-                    resolvePermission(allow = false)
                 } else {
-                    AppLog.i(
-                        TAG,
-                        "permission requested: ${request.toolName} (id=${request.id.take(8)}); " +
-                            "pendingPermission SET for run $runId",
-                    )
-                    _state.update { it.copy(pendingPermission = request) }
+                    recordPromptProvenance(identity, request.toolCallId)
+                    if (instanceKey == EnginePaths.CHAT_INSTANCE_KEY) {
+                        // S4 DEFENSE LAYER (Q2): Chat is conversation-only. Never
+                        // park an approval dialog on a chat session; auto-deny and
+                        // append the one-per-turn transfer hint.
+                        AppLog.i(TAG, "chat deny-all: ${request.toolName} auto-denied on the pool")
+                        _state.update { st ->
+                            st.copy(
+                                pendingPermission = request,
+                                messages = appendDenialNote(
+                                    st.messages,
+                                    turnDenialNote(handle.turnId, request.toolName),
+                                ),
+                            )
+                        }
+                        resolvePermission(allow = false)
+                    } else {
+                        AppLog.i(
+                            TAG,
+                            "permission requested: ${request.toolName} (id=${request.id.take(8)}); " +
+                                "pendingPermission SET for run $runId",
+                        )
+                        _state.update { it.copy(pendingPermission = request) }
+                    }
                 }
             }
 
-            override fun onQuestion(question: PendingQuestion) {
-                AppLog.i(TAG, "question batch requested (raw ${question.raw})")
-                _state.update {
-                    it.copy(
-                        pendingQuestion = question,
-                        questionError = null,
-                        questionOperation = null,
+            override suspend fun onQuestion(question: PendingQuestion) {
+                val verdict = PromptIdentity.resolve(
+                    frameSessionId = question.sessionId,
+                    toolCallId = question.toolCallId,
+                    active = activePromptOwners(identity),
+                    currentGeneration = container.engineGenerationOf(identity.instanceKey),
+                )
+                if (verdict !is PromptVerdict.Owned) {
+                    val reason = (verdict as? PromptVerdict.Ambiguous)?.reason
+                        ?: "unowned"
+                    AppLog.w(
+                        TAG,
+                        "question batch AMBIGUOUS ($reason); not attached or " +
+                            "answerable for run $runId",
                     )
+                    _state.update {
+                        it.copy(
+                            ambiguousPrompt =
+                                "The agent asked a question that could not be " +
+                                "matched to this active run ($reason). It was not " +
+                                "answered here; stop the run or leave it to the engine.",
+                        )
+                    }
+                } else {
+                    recordPromptProvenance(identity, verdict.toolCallId ?: question.toolCallId)
+                    AppLog.i(TAG, "question batch requested (raw ${question.raw})")
+                    _state.update {
+                        it.copy(
+                            pendingQuestion = question,
+                            questionError = null,
+                            questionOperation = null,
+                        )
+                    }
                 }
             }
 
@@ -3347,10 +3735,12 @@ class ChatViewModel(
                 container.runLeases.onRunComplete(identity.instanceKey, runId)
             }
         }
+// The clock seam must include the host test override (`nowMsForTest`) as
+// well as the constructor clock, so the D4 fake-clock loop tests drive it.
         RunFrameInterpreter(
             gson = gson,
             sink = sink,
-            clock = clock,
+            clock = { clockNow() },
             streamIdleMs = streamIdleMs,
             idleExtensionsMax = idleExtensionsMax,
             promptWaitMs = promptWaitMs,
@@ -3382,6 +3772,18 @@ class ChatViewModel(
         ) {
             return
         }
+        // Gate B: persist the expiry cancel intent BEFORE the POST (mirrors
+        // RunLeaseRegistry.runCancellation's ordering for a user Stop).
+        runCatchingNonCancellation {
+            container.executionStore.markCancelling(
+                identity.executionId,
+                identity.runId,
+                identity.engineGeneration,
+                "expiry_cancel_requested",
+            )
+        }.onFailure {
+            AppLog.w(TAG, "durable expiry cancel start not recorded: ${it.message}")
+        }
         val result = try {
             runCatchingNonCancellation {
                 crushApi(identity.port).cancel(identity.workspaceId, identity.sessionId)
@@ -3394,11 +3796,47 @@ class ChatViewModel(
             // container would call the engine idle while a cancel was in flight.
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                 container.runLeases.markCancellationUnconfirmed(lease, "expiry_cancel_aborted")
+                runCatchingNonCancellation {
+                    container.executionStore.markCancelUnknown(
+                        identity.executionId,
+                        identity.runId,
+                        identity.engineGeneration,
+                        "expiry_cancel_aborted",
+                    )
+                }
             }
             throw c
         }
         if (result.isSuccess) {
-            container.runLeases.markServerCancelConfirmed(lease, "expiry_cancel_confirmed")
+            // Option (c) applied to the expiry clock: a 2xx only means the
+            // engine accepted the cancel. Only the engine's own per-session
+            // idle proof may settle this as CANCELLED.
+            val idle = container.runLeases.confirmRunFinishedForExpiry(identity)
+            if (idle) {
+                container.runLeases.markServerCancelConfirmed(lease, "cancel_confirmed_idle")
+                runCatchingNonCancellation {
+                    container.executionStore.markCancelConfirmed(
+                        identity.executionId,
+                        identity.runId,
+                        identity.engineGeneration,
+                        "cancel_confirmed_idle",
+                    )
+                }
+            } else {
+                container.runLeases.markCancellationUnconfirmed(
+                    lease,
+                    "cancel_accepted_but_busy",
+                )
+                runCatchingNonCancellation {
+                    container.executionStore.markCancelUnknown(
+                        identity.executionId,
+                        identity.runId,
+                        identity.engineGeneration,
+                        "cancel_accepted_but_busy",
+                    )
+                }
+                _state.update { it.copy(stopNotice = UNCONFIRMED_STOP_NOTICE) }
+            }
         } else {
             AppLog.w(
                 TAG,
@@ -3406,9 +3844,15 @@ class ChatViewModel(
                     "${result.exceptionOrNull()?.message}",
             )
             container.runLeases.markCancellationUnconfirmed(lease, "expiry_cancel_failed")
-            _state.update {
-                it.copy(stopNotice = "The agent did not confirm the stop. It may still be finishing.")
+            runCatchingNonCancellation {
+                container.executionStore.markCancelUnknown(
+                    identity.executionId,
+                    identity.runId,
+                    identity.engineGeneration,
+                    "expiry_cancel_failed",
+                )
             }
+            _state.update { it.copy(stopNotice = UNCONFIRMED_STOP_NOTICE) }
         }
     }
 
@@ -3514,12 +3958,15 @@ class ChatViewModel(
                 val history = runCatchingNonCancellation { crushApi(port).messages(ws, sid) }
                     .onFailure { AppLog.w(TAG, "late report refresh failed: ${it.message}") }
                     .getOrNull() ?: return@repeat
-                val replayed = history.mapNotNull { m ->
-                    replayRow(
-                        m,
-                        keepReasoning = _state.value.reasoningDisplay != ReasoningDisplay.OFF
-                    )
-                }
+                val replayed = applyToolResultRows(
+                    history.mapNotNull { m ->
+                        replayRow(
+                            m,
+                            keepReasoning = _state.value.reasoningDisplay != ReasoningDisplay.OFF
+                        )
+                    },
+                    history,
+                )
                 if (!lateReportRefreshDue(st.messages, replayed)) return@repeat
                 AppLog.i(
                     TAG,
@@ -3764,16 +4211,20 @@ class ChatViewModel(
 
     class Factory(
         private val context: Context,
-        private val container: AppContainer
+        private val container: AppContainer,
+        private val instanceKey: String? = null
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            ChatViewModel(context.applicationContext, container) as T
+            ChatViewModel(context.applicationContext, container, instanceKey) as T
     }
 
     private companion object {
         const val TAG = "ChatViewModel"
-        const val SEND_TIMEOUT_MS = 30_000L
+        const val SEND_TIMEOUT_MS = SendBudget.SEND_TIMEOUT_MS
+
+        /** A3/X1: bound for the lost-ack history read-back fetch. */
+        const val QUESTION_READBACK_TIMEOUT_MS = 5_000L
 
         /**
          * P2: the only wording allowed after a cancellation whose server-side

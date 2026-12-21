@@ -51,6 +51,10 @@ data class ChatUiState(
      * is a false claim about work still happening.
      */
     val stopNotice: String? = null,
+    /** D4: named "awaiting under policy" status while a busy engine is silent. */
+    val waitingNote: String? = null,
+    /** A3/D3: visible state for a prompt that could not be matched to this run. */
+    val ambiguousPrompt: String? = null,
     /**
      * Non-null when a delete could not be confirmed. The session may still
      * exist, and the chat is deliberately left bound rather than optimistically
@@ -142,3 +146,8 @@ val selectedModel: String = "",
         }
     }
 }
+
+/** A3/X1 mixed outcome: the answer may or may not have reached the agent. */
+internal const val ANSWER_AMBIGUOUS_NOTICE =
+    "Could not confirm whether the answer was applied. It may or may not " +
+        "have reached the agent; check the conversation before trying again."

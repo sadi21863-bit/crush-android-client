@@ -34,10 +34,12 @@ on:
   push:
     # Every branch push fired a full gate run, which made the closed
     # v099-experiment evidence lane go red forever (it predates the wrapper
-    # fix). Push builds belong on main; any branch's changes still get
-    # gate runs the moment they open a pull request.
-    branches: [main]
+    # fix). Push builds belong on main and on the active V2.16 planning
+    # branch; any other branch gets gate runs through a pull request, or
+    # explicitly through workflow_dispatch.
+    branches: [main, v2-16-planning-baseline]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   gate:

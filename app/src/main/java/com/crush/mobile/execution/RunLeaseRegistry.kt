@@ -154,6 +154,19 @@ class RunLeaseRegistry(
     private val confirmPollIntervalMs: Long = CONFIRM_POLL_INTERVAL_MS,
     /** Called whenever an instance key starts/stops being held. */
     private val onHoldChanged: (String, Boolean) -> Unit = { _, _ -> },
+    /**
+     * Gate B durable cancel lifecycle. Called on the registry's scope BEFORE
+     * the cancel POST; an exception is logged and does not prevent attempting
+     * the server cancel (the in-memory lease still fails closed).
+     */
+    private val persistCancelStarted: suspend (RunIdentity) -> Unit = {},
+    /**
+     * Called only when THIS cancellation settled the lease (never when a
+     * `run_complete` already decided it). Records the confirmed or UNKNOWN
+     * outcome against the exact durable execution row.
+     */
+    private val persistCancelSettled:
+        suspend (RunIdentity, RunLeaseState, String) -> Unit = { _, _, _ -> },
 ) {
 
     private class Lease(
@@ -357,11 +370,32 @@ class RunLeaseRegistry(
     }
 
     private suspend fun runCancellation(ref: RunLeaseRef, identity: RunIdentity) {
+        // Gate B: persist the cancel intent BEFORE any HTTP request. A crash
+        // after this line leaves a durable CANCELLING row for reconciliation;
+        // failure to write is logged but never blocks the actual cancel.
+        runCatchingNonCancellation { persistCancelStarted(identity) }.onFailure {
+            AppLog.w(
+                TAG,
+                "durable cancel start not recorded for run=${identity.runId.take(8)}: " +
+                    "${it.message}",
+            )
+        }
         // A generation change before the POST means the engine process this run
         // was minted in is gone (or going). We cannot observe its cancel; say so.
         val generationNow = generationOf(identity.instanceKey)
         if (generationNow != identity.engineGeneration) {
-            settle(ref, RunLeaseState.CANCELLATION_UNKNOWN, "engine_generation_changed")
+            val settled = settle(ref, RunLeaseState.CANCELLATION_UNKNOWN, "engine_generation_changed")
+            if (settled) {
+                runCatchingNonCancellation {
+                    persistCancelSettled(
+                        identity,
+                        RunLeaseState.CANCELLATION_UNKNOWN,
+                        "engine_generation_changed",
+                    )
+                }.onFailure {
+                    AppLog.w(TAG, "durable cancel outcome not recorded: ${it.message}")
+                }
+            }
             return
         }
         val result = withTimeoutOrNull(cancelDeadlineMs) {
@@ -384,6 +418,21 @@ class RunLeaseRegistry(
             }
         }
         val settledNow = settle(ref, terminal, detail)
+        if (settledNow) {
+            // Record the outcome only when THIS transition won. If a
+            // run_complete already settled the lease, the adapter writes its
+            // own terminal row; writing here would race and potentially
+            // overwrite a confirmed completion with UNKNOWN.
+            runCatchingNonCancellation {
+                persistCancelSettled(identity, terminal, detail)
+            }.onFailure {
+                AppLog.w(
+                    TAG,
+                    "durable cancel outcome not recorded for run=${identity.runId.take(8)}: " +
+                        "${it.message}",
+                )
+            }
+        }
         if (settledNow && terminal == RunLeaseState.CANCELLATION_UNKNOWN) {
             // Only when THIS transition won: a run_complete that arrived during
             // the confirm budget already settled the lease CANCELLED, and
@@ -396,6 +445,15 @@ class RunLeaseRegistry(
             )
         }
     }
+
+    /**
+     * Option (c) confirmation for an expiry-initiated cancel. The expiry path
+     * in the stream loop owns its own cancel POST (it is driven by the clock,
+     * not by RunHandle.stop); this exposes the SAME bounded idle probe so an
+     * accepted 2xx is never misreported as stopped.
+     */
+    suspend fun confirmRunFinishedForExpiry(identity: RunIdentity): Boolean =
+        confirmFinished(identity)
 
     /**
      * Poll [confirmRunFinished] until it answers true or [confirmDeadlineMs]

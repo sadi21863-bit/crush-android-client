@@ -71,6 +71,10 @@ data class PendingQuestion(
     val raw: JsonElement,
     /** A12: sanitized prompts/choices; null when the payload is unparseable. */
     val batch: AskBatch? = null,
+    /** A3/X1 provenance: frame's session id; blank when the engine omitted it. */
+    val sessionId: String = "",
+    /** A3/X1 provenance: read-back key (`tool_call_id`) observed on the frame. */
+    val toolCallId: String = "",
 )
 
 /** Where a human-readable ask MOST LIKELY lives, ordered by confidence. */

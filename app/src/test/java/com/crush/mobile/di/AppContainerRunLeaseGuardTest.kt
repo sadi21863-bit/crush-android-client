@@ -71,6 +71,27 @@ class AppContainerRunLeaseGuardTest {
         shadowOf(Looper.getMainLooper()).idle()
     }
 
+    /**
+     * 2026-12-16: the real container now persists the durable CANCELLING row
+     * before the cancel POST (Gate B). Room's suspend DAO resumes off the main
+     * looper, so a test must pump both main and let that IO finish rather than
+     * assuming the cancel coroutine settles inside one idle().
+     */
+    // 20 s: Robolectric tests in the full suite have measured up to ~4–8 s of
+    // scheduling/Room latency; 5 s produced a load-only failure on 2026-12-17
+    // and 10 s still timed out once in the 1335-test full suite on 2026-12-18
+    // (the class passed alone each time; same assertion, no production change).
+    private fun awaitCondition(message: String, timeoutMs: Long = 20_000, cond: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            idleMain()
+            if (cond()) return
+            Thread.sleep(10)
+        }
+        idleMain()
+        if (!cond()) org.junit.Assert.fail(message)
+    }
+
     private fun identity(key: String, turnId: String = "turn-1", sessionId: String = "sess-1") =
         RunIdentity(
             projectId = null,
@@ -122,7 +143,9 @@ class AppContainerRunLeaseGuardTest {
         )
 
         gate.complete(Unit)
-        idleMain()
+        awaitCondition("the deferred switch applies after the cancellation settles") {
+            container.activeInstanceKey.value == container.instanceKeyFor(target.id)
+        }
 
         assertEquals(RunLeaseState.CANCELLED, container.runLeases.peek(key).state)
         assertEquals("the deferred switch is applied", container.instanceKeyFor(target.id), container.activeInstanceKey.value)
@@ -152,7 +175,9 @@ class AppContainerRunLeaseGuardTest {
         assertEquals(RunLeaseState.CANCELLING, container.runLeases.peek(key).state)
 
         gate.complete(Unit)
-        idleMain()
+        awaitCondition("the lease settles CANCELLED after the gated POST resolves") {
+            container.runLeases.peek(key).state == RunLeaseState.CANCELLED
+        }
         assertEquals(RunLeaseState.CANCELLED, container.runLeases.peek(key).state)
         assertTrue(
             "the blocked supervisor was never stopped by the refused shutdown",
@@ -176,7 +201,10 @@ class AppContainerRunLeaseGuardTest {
         assertTrue(container.runLeases.isHeld(key))
 
         gate.complete(Unit)
-        idleMain()
+        awaitCondition("the lease settles CANCELLED and releases its hold") {
+            container.runLeases.peek(key).state == RunLeaseState.CANCELLED &&
+                !container.runLeases.isHeld(key)
+        }
         assertEquals(RunLeaseState.CANCELLED, container.runLeases.peek(key).state)
         assertFalse(container.runLeases.isHeld(key))
     }
@@ -195,7 +223,10 @@ class AppContainerRunLeaseGuardTest {
         assertEquals(key, container.engineRunInFlightFor)
 
         gate.complete(Unit)
-        idleMain()
+        awaitCondition("the lease release clears the in-flight marker asynchronously") {
+            !container.runInFlight.value.contains(key) &&
+                container.engineRunInFlightFor == null
+        }
         assertFalse(
             "the lease release is what clears the marker",
             container.runInFlight.value.contains(key),
@@ -224,10 +255,14 @@ class AppContainerRunLeaseGuardTest {
         // Option (c), 2026-12-15: the container wires the real confirm callback
         // into the registry. A cancel the engine accepted but whose session it
         // still reports busy must never become CANCELLED.
+        var confirmProbes = 0
         val busy = AppContainer(
             RuntimeEnvironment.getApplication(),
             runCanceller = { },
-            runFinishedProbe = { false },
+            runFinishedProbe = {
+                confirmProbes++
+                false
+            },
         )
         idleMain()
         val key = "p1"
@@ -250,8 +285,15 @@ class AppContainerRunLeaseGuardTest {
         idleMain()
         assertEquals(RunLeaseState.CANCELLING, busy.runLeases.peek(key).state)
 
-        // The probe keeps answering "busy" until the confirm budget expires.
+        // Let the durable CANCELLING write finish and the probe loop begin
+        // before advancing the virtual clock past the 5 s confirm budget.
+        awaitCondition("the confirm probe is polled while CANCELLING") {
+            confirmProbes > 0
+        }
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(6))
+        awaitCondition("the busy confirm budget expires to CANCELLATION_UNKNOWN") {
+            busy.runLeases.peek(key).state == RunLeaseState.CANCELLATION_UNKNOWN
+        }
 
         assertEquals(RunLeaseState.CANCELLATION_UNKNOWN, busy.runLeases.peek(key).state)
         assertEquals("cancel_accepted_but_busy", busy.runLeases.peek(key).detail)

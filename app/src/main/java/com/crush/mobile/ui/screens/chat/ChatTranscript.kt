@@ -1,6 +1,7 @@
 package com.crush.mobile.ui.screens.chat
 
 import com.crush.mobile.data.crush.StreamMessage
+import com.crush.mobile.data.crush.ToolResult
 
 /**
  * Converts one persisted engine message into its history-replay row, or null.
@@ -52,6 +53,41 @@ internal fun replayRow(m: StreamMessage, keepReasoning: Boolean = true): ChatMes
                 unknownText = m.unknownText
             )
         else -> null
+    }
+}
+
+/**
+ * Gate Part 3: history replay joins each `role="tool"` result message to the
+ * assistant tool-call row it belongs to (by `tool_call_id`, never by position).
+ * Replayed rows therefore keep the engine's own duration, failure flag and
+ * real output/error text instead of showing a bare "completed" call.
+ */
+internal fun applyToolResultRows(
+    replayed: List<ChatMessage>,
+    history: List<StreamMessage>,
+): List<ChatMessage> {
+    val results = LinkedHashMap<String, ToolResult>()
+    history.forEach { m ->
+        if (m.role == "tool") {
+            m.toolResults.forEach { r ->
+                if (r.toolCallId.isNotBlank()) results[r.toolCallId] = r
+            }
+        }
+    }
+    if (results.isEmpty()) return replayed
+    return replayed.map { row ->
+        if (row.tools.isEmpty()) return@map row
+        row.copy(
+            tools = row.tools.map { tool ->
+                val r = results[tool.id] ?: return@map tool
+                tool.copy(
+                    state = if (r.failed) ToolState.FAILED else ToolState.COMPLETED,
+                    durationMs = if (r.durationMs > 0L) r.durationMs else tool.durationMs,
+                    output = if (r.failed) tool.output else r.output.ifBlank { tool.output },
+                    error = if (r.failed) r.error ?: tool.error else tool.error,
+                )
+            }
+        )
     }
 }
 

@@ -29,7 +29,14 @@ fun ChatScreen(
 ) {
     val context = LocalContext.current
     val container: AppContainer = (context.applicationContext as CrushMobileApp).container
-    val vm: ChatViewModel = viewModel(factory = ChatViewModel.Factory(context, container))
+    // D7 (execution ownership): the controller is container-scoped PER ENGINE
+    // INSTANCE. The screen is only a view over it, so leaving this destination
+    // (Settings, Projects, a deep link, activity recreation) never clears the
+    // controller and never cancels an active run's coroutine.
+    val activeInstanceKey by container.activeInstanceKey.collectAsStateWithLifecycle()
+    val vm: ChatViewModel = remember(activeInstanceKey) {
+        container.chatControllerFor(activeInstanceKey)
+    }
     // Phase 2a's coherent snapshot is the ONLY source of renderable state: the
     // binding/key pair and the engine sample are assembled together, so content
     // can never be composed from a new binding with the previous engine's state.
@@ -39,13 +46,12 @@ fun ChatScreen(
     // own engine child). The container flips this flow when the Projects
     // surface opens a project.
     val engineState by container.engineStateForActiveInstance.collectAsStateWithLifecycle()
-    val activeInstanceKey by container.activeInstanceKey.collectAsStateWithLifecycle()
     val keyAvailable by container.keyAvailable.collectAsStateWithLifecycle()
 
     // Tell the ViewModel the gate is closed. It cannot infer this: the lock state
     // lives in MainActivity, and composing this screen behind an overlay was
     // exactly how the engine booted and the key decrypted while locked.
-    LaunchedEffect(isLocked) { vm.onLockStateChanged(isLocked) }
+    LaunchedEffect(vm, isLocked) { vm.onLockStateChanged(isLocked) }
 
     // Prewarm is read from the coherent host snapshot - the SAME TuningPolicy
     // result AppContainer.applyTuning pushes into the supervisor. A separate
@@ -81,7 +87,7 @@ fun ChatScreen(
     // (measured 21:39 on device, test-project). With prewarm OFF the boot
     // defers to the first keystroke instead, which targets the bound instance
     // too (vm.startEngine()).
-    LaunchedEffect(activeInstanceKey, host.inputs.snapshotReady, prewarm) {
+    LaunchedEffect(vm, activeInstanceKey, host.inputs.snapshotReady, prewarm) {
         vm.bindProject()
         // The seed carries prewarm=false and snapshotReady=false. Returning here
         // is what keeps a persisted Off from being overwritten by AUTO on the
@@ -93,23 +99,32 @@ fun ChatScreen(
         } else {
             AppLog.i("Chat", "prewarm off; supervisor deferred to first input for $activeInstanceKey")
         }
+        // Returning to a controller whose engine kept running may find its
+        // deferred reader stopped by the switch-away revocation; restart it
+        // without touching any run or lease.
+        vm.ensureEventStreamAttached()
     }
 
-    LaunchedEffect(engineState) { vm.bindEngine(engineState) }    // Provider is chosen on the Settings screen, which has its own ViewModel.
-    LaunchedEffect(Unit) { vm.observeProviderChanges() }
-    LaunchedEffect(Unit) { vm.observeReasoningDisplay() }
+    LaunchedEffect(vm, engineState) { vm.bindEngine(engineState) }    // Provider is chosen on the Settings screen, which has its own ViewModel.
+    LaunchedEffect(vm) { vm.observeProviderChanges() }
+    LaunchedEffect(vm) { vm.observeReasoningDisplay() }
     // An unlock is the only event that can make a blocked bootstrap retryable;
     // engine state does not change when the user authenticates.
-    LaunchedEffect(keyAvailable) { vm.onKeyAvailable() }
+    LaunchedEffect(vm, keyAvailable) { vm.onKeyAvailable() }
 
     // The content projection is built once per coherent host snapshot.
     val view = remember(host) { host.chat.toViewState(host.inputs) }
 
     // V2-5 IA: the Chat/Code routes are list-first. The same projected state
     // and action seam serve the list; a conversation is one selection away.
-    var showList by rememberSaveable { mutableStateOf(true) }
-    LaunchedEffect(activeInstanceKey) { showList = true }
-    LaunchedEffect(showList, view.run.engineReady, activeInstanceKey) {
+    // D7: keyed to the instance so a return to an already-open conversation
+    // (Settings detour, activity recreation) keeps the conversation instead of
+    // resetting to the list; a live run on this instance always opens on the
+    // running conversation, never behind the session list.
+    var showList by rememberSaveable(activeInstanceKey) {
+        mutableStateOf(!container.runLeases.peek(activeInstanceKey).holdsEngine)
+    }
+    LaunchedEffect(showList, vm, view.run.engineReady, activeInstanceKey) {
         if (showList && view.run.engineReady) {
             vm.dispatch(ChatAction.OpenSessions)
         }

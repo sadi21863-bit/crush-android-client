@@ -1,0 +1,395 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+
+<hierarchy rotation="0">
+
+  <node index="0" text="" resource-id="com.android.systemui:id/navigation_bar_frame" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,1506][720,1600]" drawing-order="0" hint="" display-id="0">
+
+    <node index="0" text="" resource-id="com.android.systemui:id/navigation_bar_view" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,1506][720,1600]" drawing-order="1" hint="" display-id="0">
+
+      <node index="0" text="" resource-id="com.android.systemui:id/navigation_inflater" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,1506][720,1600]" drawing-order="1" hint="" display-id="0">
+
+        <node index="0" text="" resource-id="com.android.systemui:id/horizontal" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[44,1506][676,1600]" drawing-order="1" hint="" display-id="0">
+
+          <node index="0" text="" resource-id="com.android.systemui:id/nav_buttons" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[44,1506][676,1600]" drawing-order="1" hint="" display-id="0">
+
+            <node index="0" text="" resource-id="com.android.systemui:id/ends_group" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[44,1506][676,1600]" drawing-order="1" hint="" display-id="0">
+
+              <node index="0" text="" resource-id="" class="android.widget.RelativeLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[44,1506][123,1600]" drawing-order="1" hint="" display-id="0" />
+
+              <node index="1" text="" resource-id="" class="android.widget.RelativeLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[123,1506][281,1600]" drawing-order="2" hint="" display-id="0">
+
+                <node index="0" text="" resource-id="com.android.systemui:id/recent_apps" class="android.widget.ImageView" package="com.android.systemui" content-desc="Overview" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[142,1506][262,1600]" drawing-order="1" hint="" display-id="0" />
+
+              </node>
+
+              <node index="2" text="" resource-id="" class="android.widget.RelativeLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[439,1506][597,1600]" drawing-order="4" hint="" display-id="0">
+
+                <node index="0" text="" resource-id="com.android.systemui:id/back" class="android.widget.ImageView" package="com.android.systemui" content-desc="Back" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[458,1506][578,1600]" drawing-order="1" hint="" display-id="0" />
+
+              </node>
+
+              <node index="3" text="" resource-id="" class="android.widget.RelativeLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[597,1506][676,1600]" drawing-order="5" hint="" display-id="0" />
+
+            </node>
+
+            <node index="1" text="" resource-id="com.android.systemui:id/center_group" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[300,1506][420,1600]" drawing-order="2" hint="" display-id="0">
+
+              <node index="0" text="" resource-id="com.android.systemui:id/home" class="android.widget.ImageView" package="com.android.systemui" content-desc="Home" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="true" password="false" editable="false" selected="false" visible-to-user="true" bounds="[300,1506][420,1600]" drawing-order="1" hint="" display-id="0" />
+
+            </node>
+
+          </node>
+
+        </node>
+
+      </node>
+
+    </node>
+
+  </node>
+
+  <node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,0][720,74]" drawing-order="0" hint="" display-id="0">
+
+    <node index="0" text="" resource-id="com.android.systemui:id/status_bar_launch_animation_container" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,0][720,74]" drawing-order="1" hint="" display-id="0" />
+
+    <node index="1" text="" resource-id="com.android.systemui:id/status_bar_container" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,0][720,74]" drawing-order="2" hint="" display-id="0">
+
+      <node index="0" text="" resource-id="com.android.systemui:id/status_bar" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,0][720,74]" drawing-order="1" hint="" display-id="0">
+
+        <node index="0" text="" resource-id="com.android.systemui:id/status_bar_contents" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[44,0][676,74]" drawing-order="3" hint="" display-id="0">
+
+          <node index="0" text="" resource-id="com.android.systemui:id/phone_status_bar_left_container" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[48,16][320,74]" drawing-order="1" hint="" display-id="0">
+
+            <node index="2" text="5:03" resource-id="com.android.systemui:id/clock" class="android.widget.TextView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[53,16][111,74]" drawing-order="4" hint="" display-id="0" />
+
+            <node index="3" text="" resource-id="com.android.systemui:id/notification_icon_area" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[119,16][320,74]" drawing-order="6" hint="" display-id="0">
+
+              <node index="0" text="" resource-id="com.android.systemui:id/notificationIcons" class="android.view.ViewGroup" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[119,16][191,74]" drawing-order="1" hint="" display-id="0">
+
+                <node index="0" text="" resource-id="" class="" package="com.android.systemui" content-desc="Snapchat notification: " checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[119,16][155,74]" drawing-order="1" hint="" display-id="0" />
+
+                <node index="1" text="" resource-id="" class="" package="com.android.systemui" content-desc="Messages notification: " checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[155,16][191,74]" drawing-order="2" hint="" display-id="0" />
+
+                <node index="2" text="" resource-id="" class="" package="com.android.systemui" content-desc="All Video Downloader notification: " checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[178,16][191,74]" drawing-order="7" hint="" display-id="0" />
+
+                <node index="3" text="" resource-id="" class="" package="com.android.systemui" content-desc="YouTube notification: " checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[178,16][191,74]" drawing-order="6" hint="" display-id="0" />
+
+                <node index="4" text="" resource-id="" class="" package="com.android.systemui" content-desc="Android System notification: " checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[178,16][191,74]" drawing-order="5" hint="" display-id="0" />
+
+                <node index="5" text="" resource-id="" class="" package="com.android.systemui" content-desc="Game Centre notification: " checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[178,16][191,74]" drawing-order="4" hint="" display-id="0" />
+
+                <node index="6" text="" resource-id="" class="" package="com.android.systemui" content-desc="Instagram notification: " checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[178,16][191,74]" drawing-order="3" hint="" display-id="0" />
+
+              </node>
+
+            </node>
+
+          </node>
+
+          <node index="1" text="" resource-id="com.android.systemui:id/cutout_space_view" class="android.view.View" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[320,19][400,71]" drawing-order="2" hint="" display-id="0" />
+
+          <node index="2" text="" resource-id="com.android.systemui:id/system_icon_area" class="android.view.ViewGroup" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[400,16][672,74]" drawing-order="3" hint="" display-id="0">
+
+            <node index="0" text="" resource-id="com.android.systemui:id/system_icons" class="android.view.ViewGroup" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[508,16][672,74]" drawing-order="3" hint="" display-id="0">
+
+              <node index="0" text="" resource-id="com.android.systemui:id/statusIcons" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[512,16][602,74]" drawing-order="1" hint="" display-id="0">
+
+                <node index="0" text="" resource-id="" class="" package="com.android.systemui" content-desc="Bluetooth connected." checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[512,24][548,65]" drawing-order="18" hint="" display-id="0" />
+
+                <node index="2" text="" resource-id="com.android.systemui:id/mobile_combo" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="5GSignal strength: 5 out of 5 bars" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[548,24][602,65]" drawing-order="36" hint="" display-id="0">
+
+                  <node index="0" text="" resource-id="" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[548,24][602,65]" drawing-order="1" hint="" display-id="0">
+
+                    <node index="0" text="" resource-id="com.android.systemui:id/mobile_group" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[548,24][602,65]" drawing-order="1" hint="" display-id="0">
+
+                      <node index="0" text="" resource-id="com.android.systemui:id/mobile_container_left" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[548,24][574,65]" drawing-order="6" hint="" display-id="0">
+
+                        <node index="0" text="" resource-id="com.android.systemui:id/mobile_left_mobile_inout" class="android.widget.ImageView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[548,24][565,65]" drawing-order="2" hint="" display-id="0" />
+
+                        <node index="1" text="" resource-id="com.android.systemui:id/mobile_type" class="android.widget.ImageView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[554,30][574,43]" drawing-order="1" hint="" display-id="0" />
+
+                      </node>
+
+                      <node index="1" text="" resource-id="" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[561,24][602,65]" drawing-order="7" hint="" display-id="0">
+
+                        <node index="0" text="" resource-id="com.android.systemui:id/mobile_signal" class="android.widget.ImageView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[561,24][602,65]" drawing-order="4" hint="" display-id="0" />
+
+                      </node>
+
+                    </node>
+
+                  </node>
+
+                </node>
+
+              </node>
+
+              <node index="1" text="" resource-id="com.android.systemui:id/battery" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="Battery charging, 80 percent." checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[602,16][672,74]" drawing-order="2" hint="" display-id="0">
+
+                <node index="0" text="" resource-id="com.android.systemui:id/battery_icon_container" class="android.widget.FrameLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[602,16][659,74]" drawing-order="1" hint="" display-id="0">
+
+                  <node index="0" text="" resource-id="com.android.systemui:id/battery_image" class="android.widget.ImageView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[602,24][659,65]" drawing-order="1" hint="" display-id="0" />
+
+                  <node index="1" text="80" resource-id="com.android.systemui:id/battery_digit" class="android.widget.TextView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[617,33][639,56]" drawing-order="3" hint="" display-id="0" />
+
+                </node>
+
+                <node index="1" text="" resource-id="com.android.systemui:id/battery_charge_out_image" class="android.widget.ImageView" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[659,16][672,74]" drawing-order="2" hint="" display-id="0" />
+
+              </node>
+
+            </node>
+
+            <node index="1" text="" resource-id="com.android.systemui:id/privacy_container" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[659,16][672,74]" drawing-order="4" hint="" display-id="0" />
+
+          </node>
+
+        </node>
+
+        <node index="1" text="" resource-id="com.android.systemui:id/focused_parent" class="android.widget.LinearLayout" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[44,0][320,74]" drawing-order="4" hint="" display-id="0">
+
+          <node index="0" text="" resource-id="com.android.systemui:id/focused_notifi_start" class="android.view.View" package="com.android.systemui" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[53,44][111,46]" drawing-order="1" hint="" display-id="0" />
+
+        </node>
+
+      </node>
+
+    </node>
+
+  </node>
+
+  <node index="0" text="" resource-id="" class="android.widget.FrameLayout" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,0][720,1600]" drawing-order="0" hint="" display-id="0">
+
+    <node index="0" text="" resource-id="" class="android.widget.LinearLayout" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,0][720,1600]" drawing-order="1" hint="" display-id="0">
+
+      <node index="0" text="" resource-id="android:id/content" class="android.widget.FrameLayout" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,0][720,1600]" drawing-order="2" hint="" display-id="0">
+
+        <node index="0" text="" resource-id="" class="androidx.compose.ui.platform.ComposeView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,0][720,1600]" drawing-order="1" hint="" display-id="0">
+
+          <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,0][720,1600]" drawing-order="0" hint="" display-id="0">
+
+            <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,0][720,1600]" drawing-order="0" hint="" display-id="0">
+
+              <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,0][720,1600]" drawing-order="0" hint="" display-id="0">
+
+                <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,74][720,1346]" drawing-order="0" hint="" display-id="0">
+
+                  <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,74][720,1346]" drawing-order="0" hint="" display-id="0">
+
+                    <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,202][720,1186]" drawing-order="0" hint="" display-id="0">
+
+                      <node index="0" text="You" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[647,218][688,250]" drawing-order="0" hint="" display-id="0" />
+
+                      <node index="1" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[56,274][664,665]" drawing-order="1" hint="" display-id="0">
+
+                        <node index="0" text="Use the bash tool with auto_background_after set to 1 second to run this command: sleep 1210 &amp;&amp; echo API35_20MIN_DONE &gt; api35-20min-proof.txt &amp;&amp; cat api35-20min-proof.txt . Then wait for the background job to finish using job_output with wait=true, and after it finishes reply exactly API35_20MIN_DONE." resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[56,274][664,665]" drawing-order="0" hint="" display-id="0" />
+
+                      </node>
+
+                      <node index="2" text="Crush" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[32,689][97,702]" drawing-order="2" hint="" display-id="0" />
+
+                      <node index="3" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[32,702][688,743]" drawing-order="3" hint="" display-id="0">
+
+                        <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="completed" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[32,736][60,743]" drawing-order="0" hint="" display-id="0" />
+
+                        <node index="1" text="bash" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[70,736][126,743]" drawing-order="1" hint="" display-id="0" />
+
+                        <node index="2" text="sleep 1210 &amp;&amp; echo API35_20MIN_DONE &gt; api35-20min-proof.txt &amp;&amp; cat api35-20min-proof.txt" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[138,735][607,743]" drawing-order="2" hint="" display-id="0" />
+
+                        <node index="3" text="1.0s" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[617,735][656,743]" drawing-order="3" hint="" display-id="0" />
+
+                        <node index="4" text="" resource-id="" class="android.widget.Button" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[32,729][688,770]" drawing-order="4" hint="" display-id="0" />
+
+                      </node>
+
+                      <node index="4" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[32,743][688,789]" drawing-order="4" hint="" display-id="0">
+
+                        <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="completed" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[32,777][60,789]" drawing-order="0" hint="" display-id="0" />
+
+                        <node index="1" text="job_output" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[70,777][210,789]" drawing-order="1" hint="" display-id="0" />
+
+                        <node index="2" text="003" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[222,776][656,789]" drawing-order="2" hint="" display-id="0" />
+
+                        <node index="3" text="" resource-id="" class="android.widget.Button" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[32,770][688,811]" drawing-order="3" hint="" display-id="0" />
+
+                      </node>
+
+                      <node index="5" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[32,789][688,885]" drawing-order="5" hint="" display-id="0">
+
+                        <node index="0" text="Thinking" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[68,821][162,853]" drawing-order="0" hint="" display-id="0" />
+
+                        <node index="1" text="" resource-id="" class="android.widget.Button" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[32,815][688,859]" drawing-order="1" hint="" display-id="0" />
+
+                      </node>
+
+                      <node index="6" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[32,839][688,935]" drawing-order="6" hint="" display-id="0">
+
+                        <node index="0" text="API35_20MIN_DONE" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[32,867][318,906]" drawing-order="0" hint="" display-id="0" />
+
+                      </node>
+
+                      <node index="7" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[36,914][215,1010]" drawing-order="7" hint="" display-id="0">
+
+                        <node index="0" text="Copy message" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[52,948][199,977]" drawing-order="0" hint="" display-id="0" />
+
+                        <node index="1" text="" resource-id="" class="android.widget.Button" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[36,922][215,1002]" drawing-order="1" hint="" display-id="0" />
+
+                      </node>
+
+                      <node index="8" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[215,914][331,1010]" drawing-order="8" hint="" display-id="0">
+
+                        <node index="0" text="Share" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[244,948][302,977]" drawing-order="0" hint="" display-id="0" />
+
+                        <node index="1" text="" resource-id="" class="android.widget.Button" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[215,922][331,1002]" drawing-order="1" hint="" display-id="0" />
+
+                      </node>
+
+                    </node>
+
+                    <node index="1" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,74][720,202]" drawing-order="1" hint="" display-id="0">
+
+                      <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,74][720,202]" drawing-order="0" hint="" display-id="0">
+
+                        <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[8,90][104,186]" drawing-order="0" hint="" display-id="0">
+
+                          <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="Open chats list" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[32,114][80,162]" drawing-order="0" hint="" display-id="0" />
+
+                          <node index="1" text="" resource-id="" class="android.widget.Button" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[16,98][96,178]" drawing-order="1" hint="" display-id="0" />
+
+                        </node>
+
+                        <node index="1" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[112,90][320,186]" drawing-order="1" hint="" display-id="0">
+
+                          <node index="0" text="Run 20-minute background sleep proof command" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[112,101][320,143]" drawing-order="0" hint="" display-id="0" />
+
+                          <node index="1" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[72,111][168,207]" drawing-order="1" hint="" display-id="0" />
+
+                          <node index="2" text="Crushtestfolder · ready" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[144,143][320,175]" drawing-order="2" hint="" display-id="0" />
+
+                        </node>
+
+                        <node index="2" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[328,90][424,186]" drawing-order="2" hint="" display-id="0">
+
+                          <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="New session" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[352,114][400,162]" drawing-order="0" hint="" display-id="0" />
+
+                          <node index="1" text="" resource-id="" class="android.widget.Button" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[336,98][416,178]" drawing-order="1" hint="" display-id="0" />
+
+                        </node>
+
+                        <node index="3" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[424,90][712,186]" drawing-order="3" hint="" display-id="0">
+
+                          <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="Choose model" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[424,98][712,178]" drawing-order="0" hint="" display-id="0" />
+
+                          <node index="1" text="DeepSeek V4.1 Flash 1214" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[440,120][660,157]" drawing-order="1" hint="" display-id="0" />
+
+                          <node index="2" text="" resource-id="" class="android.widget.Button" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[424,98][712,178]" drawing-order="2" hint="" display-id="0" />
+
+                        </node>
+
+                      </node>
+
+                    </node>
+
+                    <node index="2" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,1186][720,1346]" drawing-order="2" hint="" display-id="0">
+
+                      <node index="0" text="" resource-id="" class="android.widget.EditText" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="true" password="false" editable="true" selected="false" visible-to-user="true" bounds="[24,1210][584,1322]" drawing-order="0" hint="" display-id="0">
+
+                        <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[24,1210][584,1322]" drawing-order="0" hint="" display-id="0" />
+
+                        <node index="1" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[56,1218][552,1314]" drawing-order="1" hint="" display-id="0" />
+
+                        <node index="2" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[56,1219][178,1315]" drawing-order="2" hint="" display-id="0">
+
+                          <node index="0" text="Message" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[56,1247][178,1286]" drawing-order="0" hint="" display-id="0" />
+
+                        </node>
+
+                      </node>
+
+                      <node index="1" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="true" enabled="false" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[600,1218][696,1314]" drawing-order="1" hint="" display-id="0">
+
+                        <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="Send" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[624,1242][672,1290]" drawing-order="0" hint="" display-id="0" />
+
+                        <node index="1" text="" resource-id="" class="android.widget.Button" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[608,1226][688,1306]" drawing-order="1" hint="" display-id="0" />
+
+                      </node>
+
+                    </node>
+
+                  </node>
+
+                </node>
+
+                <node index="1" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,1346][720,1600]" drawing-order="1" hint="" display-id="0">
+
+                  <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,1346][720,1506]" drawing-order="0" hint="" display-id="0">
+
+                    <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,1346][230,1506]" drawing-order="0" hint="" display-id="0">
+
+                      <node index="1" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[52,1410][177,1506]" drawing-order="1" hint="" display-id="0">
+
+                        <node index="0" text="Crush Chat" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[52,1442][177,1474]" drawing-order="0" hint="" display-id="0" />
+
+                      </node>
+
+                      <node index="2" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[91,1378][139,1426]" drawing-order="2" hint="" display-id="0" />
+
+                      <node index="3" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[59,1354][171,1450]" drawing-order="3" hint="" display-id="0" />
+
+                      <node index="4" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[0,1346][230,1506]" drawing-order="4" hint="" display-id="0" />
+
+                    </node>
+
+                    <node index="1" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="true" visible-to-user="true" bounds="[246,1346][475,1506]" drawing-order="1" hint="" display-id="0">
+
+                      <node index="0" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[304,1354][416,1442]" drawing-order="0" hint="" display-id="0" />
+
+                      <node index="1" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[295,1410][425,1506]" drawing-order="1" hint="" display-id="0">
+
+                        <node index="0" text="Crush Code" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[295,1442][425,1474]" drawing-order="0" hint="" display-id="0" />
+
+                      </node>
+
+                      <node index="2" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[336,1378][384,1426]" drawing-order="2" hint="" display-id="0" />
+
+                      <node index="3" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[304,1354][416,1450]" drawing-order="3" hint="" display-id="0" />
+
+                      <node index="4" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[246,1346][475,1506]" drawing-order="4" hint="" display-id="0" />
+
+                    </node>
+
+                    <node index="2" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[491,1346][720,1506]" drawing-order="2" hint="" display-id="0">
+
+                      <node index="1" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[557,1410][653,1506]" drawing-order="1" hint="" display-id="0">
+
+                        <node index="0" text="Settings" resource-id="" class="android.widget.TextView" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[560,1442][650,1474]" drawing-order="0" hint="" display-id="0" />
+
+                      </node>
+
+                      <node index="2" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[581,1378][629,1426]" drawing-order="2" hint="" display-id="0" />
+
+                      <node index="3" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[549,1354][661,1450]" drawing-order="3" hint="" display-id="0" />
+
+                      <node index="4" text="" resource-id="" class="android.view.View" package="com.crush.mobile" content-desc="" checkable="false" checked="false" clickable="false" enabled="true" focusable="false" focused="false" scrollable="false" long-clickable="false" password="false" editable="false" selected="false" visible-to-user="true" bounds="[491,1346][720,1506]" drawing-order="4" hint="" display-id="0" />
+
+                    </node>
+
+                  </node>
+
+                </node>
+
+              </node>
+
+            </node>
+
+          </node>
+
+        </node>
+
+      </node>
+
+    </node>
+
+  </node>
+
+</hierarchy>

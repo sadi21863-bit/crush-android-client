@@ -485,23 +485,70 @@ class EngineProxy(
      * multicast and the reserved 240/4 block. IPv4-mapped IPv6 addresses are
      * unwrapped first so `::ffff:127.0.0.1` cannot slip through.
      */
-private fun isPublicDestination(addr: InetAddress): Boolean {
+internal fun isPublicDestination(addr: InetAddress): Boolean {
     val a = unwrapMapped(addr)
     if (a.isLoopbackAddress || a.isAnyLocalAddress || a.isLinkLocalAddress) return false
     if (a.isSiteLocalAddress || a.isMulticastAddress) return false
     val b = a.address
-    if (b.size == 4) {
-        val v0 = b[0].toInt() and 0xff
-        val v1 = b[1].toInt() and 0xff
-        // 100.64.0.0/10 CGNAT
-        if (v0 == 100 && v1 in 64..127) return false
-        // 240.0.0.0/4 reserved (includes 255.255.255.255)
-        if (v0 >= 240) return false
-        // 198.18.0.0/15 benchmarking
-        if (v0 == 198 && (v1 == 18 || v1 == 19)) return false
-        // 192.0.0.0/24 IETF protocol assignments
-        if (v0 == 192 && v1 == 0 && (b[2].toInt() and 0xff) == 0) return false
+    if (b.size == 4) return isPublicIpv4(b)
+    if (b.size == 16) {
+        val b0 = b[0].toInt() and 0xff
+        val b1 = b[1].toInt() and 0xff
+        // fc00::/7 unique-local (isSiteLocal covers only fec0::/10, not ULA)
+        if ((b0 and 0xfe) == 0xfc) return false
+        // ::/96 IPv4-compatible/deprecated range (includes :: and ::1)
+        if ((0..11).all { b[it].toInt() == 0 }) return false
+        // 2001:db8::/32 documentation
+        if (b0 == 0x20 && b1 == 0x01 &&
+            (b[2].toInt() and 0xff) == 0x0d && (b[3].toInt() and 0xff) == 0xb8
+        ) return false
+        // 2001:0000::/32 Teredo
+        if (b0 == 0x20 && b1 == 0x01 && b[2].toInt() == 0 && b[3].toInt() == 0) return false
+        // 2002::/16 6to4 embeds an IPv4 address in bytes 2..5
+        if (b0 == 0x20 && b1 == 0x02 &&
+            !isPublicIpv4(byteArrayOf(b[2], b[3], b[4], b[5]))
+        ) return false
+        // 64:ff9b::/96 NAT64 embeds an IPv4 address in the last 4 bytes
+        if (b0 == 0 && b1 == 0x64 &&
+            (b[2].toInt() and 0xff) == 0xff && (b[3].toInt() and 0xff) == 0x9b &&
+            (4..11).all { b[it].toInt() == 0 } &&
+            !isPublicIpv4(byteArrayOf(b[12], b[13], b[14], b[15]))
+        ) return false
     }
+    return true
+}
+
+/** Explicit IPv4 special-use table (see [isPublicDestination]). */
+private fun isPublicIpv4(b: ByteArray): Boolean {
+    if (b.size != 4) return false
+    val v0 = b[0].toInt() and 0xff
+    val v1 = b[1].toInt() and 0xff
+    val v2 = b[2].toInt() and 0xff
+    // 0.0.0.0/8 "this network"
+    if (v0 == 0) return false
+    if (v0 == 10) return false
+    if (v0 == 127) return false
+    // 100.64.0.0/10 CGNAT
+    if (v0 == 100 && v1 in 64..127) return false
+    // 169.254.0.0/16 link-local / cloud metadata
+    if (v0 == 169 && v1 == 254) return false
+    // 172.16.0.0/12 + 192.168.0.0/16 private
+    if (v0 == 172 && v1 in 16..31) return false
+    if (v0 == 192 && v1 == 168) return false
+    // 192.0.0.0/24 IETF protocol assignments
+    if (v0 == 192 && v1 == 0 && v2 == 0) return false
+    // 192.0.2.0/24 TEST-NET-1
+    if (v0 == 192 && v1 == 0 && v2 == 2) return false
+    // 192.88.99.0/24 formerly 6to4 relay anycast
+    if (v0 == 192 && v1 == 88 && v2 == 99) return false
+    // 198.18.0.0/15 benchmarking
+    if (v0 == 198 && (v1 == 18 || v1 == 19)) return false
+    // 198.51.100.0/24 TEST-NET-2
+    if (v0 == 198 && v1 == 51 && v2 == 100) return false
+    // 203.0.113.0/24 TEST-NET-3
+    if (v0 == 203 && v1 == 0 && v2 == 113) return false
+    // 224/4 multicast + 240/4 reserved (includes broadcast)
+    if (v0 >= 224) return false
     return true
 }
 

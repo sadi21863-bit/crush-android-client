@@ -1,0 +1,61 @@
+16:22:02.971 D/WorkspaceManager: open: permissionWire=yolo (null = v0.99 skip family) yolo=true
+16:22:03.304 D/App: alive t=510205ms
+16:22:03.305 W/CrushConnection: events: unknown engine event type "permission_mode_changed"; frame skipped, further frames of this type drop silently
+16:22:03.339 I/ChatViewModel: current-session reported: 02495cb5
+16:22:07.313 I/ExecutionEventAdapter: declare key=p317750f6 run=25591b00-cb52-44d1-8f96-7824cfc1afab exec=a22a34df-00ea-412a-a4ec-46d36ebf1652 generation=1 identityGeneration=1 session=02495cb5
+16:22:07.317 I/ChatViewModel: current-session reported: 02495cb5
+16:22:07.532 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+16:22:07.534 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+16:22:07.638 D/EngineProxy: CONNECT opencode.ai:443 ok
+16:22:07.657 D/EngineProxy: CONNECT opencode.ai:443 ok
+16:22:07.782 I/Main: launch route: startWithChat=true
+16:22:07.883 I/Chat: starting supervisor for instance '' (prewarm on)
+16:22:07.884 I/EngineSupervisor: [] start() activeJob=true
+16:22:07.884 D/ChatViewModel: bindEngine state=Running(pid=-1, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+16:22:07.885 D/ChatViewModel: bootstrap instance= workspacePath=/data/user/0/com.crush.mobile/files/workspace
+16:22:07.925 I/ChatViewModel: permissionMode=AUTO_APPROVE providerId=opencode-go
+16:22:07.926 D/ChatViewModel: state.providerId synced to the boot's provider: opencode-zen -> opencode-go
+16:22:07.927 D/ChatViewModel: bootstrap permission wire: instance= engineVersion={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+16:22:07.928 D/WorkspaceManager: open: permissionWire=yolo (null = v0.99 skip family) yolo=true
+16:22:07.970 I/Main: launch route: startWithChat=true
+16:22:08.200 I/ChatViewModel: catalogue prices loaded for 40 models
+16:22:08.263 D/EngineProxy: CONNECT api.github.com:443 ok
+16:22:09.328 W/ChatViewModel: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-decision-2,gemini-embedding-2,iceman-contributor-free,jev-1.14,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+16:22:09.332 I/ChatViewModel: engine capabilities: 25/28 offered model(s) accept images
+16:22:09.671 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=1
+16:22:10.407 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+16:22:10.616 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+16:22:11.305 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+16:22:11.308 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+16:22:11.318 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[id,input,name] name=bash
+16:22:11.323 I/ChatViewModel: tool_call observed instance=p317750f6 name=bash run=b1e75914
+16:22:11.466 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[finished,id,input,name] name=bash
+16:22:11.469 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+16:22:12.872 I/Main: launch route: startWithChat=true
+16:22:12.996 I/Chat: starting supervisor for instance 'p317750f6' (prewarm on)
+16:22:12.997 I/EngineSupervisor: [p317750f6] start() activeJob=true
+16:22:12.998 D/ChatViewModel: bindEngine state=Running(pid=-1, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+16:22:13.925 I/ChatViewModel: probed 1 candidate(s), using deepseek-v4.1-flash (of 28 listed)
+16:22:13.988 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = deepseek-v4.1-flash; model[small] = deepseek-v4.1-flash; agent/init ok; is_ready=true is_busy=false
+16:22:14.008 I/ChatViewModel: resuming session 8e8d5f3a-ef63-43de-9cdc-2340f0a635c8 (2 msgs)
+16:22:14.009 I/ChatViewModel: event transport identity change -> <datadir>/com.crush.mobile/files/crush.sock; rebuilding connection
+16:22:14.010 I/ExecutionController: invalidated key= source=adapter.close epoch=1
+16:22:14.012 I/ChatViewModel: long-lived event stream attached to ceb5d2bb-7204-46b8-ac4d-2460fb4615bb
+16:22:14.038 I/CrushConnection: connected to workspace ceb5d2bb-7204-46b8-ac4d-2460fb4615bb
+16:22:14.055 I/ChatViewModel: current-session reported: 8e8d5f3a
+16:22:14.559 I/ChatViewModel: current-session reported: 8e8d5f3a
+16:22:15.325 W/ChatViewModel: picker: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-decision-2,gemini-embedding-2,iceman-contributor-free,jev-1.14,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+16:22:23.511 I/ChatViewModel: tool_result observed instance=p317750f6 call=call_4a1f0e7 failed=false duration=12084ms outputChars=68 errorChars=0
+16:22:23.524 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+16:22:23.526 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=1
+16:22:23.527 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+16:22:23.528 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+16:22:25.800 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+16:22:25.852 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+16:22:25.887 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=1
+16:22:25.897 I/CrushConnection: connection stopped
+16:22:25.919 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=1
+16:22:25.921 I/ExecutionEventAdapter: feed key=p317750f6 type=AGENT_EVENT attribution=UNATTRIBUTED epoch=1
+16:22:25.921 I/ExecutionEventAdapter: feed key=p317750f6 type=RUN_COMPLETE attribution=CONFIRMED epoch=1
+16:22:25.986 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+16:22:26.009 I/ExecutionController: confirmed key=p317750f6 id=a22a34df-00ea-412a-a4ec-46d36ebf1652 run=25591b00-cb52-44d1-8f96-7824cfc1afab type=RUN_COMPLETE

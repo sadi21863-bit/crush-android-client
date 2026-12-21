@@ -192,6 +192,83 @@ class RecordingExecutionDao(initial: List<ExecutionEntity> = emptyList()) : Exec
         transform = { it.copy(phase = ExecutionLifecycle.RUNNING.name, updatedAtMs = at) },
     )
 
+    override suspend fun recordPromptRef(
+        executionId: String,
+        runId: String,
+        generation: Long,
+        promptRef: String,
+        at: Long,
+    ): Int = mutate(
+        "recordPromptRef:$executionId",
+        executionId,
+        allowed = {
+            it.runId == runId &&
+                it.phase in setOf(
+                    ExecutionLifecycle.SUBMISSION_ACKNOWLEDGED.name,
+                    ExecutionLifecycle.RUNNING.name,
+                    ExecutionLifecycle.CANCELLING.name,
+                ) &&
+                it.ackState == ExecutionAckState.ACKED.name &&
+                it.engineGeneration == generation
+        },
+        transform = { it.copy(promptRef = promptRef, updatedAtMs = at) },
+    )
+
+    override suspend fun markCancellingExact(
+        executionId: String,
+        runId: String,
+        generation: Long,
+        reason: String,
+        at: Long,
+    ): Int = mutate(
+        "markCancellingExact:$executionId",
+        executionId,
+        allowed = {
+            it.runId == runId &&
+                it.phase in setOf(
+                    ExecutionLifecycle.SUBMISSION_ACKNOWLEDGED.name,
+                    ExecutionLifecycle.RUNNING.name,
+                ) &&
+                it.ackState == ExecutionAckState.ACKED.name &&
+                it.engineGeneration == generation
+        },
+        transform = {
+            it.copy(
+                phase = ExecutionLifecycle.CANCELLING.name,
+                terminalReason = reason,
+                updatedAtMs = at,
+            )
+        },
+    )
+
+    override suspend fun markCancelUnknownExact(
+        executionId: String,
+        runId: String,
+        generation: Long,
+        reason: String,
+        at: Long,
+    ): Int = mutate(
+        "markCancelUnknownExact:$executionId",
+        executionId,
+        allowed = {
+            it.runId == runId &&
+                it.phase in setOf(
+                    ExecutionLifecycle.SUBMISSION_ACKNOWLEDGED.name,
+                    ExecutionLifecycle.RUNNING.name,
+                    ExecutionLifecycle.CANCELLING.name,
+                ) &&
+                it.ackState == ExecutionAckState.ACKED.name &&
+                it.engineGeneration == generation
+        },
+        transform = {
+            it.copy(
+                phase = ExecutionLifecycle.UNKNOWN.name,
+                terminalReason = reason,
+                updatedAtMs = at,
+            )
+        },
+    )
+
     override suspend fun markTerminalExact(
         executionId: String,
         runId: String,
@@ -207,6 +284,7 @@ class RecordingExecutionDao(initial: List<ExecutionEntity> = emptyList()) : Exec
                 it.phase in setOf(
                     ExecutionLifecycle.SUBMISSION_ACKNOWLEDGED.name,
                     ExecutionLifecycle.RUNNING.name,
+                    ExecutionLifecycle.CANCELLING.name,
                 ) &&
                 it.ackState == ExecutionAckState.ACKED.name &&
                 it.engineGeneration == generation
@@ -253,6 +331,7 @@ class RecordingExecutionDao(initial: List<ExecutionEntity> = emptyList()) : Exec
                 it.phase in setOf(
                     ExecutionLifecycle.SUBMISSION_ACKNOWLEDGED.name,
                     ExecutionLifecycle.RUNNING.name,
+                    ExecutionLifecycle.CANCELLING.name,
                 ) &&
                 it.ackState == ExecutionAckState.ACKED.name &&
                 it.engineGeneration == generation

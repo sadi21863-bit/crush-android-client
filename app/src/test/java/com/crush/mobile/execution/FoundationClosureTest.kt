@@ -145,6 +145,46 @@ class FoundationClosureTest {
             rows[executionId] = row.copy(phase = ExecutionLifecycle.RUNNING.name, updatedAtMs = at)
             return 1
         }
+        override suspend fun recordPromptRef(
+            executionId: String, runId: String, generation: Long, promptRef: String, at: Long,
+        ) = 0
+        override suspend fun markCancellingExact(
+            executionId: String, runId: String, generation: Long, reason: String, at: Long,
+        ): Int {
+            if (failExact) throw IllegalStateException("db unavailable")
+            val row = rows[executionId] ?: return 0
+            if (row.runId != runId || row.engineGeneration != generation ||
+                row.phase !in setOf(
+                    ExecutionLifecycle.SUBMISSION_ACKNOWLEDGED.name,
+                    ExecutionLifecycle.RUNNING.name,
+                )
+            ) return 0
+            rows[executionId] = row.copy(
+                phase = ExecutionLifecycle.CANCELLING.name,
+                terminalReason = reason,
+                updatedAtMs = at,
+            )
+            return 1
+        }
+        override suspend fun markCancelUnknownExact(
+            executionId: String, runId: String, generation: Long, reason: String, at: Long,
+        ): Int {
+            if (failExact) throw IllegalStateException("db unavailable")
+            val row = rows[executionId] ?: return 0
+            if (row.runId != runId || row.engineGeneration != generation ||
+                row.phase !in setOf(
+                    ExecutionLifecycle.SUBMISSION_ACKNOWLEDGED.name,
+                    ExecutionLifecycle.RUNNING.name,
+                    ExecutionLifecycle.CANCELLING.name,
+                )
+            ) return 0
+            rows[executionId] = row.copy(
+                phase = ExecutionLifecycle.UNKNOWN.name,
+                terminalReason = reason,
+                updatedAtMs = at,
+            )
+            return 1
+        }
         override suspend fun markTerminalExact(
             executionId: String, runId: String, generation: Long,
             phase: String, reason: String, at: Long,
@@ -155,6 +195,7 @@ class FoundationClosureTest {
                 row.phase !in setOf(
                     ExecutionLifecycle.SUBMISSION_ACKNOWLEDGED.name,
                     ExecutionLifecycle.RUNNING.name,
+                    ExecutionLifecycle.CANCELLING.name,
                 )
             ) return 0
             rows[executionId] = row.copy(phase = phase, terminalReason = reason, updatedAtMs = at)

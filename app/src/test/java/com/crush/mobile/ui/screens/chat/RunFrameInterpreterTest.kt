@@ -34,6 +34,7 @@ class RunFrameInterpreterTest {
         val permissions = mutableListOf<PermissionRequest>()
         val questions = mutableListOf<PendingQuestion>()
         var completeCalls = 0
+        var lastWaitingNote: String? = null
 
         override fun isPromptOpen(): Boolean = promptOpen
         override fun isReasoningOff(): Boolean = reasoningOff
@@ -50,14 +51,17 @@ class RunFrameInterpreterTest {
         override suspend fun applyFinishError(message: StreamMessage) {
             finishErrors += message
         }
-        override fun onPermission(request: PermissionRequest) {
+        override suspend fun onPermission(request: PermissionRequest) {
             permissions += request
         }
-        override fun onQuestion(question: PendingQuestion) {
+        override suspend fun onQuestion(question: PendingQuestion) {
             questions += question
         }
         override fun onRunComplete() {
             completeCalls++
+        }
+        override fun setWaitingNote(note: String?) {
+            lastWaitingNote = note
         }
     }
 

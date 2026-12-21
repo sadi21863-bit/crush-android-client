@@ -590,8 +590,9 @@ private fun PermissionSection(
         if (auto) {
             Spacer(Modifier.height(CrushSpacing.sm))
             Text(
-                "Only turn this on for a task you trust. Blast radius is limited to " +
-                    "this app's private storage, but nothing else is asking first.",
+                "Only turn this on for a task you trust. The agent can edit files " +
+                    "in the bound workspace (an imported folder is changed in place) " +
+                    "and run commands without asking first.",
                 style = CrushType.body,
                 color = colors.error
             )

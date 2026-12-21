@@ -834,4 +834,70 @@ class RunLeaseRegistryTest {
             h.registry.isSessionQuarantined("pA", "gen8-19"),
         )
     }
+
+    @Test
+    fun `durable cancel callbacks record start before POST and settled only on winner`() = runTest {
+        val recorded = mutableListOf<String>()
+        val scope = CoroutineScope(
+            Job(backgroundScope.coroutineContext[Job]) +
+                UnconfinedTestDispatcher(testScheduler)
+        )
+        var confirm = true
+        val registry = RunLeaseRegistry(
+            generationOf = { 7L },
+            scope = scope,
+            cancelOnServer = { recorded += "post" },
+            confirmRunFinished = { recorded += "confirm"; confirm },
+            cancelDeadlineMs = 15_000L,
+            confirmDeadlineMs = 1_000L,
+            confirmPollIntervalMs = 100L,
+            persistCancelStarted = { recorded += "started" },
+            persistCancelSettled = { _, state, detail ->
+                recorded += "settled:${state.name}:$detail"
+            },
+        )
+        val ref = (registry.acquire("pA", "turn-1") as RunLeaseGrant.Granted).ref
+        assertTrue(registry.bindIdentity(ref, identity()))
+        assertTrue(registry.requestCancellation(ref))
+        advanceUntilIdle()
+        assertEquals(
+            listOf(
+                "started",
+                "post",
+                "confirm",
+                "settled:CANCELLED:cancel_confirmed_idle",
+            ),
+            recorded,
+        )
+
+        // A cancel whose observed outcome is UNKNOWN records UNKNOWN, never
+        // CANCELLED. The prior recorded list above already proved ordering.
+        recorded.clear()
+        confirm = false
+        val scope2 = CoroutineScope(
+            Job(backgroundScope.coroutineContext[Job]) +
+                StandardTestDispatcher(testScheduler)
+        )
+        val registry2 = RunLeaseRegistry(
+            generationOf = { 7L },
+            scope = scope2,
+            cancelOnServer = { throw IOException("refused") },
+            confirmRunFinished = { recorded += "confirm-should-not-run"; true },
+            cancelDeadlineMs = 15_000L,
+            confirmDeadlineMs = 1_000L,
+            confirmPollIntervalMs = 100L,
+            persistCancelStarted = { recorded += "started" },
+            persistCancelSettled = { _, state, detail ->
+                recorded += "settled:${state.name}:$detail"
+            },
+        )
+        val ref2 = (registry2.acquire("pA", "turn-2") as RunLeaseGrant.Granted).ref
+        assertTrue(registry2.bindIdentity(ref2, identity(turnId = "turn-2")))
+        assertTrue(registry2.requestCancellation(ref2))
+        advanceUntilIdle()
+        assertEquals(
+            listOf("started", "settled:CANCELLATION_UNKNOWN:cancel_failed:IOException"),
+            recorded,
+        )
+    }
 }

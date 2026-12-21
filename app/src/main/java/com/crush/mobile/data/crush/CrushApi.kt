@@ -484,9 +484,8 @@ suspend fun deleteSession(workspaceId: String, sessionId: String): DeleteOutcome
     suspend fun grant(workspaceId: String, grant: PermissionGrant): PermissionGrantResponse =
         post("/v1/workspaces/$workspaceId/permissions/grant", grant)
 
-    suspend fun answerQuestions(workspaceId: String, answer: QuestionAnswer) {
-        postEmpty("/v1/workspaces/$workspaceId/questions/answer", answer)
-    }
+    suspend fun answerQuestions(workspaceId: String, answer: QuestionAnswer): QuestionResolution =
+        post("/v1/workspaces/$workspaceId/questions/answer", answer)
 
     suspend fun cancelQuestions(workspaceId: String) {
         postEmpty("/v1/workspaces/$workspaceId/questions/cancel", emptyMap<String, Any>())

@@ -111,10 +111,50 @@ interface ExecutionDao {
         at: Long,
     ): Int
 
+    /**
+     * A user/expiry cancel was requested for an ACKED live run. Recorded
+     * BEFORE the cancel POST so a process death during the request leaves a
+     * durable CANCELLING row for reconciliation instead of an innocent-looking
+     * RUNNING row. First-write-wins guards prevent a stale cancel clobbering a
+     * newer terminal state.
+     */
+    /**
+     * A3/X1 provenance: record the correlated prompt's `tool_call_id` as the
+     * read-back key on the exact live run row. Guarded like every other write;
+     * a stale generation or terminal row is untouched.
+     */
+    @Query(
+        "UPDATE executions SET prompt_ref = :promptRef, updated_at_ms = :at " +
+            "WHERE execution_id = :executionId AND run_id = :runId " +
+            "AND phase IN ('SUBMISSION_ACKNOWLEDGED','RUNNING','CANCELLING') " +
+            "AND ack_state = 'ACKED' AND engine_generation IS :generation"
+    )
+    suspend fun recordPromptRef(
+        executionId: String,
+        runId: String,
+        generation: Long,
+        promptRef: String,
+        at: Long,
+    ): Int
+
+    @Query(
+        "UPDATE executions SET phase = 'CANCELLING', terminal_reason = :reason, " +
+            "updated_at_ms = :at WHERE execution_id = :executionId AND run_id = :runId " +
+            "AND phase IN ('SUBMISSION_ACKNOWLEDGED','RUNNING') " +
+            "AND ack_state = 'ACKED' AND engine_generation IS :generation"
+    )
+    suspend fun markCancellingExact(
+        executionId: String,
+        runId: String,
+        generation: Long,
+        reason: String,
+        at: Long,
+    ): Int
+
     @Query(
         "UPDATE executions SET phase = :phase, terminal_reason = :reason, " +
             "updated_at_ms = :at WHERE execution_id = :executionId AND run_id = :runId " +
-            "AND phase IN ('SUBMISSION_ACKNOWLEDGED','RUNNING') " +
+            "AND phase IN ('SUBMISSION_ACKNOWLEDGED','RUNNING','CANCELLING') " +
             "AND ack_state = 'ACKED' AND engine_generation IS :generation"
     )
     suspend fun markTerminalExact(
@@ -122,6 +162,24 @@ interface ExecutionDao {
         runId: String,
         generation: Long,
         phase: String,
+        reason: String,
+        at: Long,
+    ): Int
+
+    /**
+     * Exact cancellation outcome the engine could not confirm. Never claims
+     * stopped; survives reopen and keeps the row discoverable as UNKNOWN.
+     */
+    @Query(
+        "UPDATE executions SET phase = 'UNKNOWN', terminal_reason = :reason, " +
+            "updated_at_ms = :at WHERE execution_id = :executionId AND run_id = :runId " +
+            "AND phase IN ('SUBMISSION_ACKNOWLEDGED','RUNNING','CANCELLING') " +
+            "AND ack_state = 'ACKED' AND engine_generation IS :generation"
+    )
+    suspend fun markCancelUnknownExact(
+        executionId: String,
+        runId: String,
+        generation: Long,
         reason: String,
         at: Long,
     ): Int
@@ -145,7 +203,7 @@ interface ExecutionDao {
     @Query(
         "UPDATE executions SET phase = 'FAILED', terminal_reason = :reason, " +
             "updated_at_ms = :at WHERE execution_id = :executionId AND run_id = :runId " +
-            "AND phase IN ('SUBMISSION_ACKNOWLEDGED','RUNNING') " +
+            "AND phase IN ('SUBMISSION_ACKNOWLEDGED','RUNNING','CANCELLING') " +
             "AND ack_state = 'ACKED' AND engine_generation IS :generation"
     )
     suspend fun markFailedExact(

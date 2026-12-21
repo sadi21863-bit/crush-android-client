@@ -1,0 +1,291 @@
+14:28:53.646 I/App: app started pid=26751 log=/data/user/0/com.crush.mobile/files/app.log
+14:28:53.724 I/App: create MainActivity@124133173
+14:28:53.728 I/Main: onCreate
+14:28:53.739 I/Main: engine compatible (bundled=true)
+14:28:53.780 I/App: start MainActivity@124133173
+14:28:53.782 I/App: resume MainActivity@124133173
+14:28:53.785 I/Main: resume gate=PROMPT coldStart=true away=-1s ciphertext=true wasUnlocked=false verified=false freshUnlock=false
+14:28:54.214 I/A2: reconcile rows=2 unsent=0 ambiguous=0 unknown=2 lost=0 completed=0 failed=0 deferred=0
+14:28:54.262 I/Main: launch route probe: provider=opencode-go hasCt=true
+14:28:54.263 I/Main: launch route: startWithChat=true
+14:28:54.874 I/ChatViewModel: lock engaged; refusing to bootstrap
+14:28:54.875 D/ChatViewModel: bindEngine state=Stopped instance=
+14:28:54.943 I/App: pause MainActivity@124133173
+14:28:55.006 I/Chat: starting supervisor for instance '' (prewarm on)
+14:28:55.009 I/EngineSupervisor: [] start() activeJob=null
+14:28:55.012 I/EngineSupervisor: [] supervise loop start
+14:28:55.014 D/EngineSupervisor: [] starting attempt 1
+14:28:55.065 D/ChatViewModel: bindEngine state=Starting(attempt=1) instance=
+14:28:55.294 I/CrushEngine: [] chat tool policy installed (readback-verified, 35 ids denied); spawning with the deny-all toolset
+14:28:55.296 D/EngineProxy: bridge up on 127.0.0.1:43059 (authenticated)
+14:28:56.013 D/EngineProxy: CONNECT hyper.charm.land:443 ok
+14:28:56.092 D/EngineProxy: CONNECT catwalk.charm.land:443 ok
+14:28:57.261 I/EngineSupervisor: [] engine Running after 2247ms
+14:28:57.266 I/EngineSupervisor: [] engine run generation=1
+14:28:57.302 D/ChatViewModel: bindEngine state=Running(pid=-1, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+, bootMs=1963) instance=
+14:28:57.303 I/ChatViewModel: bootstrap refused: locked
+14:28:59.999 I/DeviceCredential: credential result ok=true
+14:29:00.083 I/LockOverlay: unlocked
+14:29:00.087 I/App: resume MainActivity@124133173
+14:29:00.090 I/Main: resume gate=OPEN coldStart=false away=0s ciphertext=true wasUnlocked=true verified=true freshUnlock=true
+14:29:00.099 I/Main: launch route: startWithChat=true
+14:29:00.133 I/ChatViewModel: lock released; resuming
+14:29:00.140 D/ChatViewModel: bootstrap instance= workspacePath=/data/user/0/com.crush.mobile/files/workspace
+14:29:00.147 I/ChatViewModel: permissionMode=ASK providerId=opencode-go
+14:29:00.148 D/ChatViewModel: state.providerId synced to the boot's provider: opencode-zen -> opencode-go
+14:29:00.150 D/ChatViewModel: bootstrap permission wire: instance= engineVersion={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+ wire=MODE_ENUM
+14:29:00.152 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+14:29:00.492 I/ChatViewModel: catalogue prices loaded for 40 models
+14:29:00.515 D/EngineProxy: CONNECT api.github.com:443 ok
+14:29:01.316 W/ChatViewModel: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-decision-2,gemini-embedding-2,iceman-contributor-free,jev-1.14,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+14:29:01.319 I/ChatViewModel: engine capabilities: 25/28 offered model(s) accept images
+14:29:03.060 I/ChatViewModel: probed 1 candidate(s), using deepseek-v4.1-flash (of 28 listed)
+14:29:03.178 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = deepseek-v4.1-flash; model[small] = deepseek-v4.1-flash; agent/init ok; is_ready=true is_busy=false
+14:29:03.217 I/ChatViewModel: resuming session 8e8d5f3a-ef63-43de-9cdc-2340f0a635c8 (2 msgs)
+14:29:03.229 I/ChatViewModel: event transport identity change -> <datadir>/com.crush.mobile/files/crush.sock; rebuilding connection
+14:29:03.231 I/ChatViewModel: long-lived event stream attached to 1921a821-7085-4fd9-b12d-2c1e7ad94f48
+14:29:03.251 I/CrushConnection: connected to workspace 1921a821-7085-4fd9-b12d-2c1e7ad94f48
+14:29:03.370 I/ChatViewModel: current-session reported: 8e8d5f3a
+14:29:03.409 I/ChatViewModel: current-session reported: 8e8d5f3a
+14:29:03.954 W/ChatViewModel: picker: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-decision-2,gemini-embedding-2,iceman-contributor-free,jev-1.14,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+14:29:23.656 D/App: alive t=30010ms
+14:29:53.664 D/App: alive t=60019ms
+14:30:10.601 I/Main: launch route: startWithChat=true
+14:30:10.692 D/ChatViewModel: bindEngine state=Stopped instance=p317750f6
+14:30:10.702 I/Main: launch route: startWithChat=true
+14:30:10.764 I/Chat: starting supervisor for instance 'p317750f6' (prewarm on)
+14:30:10.765 I/EngineSupervisor: [p317750f6] start() activeJob=null
+14:30:10.766 I/EngineSupervisor: [p317750f6] supervise loop start
+14:30:10.767 D/EngineSupervisor: [p317750f6] starting attempt 1
+14:30:10.772 D/EngineProxy: bridge up on 127.0.0.1:37631 (authenticated)
+14:30:10.776 D/ChatViewModel: bindEngine state=Starting(attempt=1) instance=p317750f6
+14:30:11.191 D/EngineProxy: CONNECT hyper.charm.land:443 ok
+14:30:11.291 D/EngineProxy: CONNECT catwalk.charm.land:443 ok
+14:30:12.875 I/EngineSupervisor: [p317750f6] engine Running after 2109ms
+14:30:12.877 I/EngineSupervisor: [p317750f6] engine run generation=1
+14:30:12.906 D/ChatViewModel: bindEngine state=Running(pid=-1, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+, bootMs=2100) instance=p317750f6
+14:30:12.909 D/ChatViewModel: bootstrap instance=p317750f6 workspacePath=/storage/emulated/0/Download/crush-device-test
+14:30:12.919 I/ChatViewModel: permissionMode=ASK providerId=opencode-go
+14:30:12.920 D/ChatViewModel: state.providerId synced to the boot's provider: opencode-zen -> opencode-go
+14:30:12.922 D/ChatViewModel: bootstrap permission wire: instance=p317750f6 engineVersion={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+ wire=MODE_ENUM
+14:30:12.923 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+14:30:13.140 D/EngineProxy: CONNECT api.github.com:443 ok
+14:30:13.188 I/ChatViewModel: catalogue prices loaded for 40 models
+14:30:14.041 W/ChatViewModel: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-decision-2,gemini-embedding-2,iceman-contributor-free,jev-1.14,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+14:30:14.046 I/ChatViewModel: engine capabilities: 25/28 offered model(s) accept images
+14:30:15.830 I/ChatViewModel: probed 1 candidate(s), using deepseek-v4.1-flash (of 28 listed)
+14:30:15.922 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = deepseek-v4.1-flash; model[small] = deepseek-v4.1-flash; agent/init ok; is_ready=true is_busy=false
+14:30:15.940 I/ChatViewModel: resuming session 1d029b3f-e042-43f7-9bb2-7917340d8974 (6 msgs)
+14:30:15.942 I/ChatViewModel: event transport identity change -> <datadir>/com.crush.mobile/files/crush-p317750f6.sock; rebuilding connection
+14:30:15.944 I/ChatViewModel: long-lived event stream attached to 756746cf-0f79-4cbf-a5a0-fbb02dc43132
+14:30:15.969 I/CrushConnection: connected to workspace 756746cf-0f79-4cbf-a5a0-fbb02dc43132
+14:30:16.123 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[finished,id,input,name] name=bash
+14:30:16.126 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[finished,id,input,name] name=job_output
+14:30:16.129 I/ChatViewModel: current-session reported: 1d029b3f
+14:30:16.192 I/ChatViewModel: current-session reported: 1d029b3f
+14:30:16.587 W/ChatViewModel: picker: hiding 9 model(s) the engine no longer knows: gpt-6-luna-decision,gemini-decision-1,gemini-decision-2,gemini-embedding-2,iceman-contributor-free,jev-1.14,qwen3-embedding-8b,subq-savant-1.4-free,text-embedding-3-small
+14:30:23.670 D/App: alive t=90024ms
+14:30:39.449 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+14:30:39.883 W/CrushConnection: events: unknown engine event type "permission_mode_changed"; frame skipped, further frames of this type drop silently
+14:30:39.919 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=0
+14:30:39.953 I/ChatViewModel: current-session reported: 1a550e49
+14:30:43.714 I/ChatViewModel: current-session reported: 1a550e49
+14:30:43.716 I/ExecutionEventAdapter: declare key=p317750f6 run=bb3aacf0-5ab6-4b5f-8140-6e6276b4cee1 exec=7d59dcd0-c98e-4ff4-8249-bb534700a60c generation=1 identityGeneration=1 session=1a550e49
+14:30:43.946 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:30:43.948 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:30:44.032 D/EngineProxy: CONNECT opencode.ai:443 ok
+14:30:44.034 D/EngineProxy: CONNECT opencode.ai:443 ok
+14:30:46.593 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=0
+14:30:48.767 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:30:48.839 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:30:48.877 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:30:48.914 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[id,input,name] name=bash
+14:30:48.915 I/ChatViewModel: tool_call observed instance=p317750f6 name=bash run=cc50f6f5
+14:30:48.918 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:30:48.919 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:30:49.732 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:30:49.734 I/ExecutionEventAdapter: feed key=p317750f6 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=0
+14:30:49.736 I/ExecutionEventAdapter: feed key=p317750f6 type=PERMISSION_REQUEST attribution=UNATTRIBUTED epoch=0
+14:30:49.789 I/ChatViewModel: permission requested: bash (id=b92e60a2); pendingPermission SET for run bb3aacf0-5ab6-4b5f-8140-6e6276b4cee1
+14:30:49.791 W/ChatViewModel: prompt-wait: entering (run cc50f6f5-f147-4a3e-97b1-97dabf2be9bb)
+14:30:53.674 D/App: alive t=120029ms
+14:31:23.682 D/App: alive t=150036ms
+14:31:53.692 D/App: alive t=180044ms
+14:31:57.514 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+14:31:57.576 W/ChatViewModel: prompt CLOSED (grant ok; id=b92e60a2); pendingPermission cleared
+14:31:57.578 W/ChatViewModel: prompt-wait: frame received; loop resumes (run cc50f6f5-f147-4a3e-97b1-97dabf2be9bb)
+14:31:57.579 I/ExecutionEventAdapter: feed key=p317750f6 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=0
+14:31:58.590 I/ChatViewModel: tool_result observed instance=p317750f6 call=call_02ebb3f failed=false duration=1002ms outputChars=160 errorChars=0
+14:31:58.598 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:31:58.600 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:31:58.602 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=0
+14:31:58.603 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:32:00.335 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[id,input,name] name=job_output
+14:32:00.337 I/ChatViewModel: tool_call observed instance=p317750f6 name=job_output run=cc50f6f5
+14:32:00.341 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:32:00.615 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:32:23.698 D/App: alive t=210053ms
+14:32:53.705 D/App: alive t=240060ms
+14:33:00.650 W/ChatViewModel: stream silent 60s for run cc50f6f5-f147-4a3e-97b1-97dabf2be9bb; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:33:23.708 D/App: alive t=270063ms
+14:33:37.728 I/ChatViewModel: tool_result observed instance=p317750f6 call=call_23bc5fb failed=false duration=0ms outputChars=44 errorChars=0
+14:33:37.743 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:33:37.745 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=0
+14:33:37.748 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:33:37.749 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:33:37.847 D/EngineProxy: CONNECT opencode.ai:443 ok
+14:33:40.030 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=0
+14:33:40.034 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:33:40.039 I/ExecutionEventAdapter: feed key=p317750f6 type=AGENT_EVENT attribution=UNATTRIBUTED epoch=0
+14:33:40.042 I/ExecutionEventAdapter: feed key=p317750f6 type=RUN_COMPLETE attribution=CONFIRMED epoch=0
+14:33:40.152 I/ExecutionController: confirmed key=p317750f6 id=7d59dcd0-c98e-4ff4-8249-bb534700a60c run=bb3aacf0-5ab6-4b5f-8140-6e6276b4cee1 type=RUN_COMPLETE
+14:33:40.154 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+14:33:53.713 D/App: alive t=300067ms
+14:34:23.719 D/App: alive t=330074ms
+14:34:41.932 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+14:34:41.985 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=0
+14:34:42.005 I/ChatViewModel: current-session reported: 4e41f709
+14:34:45.948 I/ChatViewModel: current-session reported: 4e41f709
+14:34:45.951 I/ExecutionEventAdapter: declare key=p317750f6 run=98463c70-4f6a-43c1-97d7-28ac1043d642 exec=5421c935-1218-494f-87a1-e7fa7c87a3ad generation=1 identityGeneration=1 session=4e41f709
+14:34:46.118 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:34:46.122 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:34:46.269 D/EngineProxy: CONNECT opencode.ai:443 ok
+14:34:46.281 D/EngineProxy: CONNECT opencode.ai:443 ok
+14:34:47.891 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=0
+14:34:48.120 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:34:48.191 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:34:48.219 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:34:48.257 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:34:48.303 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:34:48.351 I/ChatViewModel: tool_call observed instance=p317750f6 name=bash run=98146098
+14:34:48.353 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:34:48.355 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:34:48.664 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:34:48.665 I/ExecutionEventAdapter: feed key=p317750f6 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=0
+14:34:48.667 I/ExecutionEventAdapter: feed key=p317750f6 type=PERMISSION_REQUEST attribution=UNATTRIBUTED epoch=0
+14:34:48.692 I/ChatViewModel: permission requested: bash (id=587d0524); pendingPermission SET for run 98463c70-4f6a-43c1-97d7-28ac1043d642
+14:34:48.694 W/ChatViewModel: prompt-wait: entering (run 98146098-92be-4fc1-bd96-1f6e70807f79)
+14:34:53.729 D/App: alive t=360084ms
+14:35:23.737 D/App: alive t=390092ms
+14:35:34.959 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+14:35:35.016 W/ChatViewModel: prompt CLOSED (grant ok; id=587d0524); pendingPermission cleared
+14:35:35.047 W/ChatViewModel: prompt-wait: frame received; loop resumes (run 98146098-92be-4fc1-bd96-1f6e70807f79)
+14:35:35.049 I/ExecutionEventAdapter: feed key=p317750f6 type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=0
+14:35:36.027 I/ChatViewModel: tool_result observed instance=p317750f6 call=call_968e024 failed=false duration=1001ms outputChars=160 errorChars=0
+14:35:36.040 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:35:36.042 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=0
+14:35:36.044 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:35:36.045 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:35:37.211 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:35:37.255 I/ChatViewModel: tool_call observed instance=p317750f6 name=job_output run=98146098
+14:35:37.258 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:35:37.259 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:35:37.371 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:35:53.757 D/App: alive t=420112ms
+14:36:08.694 I/Main: launch route: startWithChat=true
+14:36:08.890 I/Chat: starting supervisor for instance '' (prewarm on)
+14:36:08.890 I/EngineSupervisor: [] start() activeJob=true
+14:36:08.892 D/ChatViewModel: bindEngine state=Running(pid=-1, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+, bootMs=1963) instance=
+14:36:08.893 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+14:36:08.957 W/CrushConnection: events: unknown engine event type "permission_mode_changed"; frame skipped, further frames of this type drop silently
+14:36:15.880 I/Main: launch route: startWithChat=true
+14:36:16.031 I/Chat: starting supervisor for instance 'p317750f6' (prewarm on)
+14:36:16.032 I/EngineSupervisor: [p317750f6] start() activeJob=true
+14:36:16.033 D/ChatViewModel: bindEngine state=Running(pid=-1, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+, bootMs=2100) instance=p317750f6
+14:36:23.761 D/App: alive t=450116ms
+14:36:37.476 W/ChatViewModel: stream silent 60s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:36:53.774 D/App: alive t=480129ms
+14:37:23.777 D/App: alive t=510132ms
+14:37:37.575 W/ChatViewModel: stream silent 120s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:37:53.803 D/App: alive t=540158ms
+14:38:23.809 D/App: alive t=570164ms
+14:38:37.602 W/ChatViewModel: stream silent 180s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:38:53.811 D/App: alive t=600166ms
+14:39:23.815 D/App: alive t=630170ms
+14:39:37.636 W/ChatViewModel: stream silent 240s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:39:53.831 D/App: alive t=660186ms
+14:40:23.834 D/App: alive t=690189ms
+14:40:37.674 W/ChatViewModel: stream silent 300s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:40:53.837 D/App: alive t=720192ms
+14:41:23.839 D/App: alive t=750195ms
+14:41:37.723 W/ChatViewModel: stream silent 360s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:41:53.842 D/App: alive t=780197ms
+14:42:23.851 D/App: alive t=810206ms
+14:42:37.754 W/ChatViewModel: stream silent 420s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:42:53.858 D/App: alive t=840213ms
+14:43:23.861 D/App: alive t=870216ms
+14:43:26.275 I/App: pause MainActivity@124133173
+14:43:28.034 I/App: resume MainActivity@124133173
+14:43:28.040 I/Main: resume gate=OPEN coldStart=false away=1s ciphertext=true wasUnlocked=true verified=true freshUnlock=false
+14:43:30.480 I/App: pause MainActivity@124133173
+14:43:31.289 I/App: stop MainActivity@124133173
+14:43:31.296 I/App: saveState MainActivity@124133173
+14:43:37.774 W/ChatViewModel: stream silent 480s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:43:48.058 I/App: start MainActivity@124133173
+14:43:48.066 I/App: resume MainActivity@124133173
+14:43:48.073 I/Main: resume gate=OPEN coldStart=false away=17s ciphertext=true wasUnlocked=true verified=true freshUnlock=false
+14:43:53.864 D/App: alive t=900219ms
+14:44:23.870 D/App: alive t=930225ms
+14:44:37.809 W/ChatViewModel: stream silent 540s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:44:53.874 D/App: alive t=960229ms
+14:45:23.877 D/App: alive t=990232ms
+14:45:37.843 W/ChatViewModel: stream silent 600s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:45:53.882 D/App: alive t=1020238ms
+14:46:23.884 D/App: alive t=1050239ms
+14:46:37.875 W/ChatViewModel: stream silent 660s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:46:53.888 D/App: alive t=1080243ms
+14:47:23.894 D/App: alive t=1110249ms
+14:47:37.906 W/ChatViewModel: stream silent 720s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:47:53.902 D/App: alive t=1140257ms
+14:48:23.904 D/App: alive t=1170259ms
+14:48:37.952 W/ChatViewModel: stream silent 780s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:48:53.907 D/App: alive t=1200262ms
+14:49:23.915 D/App: alive t=1230270ms
+14:49:37.977 W/ChatViewModel: stream silent 840s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:49:53.922 D/App: alive t=1260277ms
+14:50:23.925 D/App: alive t=1290280ms
+14:50:38.005 W/ChatViewModel: stream silent 900s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:50:53.930 D/App: alive t=1320285ms
+14:51:23.935 D/App: alive t=1350290ms
+14:51:38.039 W/ChatViewModel: stream silent 960s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:51:52.196 I/App: pause MainActivity@124133173
+14:51:52.615 I/App: stop MainActivity@124133173
+14:51:52.620 I/App: saveState MainActivity@124133173
+14:51:53.939 D/App: alive t=1380294ms
+14:52:23.962 D/App: alive t=1410296ms
+14:52:38.261 W/ChatViewModel: stream silent 1020s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:52:53.970 D/App: alive t=1440325ms
+14:53:23.986 D/App: alive t=1470333ms
+14:53:38.476 W/ChatViewModel: stream silent 1081s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:53:54.028 D/App: alive t=1500351ms
+14:54:03.243 I/App: start MainActivity@124133173
+14:54:03.295 I/App: resume MainActivity@124133173
+14:54:03.305 I/Main: resume gate=OPEN coldStart=false away=131s ciphertext=true wasUnlocked=true verified=true freshUnlock=false
+14:54:24.124 D/App: alive t=1530480ms
+14:54:38.514 W/ChatViewModel: stream silent 1141s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:54:54.132 D/App: alive t=1560487ms
+14:55:24.134 D/App: alive t=1590489ms
+14:55:38.549 W/ChatViewModel: stream silent 1201s for run 98146098-92be-4fc1-bd96-1f6e70807f79; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+14:55:45.300 I/ChatViewModel: tool_result observed instance=p317750f6 call=call_818bbd0 failed=false duration=0ms outputChars=36 errorChars=0
+14:55:45.310 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:55:45.311 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=0
+14:55:45.312 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:55:45.313 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:55:45.558 D/EngineProxy: CONNECT opencode.ai:443 ok
+14:55:46.922 I/ExecutionEventAdapter: feed key=p317750f6 type=SESSION attribution=UNATTRIBUTED epoch=0
+14:55:46.924 I/ExecutionEventAdapter: feed key=p317750f6 type=MESSAGE attribution=UNATTRIBUTED epoch=0
+14:55:46.927 I/ExecutionEventAdapter: feed key=p317750f6 type=AGENT_EVENT attribution=UNATTRIBUTED epoch=0
+14:55:46.930 I/ExecutionEventAdapter: feed key=p317750f6 type=RUN_COMPLETE attribution=CONFIRMED epoch=0
+14:55:47.032 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+14:55:47.071 I/ExecutionController: confirmed key=p317750f6 id=5421c935-1218-494f-87a1-e7fa7c87a3ad run=98463c70-4f6a-43c1-97d7-28ac1043d642 type=RUN_COMPLETE
+14:55:54.137 D/App: alive t=1620492ms
+14:56:24.140 D/App: alive t=1650495ms
+14:56:54.147 D/App: alive t=1680502ms
+14:57:24.157 D/App: alive t=1710512ms
+14:57:54.170 D/App: alive t=1740525ms

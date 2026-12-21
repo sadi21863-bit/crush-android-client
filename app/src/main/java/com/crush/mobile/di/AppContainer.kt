@@ -2,6 +2,10 @@ package com.crush.mobile.di
 
 import android.content.Context
 import android.util.Log
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import com.crush.mobile.ui.screens.chat.ChatViewModel
+import java.util.concurrent.ConcurrentHashMap
 import com.crush.mobile.data.crush.WorkspaceManager
 import com.crush.mobile.data.local.KeySession
 import com.crush.mobile.data.local.LockState
@@ -31,6 +35,7 @@ import com.crush.mobile.execution.ExecutionStore
 import com.crush.mobile.execution.ExecutionTarget
 import com.crush.mobile.execution.RunIdentity
 import com.crush.mobile.execution.RunLeaseRegistry
+import com.crush.mobile.execution.RunLeaseState
 import com.crush.mobile.service.AndroidKeepAliveGateway
 import com.crush.mobile.service.BackgroundRunKeeper
 import com.crush.mobile.data.crush.CrushConnection
@@ -650,6 +655,30 @@ class AppContainer(
             runFinishedProbe?.invoke(identity) ?: isRunFinishedOnEngine(identity)
         },
         onHoldChanged = { key, held -> setEngineHold(key, held) },
+        persistCancelStarted = { identity ->
+            executionStore.markCancelling(
+                identity.executionId,
+                identity.runId,
+                identity.engineGeneration,
+            )
+        },
+        persistCancelSettled = { identity, state, detail ->
+            when (state) {
+                RunLeaseState.CANCELLED -> executionStore.markCancelConfirmed(
+                    identity.executionId,
+                    identity.runId,
+                    identity.engineGeneration,
+                    detail,
+                )
+                RunLeaseState.CANCELLATION_UNKNOWN -> executionStore.markCancelUnknown(
+                    identity.executionId,
+                    identity.runId,
+                    identity.engineGeneration,
+                    detail,
+                )
+                else -> 0
+            }
+        },
     )
 
     private suspend fun cancelRunOnServer(identity: RunIdentity) {
@@ -869,6 +898,44 @@ class AppContainer(
 
     /** Stable id -> instance-key derivation; "" stays reserved for legacy. */
     fun instanceKeyFor(id: java.util.UUID): String = "p" + id.toString().substring(0, 8)
+
+    /**
+     * The project bound to [instanceKey], or null for the legacy / chat-pool
+     * instances. Used by the per-instance chat controller to freeze its own
+     * workspace path so switching the visible project never retargets an
+     * in-flight run that continues in its own controller.
+     */
+    fun projectRefForInstance(instanceKey: String): com.crush.mobile.project.ProjectRef? {
+        val snap = _bindingSnapshot.value
+        if (snap.instanceKey == instanceKey) {
+            return (snap.binding as? EngineBinding.Project)?.ref
+        }
+        val ref = activeProjectRef ?: return null
+        return if (instanceKeyFor(ref.id) == instanceKey) ref else null
+    }
+
+    /**
+     * D7 (application-scoped execution ownership): one ChatViewModel per engine
+     * instance, owned by the container rather than by a navigation back-stack
+     * entry. Navigations (Code -> Chat, Code -> Settings, a Projects round
+     * trip) only attach/detach Compose UI; the controller, its active RunHandle
+     * and the fire-and-forget run coroutine survive until the process ends or
+     * the idle instance is explicitly released. See [releaseChatController].
+     */
+    private val chatControllers = ConcurrentHashMap<String, ViewModelStore>()
+
+    fun chatControllerFor(instanceKey: String): ChatViewModel {
+        val store = chatControllers.computeIfAbsent(instanceKey) { ViewModelStore() }
+        return ViewModelProvider(
+            store,
+            ChatViewModel.Factory(appContext, this, instanceKey),
+        )[ChatViewModel::class.java]
+    }
+
+    /** Clears one instance's controller; callers must ensure no run is held. */
+    fun releaseChatController(instanceKey: String) {
+        chatControllers.remove(instanceKey)?.clear()
+    }
 
     /**
      * Whether an AGENT RUN is in flight on some engine instance, and on
@@ -1416,7 +1483,9 @@ class AppContainer(
     fun forgetProjectEngine(id: java.util.UUID) {
         val key = instanceKeyFor(id)
         if (activeProjectRef?.id == id) {
-            setActiveProject(null)
+            if (setActiveProject(null)) {
+                containerScope.launch { releaseChatController(key) }
+            }
             return
         }
         if (runLeases.hasUnresolvedCancellation(key)) {
@@ -1437,6 +1506,7 @@ class AppContainer(
             // flagged corner. The registry's stop is a lookup: unregistered
             // key, nothing to stop, nothing constructed.
             engineRegistry.stop(key, "project removed")
+            containerScope.launch { releaseChatController(key) }
         }
         // §3: the row's event connection reclaim carries the SAME guard -
         // a run in flight defers it to the lease-settle hold clear.
@@ -1594,7 +1664,10 @@ class AppContainer(
         val plan = shutdownPlan ?: synchronized(this) {
             shutdownPlan ?: buildShutdownPlan().also { shutdownPlan = it }
         }
-        return plan.run()
+        val stopped = plan.run()
+        chatControllers.values.forEach { runCatching { it.clear() } }
+        chatControllers.clear()
+        return stopped
     }
 
     @Volatile

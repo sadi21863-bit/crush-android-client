@@ -1,0 +1,29 @@
+23:18:16.412 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+23:18:16.714 I/ExecutionEventAdapter: declare key=p5fed25fd run=0a211388-7079-4685-b78b-15c7d289f8d5 exec=a745e7c0-a894-4271-af82-8d4357feef51 generation=1 identityGeneration=1 session=e351d246
+23:18:16.715 I/ChatViewModel: current-session reported: e351d246
+23:18:16.790 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:16.791 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:16.887 D/EngineProxy: CONNECT opencode.ai:443 ok
+23:18:18.758 I/ChatViewModel: tool_call observed instance=p5fed25fd name=bash run=29893249
+23:18:18.761 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:19.351 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:19.353 I/ExecutionEventAdapter: feed key=p5fed25fd type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=0
+23:18:19.355 I/ExecutionEventAdapter: feed key=p5fed25fd type=PERMISSION_REQUEST attribution=UNATTRIBUTED epoch=0
+23:18:19.405 I/ChatViewModel: permission requested: bash (id=a19c6bd5); pendingPermission SET for run 0a211388-7079-4685-b78b-15c7d289f8d5
+23:18:19.407 W/ChatViewModel: prompt-wait: entering (run 29893249-258b-4fbc-a492-3357ac125c04)
+23:18:19.941 W/ChatViewModel: prompt CLOSED (grant ok; id=a19c6bd5); pendingPermission cleared
+23:18:19.945 W/ChatViewModel: prompt-wait: frame received; loop resumes (run 29893249-258b-4fbc-a492-3357ac125c04)
+23:18:19.947 I/ExecutionEventAdapter: feed key=p5fed25fd type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=0
+23:18:21.383 I/ChatViewModel: stop tapped run=29893249 lease=3b9ff636
+23:18:21.391 I/RunLease: unwind kept lease 3b9ff636: the container owns a stopped run
+23:18:21.396 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+23:18:21.400 I/RunLease: unwind kept lease 3b9ff636: the container owns a stopped run
+23:18:21.407 I/RunLease: cancel requested key=p5fed25fd run=0a211388
+23:18:21.409 I/ChatViewModel: stop requested run=0a211388 session=e351d246
+23:18:21.521 I/ExecutionEventAdapter: feed key=p5fed25fd type=RUN_COMPLETE attribution=CONFIRMED epoch=0
+23:18:21.528 I/ChatViewModel: finalize stopped run=29893249 confirmed=true
+23:18:21.530 I/RunLease: lease 3b9ff636 key=p5fed25fd -> CANCELLED (run_complete)
+23:18:21.531 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:21.532 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:21.554 I/ExecutionController: confirmed key=p5fed25fd id=a745e7c0-a894-4271-af82-8d4357feef51 run=0a211388-7079-4685-b78b-15c7d289f8d5 type=RUN_COMPLETE
+23:18:21.706 D/App: alive t=420092ms

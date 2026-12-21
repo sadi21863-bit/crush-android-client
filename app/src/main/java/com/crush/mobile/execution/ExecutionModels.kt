@@ -114,7 +114,8 @@ data class ExecutionView(
      */
     val isCancelled: Boolean
         get() = lifecycle == ExecutionLifecycle.COMPLETED &&
-            reasonCode == "confirmed_cancelled"
+            (reasonCode == "confirmed_cancelled" ||
+                reasonCode?.startsWith("cancel_") == true)
 }
 
 /**

@@ -4,8 +4,9 @@ import com.crush.mobile.data.crush.CrushEvent
 import com.crush.mobile.data.crush.PermissionRequest
 import com.crush.mobile.data.crush.RunComplete
 import com.crush.mobile.data.crush.StreamMessage
-import com.crush.mobile.data.crush.runCatchingNonCancellation
 import com.crush.mobile.execution.RunIdentity
+import com.crush.mobile.execution.RunWaitPolicy
+import com.crush.mobile.execution.WaitDecision
 import com.crush.mobile.util.AppLog
 import com.google.gson.Gson
 import kotlinx.coroutines.channels.Channel
@@ -30,9 +31,10 @@ internal interface RunStreamSink {
     suspend fun probeBusy(): Boolean?
     suspend fun cancelOnExpiry()
     suspend fun applyFinishError(message: StreamMessage)
-    fun onPermission(request: PermissionRequest)
-    fun onQuestion(question: PendingQuestion)
+    suspend fun onPermission(request: PermissionRequest)
+    suspend fun onQuestion(question: PendingQuestion)
     fun onRunComplete()
+    fun setWaitingNote(note: String?)
 }
 
 /**
@@ -46,7 +48,7 @@ internal class RunFrameInterpreter(
     private val sink: RunStreamSink,
     private val clock: () -> Long = System::currentTimeMillis,
     private val streamIdleMs: Long = 60_000L,
-    private val idleExtensionsMax: Int = 3,
+    @Suppress("unused") private val idleExtensionsMax: Int = 3,
     private val promptWaitMs: Long = 600_000L,
 ) {
 
@@ -78,11 +80,11 @@ internal class RunFrameInterpreter(
             }
             suspend fun receiveWhilePromptOpen(): kotlinx.coroutines.channels.ChannelResult<CrushEvent> {
                 AppLog.w(TAG, "prompt-wait: entering (run ${handle.turnId})")
-                var promptStartMs = 0L
+                var promptStartMs: Long? = null
                 while (true) {
                     val nowMs = clock()
-                    if (promptStartMs == 0L) promptStartMs = nowMs
-                    val remaining = promptWaitMs - (nowMs - promptStartMs)
+                    val start = promptStartMs ?: nowMs.also { promptStartMs = it }
+                    val remaining = promptWaitMs - (nowMs - start)
                     if (remaining <= 0L) {
                         if (!handle.isStopped) {
                             AppLog.w(
@@ -103,38 +105,71 @@ internal class RunFrameInterpreter(
             }
             try {
                 var foreignRunCompletes = 0
+                var silenceStartedAtMs = clock()
                 while (true) {
                     val waitingOnPrompt = sink.isPromptOpen()
+                    // D4 (2026-12-16): one named bounded wait per tool class.
+                    // A busy-but-silent bash tool is AWAITING under its class
+                    // policy, not stalled at a global 240s wall.
+                    val activeTool = handle.snapshotTools().lastOrNull { it.isRunning }
+                    val waitClass = if (waitingOnPrompt) {
+                        null
+                    } else {
+                        RunWaitPolicy.classify(activeTool?.name, activeTool?.args)
+                    }
+                    val silentForMs = (clock() - silenceStartedAtMs).coerceAtLeast(0L)
+                    val waitWindow = if (waitClass == null) {
+                        streamIdleMs
+                    } else {
+                        minOf(
+                            RunWaitPolicy.PROBE_INTERVAL_MS,
+                            (waitClass.budgetMs - silentForMs).coerceAtLeast(1L),
+                        )
+                    }
                     val got =
                         if (waitingOnPrompt) receiveWhilePromptOpen()
-                        else withTimeoutOrNull(streamIdleMs) { frames.receiveCatching() }
+                        else withTimeoutOrNull(waitWindow) { frames.receiveCatching() }
                     if (got == null) {
                         if (!handle.isStopped) {
                             val busy = sink.probeBusy()
-                            if (busy == true && handle.idleExtensions < idleExtensionsMax) {
-                                handle.idleExtensions++
-                                AppLog.w(
-                                    TAG,
-                                    "stream idle > ${streamIdleMs / 1000}s for run " +
-                                        "${handle.turnId}; engine reports busy - extending " +
-                                        "(${handle.idleExtensions}/$idleExtensionsMax)"
-                                )
-                                continue
-                            }
-                            AppLog.w(
-                                TAG,
-                                "stream idle > ${streamIdleMs / 1000}s for run " +
-                                    "${handle.turnId}" +
-                                    if (busy == true) {
-                                        " (extension budget spent); requesting engine cancel"
-                                    } else {
-                                        "; requesting engine cancel"
-                                    }
+                            val elapsedMs =
+                                (clock() - silenceStartedAtMs).coerceAtLeast(0L)
+                            val cls = waitClass ?: RunWaitPolicy.classify(
+                                activeTool?.name, activeTool?.args
                             )
-                            sink.cancelOnExpiry()
+                            when (val decision = RunWaitPolicy.decide(cls, elapsedMs, busy)) {
+                                WaitDecision.KeepWaiting -> {
+                                    handle.idleExtensions++
+                                    val label = RunWaitPolicy.awaitingLabel(cls)
+                                    AppLog.w(
+                                        TAG,
+                                        "stream silent ${elapsedMs / 1000}s for run " +
+                                            "${handle.turnId}; engine reports busy - $label " +
+                                            "(budget ${cls.budgetMs / 60_000}m)",
+                                    )
+                                    sink.setWaitingNote(label)
+                                    continue
+                                }
+                                is WaitDecision.Cancel -> {
+                                    AppLog.w(
+                                        TAG,
+                                        "wait policy ended run ${handle.turnId}: " +
+                                            "${decision.reason} after ${elapsedMs / 1000}s",
+                                    )
+                                    sink.setWaitingNote(null)
+                                    sink.updateStreaming { m ->
+                                        m.copy(error = decision.notice)
+                                    }
+                                    sink.cancelOnExpiry()
+                                }
+                            }
                         }
                         throw StopStream()
                     }
+                    // Any frame restarts the silence window and ends the
+                    // awaiting notice; class is recomputed on next wait.
+                    silenceStartedAtMs = clock()
+                    sink.setWaitingNote(null)
                     val failure = got.exceptionOrNull()
                     val ev = got.getOrNull()
                     if (ev == null) {
@@ -182,7 +217,9 @@ internal class RunFrameInterpreter(
                                         handle.completeTool(
                                             callId = r.toolCallId,
                                             failed = r.failed,
-                                            durationMs = r.durationMs
+                                            durationMs = r.durationMs,
+                                            output = r.output,
+                                            error = r.error,
                                         )
                                     ) {
                                         completedAny = true
@@ -191,7 +228,9 @@ internal class RunFrameInterpreter(
                                             "tool_result observed instance=${identity.instanceKey} " +
                                                 "call=${r.toolCallId.take(12)} " +
                                                 "failed=${r.failed} " +
-                                                "duration=${r.durationMs}ms"
+                                                "duration=${r.durationMs}ms " +
+                                                "outputChars=${r.output.length} " +
+                                                "errorChars=${r.error?.length ?: 0}"
                                         )
                                     }
                                 }
@@ -214,11 +253,15 @@ internal class RunFrameInterpreter(
 
                         CrushEvent.PayloadType.QUESTION_REQUEST -> {
                             val parsed = QuestionBatchParser.parse(ev.body)
+                            val qSession = ev.body.firstText(listOf("session_id")).orEmpty()
+                            val qTool = ev.body.firstText(listOf("tool_call_id")).orEmpty()
                             val q = PendingQuestion(
                                 id = ev.body.firstText(QUESTION_ID_KEYS)
                                     ?: parsed?.batchId.orEmpty(),
                                 raw = ev.body,
                                 batch = parsed,
+                                sessionId = qSession,
+                                toolCallId = qTool,
                             )
                             sink.onQuestion(q)
                         }
@@ -274,6 +317,7 @@ internal class RunFrameInterpreter(
             } finally {
                 frames.close()
                 feeder.cancel()
+                sink.setWaitingNote(null)
             }
         }
     }

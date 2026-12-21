@@ -932,19 +932,36 @@ class AppContainer(
         )[ChatViewModel::class.java]
     }
 
-    /** Clears one instance's controller; callers must ensure no run is held. */
-    fun releaseChatController(instanceKey: String) {
+    /** Clears one instance's controller; refused while that instance still owns work. */
+    fun releaseChatController(instanceKey: String): Boolean {
+        if (runLeases.isHeld(instanceKey) || isRunInFlight(instanceKey)) {
+            com.crush.mobile.util.AppLog.w(
+                "Lifecycle",
+                "controller release refused for instance '$instanceKey': a run is still held",
+            )
+            return false
+        }
         chatControllers.remove(instanceKey)?.clear()
+        return true
     }
 
     /**
-     * Whether an AGENT RUN is in flight on some engine instance, and on
-     * which one. Reported by the chat ViewModel around every turn (send()
-     * start, abandonRun on the exit paths) because ONLY the ViewModel can
-     * see `activeRun` - the container cannot. The chat ViewModel is scoped
-     * to the nav back-stack entry; a projects->chat round trip can recreate
-     * it (measured on device, 2026-11-04 09:27-09:30), so this signal must
-     * live in something that outlives every entry: this container.
+     * Every engine instance with a run in flight, for the V2-16 foreground
+     * liveness host and the keyed switch/removal/connection guards. Reported
+     * when the container's run lease starts/ends; it can hold more than one
+     * key when runs overlap during a binding switch.
+     */
+    private val _runInFlight = MutableStateFlow<Set<String>>(emptySet())
+    val runInFlight: StateFlow<Set<String>> = _runInFlight.asStateFlow()
+
+    /** True when THIS engine instance currently owns a reported in-flight run. */
+    fun isRunInFlight(instanceKey: String): Boolean =
+        _runInFlight.value.contains(instanceKey)
+
+    /**
+     * Legacy single-key projection of the last started in-flight run. Kept for
+     * compatibility/tests; keyed guards MUST use [isRunInFlight], because runs
+     * on different engine instances can overlap during a binding switch.
      */
     @Volatile
     var engineRunInFlightFor: String? = null
@@ -953,24 +970,14 @@ class AppContainer(
     /** Guards the in-flight set and the marker above as ONE transition. */
     private val runInFlightLock = Any()
 
-    /**
-     * Every engine instance with a run in flight, for the V2-16 foreground
-     * liveness host. Distinct from the legacy single-key marker: the marker
-     * keeps its key-guarded semantics for the switch guard, while this set can
-     * honestly hold more than one key when runs overlap during a switch.
-     */
-    private val _runInFlight = MutableStateFlow<Set<String>>(emptySet())
-    val runInFlight: StateFlow<Set<String>> = _runInFlight.asStateFlow()
-
     /** ViewModel seam for the in-flight marker; clear is key-guarded so a
      *  mid-run instance switch leaves the OLD key flagged (its run rides
      *  its own linger) instead of erasing a different key's signal.
      *
-     *  §3 (2026-11-05): the key-guarded clear is ALSO the flush point for a
-     *  connection revocation deferred earlier by the stop-on-switch guard -
-     *  when that guard skipped because a run was in flight, the registered
-     *  connection's stop runs here the moment the turn ends. The key guard
-     *  is the SAME expression, so a foreign key's flush can never fire.
+     *  §3 (2026-11-05): ending a key's hold is ALSO the flush point for a
+     *  connection revocation deferred earlier by the stop-on-switch guard.
+     *  The flush is keyed to the instance whose set entry was removed, so one
+     *  instance ending its run never stops another instance's live connection.
      *
      *  The set update rides the same lock so the two signals cannot tear.
      *
@@ -1001,25 +1008,26 @@ class AppContainer(
             )
             return false
         }
-        val flushDeferred = synchronized(runInFlightLock) {
+        val removed = synchronized(runInFlightLock) {
             if (held) {
                 _runInFlight.update { it + instanceKey }
                 engineRunInFlightFor = instanceKey
                 false
             } else {
+                val wasPresent = _runInFlight.value.contains(instanceKey)
                 _runInFlight.update { it - instanceKey }
-                if (engineRunInFlightFor == instanceKey) {
-                    engineRunInFlightFor = null
-                    true
-                } else {
-                    false
-                }
+                // Keep the legacy single-key projection pointing at a key that
+                // is still in flight (or null when none are), never at a stale key.
+                engineRunInFlightFor = _runInFlight.value.lastOrNull()
+                wasPresent
             }
         }
         // Outside the lock: the registry has its own lock and this keeps the
-        // container lock free of cross-object work.
-        if (flushDeferred) connectionRegistry.flushDeferredRevocation(instanceKey)
+        // container lock free of cross-object work. Flush for THIS key whenever
+        // its hold ends, even if another instance's run is still in flight and
+        // the single-key projection has moved on.
         if (!held) {
+            if (removed) connectionRegistry.flushDeferredRevocation(instanceKey)
             // P2: the hang detector's busy flag is released by the CONTAINER when
             // the lease settles, not by a ViewModel unwind - a ViewModel that died
             // mid-cancel would otherwise leave the engine permanently unmonitored.
@@ -1419,7 +1427,7 @@ class AppContainer(
         // survives every switch, and pre-dates per-instance engines. The
         // chat pool engine is stop-on-switch like every project child
         // (S3): its linger is governed by the same guard.
-        if (oldKey.isNotBlank() && engineRunInFlightFor != oldKey) {
+        if (oldKey.isNotBlank() && !isRunInFlight(oldKey)) {
             com.crush.mobile.util.AppLog.i(
                 "Lifecycle",
                 "stopping project engine for instance '$oldKey' (no run in flight)"
@@ -1437,12 +1445,12 @@ class AppContainer(
         // event connection goes with the switch, guarded by the SAME rules
         // the engine stop applies - legacy never revokes, and a run in
         // flight defers the revocation to the lease-settle hold clear so a
-        // turn's stream is not cut. The defer/read chain rides the same
-        // engineRunInFlightFor flag the engine stop reads, so the two guards
-        // can never disagree about an instance being abandoned.
+        // turn's stream is not cut. Both guards read the same keyed
+        // isRunInFlight(oldKey) check, so they always agree about an instance
+        // being abandoned even when another instance has a run in flight.
         if (oldKey.isNotBlank()) {
             connectionRegistry.revoke(oldKey, "instance switched away") {
-                engineRunInFlightFor == oldKey
+                isRunInFlight(oldKey)
             }
         }
         return true
@@ -1480,39 +1488,40 @@ class AppContainer(
      *   flight simply skips the stop and the instance rides its linger -
      *   the VM refuses the whole removal while that flag is set anyway.
      */
-    fun forgetProjectEngine(id: java.util.UUID) {
+    fun forgetProjectEngine(id: java.util.UUID): Boolean {
         val key = instanceKeyFor(id)
-        if (activeProjectRef?.id == id) {
-            if (setActiveProject(null)) {
-                containerScope.launch { releaseChatController(key) }
-            }
-            return
-        }
-        if (runLeases.hasUnresolvedCancellation(key)) {
+        // A run on this instance - whether reported via the keyed hold or an
+        // unresolved cancellation - must survive any other instance's overlap:
+        // never consult the single-key projection here.
+        if (isRunInFlight(key) || runLeases.hasUnresolvedCancellation(key)) {
             com.crush.mobile.util.AppLog.w(
                 "Lifecycle",
-                "refusing to forget instance '$key': cancellation is unresolved",
+                "refusing to forget instance '$key': a run is active or its cancellation is unresolved",
             )
-            return
+            return false
         }
-        if (engineRunInFlightFor != key) {
-            com.crush.mobile.util.AppLog.i(
-                "Lifecycle",
-                "stopping project engine for instance '$key' (project removed)"
-            )
-            // §1 lookup-or-NOOP (2026-11-05): a row that was never opened
-            // has NO registered runtime, and today's runtimeFor(key) built a
-            // throwaway engine pair just to stop it - the design memo's
-            // flagged corner. The registry's stop is a lookup: unregistered
-            // key, nothing to stop, nothing constructed.
-            engineRegistry.stop(key, "project removed")
+        if (activeProjectRef?.id == id) {
+            if (!setActiveProject(null)) return false
             containerScope.launch { releaseChatController(key) }
+            return true
         }
-        // §3: the row's event connection reclaim carries the SAME guard -
+        com.crush.mobile.util.AppLog.i(
+            "Lifecycle",
+            "stopping project engine for instance '$key' (project removed)"
+        )
+        // §1 lookup-or-NOOP (2026-11-05): a row that was never opened
+        // has NO registered runtime, and today's runtimeFor(key) built a
+        // throwaway engine pair just to stop it - the design memo's
+        // flagged corner. The registry's stop is a lookup: unregistered
+        // key, nothing to stop, nothing constructed.
+        engineRegistry.stop(key, "project removed")
+        containerScope.launch { releaseChatController(key) }
+        // §3: the row's event connection reclaim carries the SAME keyed guard -
         // a run in flight defers it to the lease-settle hold clear.
         connectionRegistry.revoke(key, "project removed") {
-            engineRunInFlightFor == key
+            isRunInFlight(key)
         }
+        return true
     }
 
     /**

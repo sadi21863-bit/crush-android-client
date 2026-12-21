@@ -2116,7 +2116,7 @@ class ChatViewModel(
                 p,
                 socketFile,
                 connectionOwnerEpoch,
-                runInFlightOnKey = { container.engineRunInFlightFor == instanceKey },
+                runInFlightOnKey = { container.isRunInFlight(instanceKey) },
                 clientSource = { file -> EngineSockets.okClient(file, sseBase) },
             )
             eventRouter = adapter.router(instanceKey) ?: return
@@ -2146,7 +2146,7 @@ class ChatViewModel(
             p,
             socketFile,
             connectionOwnerEpoch,
-            runInFlightOnKey = { container.engineRunInFlightFor == instanceKey },
+            runInFlightOnKey = { container.isRunInFlight(instanceKey) },
             clientSource = { file -> EngineSockets.okClient(file, sseBase) },
         )
         eventRouter = adapter.router(instanceKey) ?: return

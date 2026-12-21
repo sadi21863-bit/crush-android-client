@@ -162,8 +162,11 @@ Prompt:
 - **Real LMK is cancelled permanently by owner (2026-12-18) — NOT PERFORMED**
   — see `docs/FOUNDATION-GATE-MATRIX.md` § "Why real LMK will not be performed
   (decision 2026-12-18)".
+- **RTL PASS** (later 2026-12-18): per-app Arabic locale gave a mirrored
+  `ldrtl` layout and was restored to LTR; evidence archived at
+  `docs/evidence/2026-12-18-api35-rtl-verification/`.
 - **Owner-cancelled exclusions (2026-12-18, never PASS):** tablet/foldable,
-  spoken TalkBack, real LMK. Still open/not performed: RTL, exact 10-minute
+  spoken TalkBack, real LMK. Still open/not performed: exact 10-minute
   parked-prompt ceiling wait, device lost-ack/pre-ACK/cancel-ack fault
   injection, new-guard manual mutation probes, API 35 R17 current-code
   recheck, Gate 7.

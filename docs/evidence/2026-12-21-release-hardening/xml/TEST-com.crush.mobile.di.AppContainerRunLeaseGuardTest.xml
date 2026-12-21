@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.crush.mobile.di.AppContainerRunLeaseGuardTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-21T14:52:47.277Z" hostname="LAPTOP-5US7QL1L" time="134.362">
+  <properties/>
+  <testcase name="forgetting a project engine is refused during an unresolved cancellation" classname="com.crush.mobile.di.AppContainerRunLeaseGuardTest" time="116.801"/>
+  <testcase name="a project switch is refused and replayed after the cancellation settles" classname="com.crush.mobile.di.AppContainerRunLeaseGuardTest" time="1.571"/>
+  <testcase name="a ViewModel unwind cannot clear the in-flight marker during a cancel" classname="com.crush.mobile.di.AppContainerRunLeaseGuardTest" time="1.291"/>
+  <testcase name="overlapping runs on two instances keep keyed in-flight guards" classname="com.crush.mobile.di.AppContainerRunLeaseGuardTest" time="1.598"/>
+  <testcase name="forgetting a project with an active run is refused while another instance runs" classname="com.crush.mobile.di.AppContainerRunLeaseGuardTest" time="0.803"/>
+  <testcase name="engine shutdown is refused for an instance whose cancellation is unresolved" classname="com.crush.mobile.di.AppContainerRunLeaseGuardTest" time="1.041"/>
+  <testcase name="an accepted cancel the engine still reports busy settles UNKNOWN after the deadline" classname="com.crush.mobile.di.AppContainerRunLeaseGuardTest" time="1.626"/>
+  <testcase name="a recreated screen reads the cancelling lease back from the container" classname="com.crush.mobile.di.AppContainerRunLeaseGuardTest" time="1.514"/>
+  <system-out><![CDATA[V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+I/RunLease: cancel requested key=p78d411fa run=run-1
+I/A2: reconcile rows=0 unsent=0 ambiguous=0 unknown=0 lost=0 completed=0 failed=0 deferred=0
+W/Lifecycle: refusing to forget instance 'p78d411fa': a run is active or its cancellation is unresolved
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+I/RunLease: cancel requested key=p1 run=run-1
+W/Lifecycle: binding switch to 'p8f755a84' deferred: a cancellation is unresolved on [p1]
+I/RunLease: lease c8d7b206 key=p1 -> CANCELLED (cancel_confirmed_idle)
+I/A2: reconcile rows=0 unsent=0 ambiguous=0 unknown=0 lost=0 completed=0 failed=0 deferred=0
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+I/RunLease: cancel requested key=p1 run=run-1
+W/Lifecycle: in-flight clear refused for instance 'p1': the container still holds the run lease
+I/RunLease: lease a4fc4811 key=p1 -> CANCELLED (cancel_confirmed_idle)
+I/A2: reconcile rows=0 unsent=0 ambiguous=0 unknown=0 lost=0 completed=0 failed=0 deferred=0
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/Lifecycle: refusing to forget instance 'pe97dd476': a run is active or its cancellation is unresolved
+I/Lifecycle: stopping project engine for instance 'pe97dd476' (project removed)
+I/ExecutionController: invalidated key=pe97dd476 source=registry.stop epoch=1
+I/ExecutionController: invalidated key=pe97dd476 source=supervisor.stop epoch=2
+I/EngineSupervisor: [pe97dd476] stop() requested
+D/EngineProxy: bridge stop
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+I/RunLease: cancel requested key=p1 run=run-1
+W/Lifecycle: restoring last binding: saved row for 'proj:8f755a84-7a77-4be9-aed2-7fc50b5d93b7' is gone; legacy stays bound
+I/A2: reconcile rows=0 unsent=0 ambiguous=0 unknown=0 lost=0 completed=0 failed=0 deferred=0
+W/Lifecycle: shutdown refused for instance 'p1': cancellation is unresolved
+I/ExecutionController: invalidated key= source=shutdown epoch=1
+I/ExecutionController: invalidated key= source=supervisor.stop epoch=2
+I/EngineSupervisor: [] stop() requested
+D/EngineProxy: bridge stop
+I/RunLease: lease d80b4578 key=p1 -> CANCELLED (cancel_confirmed_idle)
+I/A2: reconcile rows=0 unsent=0 ambiguous=0 unknown=0 lost=0 completed=0 failed=0 deferred=0
+W/Lifecycle: restoring last binding: saved row for 'proj:8f755a84-7a77-4be9-aed2-7fc50b5d93b7' is gone; legacy stays bound
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+I/RunLease: cancel requested key=p1 run=run-1
+W/Lifecycle: restoring last binding: saved row for 'proj:8f755a84-7a77-4be9-aed2-7fc50b5d93b7' is gone; legacy stays bound
+I/A2: reconcile rows=0 unsent=0 ambiguous=0 unknown=0 lost=0 completed=0 failed=0 deferred=0
+I/A2: reconcile rows=0 unsent=0 ambiguous=0 unknown=0 lost=0 completed=0 failed=0 deferred=0
+W/Lifecycle: restoring last binding: saved row for 'proj:8f755a84-7a77-4be9-aed2-7fc50b5d93b7' is gone; legacy stays bound
+I/RunLease: lease b8e51ed7 key=p1 -> CANCELLATION_UNKNOWN (cancel_accepted_but_busy)
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+W/OverlayConfig: partition_order.xml does not exist.
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+V/Configuration: Updating configuration, locales updated from [] to [en_US]
+I/RunLease: cancel requested key=p1 run=run-1
+W/Lifecycle: restoring last binding: saved row for 'proj:8f755a84-7a77-4be9-aed2-7fc50b5d93b7' is gone; legacy stays bound
+I/A2: reconcile rows=0 unsent=0 ambiguous=0 unknown=0 lost=0 completed=0 failed=0 deferred=0
+I/RunLease: lease 3c41e6c9 key=p1 -> CANCELLED (cancel_confirmed_idle)
+]]></system-out>
+  <system-err><![CDATA[System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+java.lang.Throwable: Explicit termination method 'close' not called
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$openWithCallSite(CloseGuard.java:288)
+	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java)
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:257)
+	at dalvik.system.CloseGuard.open(CloseGuard.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:1192)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:1171)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1035)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1024)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:394)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)
+	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:336)
+	at android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)
+	at androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getWritableOrReadableDatabase(FrameworkSQLiteOpenHelper.android.kt:224)
+	at androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.innerGetDatabase(FrameworkSQLiteOpenHelper.android.kt:167)
+	at androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getSupportDatabase(FrameworkSQLiteOpenHelper.android.kt:141)
+	at androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper.getWritableDatabase(FrameworkSQLiteOpenHelper.android.kt:96)
+	at androidx.sqlite.driver.SupportSQLiteDriver.open(SupportSQLiteDriver.android.kt:57)
+	at androidx.sqlite.driver.SupportSQLiteDriver.open(SupportSQLiteDriver.android.kt:33)
+	at androidx.room.coroutines.PassthroughConnectionPool.connection$lambda$0(PassthroughConnectionPool.kt:47)
+	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+	at androidx.room.coroutines.PassthroughConnectionPool.useConnection(PassthroughConnectionPool.kt:58)
+	at androidx.room.RoomConnectionManager.useConnection(RoomConnectionManager.android.kt:138)
+	at androidx.room.RoomDatabase.useConnection(RoomDatabase.android.kt:620)
+	at androidx.room.util.DBUtil__DBUtil_androidKt$performSuspending$$inlined$compatCoroutineExecute$DBUtil__DBUtil_androidKt$1.invokeSuspend(DBUtil.android.kt:261)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base/java.lang.Thread.run(Unknown Source)
+
+System.logW: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+java.lang.Throwable: Explicit termination method 'close' not called
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$openWithCallSite(CloseGuard.java:288)
+	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java)
+	at dalvik.system.CloseGuard.$$robo$$dalvik_system_CloseGuard$open(CloseGuard.java:257)
+	at dalvik.system.CloseGuard.open(CloseGuard.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openInner(SQLiteDatabase.java:1192)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$open(SQLiteDatabase.java:1171)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1035)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteDatabase.$$robo$$android_database_sqlite_SQLiteDatabase$openDatabase(SQLiteDatabase.java:1024)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java)
+	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getDatabaseLocked(SQLiteOpenHelper.java:394)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java)
+	at android.database.sqlite.SQLiteOpenHelper.$$robo$$android_database_sqlite_SQLiteOpenHelper$getWritableDatabase(SQLiteOpenHelper.java:336)
+	at android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java)
+	at androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getWritableOrReadableDatabase(FrameworkSQLiteOpenHelper.android.kt:224)
+	at androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.innerGetDatabase(FrameworkSQLiteOpenHelper.android.kt:167)
+	at androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper$OpenHelper.getSupportDatabase(FrameworkSQLiteOpenHelper.android.kt:141)
+	at androidx.sqlite.db.framework.FrameworkSQLiteOpenHelper.getWritableDatabase(FrameworkSQLiteOpenHelper.android.kt:96)
+	at androidx.sqlite.driver.SupportSQLiteDriver.open(SupportSQLiteDriver.android.kt:57)
+	at androidx.sqlite.driver.SupportSQLiteDriver.open(SupportSQLiteDriver.android.kt:33)
+	at androidx.room.coroutines.PassthroughConnectionPool.connection$lambda$0(PassthroughConnectionPool.kt:47)
+	at kotlin.SynchronizedLazyImpl.getValue(LazyJVM.kt:86)
+	at androidx.room.coroutines.PassthroughConnectionPool.useConnection(PassthroughConnectionPool.kt:58)
+	at androidx.room.RoomConnectionManager.useConnection(RoomConnectionManager.android.kt:138)
+	at androidx.room.RoomDatabase.useConnection(RoomDatabase.android.kt:620)
+	at androidx.room.util.DBUtil__DBUtil_androidKt$performSuspending$$inlined$compatCoroutineExecute$DBUtil__DBUtil_androidKt$1.invokeSuspend(DBUtil.android.kt:261)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base/java.lang.Thread.run(Unknown Source)
+
+]]></system-err>
+</testsuite>

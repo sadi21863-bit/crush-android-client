@@ -168,5 +168,6 @@ Prompt:
 - **Owner-cancelled exclusions (2026-12-18, never PASS):** tablet/foldable,
   spoken TalkBack, real LMK. Still open/not performed: exact 10-minute
   parked-prompt ceiling wait, device lost-ack/pre-ACK/cancel-ack fault
-  injection, new-guard manual mutation probes, API 35 R17 current-code
-  recheck, Gate 7.
+  injection, API 35 R17 current-code recheck, Gate 7. **Manual guard
+  mutation probes passed 6/6** (host, 2026-12-21;
+  `docs/evidence/2026-12-21-mutation-probes/`).

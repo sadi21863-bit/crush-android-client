@@ -34,6 +34,9 @@ log), F1 ASK-park/`job_output` + navigation, Stop, question answer, real
 and **RTL PASS** under per-app Arabic locale (`ldrtl` mirrored layout,
 restored; archived 2026-12-21 at
 [`2026-12-18-api35-rtl-verification/`](2026-12-18-api35-rtl-verification/));
+On 2026-12-21, **manual guard mutation probes** detected all six temporary
+guard breaks (46 tests, 7 intentional failures; sources reverted;
+[`2026-12-21-mutation-probes/`](2026-12-21-mutation-probes/));
 **real LMK owner-cancelled permanently (NOT-PERFORMED; rationale below)**;
 tablet/foldable and spoken TalkBack also owner-cancelled (unverified
 exclusions, never PASS).
@@ -200,6 +203,7 @@ docs-only. The repository has 446 commits in total.
 | API 29 fixed-APK F1 + 20-minute device verification | 2026-12-18 | `c9c6d13` / APK sha256 `a1e05fee…c2cd` | **PASS**: ASK dialog parked 68 s → reattach without `/agent/init` → `job_output` busy at 60 s → `FIXED_API29_JOBWAIT_DONE` durable `COMPLETED/confirmed_completion`; real 20-minute `sleep 1210` with 20 busy probes (60–1201 s incl. 600 s old-TOOL boundary), live navigation, `API29_20MIN_DONE`, durable `COMPLETED/confirmed_completion`; device `base.apk` hash matched gate artifact; 0 idle-cancel/0 invalidation/0 ensureAgentReady during runs | [`2026-12-18-api29-fixed-device-verification/`](2026-12-18-api29-fixed-device-verification/) |
 | API 35 full device verification | 2026-12-18 | `EYA6CIDQORSSN7HQ` (Xiaomi 2508CPC2BI, Android 15); `c9c6d13` APK sha256 `a1e05fee…c2cd`, manual install | **PASS**: instrumented **15/15** (`OK (15 tests)`, 128.927 s; HyperOS foreground nudge required for ActivityScenario tests); F1 ASK-park/`job_output` + Settings/Projects navigation → `API35_JOBWAIT_DONE` durable `COMPLETED/confirmed_completion`; Stop → `CANCELLED (run_complete)` + durable `COMPLETED/confirmed_cancelled`, late file absent; question dialog + answer → `COMPLETED/confirmed_completion` with `prompt_ref`; real **20-minute task** (20 busy probes 60–1200 s incl. 600 s boundary, live UI, `API35_20MIN_DONE`, durable `COMPLETED/confirmed_completion`); cross-UID shell CONNECT → `HTTP/1.1 407 Proxy Authentication Required`; standard Android Keystore 3/3 (`strongbox=false`, device has no StrongBox feature); zero idle-cancel/invalidation/ensureAgentReady during runs | [`2026-12-18-api35-device-verification/`](2026-12-18-api35-device-verification/) |
 | API 35 RTL layout verification | 2026-12-18 (archived 2026-12-21) | `EYA6CIDQORSSN7HQ` (Xiaomi 2508CPC2BI, Android 15); `c9c6d13` APK sha256 `a1e05fee…c2cd` | **PASS**: per-app Arabic locale (`cmd locale set-app-locales com.crush.mobile --user 0 --locales ar`) switched config to `[ar,en_IN] ldrtl`; mirrored header, input, bottom navigation and Settings captured; clearing locale restored `[]` / `[en_IN] ldltr`; settings screenshot credential footer redacted; API 29 RTL still ROM-blocked/not claimed | [`2026-12-18-api35-rtl-verification/`](2026-12-18-api35-rtl-verification/) |
+| Manual guard-mutation probes (new guards) | 2026-12-21 | `c9c6d13` sources on `v2-16-planning-baseline` (docs HEAD `b40191f`) | **6/6 detected (intentional test failures)**: six guards temporarily broken one at a time; 46 tests, 7 failures across 6 test classes; JBR 25.0.3, `--offline`; all mutations reverted, source clean | [`2026-12-21-mutation-probes/`](2026-12-21-mutation-probes/) |
 
 > **LMK decision (2026-12-18): owner-cancelled permanently.** Real Low Memory
 > Killer is **NOT-PERFORMED by owner decision** (cancelled permanently), never

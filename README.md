@@ -60,13 +60,16 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > `confirmed_cancelled`. **API 35 RTL PASS** under per-app Arabic locale
 > (mirrored `ldrtl` layout, restored; evidence below). Open: StrongBox-backed
 > hardware (absent), exact 10-min parked-prompt wait, device
-> lost-ack/pre-ACK/cancel-ack fault injection, new-guard mutation probes, API 35
-> R17 current-code recheck; Gate 7 deferred. **Owner-cancelled exclusions
+> lost-ack/pre-ACK/cancel-ack fault injection, API 35 R17 current-code
+> recheck; Gate 7 deferred. **Manual guard mutation probes PASS 6/6**
+> (2026-12-21 host: 46 tests, 7 intentional failures detected).
+> **Owner-cancelled exclusions
 > (2026-12-18, never PASS): tablet/foldable, spoken TalkBack, and real LMK —
 > cancelled permanently** (see
 > [matrix LMK rationale](docs/FOUNDATION-GATE-MATRIX.md#why-real-lmk-will-not-be-performed-decision-2026-12-18)). Evidence:
 > [docs/evidence/2026-12-18-api35-device-verification/](docs/evidence/2026-12-18-api35-device-verification/),
 > [docs/evidence/2026-12-18-api35-rtl-verification/](docs/evidence/2026-12-18-api35-rtl-verification/),
+> [docs/evidence/2026-12-21-mutation-probes/](docs/evidence/2026-12-21-mutation-probes/),
 > [docs/evidence/2026-12-18-api29-fixed-device-verification/](docs/evidence/2026-12-18-api29-fixed-device-verification/),
 > [docs/evidence/2026-12-18-api29-hostcode-recheck/](docs/evidence/2026-12-18-api29-hostcode-recheck/),
 > [docs/evidence/2026-12-18-reattach-joboutput-defect/](docs/evidence/2026-12-18-reattach-joboutput-defect/),

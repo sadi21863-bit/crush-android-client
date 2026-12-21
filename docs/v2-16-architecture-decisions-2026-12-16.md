@@ -169,7 +169,9 @@ above (false cancel at 60 s, job actually completed; evidence
 `job_output` row and the real 20-minute task with live navigation and durable
 `COMPLETED/confirmed_completion` (`docs/evidence/2026-12-18-api29-fixed-device-verification/`).
 **API 35 RTL PASS** 2026-12-18 under per-app Arabic locale (`ldrtl` mirrored,
-restored; `docs/evidence/2026-12-18-api35-rtl-verification/`). Still open: exact
+restored; `docs/evidence/2026-12-18-api35-rtl-verification/`). **Manual guard
+mutation probes PASS 6/6** (2026-12-21 host; 46 tests / 7 intentional failures,
+all detected; `docs/evidence/2026-12-21-mutation-probes/`). Still open: exact
 10-minute prompt-ceiling wait, StrongBox-backed hardware (absent), API 35 R17
 current-code recheck. **Owner-cancelled
 exclusions (2026-12-18, never PASS): tablet/foldable, spoken TalkBack, real

@@ -1,6 +1,6 @@
 # Documentation map
 
-Sixteen current documents are listed below. Everything else was moved to
+The current documents are listed below. Everything else was moved to
 [`archive/`](archive/) on 2026-12-08: it is kept as evidence, not guidance.
 Archived files keep their original relative links; some no longer resolve. The
 one entry point for dated evidence is
@@ -24,6 +24,10 @@ one entry point for dated evidence is
 | [v2-16-code-ux-gap-analysis.md](v2-16-code-ux-gap-analysis.md) | Crush Code coding-agent UX and basic-workflow gap analysis + priorities |
 | [v2-16-remaining-work-register.md](v2-16-remaining-work-register.md) | Gate dispositions, owners and acceptance criteria for remaining work |
 | [v2-16-architecture-decisions-2026-12-16.md](v2-16-architecture-decisions-2026-12-16.md) | A3/D3-X1 prompt identity/durability and D4 long-run clock decisions with implementation/tests |
+| [architecture/CORE-CHAT-CODE.md](architecture/CORE-CHAT-CODE.md) | Core/Chat/Code layer boundaries, ports, execution ownership, sharing rules, before/after structure |
+| [architecture/DEPENDENCY-GRAPH.md](architecture/DEPENDENCY-GRAPH.md) | Allowed/forbidden edges, measured package imports, port/ownership diagrams, enforcement tests |
+| [architecture/MIGRATION-STATUS.md](architecture/MIGRATION-STATUS.md) | Increment log, commits, build/test/lint evidence, device gap, remaining work, readiness |
+| [architecture/adr/README.md](architecture/adr/README.md) | ADR index (package-first layers, feature ports, execution ownership, chat policy, boundary tests) |
 
 ## Evidence
 

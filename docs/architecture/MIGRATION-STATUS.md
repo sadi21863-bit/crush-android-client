@@ -150,10 +150,12 @@ treat any statement here as device validation.
 - Baseline merged: `v2-16-planning-baseline` @ `b5fa3a3` (via merges `3990585`
   and `a7afce3`); no conflicts remained.
 - Boundary-refactor commits on top of baseline: `80c8566`, `4cdb860`,
-  `069b254`, docs/evidence `3436041` + `202e578` (this status file's own
-  docs-only commit is a follow-up; see `git log -1`).
-- Push state: fast-forward push `981fb12..202e578` to
-  `origin/chatviewmodel-split` (never force-push); `origin/main` untouched.
+  `069b254`, docs/evidence `3436041` + `202e578`, scan hardening `1b7590b`,
+  docs `403843f`, plus this file's docs-only follow-up commit (see
+  `git log b5fa3a3..HEAD`).
+- Push state: fast-forward pushes to `origin/chatviewmodel-split` (latest
+  recorded range `981fb12..403843f`, plus the docs-only commit containing this
+  file; never force-push); `origin/main` untouched.
 - Working tree: only the pre-existing untracked `v2-66-phaseF-stuck.png`
   remains untouched. Build logs at repo root are gitignored.
 

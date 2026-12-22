@@ -23,9 +23,9 @@ statements and constructor call text. It asserts:
 
 - New files/packages must be classified; an unexpected import fails the suite
   with the offending `path -> import` list.
-- The scan is lexical: it will not catch fully-qualified references without
-  imports, reflection, or aliases. The compiler plus code review remain part of
-  the guard.
+- The scan is lexical: it will not catch fully-qualified references without an
+  import or reflection. Wildcard and aliased imports are included in the scan.
+  The compiler plus code review remain part of the guard.
 - The test reads `app/src/main/java/...` relative to the Gradle working dir, so
   it works from both module and repo-root invocations (walks up until found).
 

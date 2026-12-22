@@ -14,6 +14,7 @@ gap below.
 | Full JVM suite | `:app:testDebugUnitTest` | **157 suites / 1,358 tests / 0 failures / 0 errors / 0 skipped**, `BUILD SUCCESSFUL in 45m 37s` (test + lint invocation) | `gate-arch-2026-12-22.log`, `gate-arch-census-2026-12-22.txt` |
 | Lint | `:app:lintDebug` | **0 errors / 1 warning** (pre-existing `NotShrinkingResources`) | `gate-arch-2026-12-22.log`; report at `app/build/reports/lint-results-debug.txt` |
 | Architecture boundary tests | `:app:testDebugUnitTest --tests com.crush.mobile.architecture.ArchitectureBoundaryTest` | **5 tests / 0 failures / 0 errors / 0 skipped**, `BUILD SUCCESSFUL in 8m 1s` | `arch-test-2026-12-22.log` |
+| Architecture boundary tests (hardened scan: wildcard + aliased imports included) | same command | **5 tests / 0 failures / 0 errors / 0 skipped**, `BUILD SUCCESSFUL in 6m 26s` | `arch-test-hardened-2026-12-22.log` |
 | Targeted regression set | 10 suites listed in `docs/architecture/MIGRATION-STATUS.md` | **127 tests / 0 failures / 0 errors / 0 skipped**, `BUILD SUCCESSFUL in 6m 37s` | `targeted-ports-2026-12-22.log` |
 | Ports/compile | `:app:compileDebugKotlin` | `BUILD SUCCESSFUL in 2m 24s` | `inc2b-compile-2026-12-21.log` |
 
@@ -24,6 +25,11 @@ for `tests`, `failures`, `errors`, `skipped`; the totals are in
 Count delta vs `main` 152 suites / 1,335 tests: +4 Chat split suites / +16 tests
 (carried on this branch), +2 `6ab7093` keyed-guard tests from the merged
 baseline, +1 `ArchitectureBoundaryTest` suite / +5 tests = **157 / 1,358**.
+
+Note: the full suite + lint invocation ran before the boundary scan was
+hardened to also capture wildcard/aliased `com.crush.mobile` imports (same 5
+tests, no production or test-count change); the architecture test was re-run
+alone after that test-only change and passed 5/5 (`arch-test-hardened-2026-12-22.log`).
 
 ## What the architecture tests pin
 

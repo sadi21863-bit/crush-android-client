@@ -1,0 +1,162 @@
+
+> Configure project :app
+WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.newDsl=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: API 'applicationVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling applicationVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+WARNING: API 'testVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling testVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+WARNING: API 'unitTestVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling unitTestVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+w: Deprecated 'org.jetbrains.kotlin.android' plugin usage
+The 'org.jetbrains.kotlin.android' plugin in project ':app' is no longer required for Kotlin support since AGP 9.0.
+Solution: Remove both `android.builtInKotlin=true` and `android.newDsl=false` from `gradle.properties`, then migrate to built-in Kotlin.
+See https://kotl.in/gradle/agp-built-in-kotlin for more details.
+
+
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:kspDebugKotlin
+> Task :app:compileDebugKotlin
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/debug/java/com/crush/mobile/ui/screens/spike/CrushSmokeTest.kt:84:17 Condition is always 'false'.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/debug/java/com/crush/mobile/ui/screens/spike/CrushSmokeTest.kt:104:57 Elvis operator (?:) always returns the left operand of non-nullable type 'Session'.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/debug/java/com/crush/mobile/ui/screens/spike/UiBlockLabActivity.kt:100:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/data/api/ZenModelsApi.kt:252:37 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/data/api/ZenModelsApi.kt:496:55 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/data/crush/CrushApi.kt:377:52 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/data/crush/CrushApi.kt:548:49 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/data/crush/CrushApi.kt:580:41 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/data/crush/CrushApi.kt:588:41 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/data/crush/CrushApi.kt:598:45 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/data/crush/CrushConnection.kt:281:47 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/data/crush/CrushEventStream.kt:53:51 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/data/local/DeviceAuth.kt:53:30 'fun createConfirmDeviceCredentialIntent(p0: CharSequence!, p1: CharSequence!): Intent!' is deprecated. Deprecated in Java.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/data/local/SettingsDataStore.kt:72:26 Unnecessary safe call on a non-null receiver of type 'String'.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/di/AppContainer.kt:665:25 Expression is unused.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/engine/CrushEngine.kt:698:37 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/execution/ExecutionController.kt:239:91 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/feature/code/ReviewContent.kt:94:43 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/ui/screens/chat/ChatContent.kt:1363:40 'val Icons.Filled.Send: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.Send.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/ui/screens/chat/ChatExport.kt:157:45 'interface ClipboardManager : Any' is deprecated. Use Clipboard instead, which supports suspend functions.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/ui/screens/chat/ChatExport.kt:208:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/ui/screens/chat/ChatRunStream.kt:79:33 This is a delicate API and its use requires care. Make sure you fully read and understand documentation of the declaration that is marked as a delicate API.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/ui/screens/chat/MarkdownText.kt:152:21 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/ui/screens/diagnostics/DiagnosticsScreen.kt:115:44 'val Icons.Filled.ArrowBack: ImageVector' is deprecated. Use the AutoMirrored version at Icons.AutoMirrored.Filled.ArrowBack.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/ui/theme/Theme.kt:164:20 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/main/java/com/crush/mobile/ui/theme/Theme.kt:169:20 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:kspDebugUnitTestKotlin
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/debug/FaultHooksTest.kt:117:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/debug/FaultHooksTest.kt:120:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/debug/FaultHooksTest.kt:146:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/debug/FaultHooksTest.kt:149:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/di/ChatControllerNavigationTest.kt:69:19 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/feature/code/ProjectsContentTest.kt:42:19 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/feature/code/ReviewContentTest.kt:33:19 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:110:47 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:113:41 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:121:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:123:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:125:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:126:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:134:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:135:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:145:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:157:47 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:164:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:166:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:171:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:172:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:182:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:183:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:187:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:188:13 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:202:43 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:209:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:211:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:213:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:214:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:231:43 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:238:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:240:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:241:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:242:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:251:43 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:258:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:260:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:261:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:262:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:269:43 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:276:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:278:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:279:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:280:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:284:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:289:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:295:43 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:312:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:314:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:315:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:317:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:318:9 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///C:/Users/aditya/Desktop/opencode%20android%20app/app/src/test/java/com/crush/mobile/ui/screens/chat/ChatViewModelAwaitLoopTest.kt:320:46 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+[Incubating] Problems report is available at: file:///C:/Users/aditya/Desktop/opencode%20android%20app/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 24s
+21 actionable tasks: 5 executed, 16 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.0/userguide/configuration_cache_enabling.html

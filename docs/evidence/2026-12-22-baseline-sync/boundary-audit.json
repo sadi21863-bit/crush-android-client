@@ -1,0 +1,23 @@
+﻿{
+  "counts": {
+    "CORE": 92,
+    "CHAT": 30,
+    "CODE": 8,
+    "APP": 26
+  },
+  "violations": [],
+  "layer_edges": {
+    "CORE": [
+      "CORE"
+    ],
+    "CHAT": [
+      "CHAT",
+      "CORE"
+    ],
+    "CODE": [
+      "CORE"
+    ]
+  },
+  "authority_constructors": [],
+  "feature_app_refs": []
+}

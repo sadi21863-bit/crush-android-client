@@ -39,6 +39,8 @@ and older raw captures live under `archive/evidence/`.
 | [`evidence/GATE-REPORT.md`](evidence/GATE-REPORT.md) | **Start here.** Current test counts, docs-vs-code measurement, every evidence set with date/commits/verdict/pointer, the B2 decision, and the archive map |
 | [`evidence/2026-12-12-handoff-removal/`](evidence/2026-12-12-handoff-removal/) | Chat→Code handoff removal; real v5→v6 device migration (3 projects / 32 executions preserved) |
 | [`evidence/2026-12-13-p4-failure-matrix/`](evidence/2026-12-13-p4-failure-matrix/) | Six live-turn failure cells: network, FGS stop, trim, detach, `am kill`, app death (fail-closed) |
+| [`evidence/2026-12-22-architecture-boundaries/`](evidence/2026-12-22-architecture-boundaries/) | Core/Chat/Code boundary refactor JVM evidence: full suite 157/1,358, lint, boundary tests, targeted regression (no device run) |
+| [`evidence/2026-12-22-baseline-sync/`](evidence/2026-12-22-baseline-sync/) | `main` (`e2d7354`) merged into `chatviewmodel-split` (`2bd7574`): conflict resolution, V2.16 fix verification, boundary audit, four-task gate (JVM/build/lint; no device run) |
 | [`archive/evidence/`](archive/evidence/) | Older raw evidence sets moved on 2026-12-13: R17 API 29/33/35 backgrounds, P1 cross-UID, P2 production wiring, P4 workloads, compact-UI screenshots |
 
 ## Archive

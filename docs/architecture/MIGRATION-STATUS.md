@@ -1,10 +1,13 @@
 # Migration status
 
-**Branch:** `chatviewmodel-split` (never merged to `main`; no force-push, no
-history rewrite). **Date:** 2026-12-22. **Baseline:** latest
-`v2-16-planning-baseline` @ `b5fa3a3` merged into the branch (including
-`6ab7093` keyed in-flight guards and `b5fa3a3` release-readiness docs).
-**Main:** untouched at `0290844`.
+**Branch:** `chatviewmodel-split` (synchronized working baseline; this pass did
+not merge the branch to `main`; no force-push, no history rewrite). **Date:**
+2026-12-22. **Synced main:** `origin/main` @ `e2d7354` (PR #3 merging the V2.16
+baseline, including `6ab7093` keyed in-flight guards and `8977a7e` gate-count
+reconciliation) merged into the branch at `2bd7574`; the 28 pre-existing unique
+commits on the branch are preserved. The original refactor baseline was
+`v2-16-planning-baseline` @ `b5fa3a3`. **Main:** untouched
+(`origin/main` @ `e2d7354`).
 
 This pass implemented the Core/Chat/Code boundary refactor and the architecture
 documentation. It adds no product features, does not rewrite execution, and
@@ -36,12 +39,16 @@ merges/ports below).
 | 3 | `80c8566` | Hoist shared types to CORE: `core.binding` (`EngineBinding`, `BindingSnapshot`, `EngineStateSample`, `EngineRuntime`, token helpers), `domain.model.ToolActivity`, `ui.components.FileDiffRow` + `CrushrcTrustDialog`, `execution.RecoveredOutcomeView` | Compile `BUILD SUCCESSFUL in 3m 33s` (`inc1-compile-2026-12-21.log`) |
 | 4 | `4cdb860` | Feature ports and Code feature: add `feature.chat.ChatRuntimePort` (Host/Engine/Execution roles) and `feature.code.CodeRuntimePort`; move Projects/Review (7 main files + 2 tests) to `feature.code`; move `FaultHooks` to `core.debug`; refactor `ChatScreen`/`ChatViewModel`/`ProjectsViewModel`/`ProjectsScreen`/`ReviewRoute`/`NavGraph`/`MainActivity`; `AppContainer` implements both ports | Compile `BUILD SUCCESSFUL in 2m 24s` (`inc2b-compile-2026-12-21.log`); targeted 10 suites / 127 tests green (`targeted-ports-2026-12-22.log`, 6m 37s; run with the boundary test present in the working tree) |
 | 5 | `069b254` | Add `ArchitectureBoundaryTest` (5 tests): layer import direction, no feature construction of execution authorities, Chat deny-all / Code separation | **5/5 PASS** (`arch-test-2026-12-22.log`, `BUILD SUCCESSFUL in 8m 1s`) |
-| 6 | _docs commit_ | Architecture docs, ADRs, package READMEs, evidence archive, docs index | Documentation only |
-| 7 | _full gate_ | Full `:app:testDebugUnitTest :app:lintDebug` | **157 suites / 1,358 tests / 0 failures / 0 errors / 0 skipped**; lint **0 errors / 1 pre-existing warning**; `BUILD SUCCESSFUL in 45m 37s` (`gate-arch-2026-12-22.log`) |
+| 6 | `3436041`, `202e578`, `1b7590b`, `403843f`, `d699fce` | Architecture docs, ADRs, package READMEs, evidence archive, docs index, wildcard/alias boundary-scan hardening and final status update | Documentation/test-scan only; architecture suite re-run 5/5 PASS (`arch-test-hardened-2026-12-22.log`) |
+| 7 | _pre-sync gate_ | Full `:app:testDebugUnitTest :app:lintDebug` | **157 suites / 1,358 tests / 0 failures / 0 errors / 0 skipped**; lint **0 errors / 1 pre-existing warning**; `BUILD SUCCESSFUL in 45m 37s` (`gate-arch-2026-12-22.log`) |
+| 8 | `2bd7574` | **Sync merge**: `origin/main` @ `e2d7354` (PR #3: V2.16 baseline incl. `6ab7093` + `8977a7e` gate-count reconciliation) merged into `chatviewmodel-split`; only conflict `docs/evidence/GATE-REPORT.md` (2 hunks), resolved keeping main's 152/1,337 baseline row + mutation-log note and the branch's 157/1,358 row; no code/test changes from the merge; all 28 pre-existing unique branch commits preserved | Conflict resolution + boundary audit (0 forbidden imports, 0 feature-constructed authorities); evidence in `docs/evidence/2026-12-22-baseline-sync/` |
+| 9 | _post-sync gate_ | Full four-task CI gate on the synchronized branch: `:app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintRelease` | **BUILD SUCCESSFUL in 1h 56m 54s** (95 tasks); **157 suites / 1,358 tests / 0 failures / 0 errors / 0 skipped**; engine-inclusive debug APK 130,558,488 bytes sha256 `2ec5c0fc…77fcd` (libcrush.so sha256 `326206a5…97b78e`); `lintRelease` **0 errors / 1 pre-existing warning** (`gate-baseline-sync-2026-12-22.log`) |
 
 No unresolved conflicts remained; the first merge's resolutions preserved both
 sides, and the first merge's full suite was green before the refactor
-increments.
+increments. The synced `GATE-REPORT.md` resolution preserved both sides; one
+pre-existing broken relative link in that file (`../../p2-cancel-contract.md`
+→ `../p2-cancel-contract.md`) was corrected during the post-sync audit.
 
 ---
 
@@ -49,8 +56,9 @@ increments.
 
 All logs were produced locally on Windows with JBR 25.0.3 (`JAVA_HOME` set to
 Android Studio's JBR). Logs are gitignored at repo root; copies of the relevant
-logs and a census are archived under
-`docs/evidence/2026-12-22-architecture-boundaries/`.
+logs and censuses are archived under
+`docs/evidence/2026-12-22-architecture-boundaries/` and
+`docs/evidence/2026-12-22-baseline-sync/`.
 
 | Check | Command | Result | Log |
 |---|---|---|---|
@@ -62,6 +70,7 @@ logs and a census are archived under
 | Targeted regression set | `:app:testDebugUnitTest --tests` (ArchitectureBoundaryTest, feature.code.*, ChatViewStateTest, AppContainerRunLeaseGuardTest, ChatControllerNavigationTest, FaultHooksTest, BootstrapOrderTest, EngineConfigInjectorChatPolicyTest, ReviewHistoryTest) | **10 suites / 127 tests / 0 failures / 0 errors / 0 skipped**, `BUILD SUCCESSFUL in 6m 37s` | `targeted-ports-2026-12-22.log` |
 | Full JVM suite | `:app:testDebugUnitTest` | **157 suites / 1,358 tests / 0 failures / 0 errors / 0 skipped**; `BUILD SUCCESSFUL in 45m 37s` | `gate-arch-2026-12-22.log`, census `gate-arch-census-2026-12-22.txt` |
 | Lint | `:app:lintDebug` | **0 errors / 1 pre-existing warning** (`NotShrinkingResources`) | `gate-arch-2026-12-22.log` |
+| **Post-sync four-task CI gate** (after merging `origin/main` @ `e2d7354`) | `:app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintRelease` | **BUILD SUCCESSFUL in 1h 56m 54s**, 95 tasks; **157 suites / 1,358 tests / 0 failures / 0 errors / 0 skipped**; engine-inclusive debug APK 130,558,488 bytes sha256 `2ec5c0fc…77fcd`; `app-debug-androidTest.apk` 377,009 bytes; `lintRelease` **0 errors / 1 pre-existing warning** | `gate-baseline-sync-2026-12-22.log`, census `gate-baseline-sync-census-2026-12-22.txt` |
 
 Targeted suite breakdown (from JUnit XML):
 
@@ -78,16 +87,39 @@ Targeted suite breakdown (from JUnit XML):
 | `ReviewContentTest` (moved to `feature.code`) | 13 |
 | `ChatViewStateTest` | 30 |
 
-Full-suite delta vs `main` 152 suites / 1,335 tests: +4 Chat split suites /
-+16 tests (carried on this branch), +2 `6ab7093` keyed-guard tests from the
-merged baseline, +1 `ArchitectureBoundaryTest` suite / +5 tests = **157 suites /
-1,358 tests**.
+Full-suite delta vs `origin/main` @ `e2d7354` (152 suites / 1,337 tests):
++4 Chat split suites / +16 tests (carried on this branch) +1
+`ArchitectureBoundaryTest` suite / +5 tests = **157 suites / 1,358 tests**.
+The sync merge (`2bd7574`) changed only docs/evidence files, so the count is
+unchanged.
 
-No `^e: ` compile errors were present in any log.
+No `^e: ` compile errors were present in any log. The post-sync gate emitted
+pre-existing Kotlin compiler warnings only (`CrushApi.kt` safe calls,
+`AppContainer.kt` unused expression, deprecated `Icons.Filled` icons,
+`ChatRunStream.kt` delicate API).
 
 Note: the full suite + lint run predates the test-only hardening of the boundary
 scan to include wildcard/aliased imports; the 5-test architecture suite was
 re-run after that change and passed (`arch-test-hardened-2026-12-22.log`).
+
+Sync verification (details in
+`docs/evidence/2026-12-22-baseline-sync/SUMMARY.md`):
+
+- **V2.16 multi-instance ownership fix present:** `6ab7093` is an ancestor of
+  both `origin/main` and post-merge HEAD; `AppContainer` has the keyed
+  `_runInFlight` set / `isRunInFlight(instanceKey)` guards at switch stop,
+  connection revoke, `forgetProjectEngine`, `releaseChatController` and the
+  keyed deferred-revocation flush; `AppContainerRunLeaseGuardTest` carries the
+  two `6ab7093` regression tests (overlapping runs keep keyed guards; forgetting
+  a project with an active run is refused while another instance runs).
+- **Boundary audit (independent lexical scan):** 92 CORE / 30 CHAT / 8 CODE /
+  26 APP main Kotlin files; **0 forbidden imports**, **0** execution-authority
+  constructor calls in CHAT/CODE, **0** APP references from CHAT/CODE
+  (`boundary-audit.json`).
+
+The post-sync gate ran the same four tasks as CI (tests, debug APK,
+androidTest assembly, release lint) and is green; it is still JVM/build/lint
+evidence, not device evidence.
 
 ---
 
@@ -111,6 +143,8 @@ treat any statement here as device validation.
   navigation + Stop + question answer — to confirm the port wiring on hardware
   (the container-owned controller and run-lease paths are already pinned on JVM
   by `ChatControllerNavigationTest` and `AppContainerRunLeaseGuardTest`).
+- The 2026-12-22 baseline sync merged main's V2.16 completion and ran the full
+  four-task gate on JVM only; no device was connected or used for the sync.
 
 ---
 
@@ -146,16 +180,25 @@ treat any statement here as device validation.
 
 ## 5. Git information
 
-- Branch: `chatviewmodel-split`; `main` remains `0290844` (untouched).
-- Baseline merged: `v2-16-planning-baseline` @ `b5fa3a3` (via merges `3990585`
-  and `a7afce3`); no conflicts remained.
+- Branch: `chatviewmodel-split` (synchronized working baseline); `origin/main`
+  @ `e2d7354` is untouched by this pass.
+- Baseline merged: `origin/main` @ `e2d7354` via merge `2bd7574` (brings
+  `8977a7e` gate-count reconciliation + mutation-probe log and PR #3 with
+  `6ab7093`); original refactor baseline `v2-16-planning-baseline` @ `b5fa3a3`
+  was merged earlier via `3990585` and `a7afce3`. The only conflict was
+  `docs/evidence/GATE-REPORT.md` (2 hunks), resolved by keeping main's
+  reconciled 152/1,337 baseline row + mutation-log note and the branch's
+  157/1,358 boundary row.
+- The 28 pre-existing unique commits on the branch are preserved (all 28
+  verified ancestors of post-merge HEAD; `docs/evidence/2026-12-22-baseline-sync/`).
 - Boundary-refactor commits on top of baseline: `80c8566`, `4cdb860`,
   `069b254`, docs/evidence `3436041` + `202e578`, scan hardening `1b7590b`,
-  docs `403843f`, plus this file's docs-only follow-up commit (see
-  `git log b5fa3a3..HEAD`).
-- Push state: fast-forward pushes to `origin/chatviewmodel-split` (latest
-  recorded range `981fb12..403843f`, plus the docs-only commit containing this
-  file; never force-push); `origin/main` untouched.
+  docs `403843f`, `d699fce`, sync merge `2bd7574`, plus the baseline-sync
+  docs/evidence commit containing this file (see `git log origin/main..HEAD`).
+- Push state: fast-forward pushes to `origin/chatviewmodel-split` (range
+  `981fb12..d699fce`, then `2bd7574`, then the baseline-sync docs-only commit
+  containing this file; never force-push); `origin/main` untouched at
+  `e2d7354`.
 - Working tree: only the pre-existing untracked `v2-66-phaseF-stuck.png`
   remains untouched. Build logs at repo root are gitignored.
 
@@ -163,14 +206,18 @@ treat any statement here as device validation.
 
 ## 6. Readiness recommendation
 
-**Architecture refactor: ready for owner review and merge to
-`v2-16-planning-baseline` with one recommended pre-merge check.** The full JVM
-suite, lint and the new architecture/policy boundary tests are green locally,
-all V2.16 execution/lease/navigation regression pins pass, and the change is
+**Architecture refactor: synchronized working baseline on
+`chatviewmodel-split`; ready for owner review and promotion to `main` after one
+recommended API 29 smoke.** The branch now contains all of `origin/main` @
+`e2d7354` (V2.16 completion including the `6ab7093` multi-instance ownership
+fix), all 28 preserved unique branch commits and the boundary refactor. The full
+four-task CI gate (tests, debug APK, androidTest assembly, release lint), the
+new architecture/policy boundary tests and all V2.16
+execution/lease/navigation regression pins are green locally, and the change is
 structural (ports, package moves, hoisted shared types) with no execution or
-engine rewrite. Before merging to the baseline/main line, run the short API 29
-device smoke described in §3 because this refactor has no device evidence of its
-own. Release readiness for the product is unchanged from the 2026-12-21 audit
+engine rewrite. Before promoting to `main`/release, run the short API 29 device
+smoke described in §3 because this refactor has no device evidence of its own.
+Release readiness for the product is unchanged from the 2026-12-21 audit
 (`Ready with documented limitations`; Gate 7 owner-gated before distribution) —
 this pass does not certify a release build or clear any deferred device row.
 
@@ -186,4 +233,5 @@ this pass does not certify a release build or clear any deferred device row.
 - [adr/README.md](adr/README.md) — five ADRs.
 - Package READMEs: `core`, `execution`, `di`, `feature.chat`,
   `ui.screens.chat`, `feature.code`.
-- Evidence archive: `docs/evidence/2026-12-22-architecture-boundaries/`.
+- Evidence archive: `docs/evidence/2026-12-22-architecture-boundaries/`,
+  `docs/evidence/2026-12-22-baseline-sync/`.

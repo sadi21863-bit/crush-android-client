@@ -1,0 +1,29 @@
+﻿2bd7574 Merge remote-tracking branch 'origin/main' into chatviewmodel-split
+d699fce docs(architecture): record final boundary commit and push state [skip ci]
+403843f docs(evidence): record hardened architecture scan re-run [skip ci]
+1b7590b test(architecture): cover wildcard and aliased imports in boundary scan
+202e578 docs(evidence): archive architecture boundary logs [skip ci]
+3436041 docs(architecture): Core/Chat/Code boundaries, ports and migration evidence [skip ci]
+069b254 test(architecture): pin Core/Chat/Code boundaries and policy separation
+4cdb860 refactor(features): invert Chat/Code dependencies through feature ports
+80c8566 refactor(core): hoist binding/runtime types and move shared models out of features
+a7afce3 Merge remote-tracking branch 'origin/v2-16-planning-baseline' into chatviewmodel-split
+3990585 Merge remote-tracking branch 'origin/v2-16-planning-baseline' into chatviewmodel-split
+981fb12 docs: record Phase 0.2 full and Phase 5 interpreter extraction
+f38afda refactor(chat): single-source session state and extract the run frame interpreter
+d8ee564 docs: record the Phase 4 session gateway slice
+858b0f5 refactor(chat): extract the stateless session gateway
+5aab041 docs: record Phase 3 catalogue filter and Phase 0.2 safe slice
+aa879c5 refactor(chat): share the engine catalogue filter and session-continuity rule
+23daf5f docs: record Phase 0.4 and the latest baseline merge
+49904cf Merge branch 'v2-16-planning-baseline' into chatviewmodel-split
+441bd49 refactor(chat): inject the clock and stream deadlines into ChatViewModel
+2ce5e17 Merge branch 'v2-16-planning-baseline' into chatviewmodel-split
+c53852f docs: record ChatViewModel Phase 0 and baseline merge
+ccab13a Merge branch 'v2-16-planning-baseline' into chatviewmodel-split
+f01e8c4 refactor(chat): add the API factory seam and remove dead state
+7bafbd0 docs: record the Phase 2 split device pass
+5172f8c docs: record ChatViewModel Phase 2 extraction and stop point
+5e6130c refactor(chat): extract the file-change projector
+9393fd7 docs: record ChatViewModel Phase 1 extraction result
+0490421 refactor(chat): extract transcript, message and UI state declarations

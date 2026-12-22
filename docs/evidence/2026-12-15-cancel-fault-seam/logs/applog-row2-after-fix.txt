@@ -1,0 +1,89 @@
+﻿15:01:45.034 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:01:45.325 I/ChatViewModel: current-session reported: 160e470b
+15:01:45.327 I/ExecutionEventAdapter: declare key=p07e732cf run=c6fd2999-ca1a-4157-a7dd-f1fd01de0475 exec=d927b36d-a694-4bf1-8ee5-9e2aebb07a44 generation=1 identityGeneration=1 session=160e470b
+15:01:45.539 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:45.548 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:45.735 D/EngineProxy: CONNECT opencode.ai:443 ok
+15:01:50.964 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.040 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.071 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.134 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.173 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.280 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.320 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.392 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.431 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.538 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.611 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.686 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.770 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.821 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.889 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:51.936 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:52.017 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:52.060 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:52.131 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:52.182 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:52.440 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:52.495 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:52.532 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:52.617 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:52.666 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:52.751 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:52.792 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:52.868 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:52.963 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:52.999 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.068 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.108 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.188 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.294 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.333 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.390 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.432 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.502 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.659 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.746 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.781 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.825 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.869 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.951 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:53.994 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:54.034 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:54.101 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:54.162 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:54.200 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:54.277 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[id,input,name] name=bash
+15:01:54.279 I/ChatViewModel: tool_call observed instance=p07e732cf name=bash run=31a0e7a8
+15:01:54.282 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:54.283 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:55.030 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:55.071 I/ChatViewModel: permission requested: bash (id=e710141a); pendingPermission SET for run c6fd2999-ca1a-4157-a7dd-f1fd01de0475
+15:01:55.072 W/ChatViewModel: prompt-wait: entering (run 31a0e7a8-3ab5-4047-814c-c1517f61a53d)
+15:01:55.075 I/ExecutionEventAdapter: feed key=p07e732cf type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=1
+15:01:55.076 I/ExecutionEventAdapter: feed key=p07e732cf type=PERMISSION_REQUEST attribution=UNATTRIBUTED epoch=1
+15:01:55.773 I/App: pause MainActivity@124133173
+15:01:55.800 I/App: create FaultBridgeActivity@71019846
+15:01:55.828 I/App: resume MainActivity@124133173
+15:01:55.830 I/Main: resume gate=OPEN coldStart=false away=0s ciphertext=true wasUnlocked=true verified=true freshUnlock=false
+15:01:55.852 I/App: destroy FaultBridgeActivity@71019846
+15:01:56.132 W/ChatViewModel: prompt-wait: frame received; loop resumes (run 31a0e7a8-3ab5-4047-814c-c1517f61a53d)
+15:01:56.133 W/ChatViewModel: prompt-wait: entering (run 31a0e7a8-3ab5-4047-814c-c1517f61a53d)
+15:01:56.134 I/ExecutionEventAdapter: feed key=p07e732cf type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=1
+15:01:56.135 W/ChatViewModel: prompt CLOSED (grant ok; id=e710141a); pendingPermission cleared
+15:01:57.146 W/ChatViewModel: prompt-wait: frame received; loop resumes (run 31a0e7a8-3ab5-4047-814c-c1517f61a53d)
+15:01:57.148 I/ChatViewModel: tool_result observed instance=p07e732cf call=call_87a763e failed=false duration=1009ms
+15:01:57.152 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:57.153 I/ExecutionEventAdapter: feed key=p07e732cf type=SESSION attribution=UNATTRIBUTED epoch=1
+15:01:57.154 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:57.154 I/ExecutionEventAdapter: feed key=p07e732cf type=MESSAGE attribution=UNATTRIBUTED epoch=1
+15:01:57.201 I/ChatViewModel: stop tapped run=31a0e7a8 lease=3b17dc8b
+15:01:57.203 I/RunLease: unwind kept lease 3b17dc8b: the container owns a stopped run
+15:01:57.205 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+15:01:57.208 I/RunLease: unwind kept lease 3b17dc8b: the container owns a stopped run
+15:01:57.210 W/FaultHooks: armed cancel FAIL firing before the POST
+15:01:57.212 I/RunLease: lease 3b17dc8b key=p07e732cf -> CANCELLATION_UNKNOWN (cancel_failed:IOException)
+15:01:57.213 W/RunLease: cancel NOT confirmed for run=c6fd2999 (cancel_failed:IOException); session quarantined, outcome UNKNOWN
+15:01:57.220 I/ChatViewModel: finalize stopped run=31a0e7a8 confirmed=false
+15:01:57.221 I/RunLease: cancel requested key=p07e732cf run=c6fd2999
+15:01:57.222 I/ChatViewModel: stop requested run=c6fd2999 session=160e470b

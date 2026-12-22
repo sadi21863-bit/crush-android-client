@@ -1,0 +1,87 @@
+23:16:46.935 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+23:16:47.272 I/ExecutionEventAdapter: declare key=p5fed25fd run=1931256c-209a-4991-b8a2-91489371cb25 exec=318ecddb-d7f3-478e-ba9d-f89b8f04ee5f generation=1 identityGeneration=1 session=e351d246
+23:16:47.279 I/ChatViewModel: current-session reported: e351d246
+23:16:47.438 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:47.438 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:47.543 D/EngineProxy: CONNECT opencode.ai:443 ok
+23:16:47.560 D/EngineProxy: CONNECT opencode.ai:443 ok
+23:16:49.844 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:49.922 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:49.975 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:50.044 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:50.130 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:50.231 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:50.306 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:50.414 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:50.476 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:50.540 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:50.619 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:50.696 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:50.774 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:50.992 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:51.072 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:51.152 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:51.237 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:51.309 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:51.381 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:51.475 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[id,input,name] name=bash
+23:16:51.477 I/ChatViewModel: tool_call observed instance=p5fed25fd name=bash run=25e64cfd
+23:16:51.482 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:51.483 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:51.697 D/App: alive t=330083ms
+23:16:52.102 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:16:52.103 I/ExecutionEventAdapter: feed key=p5fed25fd type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=0
+23:16:52.104 I/ExecutionEventAdapter: feed key=p5fed25fd type=PERMISSION_REQUEST attribution=UNATTRIBUTED epoch=0
+23:16:52.130 I/ChatViewModel: permission requested: bash (id=a5b25fef); pendingPermission SET for run 1931256c-209a-4991-b8a2-91489371cb25
+23:16:52.132 W/ChatViewModel: prompt-wait: entering (run 25e64cfd-9f4e-4409-b258-a04f64dd3d64)
+23:16:53.161 W/ChatViewModel: prompt-wait: frame received; loop resumes (run 25e64cfd-9f4e-4409-b258-a04f64dd3d64)
+23:16:53.162 W/ChatViewModel: prompt-wait: entering (run 25e64cfd-9f4e-4409-b258-a04f64dd3d64)
+23:16:53.163 I/ExecutionEventAdapter: feed key=p5fed25fd type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=0
+23:16:53.165 W/ChatViewModel: prompt CLOSED (grant ok; id=a5b25fef); pendingPermission cleared
+23:16:55.180 I/Main: launch route: startWithChat=true
+23:16:55.303 I/Chat: starting supervisor for instance '' (prewarm on)
+23:16:55.303 I/EngineSupervisor: [] start() activeJob=null
+23:16:55.304 I/EngineSupervisor: [] supervise loop start
+23:16:55.304 D/EngineSupervisor: [] starting attempt 1
+23:16:55.306 D/ChatViewModel: bindEngine state=Stopped instance=
+23:16:55.333 I/CrushEngine: [] chat tool policy installed (readback-verified, 35 ids denied); spawning with the deny-all toolset
+23:16:55.335 D/EngineProxy: bridge up on 127.0.0.1:36795 (authenticated)
+23:16:55.369 D/ChatViewModel: bindEngine state=Starting(attempt=1) instance=
+23:16:55.374 I/Main: launch route: startWithChat=true
+23:16:55.622 D/EngineProxy: CONNECT hyper.charm.land:443 ok
+23:16:55.641 D/EngineProxy: CONNECT catwalk.charm.land:443 ok
+23:16:55.972 W/ChatViewModel: prompt-wait: frame received; loop resumes (run 25e64cfd-9f4e-4409-b258-a04f64dd3d64)
+23:16:55.975 I/ExecutionEventAdapter: feed key=p5fed25fd type=SESSION attribution=UNATTRIBUTED epoch=0
+23:16:58.244 I/EngineSupervisor: [] engine Running after 2940ms
+23:16:58.245 I/EngineSupervisor: [] engine run generation=1
+23:17:01.403 I/Main: launch route: startWithChat=true
+23:17:01.538 I/Chat: starting supervisor for instance 'p5fed25fd' (prewarm on)
+23:17:01.538 I/EngineSupervisor: [p5fed25fd] start() activeJob=true
+23:17:01.539 D/ChatViewModel: bindEngine state=Running(pid=15697, port=1, version={"version":"v0.100.0","commit":"unknown","build_id":"2my2izixtou8","go_version":"go1.27.1","platform":"android/arm64"}
+23:17:21.699 D/App: alive t=360085ms
+23:17:51.702 D/App: alive t=390088ms
+23:17:53.163 I/ChatViewModel: tool_result observed instance=p5fed25fd call=call_9904e6b failed=false duration=60001ms outputChars=160 errorChars=0
+23:17:53.179 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:17:53.182 I/ExecutionEventAdapter: feed key=p5fed25fd type=SESSION attribution=UNATTRIBUTED epoch=0
+23:17:53.183 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:17:53.184 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:00.644 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:00.713 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:00.756 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[id,input,name] name=job_output
+23:18:00.757 I/ChatViewModel: tool_call observed instance=p5fed25fd name=job_output run=25e64cfd
+23:18:00.761 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:00.762 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:01.005 I/ToolActivity: observed tool_call shape: keys=[data,type] data=[finished,id,input,name] name=job_output
+23:18:01.017 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:08.267 I/ChatViewModel: tool_result observed instance=p5fed25fd call=call_594a380 failed=false duration=0ms outputChars=34 errorChars=0
+23:18:08.273 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:08.274 I/ExecutionEventAdapter: feed key=p5fed25fd type=SESSION attribution=UNATTRIBUTED epoch=0
+23:18:08.274 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:08.275 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:10.309 I/ExecutionEventAdapter: feed key=p5fed25fd type=SESSION attribution=UNATTRIBUTED epoch=0
+23:18:10.317 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:10.320 I/ExecutionEventAdapter: feed key=p5fed25fd type=RUN_COMPLETE attribution=CONFIRMED epoch=0
+23:18:10.326 I/ExecutionEventAdapter: feed key=p5fed25fd type=MESSAGE attribution=UNATTRIBUTED epoch=0
+23:18:10.328 I/ExecutionEventAdapter: feed key=p5fed25fd type=AGENT_EVENT attribution=UNATTRIBUTED epoch=0
+23:18:10.390 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+23:18:10.411 I/ExecutionController: confirmed key=p5fed25fd id=318ecddb-d7f3-478e-ba9d-f89b8f04ee5f run=1931256c-209a-4991-b8a2-91489371cb25 type=RUN_COMPLETE

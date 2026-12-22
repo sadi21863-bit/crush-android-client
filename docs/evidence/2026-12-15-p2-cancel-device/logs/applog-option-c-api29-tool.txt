@@ -1,0 +1,55 @@
+﻿17:15:50.535 W/ChatViewModel: prompt-wait: entering (run 5c442871-6e27-4ec1-8040-183b8dd7dda4)
+17:15:50.537 W/ChatViewModel: prompt-wait: frame received; loop resumes (run 5c442871-6e27-4ec1-8040-183b8dd7dda4)
+17:15:50.538 W/ChatViewModel: prompt-wait: entering (run 5c442871-6e27-4ec1-8040-183b8dd7dda4)
+17:15:50.539 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:15:50.540 I/ExecutionEventAdapter: feed key=p294f7f2c type=PERMISSION_REQUEST attribution=UNATTRIBUTED epoch=1
+17:15:50.541 I/ExecutionEventAdapter: feed key=p294f7f2c type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=1
+17:16:02.141 D/App: alive t=1380732ms
+17:16:32.146 D/App: alive t=1410737ms
+17:16:59.490 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+17:16:59.583 W/ChatViewModel: prompt-wait: frame received; loop resumes (run 5c442871-6e27-4ec1-8040-183b8dd7dda4)
+17:16:59.583 W/ChatViewModel: prompt-wait: entering (run 5c442871-6e27-4ec1-8040-183b8dd7dda4)
+17:16:59.584 I/ExecutionEventAdapter: feed key=p294f7f2c type=PERMISSION_NOTIFICATION attribution=UNATTRIBUTED epoch=1
+17:16:59.586 W/ChatViewModel: prompt CLOSED (grant ok; id=6fac729e); pendingPermission cleared
+17:17:00.589 W/ChatViewModel: prompt-wait: frame received; loop resumes (run 5c442871-6e27-4ec1-8040-183b8dd7dda4)
+17:17:00.594 I/ChatViewModel: tool_result observed instance=p294f7f2c call=call_b025de4 failed=false duration=1001ms
+17:17:00.609 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:00.611 I/ExecutionEventAdapter: feed key=p294f7f2c type=SESSION attribution=UNATTRIBUTED epoch=1
+17:17:00.613 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:00.615 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:02.149 D/App: alive t=1440740ms
+17:17:02.207 I/ChatViewModel: stop tapped run=5c442871 lease=90abee74
+17:17:02.211 I/RunLease: unwind kept lease 90abee74: the container owns a stopped run
+17:17:02.213 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+17:17:02.215 I/RunLease: unwind kept lease 90abee74: the container owns a stopped run
+17:17:02.217 I/RunLease: cancel requested key=p294f7f2c run=0ede58bd
+17:17:02.217 I/ChatViewModel: stop requested run=0ede58bd session=2f59b29f
+17:17:02.288 I/ChatViewModel: finalize stopped run=5c442871 confirmed=true
+17:17:02.289 I/RunLease: lease 90abee74 key=p294f7f2c -> CANCELLED (cancel_confirmed_idle)
+17:17:02.808 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:02.875 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:03.205 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:03.253 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:03.295 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:03.347 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:03.424 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:03.489 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:03.563 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:03.601 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:03.634 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:03.671 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:03.742 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:03.780 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:03.823 I/ExecutionEventAdapter: feed key=p294f7f2c type=SESSION attribution=UNATTRIBUTED epoch=1
+17:17:03.830 I/ExecutionEventAdapter: feed key=p294f7f2c type=MESSAGE attribution=UNATTRIBUTED epoch=1
+17:17:03.834 I/ExecutionEventAdapter: feed key=p294f7f2c type=AGENT_EVENT attribution=UNATTRIBUTED epoch=1
+17:17:03.836 I/ExecutionEventAdapter: feed key=p294f7f2c type=RUN_COMPLETE attribution=CONFIRMED epoch=1
+17:17:03.853 I/ExecutionController: confirmed key=p294f7f2c id=ae206f9c-5da2-4b5d-bcc4-87e6cfbbaddd run=0ede58bd-6141-4d2a-94fd-6547cf7232ce type=RUN_COMPLETE
+17:17:32.153 D/App: alive t=1470744ms
+17:18:02.157 D/App: alive t=1500749ms
+17:18:29.400 I/App: pause MainActivity@203939869
+17:18:30.281 I/App: stop MainActivity@203939869
+17:18:30.284 I/App: saveState MainActivity@203939869
+17:18:32.194 D/App: alive t=1530785ms
+17:19:02.235 D/App: alive t=1560827ms
+17:19:32.274 D/App: alive t=1590865ms

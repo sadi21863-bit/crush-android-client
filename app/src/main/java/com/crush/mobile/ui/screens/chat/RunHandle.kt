@@ -206,13 +206,17 @@ internal class RunHandle(
         callId: String,
         failed: Boolean,
         durationMs: Long = 0L,
+        output: String = "",
+        error: String? = null,
         nowMs: Long = System.currentTimeMillis()
     ): Boolean {
         val prev = observedTools[callId] ?: return false
         observedTools[callId] = prev.copy(
             state = if (failed) ToolState.FAILED else ToolState.COMPLETED,
             finishedAt = if (prev.finishedAt > 0L) prev.finishedAt else nowMs,
-            durationMs = if (durationMs > 0L) durationMs else prev.durationMs
+            durationMs = if (durationMs > 0L) durationMs else prev.durationMs,
+            output = output.ifBlank { prev.output },
+            error = error ?: if (failed) prev.error ?: output.takeIf { it.isNotBlank() } else prev.error
         )
         return true
     }

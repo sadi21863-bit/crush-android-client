@@ -16,13 +16,15 @@ import org.junit.Test
  * A7/A7b (2026-11-23): a rejected permission policy is a HARD open failure.
  *
  * The regression this pins: `open()` used to log a failed
- * `permissions/mode` / `permissions/skip`, continue into `agent/init`, and
- * return a workspace. The UI could say ASK while the engine kept an earlier
- * auto-approve policy, and `reattachIfStale` replayed the request as if it had
- * been applied.
+ * `permissions/mode` / `permissions/skip`, continue, and return a workspace.
+ * The UI could say ASK while the engine kept an earlier auto-approve policy,
+ * and `reattachIfStale` replayed the request as if it had been applied. Open
+ * also must not initialise the agent at all: in v0.100.0 `/agent/init`
+ * replaces the live coordinator; only `CrushSession.ensureAgentReady` may
+ * initialise, and it refuses while the engine reports busy.
  *
- * Path-keyed dispatcher, not a response queue: open() makes create, policy and
- * init calls whose order/count must not make the fake answer the wrong endpoint.
+ * Path-keyed dispatcher, not a response queue: open() makes create and policy
+ * calls whose order/count must not make the fake answer the wrong endpoint.
  */
 class WorkspacePermissionPolicyTest {
 
@@ -83,7 +85,7 @@ class WorkspacePermissionPolicyTest {
     }
 
     @Test
-    fun `rejected mode policy fails the open and never initialises the agent`() {
+    fun `rejected mode policy fails the open with no agent initialization`() {
         failPermission = "mode"
         val manager = WorkspaceManager(api)
 
@@ -112,7 +114,7 @@ class WorkspacePermissionPolicyTest {
     }
 
     @Test
-    fun `rejected legacy skip policy fails the open and never initialises the agent`() {
+    fun `rejected legacy skip policy fails the open with no agent initialization`() {
         failPermission = "skip"
         val manager = WorkspaceManager(api)
 
@@ -138,14 +140,15 @@ class WorkspacePermissionPolicyTest {
     }
 
     @Test
-    fun `accepted policy still runs agent init and keeps the workspace`() {
+    fun `accepted policy opens the workspace without initialising the agent`() {
         val manager = WorkspaceManager(api)
 
         val result = runCatching { open(manager, "ask") }
 
         assertTrue("a 2xx policy apply must open: ${result.exceptionOrNull()}", result.isSuccess)
-        assertTrue(
-            "agent/init must still run after a successful apply: $seen",
+        assertTrue("the policy call must be made: $seen", seen.any { it.endsWith("/permissions/mode") })
+        assertFalse(
+            "open must not POST agent/init and replace a live coordinator: $seen",
             seen.any { it.endsWith("/agent/init") },
         )
         assertTrue(manager.currentWorkspaceId != null)

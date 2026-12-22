@@ -1,7 +1,13 @@
 # Foundation hardening — P2/P3 corrective fixes (2026-12-13)
 
-Branch: `v2-16-planning-baseline`. Base HEAD: `5209188` (unchanged; this work is
-uncommitted by instruction). Pinned Crush engine: **v0.100.0, unchanged** — no
+As built on branch `v2-16-planning-baseline`, base HEAD `5209188`, uncommitted
+by instruction at the time. **Status update 2026-12-14:** this work was
+committed to `main` as `0290844` (CI run `49295170100` green), and a source
+review of the committed tree found one defect in the P2 quarantine bound; see
+[§9](#9-post-commit-correction--the-quarantine-bound-2026-12-14). Sections 1–8
+remain the 2026-12-13 as-built record.
+
+Pinned Crush engine: **v0.100.0, unchanged** — no
 `jniLibs`, fetch script, version constant, or engine artefact was touched.
 
 Scope: the four corrective defects from the architecture review (P1 engine
@@ -220,7 +226,8 @@ detached, with a fresh log file per run.
 - A cancel addresses the workspace id captured at POST; a re-attach between POST
   and cancel yields 404 → UNKNOWN (pre-existing workspace-reap behaviour).
 - `CANCELLATION_UNKNOWN` frees the instance but quarantines the session until the
-  engine generation changes; this is the documented recovery policy.
+  engine generation changes; this is the documented recovery policy. (§9
+  corrects the bound and adds the late-`run_complete` release.)
 - `shutdown()` may skip a blocked instance, leaving a child engine to the OS
   (the pre-existing orphan risk).
 - Instrumented tests were compiled but not run (no device attached to this pass).
@@ -232,8 +239,9 @@ detached, with a fresh log file per run.
   the four corrective areas plus the requested documentation.
 - No commit, push, reset, or stash was performed. Current branch:
   `v2-16-planning-baseline`, HEAD `5209188`, all changes uncommitted.
+  **Superseded 2026-12-14:** committed as `0290844` on `main`; see §9.
 
-## 8. Git status / diff summary (uncommitted)
+## 8. Git status / diff summary (as built, pre-commit)
 
 Tracked diff: **31 files changed, 1,536 insertions(+), 425 deletions(-)**, plus
 new untracked sources and tests:
@@ -257,3 +265,128 @@ the docs that referenced them were updated.
 
 `v2-66-phaseF-stuck.png` remains an intentionally untracked local screenshot
 (pre-existing; not part of this pass).
+
+## 9. Post-commit correction — the quarantine bound (2026-12-14)
+
+**Where the work lives now:** committed to `main` as `0290844` ("baseline:
+foundation hardening, docs consolidation, comment diet"), a direct child of
+`5209188`. GitHub Actions run `49295170100` SUCCEEDED (pinned engine fetch, JVM
+tests, debug APK, androidTest APK, release lint, engine-inclusive APK
+verification, provenance). Sections 1–8 stay as the 2026-12-13 as-built record.
+
+**Defect (found by source review of the committed tree).**
+`RunLeaseRegistry` bounded `quarantinedSessions` with `MAX_QUARANTINED = 32`
+and, above the bound, removed the OLDEST entry. That silently undid the one
+invariant the registry exists for: an unresolved cancellation must keep its
+session unreusable while the engine generation that issued it is current.
+After 33 unresolved cancellations the first session became reusable while its
+old run might still be alive on the same engine generation — exactly the state
+P2 was built to prevent, reintroduced by a memory bound. The bound also counted
+entries across every instance and never asked whether an entry still protected
+anything.
+
+**Fix.**
+
+- Retirement is proof-based only. An entry is removed when its engine
+  generation changed (a new process cannot host the old run), when the stop was
+  confirmed, or when the engine reports `run_complete` for that exact run.
+  Nothing is evicted for age or size, and a live entry is never dropped.
+- The bound is per instance and counts only entries still live on the current
+  generation (`MAX_QUARANTINED_PER_INSTANCE = 32`); superseded entries are
+  retired before the count.
+- If the live count would exceed the bound, the instance escalates to a
+  quarantine overflow (`isQuarantineOverflowed`): every session on it is
+  treated as quarantined and `acquire` fails closed with
+  `QUARANTINE_OVERFLOW_REASON` ("Too many stops on this agent were never
+  confirmed. Restart the app before using it again."). The gate clears itself
+  on the next engine generation, because a new engine process cannot host any
+  of the old runs.
+- A late `run_complete` arriving after an UNKNOWN settle releases the
+  session's quarantine (authoritative proof the run ended) **without**
+  rewriting the reported cancellation outcome: the stop question really was
+  unanswered, and the UI keeps saying so.
+- `ChatViewModel.send()` checks the overflow before the per-session notice, so
+  the user gets the instance-wide truth instead of "start another chat", which
+  could not help.
+
+**Tests added** (deterministic; virtual time only, no sleeps):
+
+| Class | Added | Pins |
+|---|---:|---|
+| `RunLeaseRegistryTest` | 7 | 33 unresolved cancels never revive the oldest session; an overflowed instance refuses new runs with the documented reason while a second instance keeps working; overflow clears on generation change; only live entries count toward the bound; a cancel that races an engine replacement is UNKNOWN and never POSTed; a late `run_complete` retires the quarantine but keeps the outcome; a completion for another run cannot release a quarantine |
+| `ProcessDeathRecoveryTest` (new) | 3 | process death during an unresolved stop reconciles to `UNKNOWN` — never a stop, a completion or `LOST`; a second process death keeps that `UNKNOWN` stable with no rewrite; the engine's answer decides a post-mortem stop (`COMPLETED` vs `LOST`) |
+
+**Host gate for this correction (2026-12-14):** `BUILD SUCCESSFUL in 50m 12s`;
+**140 suites / 1258 tests / 0 failures / 0 errors / 0 skipped**; both APKs
+(the debug APK in this fresh worktree is **not** engine-inclusive — `libcrush.so`
+was never fetched there, so it is 73,350,127 bytes; CI remains the
+engine-inclusive gate); `lintRelease` 0 errors + the same pre-existing warning.
+Local raw log: `quarantine-gate-2.log` (untracked).
+
+**Deliberately not claimed:** the overflow path is a fail-closed backstop, not
+a normal state (33 unresolved stops on one engine generation). It is proven at
+the registry boundary only. The real Stop workflow, hardware process death,
+API 33/35 cancellation lifecycle and LMK remain device-gate items, and no device
+run is claimed in this section.
+
+## 10. Device verification and the Stop/unwind defect (2026-12-15)
+
+The cancellation lifecycle was run on the API 29 device (`bbf8ca69`) with an
+**engine-inclusive** debug build (pinned Crush v0.100.0, tarball checksum
+verified). Full evidence:
+`docs/evidence/2026-12-15-p2-cancel-device/SUMMARY.md`.
+
+| Case | Result |
+|---|---|
+| Real Stop during a running `bash` tool | **PASS** — one cancel POST; `CANCELLED (cancel_confirmed)` in 71 ms; no unconfirmed notice |
+| Follow-up send on the same session | **PASS** — new run granted, declared and completed |
+| Engine kill + application process death, then cold start | **PASS** — `A2 reconcile … unknown=14 lost=0 completed=0 failed=0`; recovered-runs banner visible |
+| Stop + forced Activity/ViewModel recreation (`CLEAR_TASK`) | **PASS** — exactly one `cancel requested`; old VM `onCleared: detach only`; new Activity resumed the session |
+
+**API 35 re-run (Xiaomi 2508CPC2BI, HyperOS 2.0, same APK).** The same three
+cases passed on Android 15: real Stop confirmed in **82 ms**, ViewModel
+recreation with exactly one POST (new Activity created 261 ms after the Stop at
+59 ms confirmation), and post-mortem reconcile
+`A2 reconcile rows=2 unknown=2 lost=0 completed=0 failed=0`. Installation note:
+HyperOS refuses both `adb install` and `pm install` with
+`INSTALL_FAILED_USER_RESTRICTED`, so the APK was pushed to
+`/sdcard/Download/crush-debug.apk` and installed from Files by the owner, who
+also completed onboarding with the key and imported the test folder. On this
+ROM `uiautomator dump` works, so the permission dialog buttons were located from
+the accessibility tree; its screenshots come out black for that dialog.
+
+**Defect found and fixed.** The first device build never posted the cancel:
+`RunHandle.stop()` cancels the stream job, and on `Main.immediate` the cancelled
+turn's unwind (`abandonRun` and the stream's `invokeOnCompletion`) resumed inline
+*before* `requestCancellation`, releasing the still-RUNNING lease. The cancel was
+then refused as "no lease", the UI showed the unconfirmed-stop notice, and the
+engine ran the tool to natural completion. Fixed with
+`RunLeaseRegistry.releaseOnUnwind(ref, stopped)` — a stopped run's lease belongs
+to the container, a natural turn end still releases it — plus refusal logging and
+2 regression pins (`RunLeaseRegistryTest` now 26). The fixed build passes the
+device cases above; the host gate is 140 suites / 1260 tests / 0 failures.
+
+**Cancel contract — resolved 2026-12-15 (option c).** Crush v0.100.0's cancel
+interrupts the current tool call, and the agent loop can then resume the run
+(`settleToolCalls: Injecting synthetic tool result for orphaned tool call` →
+`ModelProvider called` in the engine log after a stop); the engine source shows
+`Cancel` only cancels the active run's context and keeps `IsSessionBusy` true
+until the run goroutine finishes. The app therefore no longer treats the cancel
+endpoint's 2xx as proof: `RunLeaseRegistry` polls `confirmRunFinished`
+(per-session `is_busy`, one immediate probe then every 200 ms up to 5 s) and
+reports `CANCELLED ("cancel_confirmed_idle")` only when the engine says the
+session is idle, otherwise `CANCELLATION_UNKNOWN ("cancel_accepted_but_busy")`
+with the session quarantined. `AppContainer.isRunFinishedOnEngine` reads
+`CrushApi.listSessions` (missing session or failed read is not proof). Tests:
+`RunLeaseRegistryTest` 26 → 30, `AppContainerRunLeaseGuardTest` 5 → 6; host gate
+140 suites / 1265 tests / 0 failures. API 29 device re-check: tool-run Stop
+settled `cancel_confirmed_idle` (72 ms, probe path), Chat text-stream Stop
+settled `run_complete` (81 ms). Research/record: `docs/p2-cancel-contract.md`.
+
+**Still not performed:** API 33 cancellation lifecycle, a recreation inside the
+sub-100 ms CANCELLING window, a hung/failed cancel POST on hardware, tablet /
+spoken TalkBack, LMK. The debug-only cancel fault seam (`arm_cancel_hang` /
+`arm_cancel_fail`) proposed for the host-only rows is not implemented (not part
+of the option-c approval).
+
+

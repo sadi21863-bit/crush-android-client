@@ -1,0 +1,6 @@
+gate	Gate - JVM tests, debug APK, androidTest assembly, and release lint	2026-12-21T16:46:47.4781777Z > Task :app:assembleDebugAndroidTest
+gate	Gate - JVM tests, debug APK, androidTest assembly, and release lint	2026-12-21T16:46:48.1739680Z > Task :app:assembleDebug
+gate	Gate - JVM tests, debug APK, androidTest assembly, and release lint	2026-12-21T16:47:30.5730511Z > Task :app:testDebugUnitTest
+gate	Gate - JVM tests, debug APK, androidTest assembly, and release lint	2026-12-21T16:48:55.7809735Z > Task :app:lintRelease
+gate	Gate - JVM tests, debug APK, androidTest assembly, and release lint	2026-12-21T16:48:55.7979989Z BUILD SUCCESSFUL in 4m 16s
+gate	Verify the APK is engine-inclusive	2026-12-21T16:48:56.2967698Z APK is engine-inclusive: libcrush.so present and sha256 matches the pin

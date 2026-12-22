@@ -52,7 +52,7 @@ class CrushSmokeTest(private val port: Int, private val socketPath: File? = null
         step("POST /workspaces (yolo=true)") {
             val ws = workspaces.open("$appDir/workspace", "$appDir/crush/state", yolo = true)
             "id=${ws.id}\npath=${ws.path}\nclientId=${workspaces.clientId}\n" +
-                "agent/init error=${workspaces.lastInitError ?: "none"}"
+                "agent/init: not called by open (owned by CrushSession.ensureAgentReady)"
         }
 
         val wsId = workspaces.currentWorkspaceId ?: run {
@@ -70,7 +70,7 @@ class CrushSmokeTest(private val port: Int, private val socketPath: File? = null
             "listed ${list.size} providers"
         }
 
-        step("GET /workspaces/{id}/agent (after init)") {
+        step("GET /workspaces/{id}/agent (before ensureAgentReady)") {
             val info = api.agentInfo(wsId)
             "is_busy=${info.isBusy} is_ready=${info.isReady}"
         }

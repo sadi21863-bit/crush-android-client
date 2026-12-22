@@ -81,14 +81,17 @@ class ExecutionReconciler(
             return Recovered(row, if (n > 0) Outcome.UNSENT else Outcome.UNKNOWN, detail)
         }
 
-        // Run-side send ambiguity is identified by ack_state, NOT by a prompt.
-        // prompt_ref is reserved for A3 and slice 1 never writes it.
+        // D3/A3 resolved 2026-12-16: prompts are never auto-answered or
+        // reconstructed from app-side persistence after process death. A prompt
+        // reference on an ambiguous row does not defer recovery; the row stays
+        // visibly AMBIGUOUS across restarts.
         if (row.ackState == ExecutionAckState.AMBIGUOUS.name) {
-            return if (row.promptRef == null) {
-                Recovered(row, Outcome.AMBIGUOUS, "recovery:send_ambiguous")
+            val detail = if (row.promptRef == null) {
+                "recovery:send_ambiguous"
             } else {
-                Recovered(row, Outcome.DEFERRED, "recovery:prompt_ambiguous_deferred_to_D3_A3")
+                "recovery:send_ambiguous_prompt_unrecoverable"
             }
+            return Recovered(row, Outcome.AMBIGUOUS, detail)
         }
 
         // Boundary 2→3: a send with no recorded ack. Never auto-resend.

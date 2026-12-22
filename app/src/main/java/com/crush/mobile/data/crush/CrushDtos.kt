@@ -191,6 +191,17 @@ data class PermissionGrant(
 
 data class PermissionGrantResponse(val resolved: Boolean = false)
 
+/**
+ * Resolution returned by `/questions/answer` and `/questions/cancel`.
+ *
+ * X1 (`V2-16-ENGINE-CONTRACT.md` F2/F3) observed `{"resolved":true|false}` with
+ * HTTP 200: `true` means this request resolved the parked batch; `false` means
+ * nothing was resolved by this request (e.g. an idempotent replay after an
+ * already-applied answer or cancel). It is NOT a durable acknowledgement of
+ * which answer was stored — the read-back path checks session history for that.
+ */
+data class QuestionResolution(val resolved: Boolean = false)
+
 data class QuestionAnswer(
     @SerializedName("batch_request_id") val batchRequestId: String,
     val responses: List<QuestionResponse>

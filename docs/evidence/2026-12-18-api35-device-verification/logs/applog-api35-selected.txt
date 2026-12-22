@@ -1,0 +1,76 @@
+15:42:46.526 D/EngineProxy: bridge up on 127.0.0.1:45297 (authenticated)
+15:42:48.278 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:42:51.118 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = claude-haiku-5-5; model[small] = claude-haiku-5-5; agent/init ok; is_ready=true is_busy=false
+15:44:01.807 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:49:04.740 D/EngineProxy: bridge up on 127.0.0.1:43969 (authenticated)
+15:49:06.408 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:49:09.345 I/CrushSession: ensureAgentReady: key set for provider 'opencode-go'; model[large] = claude-haiku-5-5; model[small] = claude-haiku-5-5; agent/init ok; is_ready=true is_busy=false
+15:49:25.869 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:52:28.115 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:52:28.795 D/EngineProxy: CONNECT opencode.ai:443 ok
+15:52:28.806 D/EngineProxy: CONNECT opencode.ai:443 ok
+15:52:32.428 I/ChatViewModel: tool_call observed instance=p7d205014 name=bash run=353231cb
+15:52:33.098 I/ChatViewModel: permission requested: bash (id=a5cc9fc0); pendingPermission SET for run 543228b1-ef71-4ac6-ada6-4597cd7a038b
+15:53:39.928 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:53:40.057 W/ChatViewModel: prompt CLOSED (grant ok; id=a5cc9fc0); pendingPermission cleared
+15:53:41.087 I/ChatViewModel: tool_result observed instance=p7d205014 call=call_41b7d33 failed=false duration=1007ms outputChars=160 errorChars=0
+15:53:42.775 I/ChatViewModel: tool_call observed instance=p7d205014 name=job_output run=353231cb
+15:54:43.137 W/ChatViewModel: stream silent 60s for run 353231cb-53f9-4e9e-b1b5-4623dacf711e; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+15:55:20.262 I/ChatViewModel: tool_result observed instance=p7d205014 call=call_6374121 failed=false duration=0ms outputChars=38 errorChars=0
+15:55:20.423 D/EngineProxy: CONNECT opencode.ai:443 ok
+15:55:22.266 I/ExecutionEventAdapter: feed key=p7d205014 type=RUN_COMPLETE attribution=CONFIRMED epoch=0
+15:55:22.377 I/ExecutionController: confirmed key=p7d205014 id=bd348cfa-f03a-4999-bc3e-314d2b9bf7a2 run=543228b1-ef71-4ac6-ada6-4597cd7a038b type=RUN_COMPLETE
+15:56:11.314 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:56:16.898 D/EngineProxy: CONNECT opencode.ai:443 ok
+15:56:16.907 D/EngineProxy: CONNECT opencode.ai:443 ok
+15:56:19.599 I/ChatViewModel: tool_call observed instance=p7d205014 name=bash run=cdac88ab
+15:56:20.366 I/ChatViewModel: permission requested: bash (id=b4543312); pendingPermission SET for run f84bcf8a-9a51-4e5f-baa4-1a5a9679da32
+15:56:21.204 W/ChatViewModel: prompt CLOSED (grant ok; id=b4543312); pendingPermission cleared
+15:56:24.379 I/ChatViewModel: stop tapped run=cdac88ab lease=a0bc5be8
+15:56:24.392 I/RunLease: cancel requested key=p7d205014 run=f84bcf8a
+15:56:24.500 I/ExecutionEventAdapter: feed key=p7d205014 type=RUN_COMPLETE attribution=CONFIRMED epoch=0
+15:56:24.504 I/ChatViewModel: finalize stopped run=cdac88ab confirmed=true
+15:56:24.506 I/RunLease: lease a0bc5be8 key=p7d205014 -> CANCELLED (run_complete)
+15:56:24.541 I/ExecutionController: confirmed key=p7d205014 id=139e4504-364f-415f-9c6e-3ec71f729601 run=f84bcf8a-9a51-4e5f-baa4-1a5a9679da32 type=RUN_COMPLETE
+15:56:44.802 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:56:49.389 D/EngineProxy: CONNECT opencode.ai:443 ok
+15:56:49.388 D/EngineProxy: CONNECT opencode.ai:443 ok
+15:56:54.325 I/ChatViewModel: tool_call observed instance=p7d205014 name=question run=248b6415
+15:56:54.635 I/ChatViewModel: question batch requested (raw {"id":"92922bbf-8ed3-429d-8d75-6c6c7fad5a84","session_id":"1aeccee2-263d-4151-8ff1-32b4cbf1fba9","tool_call_id":"[redacted-key]","questions":[{"id":"9ea6e793-387c-4654-aed6-dbec7dc86abf","type":"yes_no","question":"Proceed with API35 question check?","description":"Confirm whether to proceed with the API35 check."}]})
+15:56:57.322 I/ChatViewModel: tool_result observed instance=p7d205014 call=call_1879969 failed=false duration=0ms outputChars=57 errorChars=0
+15:56:57.334 I/ChatViewModel: question batch 92922bbf-8ed answered (1 responses)
+15:56:59.438 I/ExecutionEventAdapter: feed key=p7d205014 type=RUN_COMPLETE attribution=CONFIRMED epoch=0
+15:56:59.518 I/ExecutionController: confirmed key=p7d205014 id=83b8ffa7-cd7a-4e7c-859b-1d81df9f0093 run=768117e2-e0a2-4890-b72d-c9e9eda910fc type=RUN_COMPLETE
+15:57:20.634 D/WorkspaceManager: open: permissionWire=normal (null = v0.99 skip family) yolo=false
+15:57:25.140 D/EngineProxy: CONNECT opencode.ai:443 ok
+15:57:25.150 D/EngineProxy: CONNECT opencode.ai:443 ok
+15:57:31.854 I/ChatViewModel: tool_call observed instance=p7d205014 name=bash run=9ad74dd3
+15:57:32.528 I/ChatViewModel: permission requested: bash (id=d379b5e2); pendingPermission SET for run a1285bc1-a994-4181-8e52-0aad111b3afd
+15:57:35.113 W/ChatViewModel: prompt CLOSED (grant ok; id=d379b5e2); pendingPermission cleared
+15:57:36.116 I/ChatViewModel: tool_result observed instance=p7d205014 call=call_17dc642 failed=false duration=1001ms outputChars=160 errorChars=0
+15:57:38.431 I/ChatViewModel: tool_call observed instance=p7d205014 name=job_output run=9ad74dd3
+15:58:38.722 W/ChatViewModel: stream silent 60s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+15:59:38.750 W/ChatViewModel: stream silent 120s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:00:38.788 W/ChatViewModel: stream silent 180s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:01:38.832 W/ChatViewModel: stream silent 240s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:02:38.882 W/ChatViewModel: stream silent 300s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:03:38.926 W/ChatViewModel: stream silent 360s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:04:38.964 W/ChatViewModel: stream silent 420s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:05:38.992 W/ChatViewModel: stream silent 480s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:06:39.023 W/ChatViewModel: stream silent 540s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:07:39.051 W/ChatViewModel: stream silent 600s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:08:39.082 W/ChatViewModel: stream silent 660s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:09:39.111 W/ChatViewModel: stream silent 720s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:10:39.163 W/ChatViewModel: stream silent 780s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:11:39.191 W/ChatViewModel: stream silent 840s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:12:39.218 W/ChatViewModel: stream silent 900s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:13:39.246 W/ChatViewModel: stream silent 960s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:14:39.269 W/ChatViewModel: stream silent 1020s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:15:39.321 W/ChatViewModel: stream silent 1080s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:16:39.356 W/ChatViewModel: stream silent 1140s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:17:39.406 W/ChatViewModel: stream silent 1200s for run 9ad74dd3-989e-46b2-8deb-54d4e554d54b; engine reports busy - Awaiting long-running shell (engine busy) (budget 30m)
+16:17:45.414 I/ChatViewModel: tool_result observed instance=p7d205014 call=call_b25ce19 failed=false duration=0ms outputChars=36 errorChars=0
+16:17:45.632 D/EngineProxy: CONNECT opencode.ai:443 ok
+16:17:47.430 I/ExecutionEventAdapter: feed key=p7d205014 type=RUN_COMPLETE attribution=CONFIRMED epoch=0
+16:17:47.526 I/ExecutionController: confirmed key=p7d205014 id=b4853b96-7163-47e2-b1dd-b8f3910b2b95 run=a1285bc1-a994-4181-8e52-0aad111b3afd type=RUN_COMPLETE
+16:20:55.660 D/EngineProxy: rejecting CONNECT: missing or wrong proxy credentials

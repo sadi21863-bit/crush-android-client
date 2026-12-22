@@ -88,7 +88,11 @@ class CrushSession(
     }
 
     /**
-     * Injects the key then initialises the agent. Safe to call repeatedly.
+     * Injects the key then initialises the agent. Safe to call repeatedly ONLY
+     * while no run is active: `/agent/init` replaces the workspace coordinator
+     * in Crush v0.100.0, so this refuses to call it while `/agent` reports the
+     * engine busy (otherwise a live run would be orphaned from busy/status,
+     * cancel, and the wait probe).
      *
      * @param modelId a model id obtained from a LIVE catalogue fetch. There is
      *   deliberately NO default: Crush validates the id against the provider's
@@ -113,6 +117,12 @@ class CrushSession(
     ): Ready {
         val wsId = workspaces.currentWorkspaceId
             ?: return Ready("", providerId, false, listOf("no workspace"))
+        val current = runCatchingNonCancellation { api.agentInfo(wsId) }.getOrNull()
+        if (current?.isBusy == true) {
+            val why = "engine busy; agent initialization skipped to keep the live coordinator"
+            AppLog.w(TAG, "ensureAgentReady: $why")
+            return Ready(wsId, providerId, false, listOf(why))
+        }
         val notes = mutableListOf<String>()
 
         // The retry exists for the boot race: engine v0.98.2 holds writeMu for

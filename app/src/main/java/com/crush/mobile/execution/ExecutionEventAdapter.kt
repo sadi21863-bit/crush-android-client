@@ -303,12 +303,36 @@ class ExecutionEventAdapter(
             if (existing != null && existing.identity == identity &&
                 existing.epoch == epochOf(key)
             ) {
-                existing.conn?.ensureAttached(workspaceId, clientId)
+                // Same live reader epoch: reuse it and restore/reclaim the
+                // registry ownership. A controller returning to its project
+                // after a deferred revocation must not look like an engine
+                // invalidation (device 2026-12-17: closing here retired the
+                // active declaration and turned a real completion into
+                // `recovery:replay_stale` + durable UNKNOWN).
+                existing.conn?.let { conn ->
+                    attachToRegistry(key, conn, ownerEpoch, runInFlightOnKey)
+                    conn.ensureAttached(workspaceId, clientId)
+                }
                 return
             }
-            existing?.conn?.stop()
-            existing?.router?.close()
-            existing?.feedJob?.cancel()
+            // Replacement (stale epoch or different socket identity): retire
+            // only the old declarations/subscribers; an engine invalidation
+            // was already fired by its own lifecycle source. Never fire a new
+            // EngineInvalidationProbe from a transport rebuild.
+            if (existing != null) {
+                existing.conn?.stop()
+                existing.router.close()
+                existing.feedJob?.cancel()
+                synchronized(declarationLock) {
+                    declarations.entries.toList().forEach { (k, d) ->
+                        if (k.first == key) {
+                            declarations.remove(k)
+                            pushHistory(d.copy(state = Declaration.State.RETIRED))
+                        }
+                    }
+                }
+                superCloseObservation(key)
+            }
 
             val router = newRouter()
             val conn = newConnection(port, router, socketFile, clientSource)
@@ -335,6 +359,17 @@ class ExecutionEventAdapter(
     fun isConnectionCurrent(key: String): Boolean {
         val entry = connections[key] ?: return false
         return entry.epoch == epochOf(key)
+    }
+
+    /**
+     * True when [key]'s adapter reader is for the exact [socketFile] identity
+     * and the current invalidation epoch. Used by reattach/reclaim paths so a
+     * same-transport return reuses the reader (and its live declarations)
+     * instead of treating it as an engine invalidation.
+     */
+    fun isConnectionCurrentFor(key: String, socketFile: File): Boolean {
+        val entry = connections[key] ?: return false
+        return entry.identity == socketFile.absolutePath && entry.epoch == epochOf(key)
     }
 
     fun router(key: String): CrushEventRouter? = connections[key]?.router

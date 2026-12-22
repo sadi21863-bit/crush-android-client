@@ -1,0 +1,15 @@
+16:26:03.417 D/App: alive t=750318ms
+16:26:21.391 D/WorkspaceManager: open: permissionWire=yolo (null = v0.99 skip family) yolo=true
+16:26:21.641 D/EngineProxy: CONNECT api.github.com:443 ok
+16:26:21.661 I/ExecutionEventAdapter: declare key=p317750f6 run=9e27ec35-aab9-48e0-bac4-b6c7b4b2fc78 exec=87652404-b10b-4afd-87c3-cc149d8a14a2 generation=1 identityGeneration=1 session=02495cb5
+16:26:21.989 D/EngineProxy: CONNECT opencode.ai:443 ok
+16:26:22.229 I/ChatViewModel: current-session reported: 02495cb5
+16:26:24.638 I/ChatViewModel: tool_call observed instance=p317750f6 name=bash run=1c0cfc89
+16:26:25.290 I/ChatViewModel: stop tapped run=1c0cfc89 lease=bb50f0a3
+16:26:25.295 I/RunLease: unwind kept lease bb50f0a3: the container owns a stopped run
+16:26:25.298 I/ChatViewModel: file changes: +0 -0 across 0 file(s), 0 unreadable
+16:26:25.300 I/RunLease: unwind kept lease bb50f0a3: the container owns a stopped run
+16:26:25.303 I/RunLease: cancel requested key=p317750f6 run=9e27ec35
+16:26:25.305 I/ChatViewModel: stop requested run=9e27ec35 session=02495cb5
+16:26:25.699 I/ChatViewModel: finalize stopped run=1c0cfc89 confirmed=true
+16:26:25.702 I/RunLease: lease bb50f0a3 key=p317750f6 -> CANCELLED (cancel_confirmed_idle)

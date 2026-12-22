@@ -109,6 +109,17 @@ class ConnectionRegistry(
                 return
             }
             entries[key] = Entry(conn, ownerEpoch)
+            // Reclaiming the key with the SAME live registration cancels a
+            // deferred revocation that was pinned while the user was away
+            // (e.g. returned to the project during an in-flight run). Without
+            // this, the run's end would stop the connection the user is
+            // already looking at, and the next navigation would look like a
+            // transport identity change. Pending stops of OTHER connections
+            // (older readers) still flush at the run's end.
+            pending[key]?.let { list ->
+                list.removeAll { it.conn === conn && it.ownerEpoch == ownerEpoch }
+                if (list.isEmpty()) pending.remove(key)
+            }
             if (previous != null && previous.conn !== conn && previous.ownerEpoch != ownerEpoch) {
                 // The previous registration is already OFF the map (replaced
                 // above); only its connection teardown is deferred-or-now.
@@ -198,6 +209,11 @@ class ConnectionRegistry(
     fun isSuperseded(key: String, ownerEpoch: Long): Boolean {
         val current = entries[key] ?: return false
         return current.ownerEpoch != ownerEpoch
+    }
+
+    /** True when [ownerEpoch]'s live connection is still registered for [key]. */
+    fun isOwnedBy(key: String, ownerEpoch: Long): Boolean = synchronized(lock) {
+        entries[key]?.ownerEpoch == ownerEpoch
     }
 
     /**

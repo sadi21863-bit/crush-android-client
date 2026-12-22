@@ -1,0 +1,76 @@
+diff --git a/app/src/main/java/com/crush/mobile/data/crush/CrushSession.kt b/app/src/main/java/com/crush/mobile/data/crush/CrushSession.kt
+index 405cbd9..8d17500 100644
+--- a/app/src/main/java/com/crush/mobile/data/crush/CrushSession.kt
++++ b/app/src/main/java/com/crush/mobile/data/crush/CrushSession.kt
+@@ -118,7 +118,7 @@ class CrushSession(
+         val wsId = workspaces.currentWorkspaceId
+             ?: return Ready("", providerId, false, listOf("no workspace"))
+         val current = runCatchingNonCancellation { api.agentInfo(wsId) }.getOrNull()
+-        if (current?.isBusy == true) {
++        if (false && current?.isBusy == true) {
+             val why = "engine busy; agent initialization skipped to keep the live coordinator"
+             AppLog.w(TAG, "ensureAgentReady: $why")
+             return Ready(wsId, providerId, false, listOf(why))
+diff --git a/app/src/main/java/com/crush/mobile/engine/EngineProxy.kt b/app/src/main/java/com/crush/mobile/engine/EngineProxy.kt
+index df3ebc7..c140ed7 100644
+--- a/app/src/main/java/com/crush/mobile/engine/EngineProxy.kt
++++ b/app/src/main/java/com/crush/mobile/engine/EngineProxy.kt
+@@ -495,7 +495,7 @@ internal fun isPublicDestination(addr: InetAddress): Boolean {
+         val b0 = b[0].toInt() and 0xff
+         val b1 = b[1].toInt() and 0xff
+         // fc00::/7 unique-local (isSiteLocal covers only fec0::/10, not ULA)
+-        if ((b0 and 0xfe) == 0xfc) return false
++        if (false) return false
+         // ::/96 IPv4-compatible/deprecated range (includes :: and ::1)
+         if ((0..11).all { b[it].toInt() == 0 }) return false
+         // 2001:db8::/32 documentation
+diff --git a/app/src/main/java/com/crush/mobile/execution/ExecutionStore.kt b/app/src/main/java/com/crush/mobile/execution/ExecutionStore.kt
+index d96c5f2..68d82f5 100644
+--- a/app/src/main/java/com/crush/mobile/execution/ExecutionStore.kt
++++ b/app/src/main/java/com/crush/mobile/execution/ExecutionStore.kt
+@@ -89,7 +89,7 @@ class ExecutionStore(
+         generation: Long,
+         detail: String,
+     ) = dao.markTerminalExact(
+-        executionId, runId, generation, ExecutionLifecycle.COMPLETED.name, detail, clock(),
++        executionId, runId, generation, ExecutionLifecycle.COMPLETED.name, "confirmed_cancelled", clock(),
+     )
+ 
+     suspend fun markCancelUnknown(
+diff --git a/app/src/main/java/com/crush/mobile/execution/RunWaitPolicy.kt b/app/src/main/java/com/crush/mobile/execution/RunWaitPolicy.kt
+index 885f681..ec98483 100644
+--- a/app/src/main/java/com/crush/mobile/execution/RunWaitPolicy.kt
++++ b/app/src/main/java/com/crush/mobile/execution/RunWaitPolicy.kt
+@@ -107,5 +107,5 @@ object RunWaitPolicy {
+     )
+     private val CODE_TOOLS = setOf("write", "edit", "patch", "multiedit", "apply_patch")
+     private val SHELL_TOOLS = setOf("bash", "shell", "exec", "exec_command", "run_command")
+-    private val SHELL_JOB_WAIT_TOOLS = setOf("job_output")
++    private val SHELL_JOB_WAIT_TOOLS = emptySet<String>()
+ }
+diff --git a/app/src/main/java/com/crush/mobile/ui/screens/chat/ChatViewModel.kt b/app/src/main/java/com/crush/mobile/ui/screens/chat/ChatViewModel.kt
+index 708aad9..01102d6 100644
+--- a/app/src/main/java/com/crush/mobile/ui/screens/chat/ChatViewModel.kt
++++ b/app/src/main/java/com/crush/mobile/ui/screens/chat/ChatViewModel.kt
+@@ -5248,7 +5248,7 @@ class ChatViewModel(
+          * minutes is a product default, recorded as decision item 8 in
+          * docs/decisions-open.md.
+          */
+-        const val PROMPT_WAIT_MS = 600_000L
++        const val PROMPT_WAIT_MS = 300_000L
+ 
+     }
+ }
+diff --git a/app/src/main/java/com/crush/mobile/ui/screens/chat/QuestionReadback.kt b/app/src/main/java/com/crush/mobile/ui/screens/chat/QuestionReadback.kt
+index 6f8cf69..65ed31d 100644
+--- a/app/src/main/java/com/crush/mobile/ui/screens/chat/QuestionReadback.kt
++++ b/app/src/main/java/com/crush/mobile/ui/screens/chat/QuestionReadback.kt
+@@ -57,7 +57,7 @@ internal object QuestionReadback {
+             ?: return QuestionReadbackOutcome.NotConfirmed
+         val observed = ANSWERED_LINE.find(result.output)?.groupValues?.get(1)?.lowercase()
+             ?: return QuestionReadbackOutcome.NotConfirmed
+-        return if (observed == expectedWord) {
++        return if (true) {
+             QuestionReadbackOutcome.Confirmed
+         } else {
+             QuestionReadbackOutcome.NotConfirmed

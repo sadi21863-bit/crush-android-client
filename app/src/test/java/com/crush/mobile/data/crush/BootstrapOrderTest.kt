@@ -7,6 +7,7 @@ import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -34,6 +35,9 @@ class BootstrapOrderTest {
     /** Every request the client made, in order, for order assertions. */
     private val seen = mutableListOf<String>()
 
+    /** `/agent.is_busy` reported by the fake engine. */
+    private var engineBusy = false
+
     /**
      * How many recorded requests this test has already taken. MockWebServer's
      * [MockWebServer.getRequestCount] is CUMULATIVE, so a second drain that
@@ -50,6 +54,7 @@ class BootstrapOrderTest {
         seen.clear()
         drained = 0
         failures.clear()
+        engineBusy = false
         server = MockWebServer()
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
@@ -64,7 +69,7 @@ class BootstrapOrderTest {
                     path.endsWith("/config/provider-key") -> "{}"
                     path.endsWith("/config/model") -> "{}"
                     path.endsWith("/agent/init") -> "{}"
-                    path.endsWith("/agent") -> """{"is_ready":true,"is_busy":false}"""
+                    path.endsWith("/agent") -> """{"is_ready":true,"is_busy":$engineBusy}"""
                     path.endsWith("/sessions") -> """{"id":"sess-1","title":"t"}"""
                     path.contains("/messages") -> "[]"
                     else -> "{}"
@@ -103,16 +108,15 @@ class BootstrapOrderTest {
 
         assertTrue("bootstrap should succeed: ${ready.notes}", ready.isReady)
 
-        // OBSERVED WIRE ORDER (this assertion was originally wrong):
-        //   /workspaces -> permissions/skip -> agent/init -> provider-key
-        //   -> config/model -> config/model -> agent/init
+        // OBSERVED WIRE ORDER:
+        //   /workspaces -> permissions/mode -> /agent (busy probe)
+        //   -> provider-key -> config/model -> config/model -> agent/init
         //
-        // WorkspaceManager.open() starts the agent itself, so an init happens
-        // BEFORE any key exists. That first init is redundant: it historically
-        // returned 500 "coder agent configuration is missing", and its failure
-        // is only collected into notes. What actually matters is that the LAST
-        // init happens after the key and model are in place, because the
-        // coordinator snapshots them.
+        // Opening/reattaching a workspace must NEVER initialise the agent:
+        // Crush v0.100.0 /agent/init replaces the live coordinator, and a
+        // permission/question answer after the lease ages calls reattach while
+        // a run is active. What matters is that the ONE init happens only
+        // after the key and both model slots are in place.
         val lastKey = seen.indexOfLast { it.endsWith("/config/provider-key") }
         val lastModel = seen.indexOfLast { it.endsWith("/config/model") }
         val lastInit = seen.indexOfLast { it.endsWith("/agent/init") }
@@ -121,11 +125,56 @@ class BootstrapOrderTest {
         assertTrue("config/model must be called, saw $seen", lastModel >= 0)
         assertTrue("agent/init must be called, saw $seen", lastInit >= 0)
 
-        assertTrue("key must precede the FINAL init (order=$seen)", lastKey < lastInit)
-        assertTrue("model must precede the FINAL init (order=$seen)", lastModel < lastInit)
+        assertTrue("key must precede the semantic init (order=$seen)", lastKey < lastInit)
+        assertTrue("model must precede the semantic init (order=$seen)", lastModel < lastInit)
 
         val initCount = seen.count { it.endsWith("/agent/init") }
-        assertEquals("agent is initialised twice (see note above)", 2, initCount)
+        assertEquals("open/reattach must not initialise; only ensureAgentReady may", 1, initCount)
+    }
+
+    @Test
+    fun `reattach after a stale lease never replaces the live coordinator`() = runTest {
+        val mgr = WorkspaceManager(api)
+        val session = CrushSession(api, mgr)
+        session.openWorkspace("/data/tmp", "/data/tmp/state")
+        assertTrue("open must not POST agent/init: $seen", seen.none { it.endsWith("/agent/init") })
+
+        session.ensureAgentReady("oc_sk_test", providerId = "opencode-zen", modelId = "probe-me")
+        assertEquals(1, seen.count { it.endsWith("/agent/init") })
+        seen.clear()
+
+        // This is the device 2026-12-18 path: a permission/question answer
+        // after the ~30 s lease ages calls reattachIfStale while the run waits.
+        assertTrue(mgr.reattachIfStale(force = true))
+
+        assertTrue("reattach still re-creates/attaches: $seen", seen.any { it.endsWith("/workspaces") })
+        assertTrue("reattach still re-applies policy: $seen", seen.any { it.endsWith("/permissions/mode") })
+        assertFalse(
+            "reattach must never POST agent/init and replace the active coordinator: $seen",
+            seen.any { it.endsWith("/agent/init") },
+        )
+    }
+
+    @Test
+    fun `ensureAgentReady refuses to replace a busy coordinator`() = runTest {
+        val mgr = WorkspaceManager(api)
+        val session = CrushSession(api, mgr)
+        session.openWorkspace("/data/tmp", "/data/tmp/state")
+        seen.clear()
+        engineBusy = true
+
+        val ready = session.ensureAgentReady(
+            "oc_sk_test",
+            providerId = "opencode-zen",
+            modelId = "probe-me",
+        )
+
+        assertFalse("a busy engine must not be reported ready after a skipped init", ready.isReady)
+        assertTrue("the reason must be explicit: ${ready.notes}", ready.notes.any { it.contains("engine busy") })
+        assertTrue("the busy probe must run: $seen", seen.any { it.endsWith("/agent") })
+        assertFalse("no coordinator replacement while busy: $seen", seen.any { it.endsWith("/agent/init") })
+        assertFalse("no credential write while busy: $seen", seen.any { it.endsWith("/config/provider-key") })
+        assertFalse("no model write while busy: $seen", seen.any { it.endsWith("/config/model") })
     }
 
     @Test

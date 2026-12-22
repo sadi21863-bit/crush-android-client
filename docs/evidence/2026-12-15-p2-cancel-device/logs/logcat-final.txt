@@ -1,0 +1,464 @@
+﻿--------- beginning of main
+12-15 08:00:09.588   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:09.592   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:09.593 30863 30863 I ##XLogger##: #&^anqmtMR3wSnH4FZHq6d/DRVzWNx5c+OyyOYLHCN8D4C0yE38Q1j1AvbnpD2AMlMJEkNpbpTklQaZBM3AX58tJ13Hao30fMcCkKF4OvhvinYPWqKEVpqe4oKMzyObpdOEk4bg/gzW05bBAzUWSkzhZnkevMlVbyyV4mM3KLTWKjo=!simactivate!WdRu8HnTkJxfN9Sl4ntDJIoLqgFCO9BUt4DD5B42FOsodudUk/jOX3N9jm56fDK/3XH82/F5xSWBYeP2kC8CZ6ocOeQm9EoAsonWci2Np7ifzGIetllumm4F7HOGMRTWl+nsAzLq7kJWkkxt8N/Pjg==^&#
+12-15 08:00:09.595  1952  2153 I MiuiNetworkPolicy: updateUidState uid = 10161, uidState = 11
+12-15 08:00:09.596 30837 30861 V ActivateStatusReceiver: Updating activate info for sim 0 inserted=true status=3
+12-15 08:00:09.597 30863 30863 V ##XLogger##: #&^anqmtMR3wSnH4FZHq6d/DRVzWNx5c+OyyOYLHCN8D4C0yE38Q1j1AvbnpD2AMlMJEkNpbpTklQaZBM3AX58tJ13Hao30fMcCkKF4OvhvinYPWqKEVpqe4oKMzyObpdOEk4bg/gzW05bBAzUWSkzhZnkevMlVbyyV4mM3KLTWKjo=!simactivate!WdRu8HnTkJxfN9Sl4ntDJIoLqgFCO9BUt4DD5B42FOt5EA3KkroevsFoe60uoI3QDlqOv486YJKsU/YlK4Yny6/Bzbjg+jOZj3KbTomXYIS8pLOZ4sDSw0hghG2cSh4PjkYTSXCaH3WNSQZWHgMDUQ==^&#
+12-15 08:00:09.598   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:09.600  1952  6060 D CompatibilityInfo: mCompatibilityFlags - 0
+12-15 08:00:09.600  1952  6060 D CompatibilityInfo: applicationDensity - 440
+12-15 08:00:09.600  1952  6060 D CompatibilityInfo: applicationScale - 1.0
+12-15 08:00:09.601   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:09.603 30863 30863 V ##XLogger##: #&^anqmtMR3wSnH4FZHq6d/DRVzWNx5c+OyyOYLHCN8D4C0yE38Q1j1AvbnpD2AMlMJEkNpbpTklQaZBM3AX58tJ13Hao30fMcCkKF4OvhvinYPWqKEVpqe4oKMzyObpdOEk4bg/gzW05bBAzUWSkzhZnkevMlVbyyV4mM3KLTWKjo=!simactivate!WdRu8HnTkJxfN9Sl4ntDJIoLqgFCO9BUt4DD5B42FOsMw23tQ7oIhhdNNMxHGDN/pgoQfWNWaRxep5mg2o1iTLFstsv0RkKqjRiqd/lNOzQhPI985s5xyiTCVmmY7Nz1IkI4ALbsslq4n8OIN9af7A==^&#
+12-15 08:00:09.604 30863 30863 I ##XLogger##: #&^anqmtMR3wSnH4FZHq6d/DRVzWNx5c+OyyOYLHCN8D4C0yE38Q1j1AvbnpD2AMlMJEkNpbpTklQaZBM3AX58tJ13Hao30fMcCkKF4OvhvinYPWqKEVpqe4oKMzyObpdOEk4bg/gzW05bBAzUWSkzhZnkevMlVbyyV4mM3KLTWKjo=!simactivate!WdRu8HnTkJxfN9Sl4ntDJIoLqgFCO9BUt4DD5B42FOthM98AEwTf+S13I4PUnmYOYQuErezN1I8U7JzATVDCaeaJ+Hbybo7QMTw3aYNM7wpDF4DBlZx4sjE5f8VEJyglT46OyFBbH646xsa69gE+Kg==^&#
+12-15 08:00:09.608  1952  2153 I MiuiNetworkPolicy: updateUidState uid = 10161, uidState = 20
+12-15 08:00:09.613 30863 30879 I ##XLogger##: #&^anqmtMR3wSnH4FZHq6d/DRVzWNx5c+OyyOYLHCN8D4C0yE38Q1j1AvbnpD2AMlMJEkNpbpTklQaZBM3AX58tJ13Hao30fMcCkKF4OvhvinYPWqKEVpqe4oKMzyObpdOEk4bg/gzW05bBAzUWSkzhZnkevMlVbyyV4mM3KLTWKjo=!simactivate!WdRu8HnTkJxfN9Sl4ntDJIoLqgFCO9BUt4DD5B42FOvqz+rJuQJfmGCy2BPCN5NFjUOOUgcnFftgkSmH4bH74K7b39HzOC/04UiLiOSM13sKz1vh7FxwnfW8YypFPNTzItCYAH2JgWrsQRhRhTrivJ0RwvsZoBbyU+T8e1EiXnr9ilpHaE04eolm70rcTq4VPg8Yv+BVnBMkDCtT4czCiEN0PGA74Se/w40KyQ8vKbjVKOHPRf8jnl5et6p/UJcYCZ14BR+YyQg+t0/pAaQkaFBVDRKdBRzaKd38c4nmN+6xKJb7STOEfy1k6ttek2UB^&#
+12-15 08:00:09.617  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:09.618 30863 30879 I ##XLogger##: #&^anqmtMR3wSnH4FZHq6d/DRVzWNx5c+OyyOYLHCN8D4C0yE38Q1j1AvbnpD2AMlMJEkNpbpTklQaZBM3AX58tJ13Hao30fMcCkKF4OvhvinYPWqKEVpqe4oKMzyObpdOEk4bg/gzW05bBAzUWSkzhZnkevMlVbyyV4mM3KLTWKjo=!simactivate!WdRu8HnTkJxfN9Sl4ntDJH8QN6wNYTZMLGdDdfBfj+RWLcK+KoAGMdE2geLR6zeS7m+Z4jSh9NiOJaBYYGGvHO7aNRaS0uJvUdlvBXJwoO/s5PO0Todakl6d7SyyPABo+cbGtDst92vaHnKxsmfL2J/i2y/Krks0JIcKwBc/CatQOU/k6oAc5NfOak4MGJj0^&#
+12-15 08:00:09.619 30863 30879 I ##XLogger##: #&^anqmtMR3wSnH4FZHq6d/DRVzWNx5c+OyyOYLHCN8D4C0yE38Q1j1AvbnpD2AMlMJEkNpbpTklQaZBM3AX58tJ13Hao30fMcCkKF4OvhvinYPWqKEVpqe4oKMzyObpdOEk4bg/gzW05bBAzUWSkzhZnkevMlVbyyV4mM3KLTWKjo=!simactivate!WdRu8HnTkJxfN9Sl4ntDJH8QN6wNYTZMLGdDdfBfj+RWLcK+KoAGMdE2geLR6zeS7m+Z4jSh9NiOJaBYYGGvHO7aNRaS0uJvUdlvBXJwoO/s5PO0Todakl6d7SyyPABo+cbGtDst92vaHnKxsmfL2J/i2y/Krks0JIcKwBc/CatQOU/k6oAc5NfOak4MGJj0^&#
+12-15 08:00:09.620 30863 30879 I ##XLogger##: #&^anqmtMR3wSnH4FZHq6d/DRVzWNx5c+OyyOYLHCN8D4C0yE38Q1j1AvbnpD2AMlMJEkNpbpTklQaZBM3AX58tJ13Hao30fMcCkKF4OvhvinYPWqKEVpqe4oKMzyObpdOEk4bg/gzW05bBAzUWSkzhZnkevMlVbyyV4mM3KLTWKjo=!simactivate!WdRu8HnTkJxfN9Sl4ntDJIoLqgFCO9BUt4DD5B42FOvqz+rJuQJfmGCy2BPCN5NFYOEKijFIln2f6jeSJPcA0FXn/gCxwMRTSeeHhSL3eTkFAFwLZJbQZrVzl644DMelryL/ein6gTQ9BGudtywnicp5+sxGbuucyrXLtcIxlPn0KQ+lt4K0La9dLjwgMpy4lMfLky26ujAucp+qJ0iXSeavEaC4+FGBSR8l6xboN2F3gHByTUXCYc/7UFPpK6eIlwv1MZ457Rkz4mOf+zsYGOWg/y3IY1SUM1P+0ncQgvp9XN7NxIPaOc7nI+XRaZGMJtB15la45b36mDCT91z4BA==^&#
+12-15 08:00:09.622   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:09.627   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:09.628 30863 30863 I ##XLogger##: #&^anqmtMR3wSnH4FZHq6d/DRVzWNx5c+OyyOYLHCN8D4C0yE38Q1j1AvbnpD2AMlMJEkNpbpTklQaZBM3AX58tJ13Hao30fMcCkKF4OvhvinYPWqKEVpqe4oKMzyObpdOEk4bg/gzW05bBAzUWSkzhZnkevMlVbyyV4mM3KLTWKjo=!simactivate!WdRu8HnTkJxfN9Sl4ntDJIoLqgFCO9BUt4DD5B42FOsodudUk/jOX3N9jm56fDK/3XH82/F5xSWBYeP2kC8CZ6ocOeQm9EoAsonWci2Np7ifzGIetllumm4F7HOGMRTWl+nsAzLq7kJWkkxt8N/Pjg==^&#
+12-15 08:00:09.630 30837 30861 V ActivateStatusReceiver: Updating activate info for sim 1 inserted=false status=-1
+12-15 08:00:09.631  1952  2153 I MiuiNetworkPolicy: updateUidState uid = 10161, uidState = 11
+12-15 08:00:09.634 30863 30863 V ##XLogger##: #&^anqmtMR3wSnH4FZHq6d/DRVzWNx5c+OyyOYLHCN8D4C0yE38Q1j1AvbnpD2AMlMJEkNpbpTklQaZBM3AX58tJ13Hao30fMcCkKF4OvhvinYPWqKEVpqe4oKMzyObpdOEk4bg/gzW05bBAzUWSkzhZnkevMlVbyyV4mM3KLTWKjo=!simactivate!WdRu8HnTkJxfN9Sl4ntDJIoLqgFCO9BUt4DD5B42FOt5EA3KkroevsFoe60uoI3QDlqOv486YJKsU/YlK4Yny6/Bzbjg+jOZj3KbTomXYIS8pLOZ4sDSw0hghG2cSh4PjkYTSXCaH3WNSQZWHgMDUQ==^&#
+12-15 08:00:09.638  1952  2153 I MiuiNetworkPolicy: updateUidState uid = 10161, uidState = 20
+12-15 08:00:09.645 30837 30837 V CloudActivateStatusListener: com.miui.cloudservice.a::onActivateStatusChanged@SourceFile:1, thread:2--onActivateStatusChanged event EVENT_NONE
+12-15 08:00:09.647 30837 30837 V CloudActivateStatusListener: com.miui.cloudservice.a::onActivateStatusChanged@SourceFile:1, thread:2--onActivateStatusChanged event EVENT_NONE
+12-15 08:00:09.648  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:09.830  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:09.835  2319  2731 I chatty  : uid=1000(system) SysUiNetBg expire 5 lines
+12-15 08:00:09.843  2319  2319 I chatty  : uid=1000(system) com.android.systemui expire 8 lines
+12-15 08:00:09.847  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:09.884  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:09.936  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 3 lines
+12-15 08:00:09.970  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:09.974  5503  5503 I PowerSaveService: onReceive: android.intent.action.BATTERY_CHANGED
+12-15 08:00:09.974  6189  6779 D PowerCheckerService: onBatteryChanged, mBatteryLevel = 68, status = 2, level = 68, plug = 2, scale = 100
+12-15 08:00:09.975  5503  5503 I PowerNoticeUI: handleBatteryChanged oldPlugType 2 mPlugType 2 oldBatteryLevel 68 mBatteryLevel 68 temperature 301
+12-15 08:00:09.975  5503  5503 I ChargerBatteryIntelligenceReceiver: onBatteryChanged temperature´╝Ü30,plugType:2
+12-15 08:00:09.975  5503  5503 I PowerFeatureUtils: getVendorName:qcom
+12-15 08:00:09.994  4956  4956 I CNSS    : Failed to send nl message
+--------- beginning of system
+12-15 08:00:10.489  1952  2002 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-15 08:00:11.562  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 66 lines
+12-15 08:00:11.593  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:11.596   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:11.599   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:11.603  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:11.793  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 10 lines
+12-15 08:00:11.830  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:11.853  2319  2731 D MobileSignalController: updateDataType mSelectedDataTypeIcon[0]=2131232923, mSelectedDataActivityIndex=7
+12-15 08:00:11.854  2319  2731 D TelephonyIcons: getSignalStrengthIcon: slot=0, inetCondition=1, level=3, roaming=false, signalstrength=SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 miuiLevel=0 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=-75 rsrp=-110 rsrq=-15 rssnr=-20 cqi=2147483647 ta=2147483647 miuiLevel=3 level=1,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthLte}
+12-15 08:00:11.854  2319  2731 D TelephonyIcons: getDataActivity, slot=0, activity=3
+12-15 08:00:11.861  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:11.862  2319  2731 D TelephonyIcons: null signal icon name: drawable/stat_sys_signal_null
+12-15 08:00:11.863  2319  2731 D TelephonyIcons: getDataTypeIcon sub=0
+12-15 08:00:11.864  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:11.866  2319  2319 I chatty  : uid=1000(system) com.android.systemui identical 2 lines
+12-15 08:00:11.867  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:11.867  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:11.885  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:11.886  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:11.887  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:11.888  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:11.916  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:11.939  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 1 line
+12-15 08:00:11.966  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:11.973  2319  2731 D MobileSignalController: onSignalStrengthsChanged: SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 miuiLevel=0 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=-71 rsrp=-109 rsrq=-17 rssnr=22 cqi=2147483647 ta=2147483647 miuiLevel=3 level=2,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthLte}
+12-15 08:00:11.973  2319  2731 D NetworkController.MobileSignalController(1): 4G level = 3
+12-15 08:00:11.994  2319  2731 D MobileSignalController: updateDataType mSelectedDataTypeIcon[0]=2131232923, mSelectedDataActivityIndex=7
+12-15 08:00:11.994  2319  2731 D TelephonyIcons: getSignalStrengthIcon: slot=0, inetCondition=1, level=3, roaming=false, signalstrength=SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 miuiLevel=0 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=-71 rsrp=-109 rsrq=-17 rssnr=22 cqi=2147483647 ta=2147483647 miuiLevel=3 level=2,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthLte}
+12-15 08:00:11.994  2319  2731 D TelephonyIcons: getDataActivity, slot=0, activity=3
+12-15 08:00:11.996  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:11.998  2319  2731 D TelephonyIcons: null signal icon name: drawable/stat_sys_signal_null
+12-15 08:00:11.999  2319  2731 D TelephonyIcons: getDataTypeIcon sub=0
+12-15 08:00:12.000  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:12.001  2319  2319 I chatty  : uid=1000(system) com.android.systemui identical 1 line
+12-15 08:00:12.001  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:12.001  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:12.002  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:12.016  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:12.017  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:12.018  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:12.019  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:12.044  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:12.836  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 32 lines
+12-15 08:00:12.863  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:12.866  2319  2731 D MobileSignalController: updateDataType mSelectedDataTypeIcon[0]=2131232923, mSelectedDataActivityIndex=7
+12-15 08:00:12.867  2319  2731 D TelephonyIcons: getSignalStrengthIcon: slot=0, inetCondition=1, level=3, roaming=false, signalstrength=SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 miuiLevel=0 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=-71 rsrp=-109 rsrq=-17 rssnr=22 cqi=2147483647 ta=2147483647 miuiLevel=3 level=2,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthLte}
+12-15 08:00:12.867  2319  2731 D TelephonyIcons: getDataActivity, slot=0, activity=0
+12-15 08:00:12.873  2319  2731 D TelephonyIcons: null signal icon name: drawable/stat_sys_signal_null
+12-15 08:00:12.873  2319  2731 D TelephonyIcons: getDataTypeIcon sub=0
+12-15 08:00:12.875  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:12.877  2319  2319 I chatty  : uid=1000(system) com.android.systemui identical 2 lines
+12-15 08:00:12.878  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:12.884  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:12.905  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:12.907  2319  2319 I chatty  : uid=1000(system) com.android.systemui identical 1 line
+12-15 08:00:12.909  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:12.918  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:13.839  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 46 lines
+12-15 08:00:13.858  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:13.860 30915 30915 E libc    : Access denied finding property "ro.vendor.build.tags"
+12-15 08:00:13.841 30915 30915 W getprop : type=1400 audit(0.0:92697): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=23839 scontext=u:r:untrusted_app:s0:c241,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0
+12-15 08:00:13.871  2319  2731 D MobileSignalController: updateDataType mSelectedDataTypeIcon[0]=2131232923, mSelectedDataActivityIndex=7
+12-15 08:00:13.872  2319  2731 D TelephonyIcons: getSignalStrengthIcon: slot=0, inetCondition=1, level=3, roaming=false, signalstrength=SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 miuiLevel=0 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=-71 rsrp=-109 rsrq=-17 rssnr=22 cqi=2147483647 ta=2147483647 miuiLevel=3 level=2,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthLte}
+12-15 08:00:13.872  2319  2731 D TelephonyIcons: getDataActivity, slot=0, activity=3
+12-15 08:00:13.873  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:13.875  2319  2731 D TelephonyIcons: null signal icon name: drawable/stat_sys_signal_null
+12-15 08:00:13.876  2319  2731 D TelephonyIcons: getDataTypeIcon sub=0
+12-15 08:00:13.877  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:13.878  2319  2319 I chatty  : uid=1000(system) com.android.systemui identical 2 lines
+12-15 08:00:13.879  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:13.871 30916 30916 W getprop : type=1400 audit(0.0:92698): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=23839 scontext=u:r:untrusted_app:s0:c241,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0
+12-15 08:00:13.885 30916 30916 E libc    : Access denied finding property "ro.vendor.build.tags"
+12-15 08:00:13.895  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:13.903  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:13.904  2319  2319 I chatty  : uid=1000(system) com.android.systemui identical 1 line
+12-15 08:00:13.905  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:13.931  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:13.952  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 1 line
+12-15 08:00:13.977  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:13.996  1000  1000 I keystore: del USRPKEY_BugsmirrorDefenderValidation 10241
+12-15 08:00:13.997  1000  1000 I keystore: del USRCERT_BugsmirrorDefenderValidation 10241
+12-15 08:00:13.997  1000  1000 I keystore: del CACERT_BugsmirrorDefenderValidation 10241
+12-15 08:00:13.998 26071 26129 W KeyStore: KeyStore exception
+12-15 08:00:13.998 26071 26129 W KeyStore: android.os.ServiceSpecificException:  (code 7)
+12-15 08:00:13.998 26071 26129 W KeyStore: 	at android.os.Parcel.createException(Parcel.java:2088)
+12-15 08:00:13.998 26071 26129 W KeyStore: 	at android.os.Parcel.readException(Parcel.java:2042)
+12-15 08:00:13.998 26071 26129 W KeyStore: 	at android.os.Parcel.readException(Parcel.java:1990)
+12-15 08:00:13.998 26071 26129 W KeyStore: 	at android.security.keystore.IKeystoreService$Stub$Proxy.get(IKeystoreService.java:978)
+12-15 08:00:13.998 26071 26129 W KeyStore: 	at android.security.KeyStore.get(KeyStore.java:236)
+12-15 08:00:13.998 26071 26129 W KeyStore: 	at android.security.KeyStore.get(KeyStore.java:225)
+12-15 08:00:13.998 26071 26129 W KeyStore: 	at android.security.keystore.AndroidKeyStoreSpi.engineGetCertificate(AndroidKeyStoreSpi.java:160)
+12-15 08:00:13.998 26071 26129 W KeyStore: 	at android.security.keystore.AndroidKeyStoreSpi.engineGetCertificateChain(AndroidKeyStoreSpi.java:120)
+12-15 08:00:13.998 26071 26129 W KeyStore: 	at java.security.KeyStore.getCertificateChain(KeyStore.java:1087)
+12-15 08:00:13.999 26071 26129 W KeyStore: KeyStore exception
+12-15 08:00:13.999 26071 26129 W KeyStore: android.os.ServiceSpecificException:  (code 7)
+12-15 08:00:13.999 26071 26129 W KeyStore: 	at android.os.Parcel.createException(Parcel.java:2088)
+12-15 08:00:13.999 26071 26129 W KeyStore: 	at android.os.Parcel.readException(Parcel.java:2042)
+12-15 08:00:13.999 26071 26129 W KeyStore: 	at android.os.Parcel.readException(Parcel.java:1990)
+12-15 08:00:13.999 26071 26129 W KeyStore: 	at android.security.keystore.IKeystoreService$Stub$Proxy.get(IKeystoreService.java:978)
+12-15 08:00:13.999 26071 26129 W KeyStore: 	at android.security.KeyStore.get(KeyStore.java:236)
+12-15 08:00:13.999 26071 26129 W KeyStore: 	at android.security.KeyStore.get(KeyStore.java:225)
+12-15 08:00:13.999 26071 26129 W KeyStore: 	at android.security.keystore.AndroidKeyStoreSpi.engineGetCertificate(AndroidKeyStoreSpi.java:165)
+12-15 08:00:13.999 26071 26129 W KeyStore: 	at android.security.keystore.AndroidKeyStoreSpi.engineGetCertificateChain(AndroidKeyStoreSpi.java:120)
+12-15 08:00:13.999 26071 26129 W KeyStore: 	at java.security.KeyStore.getCertificateChain(KeyStore.java:1087)
+12-15 08:00:14.000  1000  1000 I keystore: del USRPKEY_BugsmirrorDefenderValidation 10241
+12-15 08:00:14.000  1000  1000 I keystore: del USRSKEY_BugsmirrorDefenderValidation 10241
+12-15 08:00:14.000  1000  1000 I keystore: del USRCERT_BugsmirrorDefenderValidation 10241
+12-15 08:00:14.000  1000  1000 I keystore: del CACERT_BugsmirrorDefenderValidation 10241
+12-15 08:00:14.005   514   530 D DrmLibTime: got the req here! ret=0
+12-15 08:00:14.005   514   530 D DrmLibTime: command id, time_cmd_id = 770
+12-15 08:00:14.005   514   530 D DrmLibTime: time_getutcsec starts!
+12-15 08:00:14.005   514   530 D DrmLibTime: QSEE Time Listener: time_getutcsec
+12-15 08:00:14.005   514   530 D DrmLibTime: QSEE Time Listener: get_utc_seconds
+12-15 08:00:14.005   514   530 D DrmLibTime: QSEE Time Listener: time_get_modem_time
+12-15 08:00:14.005   514   530 D DrmLibTime: QSEE Time Listener: Checking if ATS_MODEM is set or not.
+12-15 08:00:14.005   514   530 D QC-time-services: Lib:time_genoff_operation: pargs->base = 13
+12-15 08:00:14.005   514   530 D QC-time-services: Lib:time_genoff_operation: pargs->operation = 2
+12-15 08:00:14.005   514   530 D QC-time-services: Lib:time_genoff_operation: pargs->ts_val = 0
+12-15 08:00:14.006   514   530 D QC-time-services: Lib:time_genoff_operation: Send to server  passed!!
+12-15 08:00:14.006   610   786 D QC-time-services: Daemon: Connection accepted:time_genoff
+12-15 08:00:14.006   610 30924 D QC-time-services: Daemon:Received base = 13, unit = 1, operation = 2,value = 0
+12-15 08:00:14.006   610 30924 D QC-time-services: Daemon:genoff_opr: Base = 13, val = 0, operation = 2
+12-15 08:00:14.006   610 30924 D QC-time-services: offset is: 1 for base: 13
+12-15 08:00:14.006   514   530 E QC-time-services: Receive Passed == base = 13, unit = 1, operation = 2, result = 0
+12-15 08:00:14.006   514   530 D DrmLibTime: QSEE Time Listener: ATS_MODEM is set. Try to retrieve it.
+12-15 08:00:14.007   610   786 E QC-time-services: Daemon: Time-services: Waiting to acceptconnection
+12-15 08:00:14.007   610   786 D QC-time-services: Daemon: Connection accepted:time_genoff
+12-15 08:00:14.007   610 30925 D QC-time-services: Daemon:Received base = 13, unit = 1, operation = 1,value = 0
+12-15 08:00:14.007   610 30925 D QC-time-services: Daemon:genoff_opr: Base = 13, val = 0, operation = 1
+12-15 08:00:14.007   610 30925 D QC-time-services: Daemon: genoff get for 13
+12-15 08:00:14.007   610 30925 D QC-time-services: Daemon:Value read from QTimer mseconds = 336675750
+12-15 08:00:14.007   610 30925 D QC-time-services: Daemon:Value read from RTC mseconds on boot = 121721000
+12-15 08:00:14.007   610 30925 D QC-time-services: Daemon:Value read from QTimer mseconds = 336675750
+12-15 08:00:14.007   610 30925 D QC-time-services: Daemon:Value read from generic offset = 1796843423687
+12-15 08:00:14.007   610 30925 D QC-time-services: Daemon:Delta read on boot mseconds = 121713636
+12-15 08:00:14.007   610 30925 D QC-time-services: Daemon:Final Time = 1797301813073
+12-15 08:00:14.007   514   530 D DrmLibTime: QSEE Time Listener: Time GenOff - seconds: 1797301813
+12-15 08:00:14.007   514   530 D DrmLibTime: time_getutcsec returns 0, sec = 1797301813; nsec = 0
+12-15 08:00:14.007   514   530 D DrmLibTime: time_getutcsec finished! 
+12-15 08:00:14.007   514   530 D DrmLibTime: iotcl_continue_command finished! and return 0 
+12-15 08:00:14.007   514   530 D DrmLibTime: before calling ioctl to read the next time_cmd
+12-15 08:00:14.008   610   786 E QC-time-services: Daemon: Time-services: Waiting to acceptconnection
+12-15 08:00:14.008  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:14.023  1000 30923 D DropBoxManager: About to call service->add()
+12-15 08:00:14.023  1952  6325 I DropBoxManagerService: add tag=keymaster isTagEnabled=true flags=0x0
+12-15 08:00:14.030  1000 30923 D DropBoxManager: service->add returned No error
+12-15 08:00:14.039  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:14.455  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 17 lines
+12-15 08:00:14.478  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:14.504   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:14.509  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:15.025  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 20 lines
+12-15 08:00:15.055  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:15.068  2319  2731 D MobileSignalController: onSignalStrengthsChanged: SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 miuiLevel=0 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=-77 rsrp=-110 rsrq=-15 rssnr=50 cqi=2147483647 ta=2147483647 miuiLevel=3 level=2,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthLte}
+12-15 08:00:15.068  2319  2731 D NetworkController.MobileSignalController(1): 4G level = 3
+12-15 08:00:15.072  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:15.093  2319  2731 D MobileSignalController: updateDataType mSelectedDataTypeIcon[0]=2131232923, mSelectedDataActivityIndex=7
+12-15 08:00:15.093  2319  2731 D TelephonyIcons: getSignalStrengthIcon: slot=0, inetCondition=1, level=3, roaming=false, signalstrength=SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 miuiLevel=0 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=-77 rsrp=-110 rsrq=-15 rssnr=50 cqi=2147483647 ta=2147483647 miuiLevel=3 level=2,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthLte}
+12-15 08:00:15.093  2319  2731 D TelephonyIcons: getDataActivity, slot=0, activity=3
+12-15 08:00:15.097  2319  2731 D TelephonyIcons: null signal icon name: drawable/stat_sys_signal_null
+12-15 08:00:15.098  2319  2731 D TelephonyIcons: getDataTypeIcon sub=0
+12-15 08:00:15.099  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:15.100  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:15.118  2319  2319 I chatty  : uid=1000(system) com.android.systemui identical 5 lines
+12-15 08:00:15.119  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:15.131  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:16.033  1952  2002 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-15 08:00:18.046  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 132 lines
+12-15 08:00:18.059  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:18.061  2319  2731 D MobileSignalController: onSignalStrengthsChanged: SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 miuiLevel=0 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=-71 rsrp=-108 rsrq=-16 rssnr=-10 cqi=2147483647 ta=2147483647 miuiLevel=3 level=1,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthLte}
+12-15 08:00:18.061  2319  2731 D NetworkController.MobileSignalController(1): 4G level = 3
+12-15 08:00:18.062  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:18.092  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 2 lines
+12-15 08:00:18.122  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:18.123  2319  2319 D KeyguardUpdateMonitor: received broadcast android.intent.action.BATTERY_CHANGED
+12-15 08:00:18.125  5503  5503 I PowerSaveService: onReceive: android.intent.action.BATTERY_CHANGED
+12-15 08:00:18.126  6189  6779 D PowerCheckerService: onBatteryChanged, mBatteryLevel = 68, status = 2, level = 68, plug = 2, scale = 100
+12-15 08:00:18.126  5503  5503 I PowerNoticeUI: handleBatteryChanged oldPlugType 2 mPlugType 2 oldBatteryLevel 68 mBatteryLevel 68 temperature 300
+12-15 08:00:18.126  5503  5503 I ChargerBatteryIntelligenceReceiver: onBatteryChanged temperature´╝Ü30,plugType:2
+12-15 08:00:18.126  5503  5503 I PowerFeatureUtils: getVendorName:qcom
+12-15 08:00:18.153  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.206  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 42 lines
+12-15 08:00:19.236  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.258  2319  2633 D MobileSignalController: updateDataType mSelectedDataTypeIcon[0]=2131232923, mSelectedDataActivityIndex=7
+12-15 08:00:19.259  2319  2633 D TelephonyIcons: getSignalStrengthIcon: slot=0, inetCondition=1, level=3, roaming=false, signalstrength=SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 miuiLevel=0 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=-71 rsrp=-108 rsrq=-16 rssnr=-10 cqi=2147483647 ta=2147483647 miuiLevel=3 level=1,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthLte}
+12-15 08:00:19.259  2319  2633 D TelephonyIcons: getDataActivity, slot=0, activity=3
+12-15 08:00:19.264  2319  2633 D TelephonyIcons: null signal icon name: drawable/stat_sys_signal_null
+12-15 08:00:19.265  2319  2633 D TelephonyIcons: getDataTypeIcon sub=0
+12-15 08:00:19.266  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.271  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:19.273  2319  2319 I chatty  : uid=1000(system) com.android.systemui identical 6 lines
+12-15 08:00:19.273  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:19.281  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.286  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:19.288  2319  2319 I chatty  : uid=1000(system) com.android.systemui identical 1 line
+12-15 08:00:19.289  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:19.312  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.316  2319  2633 D MobileSignalController: updateDataType mSelectedDataTypeIcon[0]=2131232923, mSelectedDataActivityIndex=7
+12-15 08:00:19.316  2319  2633 D TelephonyIcons: getSignalStrengthIcon: slot=0, inetCondition=1, level=3, roaming=false, signalstrength=SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 miuiLevel=0 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=-71 rsrp=-108 rsrq=-16 rssnr=-10 cqi=2147483647 ta=2147483647 miuiLevel=3 level=1,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthLte}
+12-15 08:00:19.316  2319  2633 D TelephonyIcons: getDataActivity, slot=0, activity=3
+12-15 08:00:19.317  2319  2633 D TelephonyIcons: null signal icon name: drawable/stat_sys_signal_null
+12-15 08:00:19.318  2319  2633 D TelephonyIcons: getDataTypeIcon sub=0
+12-15 08:00:19.321  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:19.335  2319  2319 I chatty  : uid=1000(system) com.android.systemui identical 9 lines
+12-15 08:00:19.336  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:19.342  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.363  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.369  2319  2633 D MobileSignalController: updateDataType mSelectedDataTypeIcon[0]=2131232923, mSelectedDataActivityIndex=7
+12-15 08:00:19.369  2319  2633 D TelephonyIcons: getSignalStrengthIcon: slot=0, inetCondition=1, level=3, roaming=false, signalstrength=SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 miuiLevel=0 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=-71 rsrp=-108 rsrq=-16 rssnr=-10 cqi=2147483647 ta=2147483647 miuiLevel=3 level=1,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthLte}
+12-15 08:00:19.369  2319  2633 D TelephonyIcons: getDataActivity, slot=0, activity=3
+12-15 08:00:19.370  2319  2633 D TelephonyIcons: null signal icon name: drawable/stat_sys_signal_null
+12-15 08:00:19.371  2319  2633 D TelephonyIcons: getDataTypeIcon sub=0
+12-15 08:00:19.373  2319  2633 V NFC     : this device does not have NFC support
+12-15 08:00:19.374  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:19.384  2319  2319 I chatty  : uid=1000(system) com.android.systemui identical 9 lines
+12-15 08:00:19.386  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:19.388 30942 30942 E libc    : Access denied finding property "ro.vendor.build.tags"
+12-15 08:00:19.371 30942 30942 W getprop : type=1400 audit(0.0:92699): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=23839 scontext=u:r:untrusted_app:s0:c241,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0
+12-15 08:00:19.392  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.401  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.412 30943 30943 E libc    : Access denied finding property "ro.vendor.build.tags"
+12-15 08:00:19.401 30943 30943 W getprop : type=1400 audit(0.0:92700): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=23839 scontext=u:r:untrusted_app:s0:c241,c256,c512,c768 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0
+12-15 08:00:19.417  2319  2319 D BluetoothController: fireStateChange
+12-15 08:00:19.418  2319  2319 D PhoneStatusBarPolicy: updateBluetooth bluetoothEnabled = false bluetoothBattery visible=false
+12-15 08:00:19.418  2319  2319 D QSTile.BluetoothTile: onBluetoothStateChange: enabled = false
+12-15 08:00:19.419  2319  2633 D QSTile.BluetoothTile: handleUpdateState: mTargetEnable = falsemController.getBluetoothState() = 10
+12-15 08:00:19.420  2319  2633 D QSTile.BluetoothTile: handleUpdateState: mTargetEnable = falsemController.getBluetoothState() = 10
+12-15 08:00:19.422  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.517  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 5 lines
+12-15 08:00:19.517  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.524  1000  1000 I keystore: del USRPKEY_BugsmirrorDefenderValidation 10241
+12-15 08:00:19.525  1000  1000 I keystore: del USRCERT_BugsmirrorDefenderValidation 10241
+12-15 08:00:19.525  1000  1000 I keystore: del CACERT_BugsmirrorDefenderValidation 10241
+12-15 08:00:19.526 26071 26129 W KeyStore: KeyStore exception
+12-15 08:00:19.526 26071 26129 W KeyStore: android.os.ServiceSpecificException:  (code 7)
+12-15 08:00:19.526 26071 26129 W KeyStore: 	at android.os.Parcel.createException(Parcel.java:2088)
+12-15 08:00:19.526 26071 26129 W KeyStore: 	at android.os.Parcel.readException(Parcel.java:2042)
+12-15 08:00:19.526 26071 26129 W KeyStore: 	at android.os.Parcel.readException(Parcel.java:1990)
+12-15 08:00:19.526 26071 26129 W KeyStore: 	at android.security.keystore.IKeystoreService$Stub$Proxy.get(IKeystoreService.java:978)
+12-15 08:00:19.526 26071 26129 W KeyStore: 	at android.security.KeyStore.get(KeyStore.java:236)
+12-15 08:00:19.526 26071 26129 W KeyStore: 	at android.security.KeyStore.get(KeyStore.java:225)
+12-15 08:00:19.526 26071 26129 W KeyStore: 	at android.security.keystore.AndroidKeyStoreSpi.engineGetCertificate(AndroidKeyStoreSpi.java:160)
+12-15 08:00:19.526 26071 26129 W KeyStore: 	at android.security.keystore.AndroidKeyStoreSpi.engineGetCertificateChain(AndroidKeyStoreSpi.java:120)
+12-15 08:00:19.526 26071 26129 W KeyStore: 	at java.security.KeyStore.getCertificateChain(KeyStore.java:1087)
+12-15 08:00:19.527 26071 26129 W KeyStore: KeyStore exception
+12-15 08:00:19.527 26071 26129 W KeyStore: android.os.ServiceSpecificException:  (code 7)
+12-15 08:00:19.527 26071 26129 W KeyStore: 	at android.os.Parcel.createException(Parcel.java:2088)
+12-15 08:00:19.527 26071 26129 W KeyStore: 	at android.os.Parcel.readException(Parcel.java:2042)
+12-15 08:00:19.527 26071 26129 W KeyStore: 	at android.os.Parcel.readException(Parcel.java:1990)
+12-15 08:00:19.527 26071 26129 W KeyStore: 	at android.security.keystore.IKeystoreService$Stub$Proxy.get(IKeystoreService.java:978)
+12-15 08:00:19.527 26071 26129 W KeyStore: 	at android.security.KeyStore.get(KeyStore.java:236)
+12-15 08:00:19.527 26071 26129 W KeyStore: 	at android.security.KeyStore.get(KeyStore.java:225)
+12-15 08:00:19.527 26071 26129 W KeyStore: 	at android.security.keystore.AndroidKeyStoreSpi.engineGetCertificate(AndroidKeyStoreSpi.java:165)
+12-15 08:00:19.527 26071 26129 W KeyStore: 	at android.security.keystore.AndroidKeyStoreSpi.engineGetCertificateChain(AndroidKeyStoreSpi.java:120)
+12-15 08:00:19.527 26071 26129 W KeyStore: 	at java.security.KeyStore.getCertificateChain(KeyStore.java:1087)
+12-15 08:00:19.528  1000  1000 I keystore: del USRPKEY_BugsmirrorDefenderValidation 10241
+12-15 08:00:19.528  1000  1000 I keystore: del USRSKEY_BugsmirrorDefenderValidation 10241
+12-15 08:00:19.528  1000  1000 I keystore: del USRCERT_BugsmirrorDefenderValidation 10241
+12-15 08:00:19.528  1000  1000 I keystore: del CACERT_BugsmirrorDefenderValidation 10241
+12-15 08:00:19.533   514   530 D DrmLibTime: got the req here! ret=0
+12-15 08:00:19.533   514   530 D DrmLibTime: command id, time_cmd_id = 770
+12-15 08:00:19.533   514   530 D DrmLibTime: time_getutcsec starts!
+12-15 08:00:19.533   514   530 D DrmLibTime: QSEE Time Listener: time_getutcsec
+12-15 08:00:19.533   514   530 D DrmLibTime: QSEE Time Listener: get_utc_seconds
+12-15 08:00:19.533   514   530 D DrmLibTime: QSEE Time Listener: time_get_modem_time
+12-15 08:00:19.533   514   530 D DrmLibTime: QSEE Time Listener: Checking if ATS_MODEM is set or not.
+12-15 08:00:19.533   514   530 D QC-time-services: Lib:time_genoff_operation: pargs->base = 13
+12-15 08:00:19.533   514   530 D QC-time-services: Lib:time_genoff_operation: pargs->operation = 2
+12-15 08:00:19.533   514   530 D QC-time-services: Lib:time_genoff_operation: pargs->ts_val = 0
+12-15 08:00:19.534   514   530 D QC-time-services: Lib:time_genoff_operation: Send to server  passed!!
+12-15 08:00:19.534   610   786 D QC-time-services: Daemon: Connection accepted:time_genoff
+12-15 08:00:19.534   610 30951 D QC-time-services: Daemon:Received base = 13, unit = 1, operation = 2,value = 0
+12-15 08:00:19.534   610 30951 D QC-time-services: Daemon:genoff_opr: Base = 13, val = 0, operation = 2
+12-15 08:00:19.534   610 30951 D QC-time-services: offset is: 1 for base: 13
+12-15 08:00:19.534   514   530 E QC-time-services: Receive Passed == base = 13, unit = 1, operation = 2, result = 0
+12-15 08:00:19.535   514   530 D DrmLibTime: QSEE Time Listener: ATS_MODEM is set. Try to retrieve it.
+12-15 08:00:19.535   610   786 E QC-time-services: Daemon: Time-services: Waiting to acceptconnection
+12-15 08:00:19.535   610   786 D QC-time-services: Daemon: Connection accepted:time_genoff
+12-15 08:00:19.535   610 30952 D QC-time-services: Daemon:Received base = 13, unit = 1, operation = 1,value = 0
+12-15 08:00:19.535   610 30952 D QC-time-services: Daemon:genoff_opr: Base = 13, val = 0, operation = 1
+12-15 08:00:19.535   610 30952 D QC-time-services: Daemon: genoff get for 13
+12-15 08:00:19.535   610 30952 D QC-time-services: Daemon:Value read from QTimer mseconds = 336681278
+12-15 08:00:19.535   610 30952 D QC-time-services: Daemon:Value read from RTC mseconds on boot = 121721000
+12-15 08:00:19.535   610 30952 D QC-time-services: Daemon:Value read from QTimer mseconds = 336681278
+12-15 08:00:19.535   610 30952 D QC-time-services: Daemon:Value read from generic offset = 1796843423687
+12-15 08:00:19.535   610 30952 D QC-time-services: Daemon:Delta read on boot mseconds = 121713636
+12-15 08:00:19.535   610 30952 D QC-time-services: Daemon:Final Time = 1797301818601
+12-15 08:00:19.535   514   530 D DrmLibTime: QSEE Time Listener: Time GenOff - seconds: 1797301818
+12-15 08:00:19.535   514   530 D DrmLibTime: time_getutcsec returns 0, sec = 1797301818; nsec = 0
+12-15 08:00:19.535   514   530 D DrmLibTime: time_getutcsec finished! 
+12-15 08:00:19.535   514   530 D DrmLibTime: iotcl_continue_command finished! and return 0 
+12-15 08:00:19.535   514   530 D DrmLibTime: before calling ioctl to read the next time_cmd
+12-15 08:00:19.536   610   786 E QC-time-services: Daemon: Time-services: Waiting to acceptconnection
+12-15 08:00:19.549  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.549  1000 30950 D DropBoxManager: About to call service->add()
+12-15 08:00:19.550  1952  6059 I DropBoxManagerService: add tag=keymaster isTagEnabled=true flags=0x0
+12-15 08:00:19.555  1000 30950 D DropBoxManager: service->add returned No error
+12-15 08:00:19.574  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.752  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 10 lines
+12-15 08:00:19.782  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.793  1952  2145 D NtpTrustedTime: currentTimeMillis() cache hit
+12-15 08:00:19.795   613 24559 I netd    : trafficSwapActiveStatsMap() <1.91ms>
+12-15 08:00:19.811   613 24559 I netd    : tetherGetStats() <11.66ms>
+12-15 08:00:19.813  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.836  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:19.836  1952  2145 D NtpTrustedTime: currentTimeMillis() cache hit
+12-15 08:00:19.841   613 24559 I netd    : bandwidthSetGlobalAlert(131072) <0.48ms>
+12-15 08:00:19.842  5503  6222 D TrafficManageService: onReceive: intent.action = com.android.server.action.NETWORK_STATS_UPDATED
+12-15 08:00:19.854  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:21.031  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 47 lines
+12-15 08:00:21.062  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:21.068  2319  2731 D MobileSignalController: onSignalStrengthsChanged: SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 miuiLevel=0 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=-73 rsrp=-110 rsrq=-15 rssnr=6 cqi=2147483647 ta=2147483647 miuiLevel=3 level=1,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthLte}
+12-15 08:00:21.068  2319  2731 D NetworkController.MobileSignalController(1): 4G level = 3
+12-15 08:00:21.092  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:21.478  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 17 lines
+12-15 08:00:21.509  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:21.514   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:21.521   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:21.525 27232 27232 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.onboardingconsent.api.ConsentManagerApiService.START dat=chimera-action: cmp=com.google.android.gms/.chimera.GmsApiService }
+12-15 08:00:21.525   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:21.528  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:21.560  1952  2002 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-15 08:00:21.554  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 2 lines
+12-15 08:00:21.571  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:21.574   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:21.602  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:22.914  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 52 lines
+12-15 08:00:22.949  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:22.965  2319  2731 D MobileSignalController: updateDataType mSelectedDataTypeIcon[0]=2131232923, mSelectedDataActivityIndex=7
+12-15 08:00:22.965  2319  2731 D TelephonyIcons: getSignalStrengthIcon: slot=0, inetCondition=1, level=3, roaming=false, signalstrength=SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 miuiLevel=0 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=-73 rsrp=-110 rsrq=-15 rssnr=6 cqi=2147483647 ta=2147483647 miuiLevel=3 level=1,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthLte}
+12-15 08:00:22.965  2319  2731 D TelephonyIcons: getDataActivity, slot=0, activity=0
+12-15 08:00:22.967  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:22.969  2319  2731 D TelephonyIcons: null signal icon name: drawable/stat_sys_signal_null
+12-15 08:00:22.970  2319  2731 D TelephonyIcons: getDataTypeIcon sub=0
+12-15 08:00:22.972  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:22.973  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:22.986  2319  2319 I chatty  : uid=1000(system) com.android.systemui identical 5 lines
+12-15 08:00:22.987  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:22.987  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:23.067  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 3 lines
+12-15 08:00:23.110  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:23.134 30957 30957 E libc    : Access denied finding property "persist.vendor.debug.en.drpcrpt"
+12-15 08:00:23.121 30957 30957 W screencap: type=1400 audit(0.0:92701): avc: denied { read } for name="u:object_r:mm_video_prop:s0" dev="tmpfs" ino=23787 scontext=u:r:shell:s0 tcontext=u:object_r:mm_video_prop:s0 tclass=file permissive=0
+12-15 08:00:23.141  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:23.156   511   511 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@3.0::IMapper/default in either framework or device manifest.
+12-15 08:00:23.157 30957 30957 W Gralloc3: mapper 3.x is not supported
+12-15 08:00:23.161  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:23.184  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:23.187 30957 30957 W AdrenoUtils: <ReadGpuID_from_sysfs:194>: Failed to open /sys/class/kgsl/kgsl-3d0/gpu_model
+12-15 08:00:23.187 30957 30957 W AdrenoUtils: <ReadGpuID:218>: Failed to read chip ID from gpu_model. Fallback to use the GSL path
+12-15 08:00:23.171 30957 30957 W screencap: type=1400 audit(0.0:92702): avc: denied { search } for name="kgsl" dev="sysfs" ino=43936 scontext=u:r:shell:s0 tcontext=u:object_r:sysfs_kgsl:s0 tclass=dir permissive=0
+12-15 08:00:23.202  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:23.454  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 9 lines
+12-15 08:00:23.472  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:23.505  1952  2002 D CompatibilityInfo: mCompatibilityFlags - 0
+12-15 08:00:23.505  1952  2002 D CompatibilityInfo: applicationDensity - 440
+12-15 08:00:23.505  1952  2002 D CompatibilityInfo: applicationScale - 1.0
+12-15 08:00:23.510  1952  6325 D CompatibilityInfo: mCompatibilityFlags - 0
+12-15 08:00:23.511  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:23.511  1952  6325 D CompatibilityInfo: applicationDensity - 440
+12-15 08:00:23.511  1952  6325 D CompatibilityInfo: applicationScale - 1.0
+12-15 08:00:23.511  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:23.512  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 1 line
+12-15 08:00:23.513  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:23.513   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:23.514  1952  2153 I MiuiNetworkPolicy: updateUidState uid = 10070, uidState = 11
+12-15 08:00:23.517  1952  6060 D CompatibilityInfo: mCompatibilityFlags - 0
+12-15 08:00:23.517  1952  6060 D CompatibilityInfo: applicationDensity - 440
+12-15 08:00:23.517  1952  6060 D CompatibilityInfo: applicationScale - 1.0
+12-15 08:00:23.523 29188 30965 I MediaProvider: Begin android.intent.action.MEDIA_SCANNER_SCAN_FILE
+12-15 08:00:23.524  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:23.528 29188 30965 D MediaScannerInjector: isInNoMediaWhiteList: /storage
+12-15 08:00:23.528 29188 30965 D MediaScannerInjector: isInNoMediaWhiteList: /
+12-15 08:00:23.537 29188 30965 W ExifInterface: Invalid image: ExifInterface got an unsupported image format file(ExifInterface supports JPEG and some RAW image formats only) or a corrupted JPEG file to ExifInterface.
+12-15 08:00:23.537 29188 30965 W ExifInterface: java.io.IOException: Invalid byte order: ffff8950
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at android.media.ExifInterface.readByteOrder(ExifInterface.java:3128)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at android.media.ExifInterface.isOrfFormat(ExifInterface.java:2443)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at android.media.ExifInterface.getMimeType(ExifInterface.java:2321)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at android.media.ExifInterface.loadAttributes(ExifInterface.java:1755)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at android.media.ExifInterface.<init>(ExifInterface.java:1449)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.scanItemImage(ModernMediaScanner.java:839)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.scanItem(ModernMediaScanner.java:533)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.access$500(ModernMediaScanner.java:126)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:437)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:223)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at java.nio.file.Files.walkFileTree(Files.java:2670)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at java.nio.file.Files.walkFileTree(Files.java:2742)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.walkFileTree(ModernMediaScanner.java:283)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.run(ModernMediaScanner.java:261)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at com.android.providers.media.scan.ModernMediaScanner.scanFile(ModernMediaScanner.java:189)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at com.android.providers.media.MediaService.onScanFile(MediaService.java:183)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at com.android.providers.media.MediaService.onHandleIntent(MediaService.java:100)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at android.app.IntentService$ServiceHandler.handleMessage(IntentService.java:78)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at android.os.Handler.dispatchMessage(Handler.java:107)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at android.os.Looper.loop(Looper.java:224)
+12-15 08:00:23.537 29188 30965 W ExifInterface: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-15 08:00:23.548  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:23.549  1952  2153 I MiuiNetworkPolicy: updateUidState uid = 10103, uidState = 11
+12-15 08:00:23.551 29188 30965 D NoMediaRecorder: call gallery scan
+12-15 08:00:23.551 29188 30965 I MediaProvider: End android.intent.action.MEDIA_SCANNER_SCAN_FILE
+12-15 08:00:23.554   511   511 I hwservicemanager: getTransport: Cannot find entry vendor.qti.hardware.servicetracker@1.0::IServicetracker/default in either framework or device manifest.
+12-15 08:00:23.560  1952  2153 I MiuiNetworkPolicy: updateUidState uid = 10103, uidState = 20
+12-15 08:00:23.561  1952  2153 I MiuiNetworkPolicy: updateUidState uid = 10070, uidState = 20
+12-15 08:00:23.582  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:23.939  4956  4956 I chatty  : uid=1000(system) /system/vendor/bin/cnss_diag identical 19 lines
+12-15 08:00:23.970  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:23.981  2319  2731 D MobileSignalController: updateDataType mSelectedDataTypeIcon[0]=2131232923, mSelectedDataActivityIndex=7
+12-15 08:00:23.982  2319  2731 D TelephonyIcons: getSignalStrengthIcon: slot=0, inetCondition=1, level=3, roaming=false, signalstrength=SignalStrength:{mCdma=CellSignalStrengthCdma: cdmaDbm=2147483647 cdmaEcio=2147483647 evdoDbm=2147483647 evdoEcio=2147483647 evdoSnr=2147483647 miuiLevel=0 level=0,mGsm=CellSignalStrengthGsm: rssi=2147483647 ber=2147483647 mTa=2147483647 miuiLevel=0 mLevel=0,mWcdma=CellSignalStrengthWcdma: ss=2147483647 ber=2147483647 rscp=2147483647 ecno=2147483647 miuiLevel=0 level=0,mTdscdma=CellSignalStrengthTdscdma: rssi=2147483647 ber=2147483647 rscp=2147483647 miuiLevel=0 level=0,mLte=CellSignalStrengthLte: rssi=-73 rsrp=-110 rsrq=-15 rssnr=6 cqi=2147483647 ta=2147483647 miuiLevel=3 level=1,mNr=CellSignalStrengthNr:{ csiRsrp = 2147483647 csiRsrq = 2147483647 csiSinr = 2147483647 ssRsrp = 2147483647 ssRsrq = 2147483647 ssSinr = 2147483647 miuiLevel = 0 level = 0 },primary=CellSignalStrengthLte}
+12-15 08:00:23.982  2319  2731 D TelephonyIcons: getDataActivity, slot=0, activity=3
+12-15 08:00:23.989  2319  2731 D TelephonyIcons: null signal icon name: drawable/stat_sys_signal_null
+12-15 08:00:23.991  2319  2731 D TelephonyIcons: getDataTypeIcon sub=0
+12-15 08:00:23.992  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:23.993  2319  2319 I chatty  : uid=1000(system) com.android.systemui identical 2 lines
+12-15 08:00:23.994  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:23.999  4956  4956 I CNSS    : Failed to send nl message
+12-15 08:00:24.004  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:24.006  2319  2319 I chatty  : uid=1000(system) com.android.systemui identical 1 line
+12-15 08:00:24.007  2319  2319 D SignalClusterView: updateMobileTypeImage  0
+12-15 08:00:24.029  4956  4956 I CNSS    : Failed to send nl message

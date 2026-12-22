@@ -103,23 +103,25 @@ class ExecutionReconcilerTest {
     }
 
     @Test(timeout = 120_000)
-    fun `prompt ambiguity is deferred untouched and reconciliation is idempotent`() = runBlocking {
-        val dao = RoomProjectStore(context, dbName).executionDao()
-        dao.insert(
-            row("c6", ExecutionLifecycle.SEND_ATTEMPTED, ExecutionAckState.AMBIGUOUS)
-                .copy(promptRef = "prompt-ref-reserved-for-A3")
-        )
+    fun `prompt ambiguity remains visibly ambiguous across restarts after D3_A3 resolution`() =
+        runBlocking {
+            val dao = RoomProjectStore(context, dbName).executionDao()
+            dao.insert(
+                row("c6", ExecutionLifecycle.SEND_ATTEMPTED, ExecutionAckState.AMBIGUOUS)
+                    .copy(promptRef = "call_prompt_ref")
+            )
 
-        val first = ExecutionReconciler(dao, clock = { 9_000L }).reconcile()
-        assertEquals(1, first.deferred)
-        val unchanged = dao.byId("c6")!!
-        assertEquals(ExecutionAckState.AMBIGUOUS.name, unchanged.ackState)
-        assertEquals(1L, unchanged.updatedAtMs)
+            val first = ExecutionReconciler(dao, clock = { 9_000L }).reconcile()
+            assertEquals(1, first.ambiguous)
+            assertEquals(0, first.deferred)
+            val unchanged = dao.byId("c6")!!
+            assertEquals(ExecutionAckState.AMBIGUOUS.name, unchanged.ackState)
+            assertEquals(1L, unchanged.updatedAtMs)
 
-        val second = ExecutionReconciler(dao, clock = { 10_000L }).reconcile()
-        assertEquals(1, second.deferred)
-        assertEquals(unchanged, dao.byId("c6"))
-    }
+            val second = ExecutionReconciler(dao, clock = { 10_000L }).reconcile()
+            assertEquals(1, second.ambiguous)
+            assertEquals(unchanged, dao.byId("c6"))
+        }
 
     @Test(timeout = 120_000)
     fun `recovered outcomes can be adopted by the controller without claiming a live engine`() =

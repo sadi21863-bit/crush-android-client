@@ -155,12 +155,14 @@ class ExecutionEventAdapterTest {
     }
 
     @Test
-    fun repeatedAttachIsIdempotentForTheSameSocketIdentity() = runTest {
+    fun `repeatedAttachIsIdempotentForTheSameSocketIdentity`() = runTest {
         val creations = AtomicInteger()
         val port = FakePort()
+        var registryAttaches = 0
         val adapter = ExecutionEventAdapter(
             epochOf = { 1L },
             newConnection = { _, _, _, _ -> creations.incrementAndGet(); port },
+            attachToRegistry = { _, _, _, _ -> registryAttaches++ },
             scope = this,
         )
         fun attach() = adapter.attach(
@@ -171,6 +173,104 @@ class ExecutionEventAdapterTest {
         attach(); attach(); attach()
         assertEquals(1, creations.get())
         assertEquals(3, port.attached)
+        assertEquals("every attach reclaims registry ownership", 3, registryAttaches)
+        adapter.close("pA")
+    }
+
+    @Test
+    fun `reattachReclaimReusesReaderAndPreservesLiveDeclaration`() = runTest {
+        val creations = AtomicInteger()
+        val registryAttaches = AtomicInteger()
+        val router = CrushEventRouter()
+        val port = FakePort()
+        val adapter = ExecutionEventAdapter(
+            epochOf = { 1L },
+            newRouter = { router },
+            newConnection = { _, _, _, _ -> creations.incrementAndGet(); port },
+            attachToRegistry = { _, _, _, _ -> registryAttaches.incrementAndGet() },
+            scope = this,
+        )
+        fun attach() = adapter.attach(
+            key = "pA", workspaceId = "ws", clientId = "cid", port = 1,
+            socketFile = java.io.File("crush-pA.sock"), ownerEpoch = 1L,
+            runInFlightOnKey = { false }, clientSource = { null },
+        )
+        adapter.declare("pA", "run-1", 7L, "e-1")
+        val stream = adapter.register("pA", "run-1")
+        attach()
+        assertTrue(adapter.isConnectionCurrentFor("pA", java.io.File("crush-pA.sock")))
+
+        // 2026-12-17 device defect: a returning screen reclaimed a current
+        // reader after a deferred revocation. Closing there retired run-1's
+        // declaration and turned its real RUN_COMPLETE into
+        // recovery:replay_stale. Reclaim must reuse the reader and keep the
+        // declaration ACTIVE so the completion still confirms.
+        attach()
+        assertEquals("no second reader", 1, creations.get())
+        assertEquals("ownership reclaimed twice", 2, registryAttaches.get())
+        assertEquals(2, port.attached)
+        assertEquals(
+            ExecutionEventAdapter.Declaration.State.ACTIVE,
+            adapter.resolveDeclaration("pA", "run-1")?.state,
+        )
+
+        val body = JsonObject().apply { addProperty("run_id", "run-1") }
+        router.dispatch(
+            CrushEvent(CrushEvent.PayloadType.RUN_COMPLETE, CrushEvent.ChangeType.UPDATED, body)
+        )
+        val received = kotlinx.coroutines.withTimeout(1_000L) { stream.receive() }
+        assertEquals(Attribution.CONFIRMED, received.attribution)
+        assertEquals(ExecutionEvent.Type.RUN_COMPLETE, received.type)
+        adapter.close("pA")
+    }
+
+    @Test
+    fun `staleEpochReplacementRetiresOldDeclarationWithoutKeepingItActive`() = runTest {
+        var epoch = 1L
+        val ports = mutableListOf<FakePort>()
+        val adapter = ExecutionEventAdapter(
+            epochOf = { epoch },
+            newConnection = { _, _, _, _ -> FakePort().also { ports += it } },
+            scope = this,
+        )
+        fun attach() = adapter.attach(
+            key = "pA", workspaceId = "ws", clientId = "cid", port = 1,
+            socketFile = java.io.File("crush-pA.sock"), ownerEpoch = 1L,
+            runInFlightOnKey = { false }, clientSource = { null },
+        )
+        adapter.declare("pA", "run-1", 7L, "e-1")
+        attach()
+        epoch = 2L
+        attach()
+        assertEquals(2, ports.size)
+        assertTrue(ports[0].stopped)
+        assertTrue(adapter.isConnectionCurrentFor("pA", java.io.File("crush-pA.sock")))
+        assertEquals(
+            "a stale-epoch replacement moves the old declaration to history",
+            ExecutionEventAdapter.Declaration.State.RETIRED,
+            adapter.resolveDeclaration("pA", "run-1")?.state,
+        )
+        adapter.close("pA")
+    }
+
+    @Test
+    fun `freshAttachWithNoExistingReaderKeepsAnActiveDeclaration`() = runTest {
+        val adapter = ExecutionEventAdapter(
+            epochOf = { 1L },
+            newConnection = { _, _, _, _ -> FakePort() },
+            scope = this,
+        )
+        adapter.declare("pA", "run-1", 7L, "e-1")
+        adapter.attach(
+            key = "pA", workspaceId = "ws", clientId = "cid", port = 1,
+            socketFile = java.io.File("crush-pA.sock"), ownerEpoch = 1L,
+            runInFlightOnKey = { false }, clientSource = { null },
+        )
+        assertEquals(
+            "attaching the first reader must not retire a live run's declaration",
+            ExecutionEventAdapter.Declaration.State.ACTIVE,
+            adapter.resolveDeclaration("pA", "run-1")?.state,
+        )
         adapter.close("pA")
     }
 

@@ -1,0 +1,437 @@
+﻿--------- beginning of main
+12-15 14:09:43.115  1598  1892 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-15 14:09:43.117  1598  1892 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-15 14:09:43.117  1598  1892 D InetDiagMessage: Destroyed live tcp sockets for uids={20391} in 4ms
+12-15 14:09:43.117   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: CPU type: CPU throttlingStatus: NONE value: 41.342 ret_temps size 0
+12-15 14:09:43.118   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: GPU type: GPU throttlingStatus: NONE value: 41.373 ret_temps size 1
+12-15 14:09:43.118   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: BATTERY type: BATTERY throttlingStatus: NONE value: 25 ret_temps size 2
+12-15 14:09:43.118   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: SKIN type: SKIN throttlingStatus: NONE value: 29.82 ret_temps size 3
+12-15 14:09:43.118   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: NPU type: NPU throttlingStatus: NONE value: 41.541 ret_temps size 4
+--------- beginning of system
+12-15 14:09:43.128  1598  1626 E ThermalHalWrapper: Couldn't get cooling device because of HAL error: get cooling devices fail
+12-15 14:09:43.128   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: CPU type: CPU hotThrottlingThresholds: 85 vrThrottlingThreshold: 85 ret_thresholds size 0
+12-15 14:09:43.128   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: GPU type: GPU hotThrottlingThresholds: 85 vrThrottlingThreshold: 85 ret_thresholds size 1
+12-15 14:09:43.129   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: BATTERY type: BATTERY hotThrottlingThresholds: 50 vrThrottlingThreshold: 50 ret_thresholds size 2
+12-15 14:09:43.129   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: SKIN type: SKIN hotThrottlingThresholds: 50 vrThrottlingThreshold: 50 ret_thresholds size 3
+12-15 14:09:43.129   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: USB_PORT not support
+12-15 14:09:43.129   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: POWER_AMPLIFIER not support
+12-15 14:09:43.129   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: BCL_VOLTAGE not support
+12-15 14:09:43.129   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: BCL_CURRENT not support
+12-15 14:09:43.129   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: BCL_PERCENTAGE not support
+12-15 14:09:43.129   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: NPU type: NPU hotThrottlingThresholds: 85 vrThrottlingThreshold: nan ret_thresholds size 4
+12-15 14:09:43.201   862   954 I libPerfCtl: xgfGetFPS pid:7752 fps:-1
+12-15 14:09:43.201   862   954 I libPerfCtl: xgfGetFPS pid:25312 fps:-1
+12-15 14:09:43.236  3231  3275 W libc    : Access denied finding property "vendor.migl.debug"
+12-15 14:09:43.236  3231  3275 I libMiGL : EnableDR: 0
+12-15 14:09:43.236  3231  3275 D libMEOW : meow new tls: 0xb40000795df7f0e0
+12-15 14:09:43.237  3231  3275 D libMEOW : meow reload base cfg path: na
+12-15 14:09:43.237  3231  3275 D libMEOW : meow reload overlay cfg path: na
+12-15 14:09:43.237  3231  3275 W QT      : qt_process_init() called
+12-15 14:09:43.237  3231  3275 E QT      : [QT]file does not exist
+12-15 14:09:43.237  3231  3275 W QT      : Support!!
+12-15 14:09:43.237  3231  3275 D libMEOW : applied 0 plugin for [com.google.android.gms.unstable].
+12-15 14:09:43.255   396   396 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device VINTF manifest.
+12-15 14:09:43.272  1598  1674 W ActivityManager: Rescheduling restart of crashed service com.mi.globalminusscreen/.core.overlay.AssistantOverlayService in 0ms for mem-pressure-event
+12-15 14:09:43.272  1598  1674 W ActivityManager: Rescheduling restart of crashed service com.android.vending/com.google.android.finsky.developergroupidinfo.DeveloperGroupIdInfoService in 5347ms for mem-pressure-event
+12-15 14:09:43.374   840   840 I hwcomposer: [HWCDisplay] [Display_0 (type:1, mode:2)] fps:118.951508,dur:1000.41,max:16.61,min:7.36  
+12-15 14:09:43.386  1598  1917 I MQSserver: getData len: 512 content: {"name":"audio_track_message","audio_event":{"app_name":"audio_app_other", "scenario":"playback", "frame_count":"4410", "sample_rate":"44100", "notif_frame_act":"1470", "transfer_type":"3", "afframe_count":"2048", "afsample_rate":"48000", "aflatency":"42", "fcnt_times":"1"},"dgt":"null","audio_ext":"null" }└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç└Ç
+12-15 14:09:43.387  1598  1917 D MQSserver: enter updateCountaudio_track_message
+12-15 14:09:43.387  1598  1917 D MQSserver: read count frome file: 47
+12-15 14:09:43.387  1598  1917 D MQSserver: update RBI json: {"name":"audio_track_message","audio_event":{"app_name":"audio_app_other","scenario":"playback","frame_count":"4410","sample_rate":"44100","notif_frame_act":"1470","transfer_type":"3","afframe_count":"2048","afsample_rate":"48000","aflatency":"42","fcnt_times":"1"},"dgt":"null","audio_ext":"null","onetrack_count":"48"}
+12-15 14:09:43.388  1598  1917 D MQSserver: updateCount: name: audio_track_message/audio_event : {"app_name":"audio_app_other","scenario":"playback","frame_count":"4410","sample_rate":"44100","notif_frame_act":"1470","transfer_type":"3","afframe_count":"2048","afsample_rate":"48000","aflatency":"42","fcnt_times":"1"}
+12-15 14:09:43.438  3231  3275 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-15 14:09:43.439  3231  3275 W libc    : Access denied finding property "service.adb.tls.port"
+12-15 14:09:43.464   913   913 I BufferQueueProducer: [com.crush.mobile/com.crush.mobile.MainActivity#275399](this:0xb40000759d0632e8,id:-1,api:0,p:-1,c:913) queueBuffer: fps=118.99 dur=1000.11 max=16.70 min=8.01
+12-15 14:09:43.466  1598  2640 D FileUtils: Rounded bytes from 5857390592 to 8000000000
+12-15 14:09:43.516  1598  1697 D BatteryStatsImpl: status:2, plugType:2, level:90, chargeUah:5329980
+12-15 14:09:43.516  1598  1697 D BatteryStatsImpl: mOnBattery:false, mBatteryChargeUah:5329980, mBatteryStatus:2
+12-15 14:09:43.518  1598  1697 D BatteryStatsImpl: status:2, plugType:2, level:90, chargeUah:5329980
+12-15 14:09:43.518  1598  1697 D BatteryStatsImpl: mOnBattery:false, mBatteryChargeUah:5329980, mBatteryStatus:2
+12-15 14:09:43.522  1598  1697 D BatteryStatsImpl: status:2, plugType:2, level:90, chargeUah:5329980
+12-15 14:09:43.522  1598  1697 D BatteryStatsImpl: mOnBattery:false, mBatteryChargeUah:5329980, mBatteryStatus:2
+12-15 14:09:43.527  1598  1697 D BatteryStatsImpl: status:2, plugType:2, level:90, chargeUah:5329980
+12-15 14:09:43.527  1598  1697 D BatteryStatsImpl: mOnBattery:false, mBatteryChargeUah:5329980, mBatteryStatus:2
+12-15 14:09:43.528  1598  1598 D UiModeManager: updateConfigurationLocked: mDockState=0; mCarMode=false; mCar=false; mPowerSave=false; mOverrideNightModeOn=false; mOverrideNightModeOff=false; mComputedNightMode=false; mWaitForDeviceInactive=false; mNightModeValue=1; uiMode=17
+12-15 14:09:43.528  1598  1598 D WifiFeatureControl: isCharging = true mInWifiBclMode = false chargePercent = 90
+12-15 14:09:43.530  6931  9495 I android_os_HwBinder: HwBinder: Starting thread pool for getting: vendor.xiaomi.hardware.micharge@1.0::IMiCharge/default
+12-15 14:09:43.531   870   870 I vendor.xiaomi.hardware.micharge@1.0-service: ReadFilePathValue path = /sys/class/power_supply/battery/night_charging value = 0
+12-15 14:09:43.532 10037 12190 D PowerCheckerService: onBatteryChanged, mBatteryLevel = 90, status = 2, level = 90, plug = 2, scale = 100
+12-15 14:09:43.532 10037 12216 D powerkeeper.dfscollect: plug type 2
+12-15 14:09:43.533 10037 12140 D PowerKeeper.Thermal: mBatteryTemperature: 25
+12-15 14:09:43.533  6931  6931 I PowerUtils: getSurfaceTemprature temp: 27
+12-15 14:09:43.534 10037 10607 I ProcAudioPowerManager: onBatteryChanged, onBattery is false
+12-15 14:09:43.534  6931  6931 I PowerSaveService: onReceive: android.intent.action.BATTERY_CHANGED
+12-15 14:09:43.534 10037 10607 D PowerKeeper.FrozenApp: onBatteryChanged plug=true mBatteryPlugged=2
+12-15 14:09:43.534  6931  9495 I ChargeProtectionUtils: getNightChargingState: 0
+12-15 14:09:43.534  6931  6931 I PowerNoticeUI: handleBatteryChanged oldPlugType 2 mPlugType 2 oldBatteryLevel 90 mBatteryLevel 90 temperature 250
+12-15 14:09:43.534  6931  6931 I ChargerBatteryIntelligenceReceiver: onBatteryChanged temperature´╝Ü25,plugType:2
+12-15 14:09:43.534  6931  6931 D BaseChargeProtect_HighTemp: mCountByMinute:0,isScreenOn:true
+12-15 14:09:43.670   847   847 I OriginChannel: flush: [10]
+12-15 14:09:43.671   847   901 I HfLooper: [10] flush complete
+12-15 14:09:43.676   847   847 I OriginChannel: flush: [11]
+12-15 14:09:43.676   847   901 I HfLooper: [11] flush complete
+12-15 14:09:43.701  1598  2640 I RemoteProvisionSysSvc: getRegistration(android.hardware.security.keymint.IRemotelyProvisionedComponent/default)
+12-15 14:09:43.702  1598  1598 I RegistrationProxy: onServiceConnected: com.android.rkpdapp.service.RemoteProvisioningService
+12-15 14:09:43.706  1598  2640 I RegistrationProxy: IGetRegistrationCallback.onSuccess
+12-15 14:09:43.710  1598  2640 I RemoteProvisionSysSvc: Fetching key 10148 for client 25664566
+12-15 14:09:43.710  1598  2640 I RegistrationProxy: getKeyAsync operation started with callback 1713975
+12-15 14:09:43.710 25028  8561 I RkpdRegistrationBinder: Key requested for : android.hardware.security.keymint.IRemotelyProvisionedComponent/default, clientUid: 1017, keyId: 10148, callback: 187847453
+12-15 14:09:43.711 25028  8561 I RkpdRegistrationBinder: Key successfully assigned to client
+12-15 14:09:43.711  1598  1598 I RemoteProvisionSysSvc: Successfully fetched key for client 25664566
+12-15 14:09:43.714   588   588 I [MITEE] : mitee_keymaster_call 229 0
+12-15 14:09:43.714   588   588 E [MITEE] : Request: 823 Max size: 131072
+12-15 14:09:43.743   588   588 E TEEC    : invoke, command=0x00000000, result=0x00000000, oresult=0x00000004, res=0x00000000
+12-15 14:09:43.743   588   588 E TEEC    : 
+12-15 14:09:43.773   588   588 I [MITEE] : mitee_keymaster_call 229 88
+12-15 14:09:43.773   588   588 E [MITEE] : Request: 287 Max size: 131072
+12-15 14:09:43.776   588   588 E TEEC    : invoke, command=0x00000058, result=0x00000000, oresult=0x00000004, res=0x00000000
+12-15 14:09:43.776   588   588 E TEEC    : 
+12-15 14:09:43.785  1598  2640 E PowerHalMgrServiceImpl: ERR: scnDisable not supported 
+12-15 14:09:43.850  1598  1875 I MiuiNetworkPolicy: updateUidState uid = 10324, uidState = 19
+12-15 14:09:43.858  1598  1957 I SmartPower: com.facebook.orca/10324(9303): background->idle(6024ms) R(process start ) adj=905.
+12-15 14:09:43.878  5484  7870 D JavaheapMonitor: Java heap used=4M max=256M, proc: system
+12-15 14:09:43.878  5484  7870 V JavaheapMonitor: Check java heap usage finished! Next check delay: 300000
+12-15 14:09:43.894  1598  1957 I SmartPower: com.google.android.webview:webview_service/10202(9785): background->idle(3142ms) R(adj below visible) adj=905.
+12-15 14:09:43.940  9303  9315 W m.facebook.orca: Cleared Reference was only reachable from finalizer (only reported once)
+12-15 14:09:43.976  1598  2180 D PackageManager: set app component=ComponentInfo{com.instagram.barcelona/com.instagram.push.FbnsInitBroadcastReceiver} enabled state: 1 from com.instagram.barcelona,uid=10386,pid=8018
+12-15 14:09:43.977  1598  2640 D PackageManager: set app component=ComponentInfo{com.instagram.barcelona/com.facebook.rti.pushv2.inapp.InappFbnsService} enabled state: 1 from com.instagram.barcelona,uid=10386,pid=8018
+12-15 14:09:43.983  1598  1875 I MiuiNetworkPolicy: updateUidState uid = 10386, uidState = 11
+12-15 14:09:43.983  1598  2043 W ActivityManager: Background start not allowed: service Intent { act=Orca.START cmp=com.instagram.barcelona/com.facebook.rti.pushv2.inapp.InappFbnsService (has extras) } to com.instagram.barcelona/com.facebook.rti.pushv2.inapp.InappFbnsService from pid=8018 uid=10386 pkg=com.instagram.barcelona startFg?=false
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: [AI] Failed to start service due to IllegalStateException on Android O
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: android.app.BackgroundServiceStartNotAllowedException: Not allowed to start service Intent { act=Orca.START cmp=com.instagram.barcelona/com.facebook.rti.pushv2.inapp.InappFbnsService (has extras) }: app is in background uid UidRecord{7e00ed7 u0a386 RCVR bg:+12s700ms idle change:uncachedprocstateprocadj procs:0 seq(10630538,10630246)} caps=-------
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at android.app.ContextImpl.startServiceCommon(ContextImpl.java:2008)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at android.app.ContextImpl.startService(ContextImpl.java:1963)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at android.content.ContextWrapper.startService(ContextWrapper.java:864)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at X.4yV.Edz(:29)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at X.4yP.A00(:12)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at X.4uQ.DB2(:419)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at com.instagram.push.FbnsInitBroadcastReceiver.onReceive(:320)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0(LoadedApk.java:1898)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at android.app.LoadedApk$ReceiverDispatcher$Args.$r8$lambda$mcNAAl1SQ4MyJPyDg8TJ2x2h0Rk(LoadedApk.java:0)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at android.os.Handler.handleCallback(Handler.java:959)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at android.os.Handler.dispatchMessage(Handler.java:100)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at android.os.Looper.loopOnce(Looper.java:249)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at android.os.Looper.loop(Looper.java:337)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at android.app.ActivityThread.main(ActivityThread.java:9627)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at java.lang.reflect.Method.invoke(Native Method)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:648)
+12-15 14:09:43.984  8018  8018 W RtiGracefulSystemMethodHelper: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:1005)
+12-15 14:09:43.995  9303  9316 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-15 14:09:44.003  1598  1892 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-15 14:09:44.005  1598  1892 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-15 14:09:44.005  1598  1892 D InetDiagMessage: Destroyed live tcp sockets for uids={10292} in 4ms
+12-15 14:09:44.007  1598  1892 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-15 14:09:44.009  1598  1892 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-15 14:09:44.009  1598  1892 D InetDiagMessage: Destroyed live tcp sockets for uids={20292} in 4ms
+12-15 14:09:44.018  1598  1679 I SmartPower: com.whatsapp/10318(3389): idle->background(2985ms) R(broadcast start Intent { act=android.intent.action.BATTERY_CHANGED flg=0x60000010 (has extras) }) adj=905.
+12-15 14:09:44.019  1598  1679 I SmartPower: com.instagram.basel/10391(3595): idle->background(3548ms) R(broadcast start Intent { act=android.intent.action.BATTERY_CHANGED flg=0x60000010 (has extras) }) adj=905.
+12-15 14:09:44.044  9303  9317 D BufferQueueConsumer: [SurfaceTexture-0-9303-0](id:245700000000,api:0,p:-1,c:9303) disconnect
+12-15 14:09:44.053  1374  1453 D connsyslogger: SD_LOG_ROOT is /data/debuglogger/connsyslog/fw.
+12-15 14:09:44.054  1374  1453 D connsyslogger: systemReady:1
+12-15 14:09:44.079  8018  8028 I agram.barcelona: CollectorTransition concurrent mark compact GC freed 13MB AllocSpace bytes, 56(3240KB) LOS objects, 74% free, 8259KB/32MB, paused 264us,6.916ms total 101.303ms
+12-15 14:09:44.132  1252  1356 D ULogGuard: Monitoring: 14 threads, 0 requests, 0 time-bombs; 16 guards. ResetFlags = 0x7
+12-15 14:09:44.174  1374  1457 D connsyslogger: data recycle:time out
+12-15 14:09:44.174  1374  1457 D connsyslogger: idx=0 Bootup Log: 2 log files! filecount=3 
+12-15 14:09:44.201   862   954 I libPerfCtl: xgfGetFPS pid:7752 fps:-1
+12-15 14:09:44.214   806   814 D vendor.xiaomi.hardware.mimd@2.0-service: psi 8  is reloaded.
+12-15 14:09:44.279  1598  1892 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-15 14:09:44.280  1598  1892 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-15 14:09:44.280  1598  1892 D InetDiagMessage: Destroyed live tcp sockets for uids={10205} in 2ms
+12-15 14:09:44.282  1598  1892 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-15 14:09:44.284  1598  1892 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-15 14:09:44.284  1598  1892 D InetDiagMessage: Destroyed live tcp sockets for uids={20205} in 4ms
+12-15 14:09:44.331   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: CPU type: CPU throttlingStatus: NONE value: 38.285 ret_temps size 0
+12-15 14:09:44.332   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: GPU type: GPU throttlingStatus: NONE value: 38.285 ret_temps size 1
+12-15 14:09:44.332   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: BATTERY type: BATTERY throttlingStatus: NONE value: 25 ret_temps size 2
+12-15 14:09:44.332   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: SKIN type: SKIN throttlingStatus: NONE value: 29.891 ret_temps size 3
+12-15 14:09:44.332   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: NPU type: NPU throttlingStatus: NONE value: 38.285 ret_temps size 4
+12-15 14:09:44.333  1598  2043 E ThermalHalWrapper: Couldn't get cooling device because of HAL error: get cooling devices fail
+12-15 14:09:44.334   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: CPU type: CPU hotThrottlingThresholds: 85 vrThrottlingThreshold: 85 ret_thresholds size 0
+12-15 14:09:44.334   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: GPU type: GPU hotThrottlingThresholds: 85 vrThrottlingThreshold: 85 ret_thresholds size 1
+12-15 14:09:44.334   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: BATTERY type: BATTERY hotThrottlingThresholds: 50 vrThrottlingThreshold: 50 ret_thresholds size 2
+12-15 14:09:44.334   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: SKIN type: SKIN hotThrottlingThresholds: 50 vrThrottlingThreshold: 50 ret_thresholds size 3
+12-15 14:09:44.334   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: USB_PORT not support
+12-15 14:09:44.334   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: POWER_AMPLIFIER not support
+12-15 14:09:44.334   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: BCL_VOLTAGE not support
+12-15 14:09:44.334   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: BCL_CURRENT not support
+12-15 14:09:44.334   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: BCL_PERCENTAGE not support
+12-15 14:09:44.334   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: NPU type: NPU hotThrottlingThresholds: 85 vrThrottlingThreshold: nan ret_thresholds size 4
+12-15 14:09:44.375   840   840 I hwcomposer: [HWCDisplay] [Display_0 (type:1, mode:2)] fps:119.950401,dur:1000.41,max:9.80,min:6.84  
+12-15 14:09:44.408  3231  3374 D libMEOW : meow new tls: 0xb40000795df9f100
+12-15 14:09:44.408  3231  3374 D libMEOW : applied 0 plugin for [com.google.android.gms.unstable].
+12-15 14:09:44.454   864   968 I mtkpower@impl: [powerd_req] TIMER_MSG_PERF_LOCK_TIMEOUT hdl:824349
+12-15 14:09:44.454   864   968 I libPowerHal: [perfLockRel] hdl:824349, idx:3
+12-15 14:09:44.465   913   913 I BufferQueueProducer: [com.crush.mobile/com.crush.mobile.MainActivity#275399](this:0xb40000759d0632e8,id:-1,api:0,p:-1,c:913) queueBuffer: fps=119.94 dur=1000.54 max=8.88 min=7.71
+12-15 14:09:44.492  3231  3374 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-15 14:09:44.492  3231  3374 W libc    : Access denied finding property "service.adb.tls.port"
+12-15 14:09:44.511  1598  2043 D FileUtils: Rounded bytes from 5857390592 to 8000000000
+12-15 14:09:44.586  1598  1957 I SmartPower: com.google.android.apps.messaging/10169(8125): background->idle(3000ms) R(service unbind com.google.android.apps.messaging/androidx.work.impl.background.systemjob.SystemJobService) adj=905.
+12-15 14:09:44.613  1598  1957 I SmartPower: in.amazon.mShop.android.shopping/10314(9819): background->idle(3773ms) R(adj below visible) adj=905.
+12-15 14:09:44.700   847   847 I OriginChannel: flush: [10]
+12-15 14:09:44.700   847   901 I HfLooper: [10] flush complete
+12-15 14:09:44.706   847   847 I OriginChannel: flush: [11]
+12-15 14:09:44.706   847   901 I HfLooper: [11] flush complete
+12-15 14:09:44.722  5430  5774 D JavaheapMonitor: Java heap used=7M max=256M, proc: com.miui.daemon
+12-15 14:09:44.722  5430  5774 V JavaheapMonitor: Check java heap usage finished! Next check delay: 300000
+12-15 14:09:44.734  1598  2180 I RemoteProvisionSysSvc: getRegistration(android.hardware.security.keymint.IRemotelyProvisionedComponent/default)
+12-15 14:09:44.737  1598  1598 I RegistrationProxy: onServiceConnected: com.android.rkpdapp.service.RemoteProvisioningService
+12-15 14:09:44.741  1598  2180 I RegistrationProxy: IGetRegistrationCallback.onSuccess
+12-15 14:09:44.743  1598  1674 W ActivityManager: Rescheduling restart of crashed service com.mi.globalminusscreen/.core.overlay.AssistantOverlayService in 0ms for mem-pressure-event
+12-15 14:09:44.744  1598  1674 W ActivityManager: Rescheduling restart of crashed service com.android.vending/com.google.android.finsky.developergroupidinfo.DeveloperGroupIdInfoService in 0ms for mem-pressure-event
+12-15 14:09:44.746  1598  2180 I RemoteProvisionSysSvc: Fetching key 10148 for client 11389722
+12-15 14:09:44.746  1598  2180 I RegistrationProxy: getKeyAsync operation started with callback 234722891
+12-15 14:09:44.748 25028 10046 I RkpdRegistrationBinder: Key requested for : android.hardware.security.keymint.IRemotelyProvisionedComponent/default, clientUid: 1017, keyId: 10148, callback: 254699922
+12-15 14:09:44.753 25028 10046 I RkpdRegistrationBinder: Key successfully assigned to client
+12-15 14:09:44.754  1598  1598 I RemoteProvisionSysSvc: Successfully fetched key for client 11389722
+12-15 14:09:44.760   588   588 I [MITEE] : mitee_keymaster_call 229 0
+12-15 14:09:44.760   588   588 E [MITEE] : Request: 823 Max size: 131072
+12-15 14:09:44.761   822   822 D Zygote  : Forked child process 10089
+12-15 14:09:44.769  1598  1680 I ActivityManager: Start proc 10089:com.android.vending/u0a159 for service {com.android.vending/com.google.android.finsky.developergroupidinfo.DeveloperGroupIdInfoService} caller=com.google.android.gms
+12-15 14:09:44.770 10089 10089 E Zygote  : process_name_ptr:10089 com.android.vending
+12-15 14:09:44.770 10089 10089 E Zygote  : SetMemoryProtected process_name_ptr:10089 com.android.vending
+12-15 14:09:44.780 10089 10089 I android.vending: Using generational CollectorTypeCMC GC.
+12-15 14:09:44.785   588   588 E TEEC    : invoke, command=0x00000000, result=0x00000000, oresult=0x00000004, res=0x00000000
+12-15 14:09:44.785   588   588 E TEEC    : 
+12-15 14:09:44.791 10089 10089 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-15 14:09:44.797 10089 10089 I MessageMonitor: Load libmiui_runtime
+12-15 14:09:44.803  1598  2180 I SmartPower: com.android.vending/10159(10089): died->background(6190ms) R(process start ) adj=-10000.
+12-15 14:09:44.807   588   588 I [MITEE] : mitee_keymaster_call 229 88
+12-15 14:09:44.807   588   588 E [MITEE] : Request: 287 Max size: 131072
+12-15 14:09:44.809   588   588 E TEEC    : invoke, command=0x00000058, result=0x00000000, oresult=0x00000004, res=0x00000000
+12-15 14:09:44.809   588   588 E TEEC    : 
+12-15 14:09:44.814  1598  1875 I MiuiNetworkPolicy: updateUidState uid = 10159, uidState = 19
+12-15 14:09:44.817 10089 10089 D MiuiMonitorThread: Shared singleton Thread for stability monitor start
+12-15 14:09:44.827 10089 10089 D ActivityThread: setEmbeddedParam packageName=com.android.vending processName=com.android.vending isEmbedded=false isIsolated=false
+12-15 14:09:44.828 10089 10101 D ActivityThread: the event that target app starts is : AppLaunchEvent{mType='441', mProcessName='com.android.vending', mPackageName='com.android.vending', mIsMainProcess='true', mVersionCode='85491140', mVersionName='', mLaunchTime='2026-12-15'}
+12-15 14:09:44.828 10089 10089 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/org.apache.http.legacy.jar
+12-15 14:09:44.828 10089 10089 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.extensions.jar
+12-15 14:09:44.828 10089 10089 D ApplicationLoaders: Returning zygote-cached class loader: /system_ext/framework/androidx.window.sidecar.jar
+12-15 14:09:44.829  5430 28065 W MQSEventManager: occur
+12-15 14:09:44.911 10089 10089 W android.vending: Duplicate interns in the .data.img.rel.ro section of /data/app/~~qITD1Ks2qTTgnTBgq-QBjw==/com.android.vending--RLHJ84ZDf2uuuy6yA9B8g==/oat/arm64/base.odex recorded for GC processing, count: 2 first: com.google.android.inputmethod.latin
+12-15 14:09:44.914 10089 10089 W android.vending: Failed to find entry 'classes.dex': Entry not found
+12-15 14:09:44.916 10089 10089 W android.vending: Failed to find entry 'classes.dex': Entry not found
+12-15 14:09:44.917 10089 10089 W android.vending: Failed to find entry 'classes.dex': Entry not found
+12-15 14:09:44.919 10089 10089 W android.vending: Failed to find entry 'classes.dex': Entry not found
+12-15 14:09:44.920 10089 10089 W android.vending: Failed to find entry 'classes.dex': Entry not found
+12-15 14:09:44.922 10089 10089 W android.vending: Failed to find entry 'classes.dex': Entry not found
+12-15 14:09:44.924 10089 10089 D nativeloader: Configuring clns-7 for other apk /data/app/~~qITD1Ks2qTTgnTBgq-QBjw==/com.android.vending--RLHJ84ZDf2uuuy6yA9B8g==/base.apk:/data/app/~~qITD1Ks2qTTgnTBgq-QBjw==/com.android.vending--RLHJ84ZDf2uuuy6yA9B8g==/split_config.arm64_v8a.apk:/data/app/~~qITD1Ks2qTTgnTBgq-QBjw==/com.android.vending--RLHJ84ZDf2uuuy6yA9B8g==/split_config.en.apk:/data/app/~~qITD1Ks2qTTgnTBgq-QBjw==/com.android.vending--RLHJ84ZDf2uuuy6yA9B8g==/split_phonesky_data_loader.apk:/data/app/~~qITD1Ks2qTTgnTBgq-QBjw==/com.android.vending--RLHJ84ZDf2uuuy6yA9B8g==/split_phonesky_data_loader.config.arm64_v8a.apk:/data/app/~~qITD1Ks2qTTgnTBgq-QBjw==/com.android.vending--RLHJ84ZDf2uuuy6yA9B8g==/split_phonesky_webrtc_native_lib.apk:/data/app/~~qITD1Ks2qTTgnTBgq-QBjw==/com.android.vending--RLHJ84ZDf2uuuy6yA9B8g==/split_phonesky_webrtc_native_lib.config.arm64_v8a.apk. target_sdk_version=37, uses_libraries=, library_path=/data/app/~~qITD1Ks2qTTgnTBgq-QBjw==/com.android.vending--RLHJ84ZDf2uuuy6yA9B8g==/lib/arm64:/data/app/~~qITD1Ks2qTTgnTBgq-QBjw==/com.and
+12-15 14:09:44.937 10037 12216 D powerkeeper.dfsobserve: board ready to handle temperature change
+12-15 14:09:44.952 10089 10089 V GraphicsEnvironment: Currently set values for:
+12-15 14:09:44.952 10089 10089 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-15 14:09:44.952 10089 10089 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-15 14:09:44.952 10089 10089 V GraphicsEnvironment: Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-15 14:09:44.952 10089 10089 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-15 14:09:44.953 10089 10099 I ActivityThread: TrafficStats init done
+12-15 14:09:44.958 10089 10099 I ForceDarkHelperStubImpl: initialize for com.android.vending , ForceDarkOrigin
+12-15 14:09:44.961 10089 10089 I JavaheapMonitor: Java heap leak ratio threshold from RMS: 80%, Max: 256M, Process name: com.android.vending
+12-15 14:09:44.962 10089 10089 I JavaheapMonitor: Java heap loop intervals: (Count: 5)
+12-15 14:09:44.962 10089 10089 I JavaheapMonitor: 0: 0.0, 300s
+12-15 14:09:44.962 10089 10089 I JavaheapMonitor: 1: 0.2, 180s
+12-15 14:09:44.962 10089 10089 I JavaheapMonitor: 2: 0.4, 60s
+12-15 14:09:44.962 10089 10089 I JavaheapMonitor: 3: 0.6, 30s
+12-15 14:09:44.962 10089 10089 I JavaheapMonitor: 4: 0.8, 10s
+12-15 14:09:44.962 10089 10089 I JavaheapMonitor: Java heap monitor start in pkg: com.android.vending
+12-15 14:09:44.963 10089 10099 D nativeloader: Load libforcedarkimpl.so using system ns (caller=/system_ext/framework/miui-framework.jar): ok
+12-15 14:09:44.963 10089 10099 D HWUI    : JNI_OnLoad success
+12-15 14:09:44.963 10089 10099 I MiuiForceDarkConfig: setConfig density:2.000000, mainRule:0, secondaryRule:0, tertiaryRule:0
+12-15 14:09:44.967  1598  2043 D MiuiForceVkService: shouldUseVk, pkg=com.android.vending useVk 0
+12-15 14:09:44.972  1598  2043 I ClipboardServiceI: checkProviderWakePathForClipboard: com.android.vendingis not a activePermissionOwner
+12-15 14:09:44.975 10089 10099 I ActivityThread: Miui Feature Init done
+12-15 14:09:45.001  1598  1957 I SmartPower: com.facebook.katana/10356(4843): background->idle(3001ms) R(broadcast start Intent { act=android.intent.action.BATTERY_CHANGED flg=0x60000010 (has extras) }) adj=700.
+12-15 14:09:45.074 10089 10089 I Finsky  : [2] Process created at version: 54.9.11-34 [0] [PR] 1037598933
+12-15 14:09:45.083  1598  1957 I SmartPower: com.google.android.gms.unstable/10148(3231): background->idle(3002ms) R(service create com.google.android.gms/.droidguard.DroidGuardService) adj=800.
+12-15 14:09:45.131 10089 10117 W Finsky  : [1016] Failed to get the task info for cold start.
+12-15 14:09:45.131 10089 10117 I Finsky  : [1016] Process started for unknown session.
+12-15 14:09:45.142 10089 10114 I Finsky  : [1013] Finished reading experiment flags from file [0tGUNCGIkbk4o6-fQ335kUYSKwVj4lusnHT-A5Dsy08] numFlags=3014.
+12-15 14:09:45.143 10089 10116 I Finsky  : [1015] Finished reading experiment flags from file [FAlUnANL64cVDm-gT7QZXONcM7ksfK8U93k_FTHdqIY] numFlags=2210.
+12-15 14:09:45.149 10089 10115 I Finsky  : [1014] Finished reading experiment flags from file [Se-xCc4LzNyh3UrKMIU2sUf-PUKz4oQEbpKZDMuaFno] numFlags=2199.
+12-15 14:09:45.180 10089 10123 D nativeloader: Load /data/app/~~qITD1Ks2qTTgnTBgq-QBjw==/com.android.vending--RLHJ84ZDf2uuuy6yA9B8g==/split_config.arm64_v8a.apk!/lib/arm64-v8a/libmappedcountercacheversionjni.so using class loader ns clns-7 (caller=/data/app/~~qITD1Ks2qTTgnTBgq-QBjw==/com.android.vending--RLHJ84ZDf2uuuy6yA9B8g==/base.apk): ok
+12-15 14:09:45.199 10089 10117 I Finsky  : [1016] apdg - Registering in memory receiver for android.intent.action.PACKAGE_ADDED and android.intent.action.PACKAGE_REMOVED
+12-15 14:09:45.202   862   954 I libPerfCtl: xgfGetFPS pid:7752 fps:-1
+12-15 14:09:45.207 10089 10089 I Finsky  : [2] ApplicationRestrictions: {}
+12-15 14:09:45.215 10089 10089 I Finsky  : [2] Profiling: Starting up (0)
+12-15 14:09:45.231  1598  1875 I MiuiNetworkPolicy: updateUidState uid = 10159, uidState = 5
+12-15 14:09:45.232  1598  2640 I ClipboardServiceI: checkProviderWakePathForClipboard: com.android.vendingis not a activePermissionOwner
+12-15 14:09:45.233 25442 26692 I fkan    : (REDACTED) HDM. appOpsListener %s %s
+12-15 14:09:45.233 25442 26692 I fkan    : (REDACTED) HDM. Ignoring irrelevant audio permission changes for package %s
+12-15 14:09:45.252  1598  2180 I ClipboardServiceI: checkProviderWakePathForClipboard: com.android.vendingis not a activePermissionOwner
+12-15 14:09:45.264 10089 10089 I Finsky  : [2] This process start was not selected for Play memory metrics collection.
+12-15 14:09:45.275  8812 30995 I GetConfigSnapshotOp: (REDACTED) Succeeded but not registered: %s
+12-15 14:09:45.340  1598  1669 D HeapUsage Monitor: HeapAllocSize : 143MB; monitorSize : 500MB
+12-15 14:09:45.344  1598  1669 D AES     : AEEIOCTL_GET/SET_SF_STATE IOCTL,cmd= 1074294797, lParam=0. 
+12-15 14:09:45.344  1598  1669 D AES     : AEEIOCTL_RT_MON_Kick IOCTL,cmd= 2147774474, lParam=300. 
+12-15 14:09:45.353   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: CPU type: CPU throttlingStatus: NONE value: 40.074 ret_temps size 0
+12-15 14:09:45.354   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: GPU type: GPU throttlingStatus: NONE value: 40.074 ret_temps size 1
+12-15 14:09:45.354   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: BATTERY type: BATTERY throttlingStatus: NONE value: 25 ret_temps size 2
+12-15 14:09:45.355   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: SKIN type: SKIN throttlingStatus: NONE value: 29.859 ret_temps size 3
+12-15 14:09:45.356   848   848 I android.hardware.thermal@2.0-service.mtk: fill_temperatures filterType0 name: NPU type: NPU throttlingStatus: NONE value: 39.905 ret_temps size 4
+12-15 14:09:45.357  1598  2180 E ThermalHalWrapper: Couldn't get cooling device because of HAL error: get cooling devices fail
+12-15 14:09:45.360   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: CPU type: CPU hotThrottlingThresholds: 85 vrThrottlingThreshold: 85 ret_thresholds size 0
+12-15 14:09:45.360   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: GPU type: GPU hotThrottlingThresholds: 85 vrThrottlingThreshold: 85 ret_thresholds size 1
+12-15 14:09:45.360   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: BATTERY type: BATTERY hotThrottlingThresholds: 50 vrThrottlingThreshold: 50 ret_thresholds size 2
+12-15 14:09:45.360   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: SKIN type: SKIN hotThrottlingThresholds: 50 vrThrottlingThreshold: 50 ret_thresholds size 3
+12-15 14:09:45.360   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: USB_PORT not support
+12-15 14:09:45.360   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: POWER_AMPLIFIER not support
+12-15 14:09:45.360   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: BCL_VOLTAGE not support
+12-15 14:09:45.360   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: BCL_CURRENT not support
+12-15 14:09:45.360   848   848 W android.hardware.thermal@2.0-service.mtk: fill_thresholds: BCL_PERCENTAGE not support
+12-15 14:09:45.360   848   848 I android.hardware.thermal@2.0-service.mtk: fill_thresholds filterType0 name: NPU type: NPU hotThrottlingThresholds: 85 vrThrottlingThreshold: nan ret_thresholds size 4
+12-15 14:09:45.375   840   840 I hwcomposer: [HWCDisplay] [Display_0 (type:1, mode:2)] fps:118.946373,dur:1000.45,max:16.48,min:7.12  
+12-15 14:09:45.466   913   913 I BufferQueueProducer: [com.crush.mobile/com.crush.mobile.MainActivity#275399](this:0xb40000759d0632e8,id:-1,api:0,p:-1,c:913) queueBuffer: fps=118.91 dur=1000.72 max=16.11 min=7.80
+12-15 14:09:45.528  3231  3275 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-15 14:09:45.528  3231  3275 W libc    : Access denied finding property "service.adb.tls.port"
+12-15 14:09:45.530  1598  1697 D BatteryStatsImpl: status:2, plugType:2, level:90, chargeUah:5329980
+12-15 14:09:45.531  1598  1697 D BatteryStatsImpl: mOnBattery:false, mBatteryChargeUah:5329980, mBatteryStatus:2
+12-15 14:09:45.532  1598  1697 D BatteryStatsImpl: status:2, plugType:2, level:90, chargeUah:5329980
+12-15 14:09:45.532  1598  1697 D BatteryStatsImpl: mOnBattery:false, mBatteryChargeUah:5329980, mBatteryStatus:2
+12-15 14:09:45.537  1598  1697 D BatteryStatsImpl: status:2, plugType:2, level:90, chargeUah:5329980
+12-15 14:09:45.537  1598  1697 D BatteryStatsImpl: mOnBattery:false, mBatteryChargeUah:5329980, mBatteryStatus:2
+12-15 14:09:45.538  1598  1697 D BatteryStatsImpl: status:2, plugType:2, level:90, chargeUah:5329980
+12-15 14:09:45.539  1598  1697 D BatteryStatsImpl: mOnBattery:false, mBatteryChargeUah:5329980, mBatteryStatus:2
+12-15 14:09:45.544  1598  2180 D FileUtils: Rounded bytes from 5857390592 to 8000000000
+12-15 14:09:45.546  6931  9581 I android_os_HwBinder: HwBinder: Starting thread pool for getting: vendor.xiaomi.hardware.micharge@1.0::IMiCharge/default
+12-15 14:09:45.546  1598  1598 D UiModeManager: updateConfigurationLocked: mDockState=0; mCarMode=false; mCar=false; mPowerSave=false; mOverrideNightModeOn=false; mOverrideNightModeOff=false; mComputedNightMode=false; mWaitForDeviceInactive=false; mNightModeValue=1; uiMode=17
+12-15 14:09:45.547  1598  1598 D WifiFeatureControl: isCharging = true mInWifiBclMode = false chargePercent = 90
+12-15 14:09:45.547   870   870 I vendor.xiaomi.hardware.micharge@1.0-service: ReadFilePathValue path = /sys/class/power_supply/battery/night_charging value = 0
+12-15 14:09:45.547  6931  9581 I ChargeProtectionUtils: getNightChargingState: 0
+12-15 14:09:45.548 10037 12216 D powerkeeper.dfscollect: plug type 2
+12-15 14:09:45.548 10037 12190 D PowerCheckerService: onBatteryChanged, mBatteryLevel = 90, status = 2, level = 90, plug = 2, scale = 100
+12-15 14:09:45.548 10037 10607 I ProcAudioPowerManager: onBatteryChanged, onBattery is false
+12-15 14:09:45.548 10037 10607 D PowerKeeper.FrozenApp: onBatteryChanged plug=true mBatteryPlugged=2
+12-15 14:09:45.549 10037 12140 D PowerKeeper.Thermal: mBatteryTemperature: 25
+12-15 14:09:45.549  6931  6931 I PowerUtils: getSurfaceTemprature temp: 27
+12-15 14:09:45.549  6931  6931 I PowerSaveService: onReceive: android.intent.action.BATTERY_CHANGED
+12-15 14:09:45.549  6931  6931 I PowerNoticeUI: handleBatteryChanged oldPlugType 2 mPlugType 2 oldBatteryLevel 90 mBatteryLevel 90 temperature 250
+12-15 14:09:45.550  6931  6931 I ChargerBatteryIntelligenceReceiver: onBatteryChanged temperature´╝Ü25,plugType:2
+12-15 14:09:45.550  6931  6931 D BaseChargeProtect_HighTemp: mCountByMinute:0,isScreenOn:true
+12-15 14:09:45.595  1598  1679 I SmartPower: com.snapchat.android/10309(9694): idle->background(2736ms) R(broadcast start Intent { act=com.snap.android.WIDGET_APP_START_UPDATE_ACTION flg=0x10 cmp=com.snapchat.android/com.snap.widgets.core.BestFriendsWidgetProvider }) adj=905.
+12-15 14:09:45.597  1598  1875 I MiuiNetworkPolicy: updateUidState uid = 10309, uidState = 11
+12-15 14:09:45.602  1598  1875 I MiuiNetworkPolicy: updateUidState uid = 10309, uidState = 19
+12-15 14:09:45.664  1598  2640 D PackageManager: set app component=ComponentInfo{com.android.vending/com.google.android.finsky.hibernation.impl.UnhibernateActivity} enabled state: 1 from com.android.vending,uid=10159,pid=10089
+12-15 14:09:45.664 10089 10127 I Finsky  : [1026] Set UnhibernateActivity enabled state to 1
+12-15 14:09:45.665 10089 10115 I Finsky  : [1014] VerifyApps: Setup app restrictions monitor
+12-15 14:09:45.666  1598  2180 D PackageManager: set app component=ComponentInfo{com.android.vending/com.google.android.finsky.systemupdateactivity.SystemUpdateActivityAlias} enabled state: 1 from com.android.vending,uid=10159,pid=10089
+12-15 14:09:45.667  1598  2180 D PackageManager: set app component=ComponentInfo{com.android.vending/com.google.android.finsky.systemupdateactivity.SystemUpdateActivityV2Alias} enabled state: 2 from com.android.vending,uid=10159,pid=10089
+12-15 14:09:45.667 10089 10128 I Finsky  : [1027] SysUA: Set SystemUpdateActivity alias enabled states: v1=1, v2=2
+12-15 14:09:45.669  1598  2043 D PackageManager: set app component=ComponentInfo{com.android.vending/com.google.android.finsky.systemcomponentupdateui.common.SystemComponentUpdateActivity} enabled state: 0 from com.android.vending,uid=10159,pid=10089
+12-15 14:09:45.669 10089 10127 I Finsky  : [1026] SysCUA: Set {com.android.vending/com.google.android.finsky.systemcomponentupdateui.common.SystemComponentUpdateActivity} enabled state to 0
+12-15 14:09:45.670  1598  2043 D PackageManager: set app component=ComponentInfo{com.android.vending/com.google.android.finsky.activities.DebugActivity} enabled state: 2 from com.android.vending,uid=10159,pid=10089
+12-15 14:09:45.673 10089 10115 I Finsky  : [1014] VerifyApps: Device wide unknown source restriction updated
+12-15 14:09:45.678 10089 10117 I Finsky  : [1016] RECEIVER_SINGLE_USER_SETTINGS#logWorkEndAndFinishGoAsync: SUCCESS
+12-15 14:09:45.679 10089 10115 I Finsky  : [1014] VerifyApps: Updating ADI Warn Mode activity enabled state
+12-15 14:09:45.682 10089 10129 I Finsky  : [1028] VerifyApps: Resolving target for ADI Warn Mode activity
+12-15 14:09:45.685 10089 10129 W DynamiteModule: Local module descriptor class for com.google.android.gms.googlecertificates not found.
+12-15 14:09:45.686 10089 10118 I Finsky  : [1017] Enqueuing libraries load for 916502035
+12-15 14:09:45.686 10089 10127 I Finsky  : [1026] Starting libraries load for 916502035
+12-15 14:09:45.693 10089 10129 I DynamiteModule: Considering local module com.google.android.gms.googlecertificates:0 and remote module com.google.android.gms.googlecertificates:7
+12-15 14:09:45.693 10089 10129 I DynamiteModule: Selected remote version of com.google.android.gms.googlecertificates, version >= 7
+12-15 14:09:45.701  8125 10027 D DGInternalHandle: maybeAddInteractionEvents(): The EventCollector is not initialized. This means that the client hasn't intended to collect any interaction events so far.
+12-15 14:09:45.704 10089 10129 W System  : ClassLoader referenced unknown path: 
+12-15 14:09:45.704 10089 10129 D nativeloader: Configuring clns-8 for other apk . target_sdk_version=37, uses_libraries=, library_path=/data/app/~~ePrIjsEsX-3qWnSzPw_fYA==/com.google.android.gms-m7SPOp8QKmGYa0dsyyBvOQ==/lib/arm64:/data/app/~~ePrIjsEsX-3qWnSzPw_fYA==/com.google.android.gms-m7SPOp8QKmGYa0dsyyBvOQ==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.google.android.gms
+12-15 14:09:45.705 10089 10127 I Finsky  : [1026] Loaded library for account: [88yw_oc4J-1lQomslDSw5qlsOjgyCRwqQ19fI9ZkSkA]
+12-15 14:09:45.706 10089 10127 I Finsky  : [1026] Finished loading 1 libraries.
+12-15 14:09:45.708  1275  1889 D AALLightSensor: oldLux=13 [SA:-1 LA:-1] newLux=13 (oriLux: 13)
+12-15 14:09:45.719  8125 10027 D DGInternalHandle: maybeAddInteractionEvents(): The EventCollector is not initialized. This means that the client hasn't intended to collect any interaction events so far.
+12-15 14:09:45.727  8125  8290 I ercf    : PersephoneGrpcManifestConfigFetcher starts downloading: # glke@47fcfb91
+12-15 14:09:45.735  8125 10027 D DGInternalHandle: maybeAddInteractionEvents(): The EventCollector is not initialized. This means that the client hasn't intended to collect any interaction events so far.
+12-15 14:09:45.739  8125  8731 I ercf    : PersephoneGrpcManifestConfigFetcher starts downloading: # glke@800f81c6
+12-15 14:09:45.749  1598  2180 D PackageManager: set app component=ComponentInfo{com.android.vending/com.google.android.finsky.verifier.impl.scan.adi.AdiWarnModeTrampolineActivity} enabled state: 1 from com.android.vending,uid=10159,pid=10089
+12-15 14:09:45.750 10089 10129 I Finsky  : [1028] VerifyApps: Successfully updated the ADI Warn Mode activity to enabled
+12-15 14:09:45.750  1598  2180 D PackageManager: set app component=ComponentInfo{com.android.vending/com.google.android.finsky.verifier.impl.scan.adi.ColorOsAdiWarnModeTrampolineActivity} enabled state: 0 from com.android.vending,uid=10159,pid=10089
+12-15 14:09:45.751  1598  2180 D PackageManager: set app component=ComponentInfo{com.android.vending/com.google.android.finsky.verifier.impl.scan.adi.OplusAdiWarnModeTrampolineActivity} enabled state: 0 from com.android.vending,uid=10159,pid=10089
+12-15 14:09:45.751 10089 10129 I Finsky  : [1028] VerifyApps: Successfully updated Oppo ADI Warn Mode aliases to default
+12-15 14:09:45.755  8125  8290 I ercf    : PersephoneGrpcManifestConfigFetcher starts downloading: # glke@84e08d79
+12-15 14:09:45.755  1598  2043 I SensorService: 	>>> actuating h/w activate handle=0x100000b enabled=0
+12-15 14:09:45.755  1598  1693 D SsruManagerImpl: MiSsru Sensor not init!!!!
+12-15 14:09:45.755   847   847 I OriginChannel: activate: [11,0]
+12-15 14:09:45.759  1598  1693 D SsruManagerImpl: MiSsru Sensor not init!!!!
+12-15 14:09:45.794  1598  1626 I AS.AudioService: getMode, get current owner's mode
+12-15 14:09:45.795  1598  1626 I AS.AudioService: getMode, currentModeHandler is null
+12-15 14:09:45.795  1598  1626 I AS.AudioService: getMode, get current owner's mode
+12-15 14:09:45.795  1598  1626 I AS.AudioService: getMode, currentModeHandler is null
+12-15 14:09:45.812  1598  1626 I ClipboardServiceI: checkProviderWakePathForClipboard: com.google.android.apps.photosis not a activePermissionOwner
+12-15 14:09:45.831  1598  1627 I ClipboardServiceI: checkProviderWakePathForClipboard: com.google.android.apps.photosis not a activePermissionOwner
+12-15 14:09:45.850  8812  8812 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.telemetry.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-15 14:09:45.927  1598  1892 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-15 14:09:45.928  1598  1892 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-15 14:09:45.928  1598  1892 D InetDiagMessage: Destroyed live tcp sockets for uids={10202} in 4ms
+12-15 14:09:45.930  1598  1892 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET, states=14
+12-15 14:09:45.932  1598  1892 D InetDiagMessage: Destroyed 0 sockets, proto=IPPROTO_TCP, family=AF_INET6, states=14
+12-15 14:09:45.932  1598  1892 D InetDiagMessage: Destroyed live tcp sockets for uids={20202} in 4ms
+12-15 14:09:46.054  1374  1453 D connsyslogger: SD_LOG_ROOT is /data/debuglogger/connsyslog/fw.
+12-15 14:09:46.054  1374  1453 D connsyslogger: systemReady:1
+12-15 14:09:46.069  8125  8290 I erbq    : Deduplicator: disabled for com.google.android.apps.messaging:6103366989018783298
+12-15 14:09:46.099  8125  8290 I erbq    : Deduplicator: disabled for com.google.android.apps.messaging:8962368692084430484
+12-15 14:09:46.100  8125  8731 I erbq    : Deduplicator: disabled for com.google.android.apps.messaging:5340621156669059857
+12-15 14:09:46.151 16546 16546 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color,raw:run-as com.crush.mobile cat files/app.log'
+12-15 14:09:46.162  8125  8549 D fivb    : Starting download: https://www.gstatic.com/messages/sna/spam_fm_templates/20261214070519IN_1797261487347
+12-15 14:09:46.162  8125  8549 V fivb    : Is http uri, downloading (uri: https://www.gstatic.com/messages/sna/spam_fm_templates/20261214070519IN_1797261487347)
+12-15 14:09:46.202   862   954 I libPerfCtl: xgfGetFPS pid:7752 fps:-1
+12-15 14:09:46.220  2183  3071 D JavaheapMonitor: Java heap used=8M max=256M, proc: com.android.networkstack.process
+12-15 14:09:46.221  2183  3071 V JavaheapMonitor: Check java heap usage finished! Next check delay: 300000
+12-15 14:09:46.339  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.341  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.342  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.342  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.342  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.344  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.344  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.344  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.345  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.345  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.345  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.345  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.345  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.345  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.349  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.349  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.349  8125  8517 E PhFileGroupPop: Failed to add file group 
+12-15 14:09:46.351  8125  8445 I erbt    : populator is disabled for client com.google.android.apps.messaging:2476881507170278645, skipping manifest refresh
+12-15 14:09:46.351  8125 10011 I erbt    : populator is disabled for client com.google.android.apps.messaging:6844755769367380617, skipping manifest refresh
+12-15 14:09:46.351  8125 10009 I erbt    : populator is disabled for client com.google.android.apps.messaging:5795132841510371520, skipping manifest refresh
+12-15 14:09:46.354  8125 10010 I ercf    : PersephoneGrpcManifestConfigFetcher downloading with public key hash d06adff1188f5231b14153a6745fc5694b876fdfeb58fa74379df8997589da10
+12-15 14:09:46.354  8125  8517 E fhhz$a  : FileGroupManager: Trying to add expired group webref-model-local-index.
+12-15 14:09:46.355  8125  8446 I ercf    : PersephoneGrpcManifestConfigFetcher downloading with public key hash d06adff1188f5231b14153a6745fc5694b876fdfeb58fa74379df8997589da10
+12-15 14:09:46.356  8125  8517 W fhhz$a  : MDDManager class fgrj
+12-15 14:09:46.356  8125 10010 I erbq    : Deduplicator: disabled for com.google.android.apps.messaging:6103366989018783298
+12-15 14:09:46.356  8125  8731 I fhhz$a  : GddFileGroupPopulator: Account was not provided, skipping private sync for corpus: GDD_BUGLE_EMOJIFY, configuration: GddBugleEmojify
+12-15 14:09:46.357  8125  8517 E PhFileGroupPop: Failed to add file group
+12-15 14:09:46.357  8125  8517 E PhFileGroupPop: fgrj
+12-15 14:09:46.357  8125  8517 E PhFileGroupPop: 	at fhav.a(PG:993)
+12-15 14:09:46.357  8125  8517 E PhFileGroupPop: 	at fyrt.a(PG:17)
+12-15 14:09:46.357  8125  8517 E PhFileGroupPop: 	at gfqc.d(PG:3)
+12-15 14:09:46.357  8125  8517 E PhFileGroupPop: 	at gfqe.run(PG:45)
+12-15 14:09:46.357  8125  8517 E PhFileGroupPop: 	at gfud.run(PG:63)
+12-15 14:09:46.357  8125  8517 E PhFileGroupPop: 	at fcso.run(PG:5)
+12-15 14:09:46.357  8125  8517 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1100)
+12-15 14:09:46.357  8125  8517 E PhFileGroupPop: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:624)
+12-15 14:09:46.357  8125  8517 E PhFileGroupPop: 	at fcrs.run(PG:10)
+12-15 14:09:46.357  8125  8517 E PhFileGroupPop: 	at java.lang.Thread.run(Thread.java:1571)
+12-15 14:09:46.357  8125  8517 E PhFileGroupPop: 	at fctl.run(PG:62)
+12-15 14:09:46.358  8125  8279 I ercf    : PersephoneGrpcManifestConfigFetcher downloading with public key hash d06adff1188f5231b14153a6745fc5694b876fdfeb58fa74379df8997589da10
+12-15 14:09:46.358  8125  8279 I erbq    : Deduplicator: disabled for com.google.android.apps.messaging:5340621156669059857
+12-15 14:09:46.360  8125  8817 I fduf    : Starting batch sync for corpora: [1037]
+12-15 14:09:46.361  8125 10011 I ercf    : PersephoneGrpcManifestConfigFetcher downloading with public key hash d06adff1188f5231b14153a6745fc5694b876fdfeb58fa74379df8997589da10
+12-15 14:09:46.362  8125 10011 I erbq    : Deduplicator: disabled for com.google.android.apps.messaging:8962368692084430484
+12-15 14:09:46.368  8125  8517 D PhFileGroupPop: Added file groups smart_actions_grammars
+12-15 14:09:46.368  8125 10012 I fdwz    : The GellerConfig is not present, returning null.
+12-15 14:09:46.369  8125 10012 I fdwz    : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_BUGLE_EMOJIFY to true.
+12-15 14:09:46.369  8125  8517 D PhFileGroupPop: Added file groups smart_actions_ml_models
+12-15 14:09:46.370  8125  8517 D PhFileGroupPop: Added file groups text_classifier
+12-15 14:09:46.371  8125 10012 I fduf    : The syncToken for corpus GDD_BUGLE_EMOJIFY is EgkImcavzIHVmAM= and the syncRequestReason is PERIODIC
+12-15 14:09:46.373  8125  8517 D PhFileGroupPop: Added file groups smart_actions_emotive_models
+12-15 14:09:46.375 16546 16546 I adbd    : adbd service requested 'shell,v2,TERM=xterm-256color:export ANDROID_LOG_TAGS=''; exec logcat '-d' '-t' '400''
+12-15 14:09:46.376   840   840 I hwcomposer: [HWCDisplay] [Display_0 (type:1, mode:2)] fps:118.925362,dur:1000.63,max:16.79,min:6.78  
+12-15 14:09:46.389   847   847 I OriginChannel: flush: [10]
+12-15 14:09:46.389  1598  1693 D SsruManagerImpl: MiSsru Sensor not init!!!!
+12-15 14:09:46.389   847   901 I HfLooper: [10] flush complete
+12-15 14:09:46.393   847   847 I OriginChannel: batch: [11,20000000,0]
+12-15 14:09:46.394  1598  1626 I SensorService: 	>>> actuating h/w activate handle=0x100000b enabled=1
+12-15 14:09:46.394   847   847 I OriginChannel: activate: [11,1]
+12-15 14:09:46.394  1598  1693 D SsruManagerImpl: MiSsru Sensor not init!!!!
+12-15 14:09:46.407  8125  8517 D PhFileGroupPop: Added file groups smarts_expressive_content_scoped_v1
+12-15 14:09:46.408  8125  8517 D PhFileGroupPop: Added file groups smart_actions_sensitive_classifier_models
+12-15 14:09:46.409  8125  8517 D PhFileGroupPop: Added file groups scripted_reply
+12-15 14:09:46.411  8125  8517 D PhFileGroupPop: Added file groups multitask_experiment
+12-15 14:09:46.412  8125  8517 D PhFileGroupPop: Added file groups spam_verdict_enforcement_policy_config

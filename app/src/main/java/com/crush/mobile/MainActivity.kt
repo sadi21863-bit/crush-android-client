@@ -347,17 +347,12 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                     fallbackRoute = startDestination,
                     codeActive = activeBinding is com.crush.mobile.di.AppContainer.EngineBinding.Project,
                     onSelectChat = {
-                        val key = container.activeInstanceKey.value
-                        val blocked = container.activeProjectRef != null &&
-                            container.engineRunInFlightFor == key
-                        if (blocked) {
-                            Toast.makeText(
-                                this@MainActivity,
-                                "Wait for the project turn to finish before opening Crush Chat.",
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                            false
-                        } else if (container.setActiveProject(null)) {
+                        // D7 (2026-12-16): an active project run belongs to the
+                        // container-owned controller and its engine stays alive
+                        // while in flight, so switching to Crush Chat must not
+                        // be vetoed. Only an unresolved cancellation refuses the
+                        // switch (applyBinding fails closed with the reason).
+                        if (container.setActiveProject(null)) {
                             true
                         } else {
                             // P2 (2026-12-13): the bind is deferred while a

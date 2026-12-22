@@ -70,6 +70,44 @@ class ExecutionStore(
     suspend fun markRunning(id: String) = dao.markRunning(id, clock())
 
     /**
+     * Gate B: durable cancel lifecycle. All three are exact-identity writes
+     * (execution + run + engine generation, ACKED only) so a stale cancel or a
+     * late frame cannot clobber a newer outcome. `markCancelling` is written
+     * BEFORE the cancel POST; the outcome never turns an accepted 2xx into
+     * "stopped" unless the engine's own idle proof confirmed it.
+     */
+    suspend fun markCancelling(
+        executionId: String,
+        runId: String,
+        generation: Long,
+        reason: String = "cancel_requested",
+    ) = dao.markCancellingExact(executionId, runId, generation, reason, clock())
+
+    suspend fun markCancelConfirmed(
+        executionId: String,
+        runId: String,
+        generation: Long,
+        detail: String,
+    ) = dao.markTerminalExact(
+        executionId, runId, generation, ExecutionLifecycle.COMPLETED.name, detail, clock(),
+    )
+
+    suspend fun markCancelUnknown(
+        executionId: String,
+        runId: String,
+        generation: Long,
+        detail: String,
+    ) = dao.markCancelUnknownExact(executionId, runId, generation, detail, clock())
+
+    /** A3/X1: persist the correlated prompt's tool_call_id as read-back key. */
+    suspend fun recordPromptRef(
+        executionId: String,
+        runId: String,
+        generation: Long,
+        promptRef: String,
+    ) = dao.recordPromptRef(executionId, runId, generation, promptRef, clock())
+
+    /**
      * Confirmed wire frames identify a run, not an execution. Called from the
      * production adapter callback; the DAO guard makes repeat events harmless.
      */
@@ -111,10 +149,13 @@ class ExecutionStore(
             // duplicate, never a rewrite of reason or timestamp.
             return if (isTerminal) ConfirmedApply.AlreadyApplied else ConfirmedApply.NotApplicable
         }
-        // Healthy progress on a row already RUNNING needs no persistence. It
-        // must NEVER take the deferred/buffer path and overflow into a false
-        // UNKNOWN — this is a distinct, non-error classification.
-        if (!isTerminal && row.phase == ExecutionLifecycle.RUNNING.name) {
+        // Healthy progress on a row already RUNNING/CANCELLING needs no
+        // persistence. It must NEVER take the deferred/buffer path and overflow
+        // into a false UNKNOWN - this is a distinct, non-error classification.
+        // A row being cancelled stays CANCELLING until a terminal fact arrives.
+        if (!isTerminal && (row.phase == ExecutionLifecycle.RUNNING.name ||
+                row.phase == ExecutionLifecycle.CANCELLING.name)
+        ) {
             return ConfirmedApply.NotApplicable
         }
 

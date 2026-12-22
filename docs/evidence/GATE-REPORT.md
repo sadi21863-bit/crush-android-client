@@ -42,7 +42,11 @@ updated 2026-12-21 with the **release-readiness audit and multi-instance ownersh
 [`v2-16-release-readiness-2026-12-21.md`](../v2-16-release-readiness-2026-12-21.md));
 **real LMK owner-cancelled permanently (NOT-PERFORMED; rationale below)**;
 tablet/foldable and spoken TalkBack also owner-cancelled (unverified
-exclusions, never PASS).
+exclusions, never PASS). **Updated 2026-12-22 for PR merge-readiness:** the
+authoritative host count is reconciled to **152 suites / 1,337 tests**
+(2026-12-18 count 1,335 + 2 regression tests added in `6ab7093`); the
+mutation-probe full log (`2026-12-21-mutation-probes/logs/mutation-probes.log`)
+is tracked.
 This is the one readable index for the dated evidence under
 `docs/evidence/`. Raw captures stay intact; older sets were moved to
 [`docs/archive/evidence/`](../archive/evidence/) so the live folder means
@@ -78,12 +82,12 @@ Everything else is archived, with its original internal layout unchanged.
 
 | Gate | Current count | Measured | Evidence |
 |---|---|---|---|
-| Host JVM/Robolectric | **152 suites / 1,335 tests / 0 failures / 0 errors / 0 skipped** | 2026-12-18 fixes (`d7c9142` `job_output` → `LONG_SHELL` + `8855785` no init on reattach/busy guard + `c9c6d13` test-only 20 s await; +4 tests over 1331 / +48 since baseline 143/1287) | Per-XML census after `gate-reattachfix2-2026-12-18.log` (`BUILD SUCCESSFUL in 17m 38s`, 95 tasks) at [`2026-12-18-reattach-joboutput-defect/logs/gate-reattachfix2-census-2026-12-18.txt`](2026-12-18-reattach-joboutput-defect/logs/gate-reattachfix2-census-2026-12-18.txt); new tests: `RunWaitPolicyTest` +1, `ChatViewModelAwaitLoopTest` +1, `BootstrapOrderTest` +2 (stale-reattach + busy guard), plus updated existing wire/permission tests; debug APK 104,119,160 bytes sha256 `a1e05fee…c2cd`, androidTest 316,701 bytes, lint 0 errors / 1 pre-existing warning; branch CI runs `50207687030` @ `d7c9142`, `50251876509` @ `8855785`, **`50256837378` @ `c9c6d13` SUCCESS**; API 29 device verification on fixed APK PASS (F1 ASK-park/`job_output` + 20-minute task) |
+| Host JVM/Robolectric | **152 suites / 1,337 tests / 0 failures / 0 errors / 0 skipped** | 2026-12-21 fix `6ab7093`: +2 regression tests in `AppContainerRunLeaseGuardTest` (6 → 8) over the 2026-12-18 gate (152 suites / 1,335 tests on `c9c6d13`: `job_output` → `LONG_SHELL` (`d7c9142`), coordinator fix (`8855785`), test-only await budget (`c9c6d13`)); source `@Test` census at `b5fa3a3` = 1,337 methods / 152 test classes | CI run `50849389449` SUCCESS on `6ab7093` (gate 4m48s; Gradle 4m16s; engine-inclusive APK 102,867,470 bytes sha256 `40b0367a...c343`; per-test XML not uploaded on success); prior per-XML census after `gate-reattachfix2-2026-12-18.log` (`BUILD SUCCESSFUL in 17m 38s`, 95 tasks) at [`2026-12-18-reattach-joboutput-defect/logs/gate-reattachfix2-census-2026-12-18.txt`](2026-12-18-reattach-joboutput-defect/logs/gate-reattachfix2-census-2026-12-18.txt) (1,335); new targeted XML [`2026-12-21-release-hardening/xml/TEST-com.crush.mobile.di.AppContainerRunLeaseGuardTest.xml`](2026-12-21-release-hardening/xml/TEST-com.crush.mobile.di.AppContainerRunLeaseGuardTest.xml) (8 tests); prior CI runs `50207687030` @ `d7c9142`, `50251876509` @ `8855785`, **`50256837378` @ `c9c6d13` SUCCESS**; API 29 device verification on fixed APK PASS (F1 ASK-park/`job_output` + 20-minute task) |
 | Android device (cancel lifecycle) | **3 scenarios PASS on API 29 and API 35** (real Stop, post-mortem reconcile, VM recreation) | 2026-12-15, `bbf8ca69` + `EYA6CIDQORSSN7HQ` | [`2026-12-15-p2-cancel-device/SUMMARY.md`](2026-12-15-p2-cancel-device/SUMMARY.md) |
 | Android device (real-engine nav + current-build Stop) | **API 29 PASS** on current-code APK from `21eda1b` (rerun on `bbf8ca69`, 2026-12-17) | 2026-12-17, `bbf8ca69` | [`2026-12-17-device-nav-continuity/SUMMARY.md`](2026-12-17-device-nav-continuity/SUMMARY.md), [`2026-12-17-device-cancel-recheck/SUMMARY.md`](2026-12-17-device-cancel-recheck/SUMMARY.md) |
 | Android device (130 s nav — defect found + post-fix PASS) | **API 29: pre-fix `UNKNOWN/recovery:replay_stale`; post-fix `COMPLETED/confirmed_completion`** | 2026-12-17, `bbf8ca69`; fixed APK sha256 `0DF5DA56…2918D` | [`2026-12-17-device-nav-long-run/pre-fix/SUMMARY.md`](2026-12-17-device-nav-long-run/pre-fix/SUMMARY.md), [`post-fix/SUMMARY.md`](2026-12-17-device-nav-long-run/post-fix/SUMMARY.md) |
 | Android device (API 33 — host-code APK) | **API 33 PASS 3/3** on Samsung SM-G770F `RF8N11X2BCH` (Android 13): 75 s run + navigation → `COMPLETED/confirmed_completion`; Stop → `CANCELLED (run_complete)` + `COMPLETED/confirmed_cancelled`, late file absent; yes/no question answer → `COMPLETED/confirmed_completion` with `prompt_ref` saved | 2026-12-17, APK 104,119,160 bytes sha256 `2B1962…323E8` from `e4040c8`, installed `-r` data/key preserved; ASK mode | [`2026-12-17-api33-device-verification/SUMMARY.md`](2026-12-17-api33-device-verification/SUMMARY.md) |
-| Android instrumented | **6 classes / 15 tests / 0 failures (API 29, 2026-12-05)**; API 35 instrumented run previously claimed 2026-12-09 is **UNVERIFIED** (no instrumented logs in archive as of 2026-12-16 correction) | `docs/archive/v2/device-evidence-2026-12-05/MANIFEST.md` | API 35 re-run + archived logs; see `FOUNDATION-GATE-MATRIX.md` correction |
+| Android instrumented | **6 classes / 15 tests / 0 failures** on API 29 (2026-12-05) and API 35 (2026-12-18; `OK (15 tests)`, 128.927 s) | 2026-12-05 and 2026-12-18; old 2026-12-09 API 35 claim remains UNVERIFIED (replaced by the archived 2026-12-18 run) | [`2026-12-18-api35-device-verification/logs/instrumented-api35-run2.log`](2026-12-18-api35-device-verification/logs/instrumented-api35-run2.log), [`archive/v2/device-evidence-2026-12-05/MANIFEST.md`](../archive/v2/device-evidence-2026-12-05/MANIFEST.md) |
 
 How the host count was taken: `@Test` occurrences and `class …Test` declarations
 under `app/src/test` were counted in the working tree; the count is identical
@@ -118,8 +122,12 @@ added +5 tests in existing suites (`ConnectionRegistryTest` 26→28,
 **152 suites / 1331 tests**; the 2026-12-18 fixes added +4 tests
 (`RunWaitPolicyTest` +1 `job_output` class, `ChatViewModelAwaitLoopTest` +1
 `job_output` fake-clock boundary, `BootstrapOrderTest` +2 stale-reattach/busy
-guard) → **152 suites / 1335 tests**, and the full gate/CI record above
-supersedes the earlier count. Device verification 2026-12-18: API 29 host-code
+guard) → **152 suites / 1335 tests** (historical 2026-12-18 gate); the
+2026-12-21 fix `6ab7093` added 2 regression tests
+(`AppContainerRunLeaseGuardTest` 6 → 8) → **152 suites / 1,337 tests**; source
+`@Test` census at `b5fa3a3` confirms 1,337 methods / 152 test classes. The full
+gate/CI record above supersedes the earlier count. Device verification
+2026-12-18: API 29 host-code
 recheck 3/3 PASS; ASK-park/`job_output` defect found on `d7c9142` and fixed;
 fixed APK PASS for F1 and the real 20-minute task.
 
@@ -133,7 +141,7 @@ engine-inclusive; `lintRelease` stayed at **0 errors, 1 warning**
 ```powershell
 # host tests in the working tree (Windows PowerShell)
 Select-String -Path (Get-ChildItem -Recurse app/src/test -Filter *.kt).FullName -Pattern '^\s*@Test' |
-  Measure-Object -Line                                                    # 1335
+  Measure-Object -Line                                                    # 1337
 # runner truth: sum testsuite tests= in app/build/test-results/testDebugUnitTest/TEST-*.xml
 # instrumented
 git grep -h '@Test' HEAD -- app/src/androidTest | Measure-Object -Line   # 15

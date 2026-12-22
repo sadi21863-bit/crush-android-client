@@ -33,8 +33,8 @@ Crush ships for macOS, Linux, Windows and BSD. **Android is not one of those pla
 > overlapping-run in-flight guards; +2 tests; targeted 8/8 + 1/1 PASS). Branch
 > CI run **`50849389449` SUCCESS on `6ab7093`** (gate 4m48s; four-task full
 > suite, engine-inclusive APK 102,867,470 bytes sha256 `40b0367a...c343`; suite
-> count 152 / 1,337 = prior 1,335 + 2 new tests; CI does not export per-test XML
-> on success).
+> count 152 / 1,337 = prior 1,335 + 2 new tests; source `@Test` census confirms
+> 1,337 methods / 152 test classes; CI does not export per-test XML on success).
 > **Prior gate (2026-12-18):** host gate **152 suites / 1,335 tests /
 > 0 failures / 0 errors / 0 skipped** (per-XML census; 2026-12-18 fixes added
 > +4 tests over 1,331: `job_output` → `LONG_SHELL`, no `/agent/init` on

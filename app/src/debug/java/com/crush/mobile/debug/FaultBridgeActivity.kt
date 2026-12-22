@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import com.crush.mobile.CrushMobileApp
+import com.crush.mobile.core.debug.FaultHooks
 import com.crush.mobile.service.ExecutionForegroundService
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

@@ -1,4 +1,4 @@
-package com.crush.mobile.ui.screens.review
+package com.crush.mobile.feature.code
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues

@@ -3,11 +3,9 @@ package com.crush.mobile.ui.screens.chat
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.crush.mobile.CrushMobileApp
-import com.crush.mobile.di.AppContainer
+import com.crush.mobile.feature.chat.ChatHostPort
 import com.crush.mobile.util.AppLog
 
 /**
@@ -23,19 +21,18 @@ import com.crush.mobile.util.AppLog
  */
 @Composable
 fun ChatScreen(
+    port: ChatHostPort,
     onOpenReview: () -> Unit,
     onOpenDiagnostics: () -> Unit = {},
     isLocked: Boolean = false
 ) {
-    val context = LocalContext.current
-    val container: AppContainer = (context.applicationContext as CrushMobileApp).container
     // D7 (execution ownership): the controller is container-scoped PER ENGINE
     // INSTANCE. The screen is only a view over it, so leaving this destination
     // (Settings, Projects, a deep link, activity recreation) never clears the
     // controller and never cancels an active run's coroutine.
-    val activeInstanceKey by container.activeInstanceKey.collectAsStateWithLifecycle()
+    val activeInstanceKey by port.activeInstanceKey.collectAsStateWithLifecycle()
     val vm: ChatViewModel = remember(activeInstanceKey) {
-        container.chatControllerFor(activeInstanceKey)
+        port.chatControllerFor(activeInstanceKey)
     }
     // Phase 2a's coherent snapshot is the ONLY source of renderable state: the
     // binding/key pair and the engine sample are assembled together, so content
@@ -45,8 +42,8 @@ fun ChatScreen(
     // legacy engine on the process-single supervisor; "p<uuid8>" = a project's
     // own engine child). The container flips this flow when the Projects
     // surface opens a project.
-    val engineState by container.engineStateForActiveInstance.collectAsStateWithLifecycle()
-    val keyAvailable by container.keyAvailable.collectAsStateWithLifecycle()
+    val engineState by port.engineStateForActiveInstance.collectAsStateWithLifecycle()
+    val keyAvailable by port.keyAvailable.collectAsStateWithLifecycle()
 
     // Tell the ViewModel the gate is closed. It cannot infer this: the lock state
     // lives in MainActivity, and composing this screen behind an overlay was
@@ -54,7 +51,7 @@ fun ChatScreen(
     LaunchedEffect(vm, isLocked) { vm.onLockStateChanged(isLocked) }
 
     // Prewarm is read from the coherent host snapshot - the SAME TuningPolicy
-    // result AppContainer.applyTuning pushes into the supervisor. A separate
+    // result the APP composition root's tuning flow pushes into the supervisor. A separate
     // collectAsStateWithLifecycle(initialValue = AppSettings()) resolved AUTO
     // on the first frame and started the engine even when the persisted value
     // was Off (flow 23). The host seed is non-ready with prewarm=false, and the
@@ -122,7 +119,7 @@ fun ChatScreen(
     // resetting to the list; a live run on this instance always opens on the
     // running conversation, never behind the session list.
     var showList by rememberSaveable(activeInstanceKey) {
-        mutableStateOf(!container.runLeases.peek(activeInstanceKey).holdsEngine)
+        mutableStateOf(!port.holdsActiveRun(activeInstanceKey))
     }
     LaunchedEffect(showList, vm, view.run.engineReady, activeInstanceKey) {
         if (showList && view.run.engineReady) {

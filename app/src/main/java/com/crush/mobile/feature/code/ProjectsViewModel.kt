@@ -1,10 +1,9 @@
-package com.crush.mobile.ui.screens.projects
+package com.crush.mobile.feature.code
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.crush.mobile.di.AppContainer
 import com.crush.mobile.data.project.PendingProjectTrust
 import com.crush.mobile.data.project.RoomProjectStore
 import com.crush.mobile.data.project.TrustVerdict
@@ -32,7 +31,7 @@ import kotlinx.coroutines.withContext
 class ProjectsViewModel(
     private val appContext: Context,
     private val store: RoomProjectStore,
-    private val container: AppContainer,
+    private val port: CodeRuntimePort,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProjectsUiState())
@@ -157,7 +156,7 @@ class ProjectsViewModel(
     fun removeProject(ref: ProjectRef) {
         val legacyPath = File(appContext.filesDir, "workspace").absolutePath
         if (ref.repoDir.absolutePath == legacyPath) return
-        val key = container.instanceKeyFor(ref.id)
+        val key = port.instanceKeyFor(ref.id)
         val internalRoot = File(appContext.filesDir, "projects").absolutePath + File.separator
         val isInternal = ref.repoDir.absolutePath.startsWith(internalRoot)
         viewModelScope.launch {
@@ -165,13 +164,13 @@ class ProjectsViewModel(
             try {
                 withContext(Dispatchers.IO) {
                     check(
-                        !container.isRunInFlight(key) &&
-                            !container.runLeases.hasUnresolvedCancellation(key)
+                        !port.isRunInFlight(key) &&
+                            !port.hasUnresolvedCancellation(key)
                     ) {
                         "a run is active on this project's engine - remove it " +
                             "after the run finishes"
                     }
-                    check(container.forgetProjectEngine(ref.id)) {
+                    check(port.forgetProjectEngine(ref.id)) {
                         "could not safely stop this project's engine; nothing was removed"
                     }
                     store.remove(ref.id)
@@ -227,7 +226,7 @@ class ProjectsViewModel(
         viewModelScope.launch {
             _state.value = _state.value.copy(busy = true)
             try {
-                val verdict = runCatching { container.projectTrust.gate(ref) }
+                val verdict = runCatching { port.projectTrust.gate(ref) }
                     .getOrElse {
                         _state.value = _state.value.copy(
                             error = "trust check failed: ${it.message ?: "unreadable consent state"}"
@@ -242,7 +241,7 @@ class ProjectsViewModel(
                         // crushrc that appears or swaps there can never ride
                         // in on this Allow's consent.
                         val outcome = runCatching {
-                            container.projectTrust.confirmAtGate(ref, verdict.observedFingerprint)
+                            port.projectTrust.confirmAtGate(ref, verdict.observedFingerprint)
                         }.getOrElse {
                             _state.value = _state.value.copy(
                                 error = "consent could not be recorded: " +
@@ -255,16 +254,16 @@ class ProjectsViewModel(
                             // The screen has taken over (or consumed) this project's
                             // pending restore prompt, if one existed; leaving it up
                             // would double-ask the user for the same folder.
-                            container.clearPendingProjectTrust()
+                            port.clearPendingProjectTrust()
                             // P2 (2026-12-13): a deferred bind (another engine is
                             // still cancelling) must NOT navigate: the shell would
                             // open chat on the OLD binding while this request is
                             // replayed later. Stay here and say why.
-                            if (container.setActiveProject(ref)) {
+                            if (port.setActiveProject(ref)) {
                                 onAllowed()
                             } else {
                                 _state.value = _state.value.copy(
-                                    error = container.bindingBlockedReason.value
+                                    error = port.bindingBlockedReason.value
                                         ?: "Another run is still stopping. Try again in a moment."
                                 )
                             }
@@ -273,12 +272,12 @@ class ProjectsViewModel(
                             // NOTHING was persisted, so this open is treated
                             // EXACTLY like a Required verdict - the F04 dialog
                             // takes over and the row re-gates at the next tap.
-                            container.clearPendingProjectTrust()
+                            port.clearPendingProjectTrust()
                             onTrustRequired(PendingProjectTrust(ref, movedTo))
                         }
                     }
                     is TrustVerdict.Required -> {
-                        container.clearPendingProjectTrust()
+                        port.clearPendingProjectTrust()
                         onTrustRequired(PendingProjectTrust(ref, verdict.kind))
                     }
                 }
@@ -300,17 +299,17 @@ class ProjectsViewModel(
         viewModelScope.launch {
             _state.value = _state.value.copy(busy = true)
             try {
-                container.projectTrust.recordConsent(ref)
-                container.clearPendingProjectTrust()
+                port.projectTrust.recordConsent(ref)
+                port.clearPendingProjectTrust()
                 // P2 (2026-12-13): consent is recorded, but a deferred bind must
                 // not navigate onto the old binding. The request is replayed by
                 // the container when the cancellation settles; the user stays
                 // here with the reason.
-                if (container.setActiveProject(ref)) {
+                if (port.setActiveProject(ref)) {
                     onOpen()
                 } else {
                     _state.value = _state.value.copy(
-                        error = container.bindingBlockedReason.value
+                        error = port.bindingBlockedReason.value
                             ?: "Another run is still stopping. Try again in a moment."
                     )
                 }
@@ -325,17 +324,17 @@ class ProjectsViewModel(
     }
 
     /**
-     * Same shape as `ChatViewModel.Factory`: takes (context, container),
-     * resolves the container's store itself. Used as
-     * `viewModel(factory = ProjectsViewModel.Factory(context, container))`.
+     * Same shape as `ChatViewModel.Factory`: takes (context, port),
+     * resolves the port's store itself. Used as
+     * `viewModel(factory = ProjectsViewModel.Factory(context, port))`.
      */
     class Factory(
         private val appContext: Context,
-        private val container: AppContainer,
+        private val port: CodeRuntimePort,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
             // application-scoped like every other container-held context.
-            ProjectsViewModel(appContext.applicationContext, container.projectStore, container) as T
+            ProjectsViewModel(appContext.applicationContext, port.projectStore, port) as T
     }
 }

@@ -375,7 +375,11 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
                                     startDestination = startDestination,
                                     // The chat tree must know the gate is closed, not
                                     // just render behind the overlay.
-                                    isLocked = gateState.value == AppLockPolicy.Gate.PROMPT
+                                    isLocked = gateState.value == AppLockPolicy.Gate.PROMPT,
+                                    // APP composition root supplies the feature-owned
+                                    // ports; features never import AppContainer.
+                                    chatPort = container,
+                                    codePort = container,
                                 )
                             }
                         }

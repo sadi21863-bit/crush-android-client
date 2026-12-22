@@ -1,5 +1,8 @@
 package com.crush.mobile.di
 
+import com.crush.mobile.feature.chat.ChatRuntimePort
+import com.crush.mobile.feature.code.CodeRuntimePort
+
 import com.crush.mobile.core.binding.BINDING_BLOCKED_MESSAGE
 import com.crush.mobile.core.binding.BindingSnapshot
 import com.crush.mobile.core.binding.EngineBinding
@@ -22,7 +25,7 @@ import com.crush.mobile.data.local.KeySession
 import com.crush.mobile.data.local.LockState
 import com.crush.mobile.data.local.RecoveredAckStore
 import com.crush.mobile.data.local.SettingsDataStore
-import com.crush.mobile.debug.FaultHooks
+import com.crush.mobile.core.debug.FaultHooks
 import com.crush.mobile.domain.file.ReviewHistory
 import com.crush.mobile.data.project.PendingProjectTrust
 import com.crush.mobile.data.project.ProjectTrustService
@@ -142,7 +145,7 @@ class AppContainer(
      * in production, where [isRunFinishedOnEngine] answers.
      */
     private val runFinishedProbe: (suspend (RunIdentity) -> Boolean)? = null,
-) {
+) : ChatRuntimePort, CodeRuntimePort {
 
     private val appContext = context.applicationContext
     private val containerScope = CoroutineScope(
@@ -154,7 +157,7 @@ class AppContainer(
      * holder would mean a new Cipher read after every rotation, which is exactly
      * the failure mode KeySession exists to remove.
      */
-    val keySession: KeySession = KeySession()
+    override val keySession: KeySession = KeySession()
 
     /**
      * Process-scoped temporal state of the app-lock gate. Activity-scoped lock
@@ -177,7 +180,7 @@ class AppContainer(
 
     private val settingsDataStore = SettingsDataStore(appContext, keySession)
 
-    val settingsRepository: SettingsRepository by lazy {
+    override val settingsRepository: SettingsRepository by lazy {
         SettingsRepository(settingsDataStore)
     }
 
@@ -185,7 +188,7 @@ class AppContainer(
      * Recovered-run dismissals. Process-scoped like the store itself, so the
      * list and Diagnostics read ONE flow instead of one instance each.
      */
-    val recoveredAckStore: RecoveredAckStore by lazy { RecoveredAckStore(appContext) }
+    override val recoveredAckStore: RecoveredAckStore by lazy { RecoveredAckStore(appContext) }
 
     val deviceProfile: DeviceProfile by lazy { DeviceProfile.detect(appContext) }
 
@@ -196,14 +199,14 @@ class AppContainer(
      * migration on entry. Chat binding to per-project engine instances is
      * the ADR's slice-2 work and deliberately NOT here yet.
      */
-    val projectStore: RoomProjectStore by lazy { RoomProjectStore(appContext) }
+    override val projectStore: RoomProjectStore by lazy { RoomProjectStore(appContext) }
 
     /**
      * V2-16 A2 slice 1: the durable run record surface. Rides the SAME
      * projects.db builder and migration chain as the projects rows - no second
      * store. The controller stays in-memory; this is the send-path port.
      */
-    val executionStore: ExecutionStore by lazy { ExecutionStore(projectStore.executionDao()) }
+    override val executionStore: ExecutionStore by lazy { ExecutionStore(projectStore.executionDao()) }
 
     /** Bounded deferral for confirmed frames that beat the durable ack. */
     val confirmedEventBuffer: ConfirmedEventBuffer = ConfirmedEventBuffer()
@@ -217,7 +220,7 @@ class AppContainer(
      * still means "not proven" and is left for reconciliation; ACKED is never
      * manufactured here.
      */
-    suspend fun replayConfirmedAfterAck(instanceKey: String, runId: String) {
+    override suspend fun replayConfirmedAfterAck(instanceKey: String, runId: String) {
         if (confirmedEventBuffer.isIncomplete(instanceKey, runId)) return
         // Re-peek after each pass: a frame arriving mid-replay must be applied
         // in wire order, not stranded behind the original snapshot.
@@ -486,7 +489,7 @@ class AppContainer(
      * documents) must route through [ProjectTrustService.gate] before it
      * binds - the central trust policy, not a per-screen habit.
      */
-    val projectTrust: ProjectTrustService by lazy {
+    override val projectTrust: ProjectTrustService by lazy {
         ProjectTrustService(projectStore)
     }
 
@@ -514,7 +517,7 @@ class AppContainer(
      * recordTurn in the turn's finally); the Review screen only reads and
      * reverts through [ReviewHistory]'s own gates.
      */
-    val reviewHistory: ReviewHistory by lazy { ReviewHistory() }
+    override val reviewHistory: ReviewHistory by lazy { ReviewHistory() }
 
     val crushEngine: CrushEngine by lazy {
         CrushEngine(
@@ -593,7 +596,7 @@ class AppContainer(
      * VM consults [ConnectionRegistry.isSuperseded] before its reader would
      * re-enter the reconnect ladder.
      */
-    val connectionRegistry = ConnectionRegistry()
+    override val connectionRegistry = ConnectionRegistry()
 
     // A1: process-scoped execution ownership. In-memory here by design; A2
     // slice 1 writes the durable record from the send path. The epoch map is
@@ -620,7 +623,7 @@ class AppContainer(
         WorkspaceManager.currentEngineGeneration(key)
     }
 
-    fun engineGenerationOf(instanceKey: String): Long = engineGenerations.generationOf(instanceKey)
+    override fun engineGenerationOf(instanceKey: String): Long = engineGenerations.generationOf(instanceKey)
 
     /**
      * P2: the process-scoped run lease. THE authority on whether an engine
@@ -628,7 +631,7 @@ class AppContainer(
      * field, so a recreated screen cannot forget a pending cancellation and a
      * destroyed ViewModel cannot cancel the cancel POST by dying with it.
      */
-    val runLeases: RunLeaseRegistry = RunLeaseRegistry(
+    override val runLeases: RunLeaseRegistry = RunLeaseRegistry(
         generationOf = { key -> engineGenerations.generationOf(key) },
         scope = containerScope,
         cancelOnServer = { identity ->
@@ -710,11 +713,11 @@ class AppContainer(
      * unresolved cancellation to settle. The chat surface surfaces it as a
      * notice so the wait is visible, never silent.
      */
-    val bindingBlockedReason: StateFlow<String?> = _bindingBlockedReason.asStateFlow()
+    override val bindingBlockedReason: StateFlow<String?> = _bindingBlockedReason.asStateFlow()
 
     private val executionGson: Gson by lazy { Gson() }
 
-    val executionEventAdapter: ExecutionEventAdapter by lazy {
+    override val executionEventAdapter: ExecutionEventAdapter by lazy {
         ExecutionEventAdapter(
             epochOf = ::executionEpochOf,
             newRouter = { CrushEventRouter() },
@@ -799,7 +802,7 @@ class AppContainer(
         )
     }
 
-    val executionController: ExecutionController by lazy {
+    override val executionController: ExecutionController by lazy {
         ExecutionController(epochOf = ::executionEpochOf)
     }
 
@@ -819,13 +822,13 @@ class AppContainer(
     }
 
     /** Keys the notification's Stop action asked to stop, one per active run. */
-    val backgroundRunStopRequests: SharedFlow<String> get() = backgroundRuns.stopRequests
+    override val backgroundRunStopRequests: SharedFlow<String> get() = backgroundRuns.stopRequests
 
     private val _activeBinding =
         MutableStateFlow<EngineBinding>(EngineBinding.Legacy)
 
     /** The binding surface drives compose observers (S4 UI). */
-    val activeBinding: StateFlow<EngineBinding> = _activeBinding.asStateFlow()
+    override val activeBinding: StateFlow<EngineBinding> = _activeBinding.asStateFlow()
 
     /**
      * The engine instance the chat layer is bound to: "" = the legacy
@@ -834,7 +837,7 @@ class AppContainer(
      * never by the chat ViewModel.
      */
     private val _activeInstanceKey = MutableStateFlow("")
-    val activeInstanceKey: StateFlow<String> = _activeInstanceKey.asStateFlow()
+    override val activeInstanceKey: StateFlow<String> = _activeInstanceKey.asStateFlow()
 
     /**
      * Phase 2a (V2 plan §5.2.1): the binding and its instance key as ONE
@@ -845,10 +848,10 @@ class AppContainer(
     private val _bindingSnapshot =
         MutableStateFlow(BindingSnapshot(EngineBinding.Legacy, ""))
 
-    val bindingSnapshot: StateFlow<BindingSnapshot> = _bindingSnapshot.asStateFlow()
+    override val bindingSnapshot: StateFlow<BindingSnapshot> = _bindingSnapshot.asStateFlow()
 
     @Volatile
-    var activeProjectRef: com.crush.mobile.project.ProjectRef? = null
+    override var activeProjectRef: com.crush.mobile.project.ProjectRef? = null
         private set
 
     /**
@@ -857,7 +860,7 @@ class AppContainer(
      * ViewModel only delays when this is positive.
      */
     @Volatile
-    var debugSessionListStallMs: Long = 0L
+    override var debugSessionListStallMs: Long = 0L
 
     private fun keyFor(binding: EngineBinding): String = when (binding) {
         is EngineBinding.Legacy -> ""
@@ -866,7 +869,7 @@ class AppContainer(
     }
 
     /** Stable id -> instance-key derivation; "" stays reserved for legacy. */
-    fun instanceKeyFor(id: java.util.UUID): String = "p" + id.toString().substring(0, 8)
+    override fun instanceKeyFor(id: java.util.UUID): String = "p" + id.toString().substring(0, 8)
 
     /**
      * The project bound to [instanceKey], or null for the legacy / chat-pool
@@ -874,7 +877,7 @@ class AppContainer(
      * workspace path so switching the visible project never retargets an
      * in-flight run that continues in its own controller.
      */
-    fun projectRefForInstance(instanceKey: String): com.crush.mobile.project.ProjectRef? {
+    override fun projectRefForInstance(instanceKey: String): com.crush.mobile.project.ProjectRef? {
         val snap = _bindingSnapshot.value
         if (snap.instanceKey == instanceKey) {
             return (snap.binding as? EngineBinding.Project)?.ref
@@ -893,7 +896,11 @@ class AppContainer(
      */
     private val chatControllers = ConcurrentHashMap<String, ViewModelStore>()
 
-    fun chatControllerFor(instanceKey: String): ChatViewModel {
+    /** Chat-host view of whether this instance currently holds its engine. */
+    override fun holdsActiveRun(instanceKey: String): Boolean =
+        runLeases.peek(instanceKey).holdsEngine
+
+    override fun chatControllerFor(instanceKey: String): ChatViewModel {
         val store = chatControllers.computeIfAbsent(instanceKey) { ViewModelStore() }
         return ViewModelProvider(
             store,
@@ -924,8 +931,12 @@ class AppContainer(
     val runInFlight: StateFlow<Set<String>> = _runInFlight.asStateFlow()
 
     /** True when THIS engine instance currently owns a reported in-flight run. */
-    fun isRunInFlight(instanceKey: String): Boolean =
+    override fun isRunInFlight(instanceKey: String): Boolean =
         _runInFlight.value.contains(instanceKey)
+
+    /** Code-port view of the keyed in-flight guard (no registry exposure). */
+    override fun hasUnresolvedCancellation(instanceKey: String): Boolean =
+        runLeases.hasUnresolvedCancellation(instanceKey)
 
     /**
      * Legacy single-key projection of the last started in-flight run. Kept for
@@ -1017,7 +1028,7 @@ class AppContainer(
      * restore prompt's approval. There are no deep links (2026-11-05); a
      * future one MUST gate first too.
      */
-    fun setActiveProject(ref: com.crush.mobile.project.ProjectRef?): Boolean {
+    override fun setActiveProject(ref: com.crush.mobile.project.ProjectRef?): Boolean {
         return applyBinding(
             if (ref == null) EngineBinding.Legacy else EngineBinding.Project(ref)
         )
@@ -1068,7 +1079,7 @@ class AppContainer(
      * boundary - it only removes a request; the gate still guards every
      * open.
      */
-    fun clearPendingProjectTrust() {
+    override fun clearPendingProjectTrust() {
         _pendingProjectTrust.value = null
     }
 
@@ -1122,7 +1133,7 @@ class AppContainer(
      */
     private var bindingRestored = false
 
-    suspend fun restoreLastBinding() {
+    override suspend fun restoreLastBinding() {
         if (bindingRestored) return
         bindingRestored = true
         if (_activeInstanceKey.value != "") return
@@ -1411,7 +1422,7 @@ class AppContainer(
      *   flight simply skips the stop and the instance rides its linger -
      *   the VM refuses the whole removal while that flag is set anyway.
      */
-    fun forgetProjectEngine(id: java.util.UUID): Boolean {
+    override fun forgetProjectEngine(id: java.util.UUID): Boolean {
         val key = instanceKeyFor(id)
         // A run on this instance - whether reported via the keyed hold or an
         // unresolved cancellation - must survive any other instance's overlap:
@@ -1454,7 +1465,7 @@ class AppContainer(
      * container construction.
      */
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    val engineStateForActiveInstance: StateFlow<EngineState> =
+    override val engineStateForActiveInstance: StateFlow<EngineState> =
         _activeInstanceKey.flatMapLatest { key ->
             runtimeFor(key).supervisor.state
         }.stateIn(
@@ -1470,7 +1481,7 @@ class AppContainer(
      * `Switching`, never as the new key's readiness.
      */
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    val engineStateForKey: StateFlow<EngineStateSample> =
+    override val engineStateForKey: StateFlow<EngineStateSample> =
         _activeInstanceKey.flatMapLatest { key ->
             runtimeFor(key).supervisor.state.map { state -> EngineStateSample(key, state) }
         }.stateIn(
@@ -1480,7 +1491,7 @@ class AppContainer(
         )
 
     /** Full runtime for an instance key; "" returns the legacy singleton. */
-    fun runtimeFor(instanceKey: String): EngineRuntime {
+    override fun runtimeFor(instanceKey: String): EngineRuntime {
         if (instanceKey.isBlank()) {
             return EngineRuntime("", crushEngine, engineSupervisor)
         }
@@ -1526,7 +1537,7 @@ class AppContainer(
      * because the state flow itself is supervisor-owned and deliberately
      * not writable from container side.
      */
-    fun requestEngineStart(instanceKey: String): String? {
+    override fun requestEngineStart(instanceKey: String): String? {
         // Register BEFORE the gate: requestStart's STARTING reservation lives on
         // the runtime node, and a key that was never registered would pass the
         // budget without recording a slot (the exact race A8 closes). Building a
@@ -1545,7 +1556,7 @@ class AppContainer(
      * A counter rather than a boolean so two unlocks in the same frame cannot
      * be collapsed into one emission.
      */
-    val keyAvailable: StateFlow<Int> = _keyAvailable.asStateFlow()
+    override val keyAvailable: StateFlow<Int> = _keyAvailable.asStateFlow()
 
     fun notifyKeyAvailable() {
         _keyAvailable.value = _keyAvailable.value + 1

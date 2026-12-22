@@ -1,4 +1,4 @@
-package com.crush.mobile.ui.screens.projects
+package com.crush.mobile.feature.code
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher

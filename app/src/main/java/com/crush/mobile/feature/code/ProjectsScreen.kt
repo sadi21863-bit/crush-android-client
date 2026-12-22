@@ -1,4 +1,4 @@
-package com.crush.mobile.ui.screens.projects
+package com.crush.mobile.feature.code
 
 import android.Manifest
 import android.content.Intent
@@ -22,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.crush.mobile.CrushMobileApp
 import com.crush.mobile.data.project.PendingProjectTrust
 import com.crush.mobile.core.binding.EngineBinding
 import com.crush.mobile.project.FolderUriDecoder
@@ -42,16 +41,16 @@ import java.io.File
  */
 @Composable
 fun ProjectsScreen(
+    port: CodeRuntimePort,
     onOpenProject: () -> Unit,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val container = (context.applicationContext as CrushMobileApp).container
-    val vm: ProjectsViewModel = viewModel(factory = ProjectsViewModel.Factory(context, container))
+    val vm: ProjectsViewModel = viewModel(factory = ProjectsViewModel.Factory(context, port))
     val s by vm.state.collectAsStateWithLifecycle()
     // F-A: the Current marker is the container's binding, never a second
     // stored choice. Collect it here so the content stays container-free.
-    val binding by container.activeBinding.collectAsStateWithLifecycle()
-    val reviewCards by container.reviewHistory.cards.collectAsStateWithLifecycle()
+    val binding by port.activeBinding.collectAsStateWithLifecycle()
+    val reviewCards by port.reviewHistory.cards.collectAsStateWithLifecycle()
     var importError by remember { mutableStateOf<String?>(null) }
 
     // V2-5 D10: the Code activity shown on a project row/home is the latest
@@ -236,12 +235,12 @@ fun ProjectsScreen(
         if (project.repoDir.absolutePath == legacyPath) {
             // Defensive only: the legacy row is filtered out of the Code list.
             // P2 (2026-12-13): a deferred bind must not navigate; say why.
-            if (container.setActiveProject(null)) {
+            if (port.setActiveProject(null)) {
                 onOpenProject()
             } else {
                 android.widget.Toast.makeText(
                     context,
-                    container.bindingBlockedReason.value
+                    port.bindingBlockedReason.value
                         ?: "Another run is still stopping. Try again in a moment.",
                     android.widget.Toast.LENGTH_SHORT,
                 ).show()

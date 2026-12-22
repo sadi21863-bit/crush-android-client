@@ -1,4 +1,4 @@
-package com.crush.mobile.ui.screens.projects
+package com.crush.mobile.feature.code
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement

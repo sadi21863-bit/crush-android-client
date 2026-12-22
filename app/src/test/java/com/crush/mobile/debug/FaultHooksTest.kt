@@ -1,5 +1,7 @@
 package com.crush.mobile.debug
 
+import com.crush.mobile.core.debug.FaultHooks
+
 import java.io.IOException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent

@@ -1,4 +1,4 @@
-package com.crush.mobile.ui.screens.projects
+package com.crush.mobile.feature.code
 
 import com.crush.mobile.project.ProjectRef
 import java.util.UUID

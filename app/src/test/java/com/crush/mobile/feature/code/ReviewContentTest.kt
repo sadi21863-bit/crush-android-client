@@ -1,4 +1,4 @@
-package com.crush.mobile.ui.screens.review
+package com.crush.mobile.feature.code
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled

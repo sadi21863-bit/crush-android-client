@@ -1,4 +1,4 @@
-package com.crush.mobile.debug
+package com.crush.mobile.core.debug
 
 import com.crush.mobile.util.AppLog
 import java.io.IOException

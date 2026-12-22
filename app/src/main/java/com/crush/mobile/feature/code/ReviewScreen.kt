@@ -1,4 +1,4 @@
-package com.crush.mobile.ui.screens.review
+package com.crush.mobile.feature.code
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -10,7 +10,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.crush.mobile.CrushMobileApp
 import com.crush.mobile.core.binding.EngineBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,17 +31,12 @@ import java.io.File
  * in process memory and clears when the app dies.
  */
 @Composable
-fun ReviewRoute(onBack: () -> Unit) {
+fun ReviewRoute(port: CodeRuntimePort, onBack: () -> Unit) {
     val context = LocalContext.current
-    val history = remember {
-        (context.applicationContext as CrushMobileApp).container.reviewHistory
-    }
-    val container = remember {
-        (context.applicationContext as CrushMobileApp).container
-    }
+    val history = remember { port.reviewHistory }
     val allCards by history.cards.collectAsStateWithLifecycle()
     val runningScopes by history.runningScopes.collectAsStateWithLifecycle()
-    val binding by container.activeBinding.collectAsStateWithLifecycle()
+    val binding by port.activeBinding.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
     // V2-5 D1/D3: Review shows only the active binding's cards. A project

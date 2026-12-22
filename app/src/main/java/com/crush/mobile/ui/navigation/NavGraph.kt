@@ -4,9 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.crush.mobile.feature.chat.ChatHostPort
+import com.crush.mobile.feature.code.CodeRuntimePort
+import com.crush.mobile.feature.code.ProjectsScreen
+import com.crush.mobile.feature.code.ReviewRoute
 import com.crush.mobile.ui.screens.chat.ChatScreen
 import com.crush.mobile.ui.screens.onboarding.OnboardingScreen
-import com.crush.mobile.ui.screens.projects.ProjectsScreen
 import com.crush.mobile.ui.screens.settings.SettingsScreen
 
 sealed class Screen(val route: String) {
@@ -48,6 +51,9 @@ fun NavGraph(
      * decrypts the key - so without this the lock was purely cosmetic.
      */
     isLocked: Boolean = false,
+    /** Feature ports implemented by the APP composition root; never the root itself. */
+    chatPort: ChatHostPort,
+    codePort: CodeRuntimePort,
 ) {
     NavHost(
         navController = navController,
@@ -65,6 +71,7 @@ fun NavGraph(
 
         composable(Screen.Chat.route) {
             ChatScreen(
+                port = chatPort,
                 onOpenReview = { navController.navigate(Screen.Review.route) },
                 onOpenDiagnostics = { navController.navigate(Screen.Diagnostics.route) },
                 isLocked = isLocked
@@ -75,7 +82,8 @@ fun NavGraph(
         // rail's "Review all turns" link. Reads the container-scoped history;
         // holds no engine connection of its own (see ReviewRoute's doc).
         composable(Screen.Review.route) {
-            com.crush.mobile.ui.screens.review.ReviewRoute(
+            ReviewRoute(
+                port = codePort,
                 onBack = { navController.popBackStack() }
             )
         }
@@ -95,6 +103,7 @@ fun NavGraph(
         // re-bootstraps that row's engine binding (unchanged semantics).
         composable(Screen.Projects.route) {
             ProjectsScreen(
+                port = codePort,
                 onOpenProject = {
                     navController.navigate(Screen.Chat.route) {
                         popUpTo(Screen.Chat.route) { inclusive = true }

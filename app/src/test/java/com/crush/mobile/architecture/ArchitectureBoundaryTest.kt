@@ -12,6 +12,8 @@ import org.junit.Test
  * These tests read the MAIN source set only. They are intentionally simple
  * import/text scans: the compiler already proves the graph builds, while this
  * suite proves the DIRECTION cannot silently regress when a new file is added.
+ * Wildcard and aliased `com.crush.mobile` imports are included in the scan, so
+ * neither can evade the allow-lists.
  *
  * Layer map (see docs/architecture/CORE-CHAT-CODE.md):
  *  - CORE: core, data, domain, engine, execution, project, util,
@@ -55,7 +57,10 @@ class ArchitectureBoundaryTest {
     }
 
     private fun crushImports(source: Source): List<String> =
-        Regex("""^import\s+(com\.crush\.mobile\.[A-Za-z0-9_.]+)$""", RegexOption.MULTILINE)
+        Regex(
+            """^import\s+(com\.crush\.mobile\.[A-Za-z0-9_.*]+)(?:\s+as\s+\w+)?$""",
+            RegexOption.MULTILINE,
+        )
             .findAll(source.text)
             .map { it.groupValues[1] }
             .toList()

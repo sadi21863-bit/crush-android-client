@@ -1052,28 +1052,22 @@ class ChatViewModel(
 
     private suspend fun doBootstrap() {
         _state.update { it.copy(phase = "connecting to agent", engineReady = false, recoverable = false) }
-        // S5/A11+A12 (2026-11-05): resolve the RESTORED binding before any
-        // instance-derived path (workspacePathFor, engineStateDirFor, the
-        // supervisor handle) is read. The container's own cold-start launch
-        // usually finished long before; this await closes the race where the
-        // VM's first boot starts faster than that DataStore read. Also the
-        // boot's own profile-of-truth sync (same principle as the persisted
-        // provider read below): configure the binding the CONTAINER holds,
-        // never a stale ViewModel key. The command style mirrors
-        // bindEngine's replacement reset - handles nulled, engine_state
-        // observed once - because bindProject()'s normal path deliberately
-        // parks on port=null and waits for the next state emission, which
-        // would end THIS boot without opening anything.
+        // Resolve the container's restore before any instance-derived path.
+        // A production controller is bound to the key its Factory received and
+        // must never retarget to another active instance; only the legacy
+        // unbound construction shape (boundInstanceKey == null) may adopt it.
         runCatchingNonCancellation { runtime.restoreLastBinding() }
-        val boundKey = runtime.activeInstanceKey.value
-        if (boundKey != instanceKey) {
-            AppLog.i(TAG, "bootstrap adopting the container's binding '$boundKey' (was '$instanceKey')")
-            instanceKey = boundKey
-            port = null
-            wsId = null
-            workspaces = null
-            _state.update { it.copy(activeSessionId = null) }
-            bindEngine(runtime.runtimeFor(boundKey).supervisor.state.value)
+        if (boundInstanceKey == null) {
+            val boundKey = runtime.activeInstanceKey.value
+            if (boundKey != instanceKey) {
+                AppLog.i(TAG, "bootstrap adopting the container's binding '$boundKey' (was '$instanceKey')")
+                instanceKey = boundKey
+                port = null
+                wsId = null
+                workspaces = null
+                _state.update { it.copy(activeSessionId = null) }
+                bindEngine(runtime.runtimeFor(boundKey).supervisor.state.value)
+            }
         }
         val p = port ?: return
         val api = crushApi(p)
@@ -1160,10 +1154,10 @@ class ChatViewModel(
         // wire family from it (v0.99.0: yolo bool + /permissions/skip;
         // v0.100.0+: permission_mode enum + /permissions/mode).
         val boundEngineVersion =
-            (runtime.runtimeFor(boundKey).supervisor.state.value as? EngineState.Running)?.version
+            (runtime.runtimeFor(instanceKey).supervisor.state.value as? EngineState.Running)?.version
         AppLog.d(
             TAG,
-            "bootstrap permission wire: instance=$boundKey engineVersion=$boundEngineVersion " +
+            "bootstrap permission wire: instance=$instanceKey engineVersion=$boundEngineVersion " +
                 "wire=${EngineProtocol.permissionWireFor(boundEngineVersion)}"
         )
         val opened = try {
